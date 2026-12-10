@@ -2,6 +2,7 @@ package message
 
 import (
 	"fmt"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
 	"regexp"
 	"strings"
 )
@@ -12,21 +13,10 @@ type CareRules struct {
 }
 
 // Issue explains a concern without making a legal determination.
-type Issue struct {
-	Code     string `json:"code"`
-	Category string `json:"category"`
-	Reason   string `json:"reason"`
-}
+type Issue = contract.Issue
 
 // CheckResult is the server-authoritative preview used again at send time.
-type CheckResult struct {
-	Level                string   `json:"level"`
-	Blocked              bool     `json:"blocked"`
-	ConfirmationRequired bool     `json:"confirmationRequired"`
-	Issues               []Issue  `json:"issues"`
-	Suggestion           string   `json:"suggestion"`
-	LeftOut              []string `json:"leftOut"`
-}
+type CheckResult = contract.CheckResult
 
 var abuse = regexp.MustCompile(`(?i)\b(fuck\w*|f[*@#]+k\w*|cunt\w*|bitch\w*|bastard\w*|slut|whore|retard\w*|arsehole|asshole|dickhead|motherf\w*|piece of shit|go to hell|kill (you|yourself)|hurt you|smash your\w*|watch your back|you.?ll be sorry)\b`)
 

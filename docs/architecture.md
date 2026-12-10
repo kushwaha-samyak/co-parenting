@@ -11,3 +11,7 @@ Trust boundary: family messages, child schedules and health records are sensitiv
 Mobile failures preserve safe inputs, show actionable errors, and never display fabricated zero/empty success. Reads may refresh after foregrounding. Writes are not silently retried under new identities. Persistent offline commands are deferred until conflict/replay semantics are complete.
 
 Verification target is iPhone 17 Pro Max with the installed iOS runtime (the device name is distinct from the OS version). Native build/runtime must be observed, not inferred from a web export. Android coverage is also required by the mobile skill before claiming cross-platform acceptance.
+
+## Local testing override
+
+The user explicitly requested no authentication on 11 December 2026. The current API serves one synthetic family with an Alex/Jordan local actor header. It must bind to 127.0.0.1; the executable rejects other hosts. This replaces session authentication for the local prototype only. The production trust-boundary design above remains future work, not an implemented guarantee. Messages are currently stored by one process using atomic local JSON replacement; concurrency/idempotency/integrity tests cover that actual adapter.

@@ -1,0 +1,227 @@
+openapi: 3.0.3
+info:
+  title: Common Ground local API
+  version: 0.1.0
+  description: |
+    Local synthetic-data API. No authentication, by explicit development request.
+    Bind to 127.0.0.1 only. X-Local-Parent selects a synthetic actor and is not
+    authentication. Never expose this server or use real family data.
+    Checks are deterministic prototype rules, not validated semantic moderation.
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /healthz:
+    get:
+      operationId: health
+      responses:
+        '200':
+          description: API is running
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+  /api/v1/message-checks:
+    post:
+      operationId: checkMessage
+      description: Preview checks. The server rechecks again when sending.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckInput'
+      responses:
+        '200':
+          description: Check result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckResult'
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+  /api/v1/messages:
+    parameters:
+      - name: X-Local-Parent
+        in: header
+        required: true
+        description: Synthetic local actor; not an authentication mechanism.
+        schema:
+          type: string
+          enum: [alex, jordan]
+    get:
+      operationId: listMessages
+      responses:
+        '200':
+          description: Immutable messages for the synthetic local family, in send order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/Invalid'
+    post:
+      operationId: sendMessage
+      description: |
+        Rechecks subject and body, blocks abuse and requires confirmed=true for
+        warnings. Sent records cannot be edited or deleted. Same actor/key/body
+        returns the original record, including after restart. Reusing a key with
+        changed content returns 409. No plan is assumed until one is reviewed.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Draft'
+      responses:
+        '201':
+          description: Original committed message (also returned on replay)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '409':
+          description: Confirmation required or command identity conflicts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '422':
+          description: Abusive message cannot be sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Persistence unavailable; retry with the same command identity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  responses:
+    Invalid:
+      description: Invalid, blank, ambiguous or unknown input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooLarge:
+      description: Request body exceeds 40,000 bytes
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    CheckInput:
+      type: object
+      additionalProperties: false
+      required: [subject, body]
+      properties:
+        subject:
+          type: string
+          maxLength: 200
+        body:
+          type: string
+          minLength: 1
+          maxLength: 8000
+    Draft:
+      type: object
+      additionalProperties: false
+      required: [subject, body, confirmed]
+      properties:
+        subject:
+          type: string
+          maxLength: 200
+        body:
+          type: string
+          minLength: 1
+          maxLength: 8000
+        confirmed:
+          type: boolean
+    Issue:
+      type: object
+      additionalProperties: false
+      required: [code, category, reason]
+      properties:
+        code:
+          type: string
+        category:
+          type: string
+        reason:
+          type: string
+    CheckResult:
+      type: object
+      additionalProperties: false
+      required: [level, blocked, confirmationRequired, issues, suggestion, leftOut]
+      properties:
+        level:
+          type: string
+          description: 'One of: calm, plan_legal, harsh, provocative, abusive'
+        blocked:
+          type: boolean
+        confirmationRequired:
+          type: boolean
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+        suggestion:
+          type: string
+        leftOut:
+          type: array
+          items:
+            type: string
+    Message:
+      type: object
+      additionalProperties: false
+      required: [id, sender, subject, body, sentAt, previousHash, hash, check]
+      properties:
+        id:
+          type: string
+          x-go-name: ID
+        sender:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+        sentAt:
+          type: string
+          format: date-time
+          x-go-type: string
+        previousHash:
+          type: string
+        hash:
+          type: string
+        check:
+          $ref: '#/components/schemas/CheckResult'
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
