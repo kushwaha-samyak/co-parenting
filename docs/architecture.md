@@ -1,0 +1,13 @@
+# Local architecture
+
+Expo Router/TypeScript native application in `apps/mobile`; Go/Gin API in `services/api`. Organize mobile features by business journey, reusable UI by actual repeated patterns, and API domains under `internal/`. Canonical API schemas generate mobile wire types; never duplicate business decisions in screen code.
+
+Start with one API process and one local durable store. No microservices, queues or cloud dependencies are needed for local iteration. A serialized transaction owns message append and idempotency records. Store credentials in iOS Keychain through SecureStore; never plaintext query caches. Sensitive drafts/caches need an explicit encryption and retention decision before persistence.
+
+Future blueprint mapping retains Azure Australia East, External ID, managed SQL/immutable Blob, Content Safety/OpenAI/Document Intelligence/Speech, inbound email and push. These are planned adapters, not implemented local integrations. Local Go requirement supersedes the blueprint's unspecified server language. Database choice must be revisited against Azure SQL versus the house pgx/Postgres preference before hosted delivery.
+
+Trust boundary: family messages, child schedules and health records are sensitive assets. Other local processes, a foreign family member and a compromised dependency are threats. Bind the API to loopback, require scoped sessions, bound bodies/timeouts, redact payloads and use synthetic data. A local simulator session is not production identity. Cross-family object lookups return 404. Unknown authority fails closed.
+
+Mobile failures preserve safe inputs, show actionable errors, and never display fabricated zero/empty success. Reads may refresh after foregrounding. Writes are not silently retried under new identities. Persistent offline commands are deferred until conflict/replay semantics are complete.
+
+Verification target is iPhone 17 Pro Max with the installed iOS runtime (the device name is distinct from the OS version). Native build/runtime must be observed, not inferred from a web export. Android coverage is also required by the mobile skill before claiming cross-platform acceptance.

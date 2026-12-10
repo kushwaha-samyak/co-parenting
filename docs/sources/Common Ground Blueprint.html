@@ -1,0 +1,574 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Common Ground Blueprint</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a drawing set. A title block, then lettered sheets (A to H), each a framed panel on a drafting grid. Light = whiteprint, dark = blueprint. */
+:root {
+  --paper: #F2F5F8;
+  --sheet: #FBFCFD;
+  --ink: #12304D;
+  --ink-soft: #46617C;
+  --line: #A9BDD0;
+  --grid: rgba(18, 48, 77, 0.055);
+  --accent: #0E6E8C;
+  --accent-tint: rgba(14, 110, 140, 0.10);
+  --red: #B42318;
+  --red-tint: rgba(180, 35, 24, 0.10);
+  --amber: #8A5A00;
+  --amber-tint: rgba(196, 140, 20, 0.16);
+  --green: #1D6B4F;
+  --green-tint: rgba(29, 107, 79, 0.12);
+  --violet: #5B3E8C;
+  --violet-tint: rgba(91, 62, 140, 0.12);
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0C2440; --sheet: #102C4C; --ink: #E4EDF6; --ink-soft: #A9BED3; --line: #4F7193;
+    --grid: rgba(228, 237, 246, 0.06); --accent: #6CC6E0; --accent-tint: rgba(108, 198, 224, 0.14);
+    --red: #FF8A7A; --red-tint: rgba(255, 138, 122, 0.14); --amber: #F2C46B; --amber-tint: rgba(242, 196, 107, 0.15);
+    --green: #7FD3AE; --green-tint: rgba(127, 211, 174, 0.13); --violet: #C3AEF0; --violet-tint: rgba(195, 174, 240, 0.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0C2440; --sheet: #102C4C; --ink: #E4EDF6; --ink-soft: #A9BED3; --line: #4F7193;
+  --grid: rgba(228, 237, 246, 0.06); --accent: #6CC6E0; --accent-tint: rgba(108, 198, 224, 0.14);
+  --red: #FF8A7A; --red-tint: rgba(255, 138, 122, 0.14); --amber: #F2C46B; --amber-tint: rgba(242, 196, 107, 0.15);
+  --green: #7FD3AE; --green-tint: rgba(127, 211, 174, 0.13); --violet: #C3AEF0; --violet-tint: rgba(195, 174, 240, 0.14);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+h1, h2, h3 { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin: 0; text-wrap: balance; line-height: 1.05; }
+h1 { font-size: clamp(40px, 7vw, 76px); }
+h2 { font-size: clamp(26px, 3.4vw, 34px); }
+h3 { font-size: 19px; letter-spacing: 0.06em; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.02em; }
+.soft { color: var(--ink-soft); }
+
+/* Title block */
+.titleblock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  border: 2px solid var(--ink);
+  background: var(--sheet);
+}
+.tb-main { padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; border-right: 2px solid var(--ink); min-width: 0; }
+.tb-main .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+.tb-meta { display: grid; grid-template-columns: 1fr 1fr; }
+.tb-meta div { padding: 10px 14px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tb-meta div:nth-child(2n) { border-right: 0; }
+.tb-meta div:nth-last-child(-n+2) { border-bottom: 0; }
+.tb-meta span:first-child { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+.tb-meta span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Sheet index */
+.index { display: flex; flex-wrap: wrap; gap: 8px; }
+.index a { text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: var(--sheet); padding: 6px 12px; font-family: var(--display); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 15px; display: inline-flex; gap: 8px; align-items: baseline; }
+.index a b { color: var(--accent); }
+.index a:hover { border-color: var(--ink); }
+
+/* Sheets */
+.sheet { border: 1.5px solid var(--ink); background: var(--sheet); display: flex; flex-direction: column; }
+.sheet-head { display: flex; align-items: stretch; border-bottom: 1.5px solid var(--ink); }
+.sheet-no { font-family: var(--display); font-weight: 700; font-size: 34px; width: 64px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-right: 1.5px solid var(--ink); color: var(--accent); }
+.sheet-title { padding: 12px 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sheet-body { padding: 20px 18px 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+/* Tags */
+.tag { display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border: 1px solid currentColor; white-space: nowrap; }
+.tag.adv { color: var(--amber); background: var(--amber-tint); }
+.tag.ess { color: var(--green); background: var(--green-tint); }
+.tag.glob { color: var(--accent); background: var(--accent-tint); }
+
+/* Sheet A */
+.goals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); }
+.goal { padding: 14px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.goal:last-child { border-right: 0; }
+.goal .mono { color: var(--accent); }
+.tiers { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tiers th, .tiers td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.tiers th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; }
+.tiers td.c { text-align: center; width: 110px; font-weight: 600; }
+.yes { color: var(--green); }
+.no { color: var(--ink-soft); }
+
+/* Sheet B: app map */
+.global { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border: 1px dashed var(--accent); background: var(--accent-tint); padding: 10px 14px; }
+.global .mono { color: var(--accent); }
+.map { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--ink); }
+.tab { border-right: 1px solid var(--ink); display: flex; flex-direction: column; min-width: 0; }
+.tab:last-child { border-right: 0; }
+.tab-h { padding: 10px 12px; border-bottom: 1px solid var(--ink); display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.tab-h h3 { font-size: 20px; }
+.tab-h .mono { color: var(--ink-soft); }
+.screen { padding: 10px 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.screen:last-child { border-bottom: 0; }
+.screen-name { font-weight: 600; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.screen ul { margin: 0; padding-left: 16px; font-size: 13px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 2px; }
+.screen.locked { background: var(--amber-tint); }
+
+/* Sheet C: service blueprint */
+.journeys { display: flex; flex-wrap: wrap; gap: 6px; }
+.journeys button { font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase; padding: 7px 12px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; min-height: 40px; }
+.journeys button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.journey-intro { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; }
+.bp-scroll { overflow-x: auto; border: 1px solid var(--ink); }
+.bp { display: grid; min-width: 820px; font-size: 13px; }
+.bp .lane { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); padding: 10px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--line); display: flex; align-items: flex-start; background: var(--paper); }
+.bp .cell { padding: 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bp .cell:empty::after { content: "–"; color: var(--line); }
+.bp .step-h { padding: 8px 10px; border-right: 1px solid var(--line); border-bottom: 1.5px solid var(--ink); font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; display: flex; gap: 8px; align-items: baseline; }
+.bp .step-h b { color: var(--accent); font-family: var(--mono); font-size: 12px; }
+.bp .lane-actions, .bp .row-actions { background: var(--accent-tint); }
+.bp .visibility { grid-column: 1 / -1; border-bottom: 1.5px dashed var(--red); padding: 3px 10px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); background: var(--sheet); }
+.bp .last { border-right: 0; }
+.bp .gate { color: var(--red); font-weight: 600; }
+
+/* Sheet D: message check ladder */
+.ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--ink); }
+.rung { padding: 14px 12px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; min-width: 0; border-top: 6px solid var(--c); }
+.rung:last-child { border-right: 0; }
+.rung .res { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); background: var(--t); padding: 3px 7px; align-self: flex-start; }
+.rung .ex { font-size: 12.5px; color: var(--ink-soft); font-style: italic; }
+.guards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; }
+.guards div { display: flex; gap: 10px; align-items: baseline; font-size: 14px; }
+.guards .mono { color: var(--accent); flex-shrink: 0; }
+
+/* Sheet E: architecture */
+.arch { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--ink); }
+.layer { display: grid; grid-template-columns: 150px minmax(0, 1fr); border-bottom: 1px solid var(--ink); }
+.layer:last-child { border-bottom: 0; }
+.layer-name { padding: 12px; border-right: 1px solid var(--ink); font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: 0.05em; text-transform: uppercase; background: var(--paper); display: flex; flex-direction: column; gap: 2px; }
+.layer-name .mono { text-transform: none; letter-spacing: 0; color: var(--ink-soft); font-family: var(--mono); font-weight: 400; font-size: 11px; }
+.boxes { padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+.box { border: 1px solid var(--ink); padding: 7px 10px; font-size: 13px; display: flex; flex-direction: column; gap: 1px; background: var(--sheet); min-width: 0; }
+.box b { font-weight: 600; }
+.box span { color: var(--ink-soft); font-size: 12px; }
+.layer.region .boxes { background: var(--accent-tint); }
+.flowline { text-align: center; font-family: var(--mono); font-size: 11px; color: var(--ink-soft); padding: 4px; border-bottom: 1px solid var(--ink); letter-spacing: 0.06em; }
+
+/* Sheet F: data model */
+.entities { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.entity { border: 1px solid var(--ink); display: flex; flex-direction: column; }
+.entity h4 { margin: 0; padding: 6px 10px; font-family: var(--mono); font-size: 13px; font-weight: 500; border-bottom: 1px solid var(--ink); display: flex; justify-content: space-between; gap: 6px; align-items: center; background: var(--paper); }
+.entity p { padding: 8px 10px; font-size: 12.5px; color: var(--ink-soft); }
+.entity .rule { border-top: 1px dashed var(--line); color: var(--ink); }
+
+/* Sheet G: principles */
+.principles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); counter-reset: p; }
+.principles div { padding: 12px 14px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); display: flex; gap: 12px; font-size: 14px; min-width: 0; }
+.principles div:nth-child(2n) { border-right: 0; }
+.principles div:nth-last-child(-n+2) { border-bottom: 0; }
+.principles b { font-family: var(--mono); color: var(--accent); font-weight: 500; flex-shrink: 0; }
+
+/* Sheet H: phases */
+.phases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--ink); }
+.phase { padding: 12px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; min-width: 0; position: relative; }
+.phase:last-child { border-right: 0; }
+.phase .mono { color: var(--accent); }
+.phase ul { margin: 0; padding-left: 16px; font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+.phase .gate { margin-top: auto; font-size: 12px; color: var(--ink-soft); border-top: 1px dashed var(--line); padding-top: 8px; }
+.phase.later { background: var(--paper); }
+
+.refs { display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 14px; }
+.footer-note { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); text-align: center; }
+
+@media (max-width: 900px) {
+  .map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tab { border-bottom: 1px solid var(--ink); }
+  .tab:nth-child(2n) { border-right: 0; }
+  .ladder, .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rung, .phase { border-bottom: 1px solid var(--line); }
+  .goals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .goal:nth-child(2n) { border-right: 0; }
+  .goal { border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 640px) {
+  .titleblock { grid-template-columns: 1fr; }
+  .tb-main { border-right: 0; border-bottom: 2px solid var(--ink); }
+  .map, .ladder, .phases, .goals, .principles, .guards { grid-template-columns: 1fr; }
+  .tab, .rung, .phase, .goal, .principles div { border-right: 0 !important; }
+  .principles div:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .principles div:last-child { border-bottom: 0; }
+  .layer { grid-template-columns: 1fr; }
+  .layer-name { border-right: 0; border-bottom: 1px solid var(--ink); }
+  .sheet-no { width: 52px; font-size: 28px; }
+  .tiers td.c { width: 84px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journeys button { transition: background 120ms ease, color 120ms ease; }
+}
+</style>
+
+<div class="wrap">
+
+  <header class="titleblock" aria-label="Title block">
+    <div class="tb-main">
+      <span class="eyebrow">Drawing set · Co-parenting app · Australia first</span>
+      <h1>Common Ground</h1>
+      <p>The blueprint for an app that helps separated parents communicate calmly, follow their parenting plan or orders, and keep their child's life organised across two homes. Every sheet below matches the clickable prototype at revision 31.</p>
+    </div>
+    <div class="tb-meta">
+      <div><span>Project</span><span>Common Ground</span></div>
+      <div><span>Sheet set</span><span>A to H</span></div>
+      <div><span>Revision</span><span>Prototype v31</span></div>
+      <div><span>Date</span><span>1 Nov 2026</span></div>
+      <div><span>Owner</span><span>Ranjeet</span></div>
+      <div><span>Status</span><span>Concept, pre-build</span></div>
+      <div><span>Market</span><span>AU, then US</span></div>
+      <div><span>Hosting</span><span>Azure Australia East</span></div>
+    </div>
+  </header>
+
+  <nav class="index" aria-label="Sheets">
+    <a href="#sheet-a"><b>A</b>Product</a>
+    <a href="#sheet-b"><b>B</b>App map</a>
+    <a href="#sheet-c"><b>C</b>Service blueprint</a>
+    <a href="#sheet-d"><b>D</b>Message checks</a>
+    <a href="#sheet-e"><b>E</b>Architecture</a>
+    <a href="#sheet-f"><b>F</b>Data model</a>
+    <a href="#sheet-g"><b>G</b>Product rules</a>
+    <a href="#sheet-h"><b>H</b>Delivery</a>
+  </nav>
+
+  <!-- SHEET A -->
+  <section class="sheet" id="sheet-a">
+    <div class="sheet-head"><div class="sheet-no">A</div><div class="sheet-title"><h2>Product on a page</h2><span class="soft">What the app is for, and how the two tiers split</span></div></div>
+    <div class="sheet-body">
+      <div class="goals">
+        <div class="goal"><span class="mono">GOAL 1</span><h3>Calmer messages</h3><p class="soft">Every message is checked as it's typed and gets a co-parenting version. Abuse is blocked.</p></div>
+        <div class="goal"><span class="mono">GOAL 2</span><h3>Follows the plan</h3><p class="soft">The applied parenting plan, orders or mediation agreement sets care days, handovers and notice rules.</p></div>
+        <div class="goal"><span class="mono">GOAL 3</span><h3>Less admin</h3><p class="soft">School emails, voice instructions, reminders and one family hub take the to-and-fro away.</p></div>
+        <div class="goal"><span class="mono">GOAL 4</span><h3>Safe by default</h3><p class="soft">Need help now, Quick exit and protected mode on every screen. Privacy built in.</p></div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tiers">
+          <thead><tr><th scope="col">Capability</th><th scope="col">Essentials</th><th scope="col">Advanced</th></tr></thead>
+          <tbody>
+            <tr><td>Messages, message checks, voice notes, attachments, imported history</td><td class="c yes">Yes</td><td class="c yes">Yes</td></tr>
+            <tr><td>Plan-aware calendar, swaps, handovers, reminders, school email forwarding</td><td class="c yes">Yes</td><td class="c yes">Yes</td></tr>
+            <tr><td>Moments, documents library, guidance, progress, Assistant, safety</td><td class="c yes">Yes</td><td class="c yes">Yes</td></tr>
+            <tr><td>Health appointments in the shared calendar</td><td class="c yes">Yes</td><td class="c yes">Yes</td></tr>
+            <tr><td>Health records, visit outcomes, prescriptions, medication and shared dose log</td><td class="c no">No</td><td class="c yes">Yes, 14-day trial</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHEET B -->
+  <section class="sheet" id="sheet-b">
+    <div class="sheet-head"><div class="sheet-no">B</div><div class="sheet-title"><h2>App map</h2><span class="soft">Five tabs, their screens, and what lives on each</span></div></div>
+    <div class="sheet-body">
+      <div class="global"><span class="mono">ON EVERY SCREEN</span><span><b>Ask</b> assistant (type or voice)</span><span>·</span><span><b>Need help now</b></span><span>·</span><span><b>Quick exit</b></span><span>·</span><span><b>Protected mode</b> when an order limits contact</span></div>
+      <div class="map">
+        <div class="tab">
+          <div class="tab-h"><h3>Today</h3><span class="mono">TAB 1</span></div>
+          <div class="screen"><span class="screen-name">This week</span><ul><li>Whose care it is now</li><li>Next handover and call time</li></ul></div>
+          <div class="screen"><span class="screen-name">Quick actions</span><ul><li>Six shown, three behind "More"</li><li>Message, event, swap, speak, ask, school email</li></ul></div>
+          <div class="screen"><span class="screen-name">Needs your attention</span><ul><li>Unread, swaps waiting, reminders due</li><li>Email items to review, doses</li></ul></div>
+          <div class="screen"><span class="screen-name">Coming up</span><ul><li>Next three events</li></ul></div>
+          <div class="screen"><span class="screen-name">Analysis and progress</span><ul><li>Analyse a conversation</li><li>Latest insight, progress snapshot</li></ul></div>
+        </div>
+        <div class="tab">
+          <div class="tab-h"><h3>Messages</h3><span class="mono">TAB 2</span></div>
+          <div class="screen"><span class="screen-name">Inbox</span><ul><li>Grouped by subject, unread, labels</li><li>Search, event and file tags</li></ul></div>
+          <div class="screen"><span class="screen-name">Conversation</span><ul><li>Message cards, event chips</li><li>Reply with the same checks</li></ul></div>
+          <div class="screen"><span class="screen-name">Compose</span><ul><li>Subject suggested, quick starters</li><li>Voice notes, five attachment kinds</li></ul></div>
+          <div class="screen"><span class="screen-name">Message checks</span><ul><li>Live labels and co-parenting version</li><li>Style checklist, "Are you sure?"</li></ul></div>
+          <div class="screen"><span class="screen-name">Imported history</span><ul><li>WhatsApp, iPhone, Android, email</li><li>Read-only, collapsible</li></ul></div>
+        </div>
+        <div class="tab">
+          <div class="tab-h"><h3>Calendar</h3><span class="mono">TAB 3</span></div>
+          <div class="screen"><span class="screen-name">Month view</span><ul><li>Days coloured by whose care</li><li>Up to three event dots a day</li></ul></div>
+          <div class="screen"><span class="screen-name">Event types</span><ul><li>School, Reminder, Health, Travel</li><li>Activities, Handover, Other</li></ul></div>
+          <div class="screen"><span class="screen-name">Add event</span><ul><li>Form with travel notice rules</li><li>Add by voice, school email, plan</li></ul></div>
+          <div class="screen"><span class="screen-name">Day detail</span><ul><li>Events and plan call times</li><li>Request a swap</li></ul></div>
+          <div class="screen"><span class="screen-name">Handovers</span><ul><li>Generated from the care pattern</li><li>Updated by agreed swaps</li></ul></div>
+        </div>
+        <div class="tab">
+          <div class="tab-h"><h3>Family</h3><span class="mono">TAB 4</span></div>
+          <div class="screen"><span class="screen-name">School</span><ul><li>Forwarding address, auto or ask first</li><li>Events, reminders, undo</li></ul></div>
+          <div class="screen"><span class="screen-name">Moments</span><ul><li>Two-parent sharing agreement</li><li>Location removed, faces blurred</li></ul></div>
+          <div class="screen"><span class="screen-name">Documents</span><ul><li>Plans, orders, mediation, versions</li><li>One applied; month and year tables</li><li>Files shared in Messages</li></ul></div>
+          <div class="screen locked"><span class="screen-name">Health <span class="tag adv">Advanced</span></span><ul><li>Summary, visit outcomes, history</li><li>Medication and dose log</li></ul></div>
+        </div>
+        <div class="tab">
+          <div class="tab-h"><h3>Support</h3><span class="mono">TAB 5</span></div>
+          <div class="screen"><span class="screen-name">Guidance</span><ul><li>Country and state aware</li><li>Tailored to the applied plan</li></ul></div>
+          <div class="screen"><span class="screen-name">Progress</span><ul><li>Calm tone, child focus, de-escalation</li><li>Pattern cards from a baseline</li></ul></div>
+          <div class="screen"><span class="screen-name">Get help</span><ul><li>Helplines, counselling, mediation</li><li>Your plan tier</li><li>How we check messages</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHEET C -->
+  <section class="sheet" id="sheet-c">
+    <div class="sheet-head"><div class="sheet-no">C</div><div class="sheet-title"><h2>Service blueprint</h2><span class="soft">Each journey from the parent's taps down to the services and data behind them</span></div></div>
+    <div class="sheet-body">
+      <div class="journeys" role="group" aria-label="Choose a journey" id="journeys"></div>
+      <div class="journey-intro"><h3 id="j-title"></h3><span class="soft" id="j-sub"></span></div>
+      <div class="bp-scroll"><div class="bp" id="bp"></div></div>
+      <p class="soft mono">The dashed red line is the line of visibility: parents see everything above it, nothing below it.</p>
+    </div>
+  </section>
+
+  <!-- SHEET D -->
+  <section class="sheet" id="sheet-d">
+    <div class="sheet-head"><div class="sheet-no">D</div><div class="sheet-title"><h2>Message check rules</h2><span class="soft">Five levels, applied the same way to both parents</span></div></div>
+    <div class="sheet-body">
+      <div class="ladder">
+        <div class="rung" style="--c: var(--green); --t: var(--green-tint)"><span class="res">Sends</span><h3>Calm and clear</h3><p class="soft">Brief, about the child, friendly, clear ask. Optional polish offered.</p><span class="ex">"Hi, Leo needs his hat on Friday. Could you pack it please? Thanks"</span></div>
+        <div class="rung" style="--c: var(--accent); --t: var(--accent-tint)"><span class="res">Asks first</span><h3>Plan and legal</h3><p class="soft">Short notice, travel without consent, messages through the child, threats of court.</p><span class="ex">"Can we swap to tomorrow?"</span></div>
+        <div class="rung" style="--c: var(--amber); --t: var(--amber-tint)"><span class="res">Warns</span><h3>Harsh</h3><p class="soft">Name-calling, capitals, always and never. Co-parenting version offered.</p><span class="ex">"You are so lazy"</span></div>
+        <div class="rung" style="--c: var(--violet); --t: var(--violet-tint)"><span class="res">Strong warning</span><h3>Provocative</h3><p class="soft">Sarcasm, digs, blame, using the child against the other parent. Parent decides.</p><span class="ex">"Must be nice to have a free weekend"</span></div>
+        <div class="rung" style="--c: var(--red); --t: var(--red-tint)"><span class="res">Can't be sent</span><h3>Abusive</h3><p class="soft">Abuse, slurs and threats of harm. Send is off until reworded. "Flagged by mistake" goes to a person.</p><span class="ex">Swearing at the other parent</span></div>
+      </div>
+      <div class="guards">
+        <div><span class="mono">G1</span><span>Every suggestion is re-checked and replaced by a safe neutral line if it would itself be flagged.</span></div>
+        <div><span class="mono">G2</span><span>Negative sentences are dropped from the suggestion and shown as "Left out".</span></div>
+        <div><span class="mono">G3</span><span>No half-sentences: a dangling "it" or "that" switches to a clean topic rewrite.</span></div>
+        <div><span class="mono">G4</span><span>Plan checks quote the applied document's own numbers, such as 48 or 72 hours' notice.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHEET E -->
+  <section class="sheet" id="sheet-e">
+    <div class="sheet-head"><div class="sheet-no">E</div><div class="sheet-title"><h2>System architecture</h2><span class="soft">One API in front; services, AI and data in Azure Australia East</span></div></div>
+    <div class="sheet-body">
+      <div class="arch">
+        <div class="layer"><div class="layer-name">Clients<span class="mono">one React Native codebase</span></div><div class="boxes">
+          <div class="box"><b>iPhone and iPad</b><span>Expo, App Store</span></div>
+          <div class="box"><b>Android</b><span>Expo, Google Play</span></div>
+          <div class="box"><b>Mac</b><span>iPad build on Apple silicon</span></div>
+          <div class="box"><b>Web</b><span>React Native Web, installable</span></div>
+        </div></div>
+        <div class="flowline">HTTPS · push notifications</div>
+        <div class="layer"><div class="layer-name">Edge<span class="mono">entry and identity</span></div><div class="boxes">
+          <div class="box"><b>Front Door</b><span>global entry, WAF</span></div>
+          <div class="box"><b>API Management</b><span>versioned APIs, limits</span></div>
+          <div class="box"><b>Entra External ID</b><span>sign-in, MFA, Apple, Google</span></div>
+        </div></div>
+        <div class="layer region"><div class="layer-name">App services<span class="mono">Container Apps</span></div><div class="boxes">
+          <div class="box"><b>Messages API</b><span>threads, append-only store</span></div>
+          <div class="box"><b>Calendar and plan API</b><span>care pattern, handovers, swaps</span></div>
+          <div class="box"><b>Family API</b><span>school, moments, documents, health</span></div>
+          <div class="box"><b>Assistant API</b><span>questions and instructions</span></div>
+        </div></div>
+        <div class="layer region"><div class="layer-name">Workflows<span class="mono">Functions, Service Bus</span></div><div class="boxes">
+          <div class="box"><b>Message check</b><span>rules, AI, rewrite re-check</span></div>
+          <div class="box"><b>School email ingest</b><span>parse, events, reminders</span></div>
+          <div class="box"><b>Document extraction</b><span>plans, orders, mediation</span></div>
+          <div class="box"><b>Reminders and push</b><span>Notification Hubs</span></div>
+        </div></div>
+        <div class="layer region"><div class="layer-name">AI services<span class="mono">Australian region only</span></div><div class="boxes">
+          <div class="box"><b>Azure OpenAI</b><span>checks, rewrites, extraction, intent</span></div>
+          <div class="box"><b>AI Content Safety</b><span>abuse and threats</span></div>
+          <div class="box"><b>Document Intelligence</b><span>reads PDFs and photos</span></div>
+          <div class="box"><b>AI Speech</b><span>voice to text</span></div>
+        </div></div>
+        <div class="layer region"><div class="layer-name">Data<span class="mono">encrypted at rest</span></div><div class="boxes">
+          <div class="box"><b>Azure SQL</b><span>families, rules, events</span></div>
+          <div class="box"><b>Blob, immutable</b><span>messages, files, documents</span></div>
+          <div class="box"><b>Key Vault</b><span>keys and secrets</span></div>
+          <div class="box"><b>Monitor and Defender</b><span>health, audit, alerts</span></div>
+        </div></div>
+        <div class="layer"><div class="layer-name">Outside<span class="mono">third parties</span></div><div class="boxes">
+          <div class="box"><b>Inbound email service</b><span>family forwarding addresses</span></div>
+          <div class="box"><b>App Store and Play billing</b><span>Advanced via RevenueCat</span></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHEET F -->
+  <section class="sheet" id="sheet-f">
+    <div class="sheet-head"><div class="sheet-no">F</div><div class="sheet-title"><h2>Data model</h2><span class="soft">Everything hangs off one Family; the legal record is append-only</span></div></div>
+    <div class="sheet-body">
+      <div class="entities">
+        <div class="entity"><h4>Family</h4><p>country, state, children, members</p><p class="rule">One per co-parenting relationship</p></div>
+        <div class="entity"><h4>Parent</h4><p>name, email, tier, settings</p><p class="rule">Each parent owns their account and tier</p></div>
+        <div class="entity"><h4>Child</h4><p>first name, school</p><p class="rule">No login in version 1</p></div>
+        <div class="entity"><h4>Document</h4><p>type, version, signed date, file, extracted rules</p><p class="rule">One applied; versions never deleted</p></div>
+        <div class="entity"><h4>CareRule</h4><p>pattern, changeover, notice hours, calls, holidays, travel</p><p class="rule">From the applied document after review</p></div>
+        <div class="entity"><h4>Event</h4><p>type, title, start, end, who, needs, source</p><p class="rule">Handovers generated, not typed</p></div>
+        <div class="entity"><h4>SwapRequest</h4><p>date, requested by, status, thread</p><p class="rule">Agreed swaps change care days</p></div>
+        <div class="entity"><h4>Reminder</h4><p>date, title, notify time, shared, source</p><p class="rule">Push at the chosen time</p></div>
+        <div class="entity"><h4>Message</h4><p>thread, sender, body, sent at, hash, previous hash</p><p class="rule">Append-only; edits are detectable</p></div>
+        <div class="entity"><h4>Attachment</h4><p>message, type, file, size, metadata stripped</p><p class="rule">Immutable once sent</p></div>
+        <div class="entity"><h4>CheckResult</h4><p>issues, level, suggestion used, sent anyway</p><p class="rule">For fairness review only</p></div>
+        <div class="entity"><h4>Moment</h4><p>photo, caption, tag, shared by</p><p class="rule">Needs both parents' agreement</p></div>
+        <div class="entity"><h4>EmailIngest</h4><p>received, sender, parsed items, mode</p><p class="rule">Raw email deleted after parsing</p></div>
+        <div class="entity"><h4>HealthRecord <span class="tag adv">Adv</span></h4><p>child, type, date, notes, attachment</p><p class="rule">Locked after 24 hours</p></div>
+        <div class="entity"><h4>Medication <span class="tag adv">Adv</span></h4><p>name, dose as prescribed, until, dose log</p><p class="rule">Records only, never dosing advice</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHEET G -->
+  <section class="sheet" id="sheet-g">
+    <div class="sheet-head"><div class="sheet-no">G</div><div class="sheet-title"><h2>Product rules</h2><span class="soft">Every new feature is checked against these before it is built</span></div></div>
+    <div class="sheet-body">
+      <div class="principles">
+        <div><b>R1</b><span>Never remove a feature; move it or offer it another way.</span></div>
+        <div><b>R2</b><span>Same rules for both parents. No feature lets one monitor the other.</span></div>
+        <div><b>R3</b><span>Need help now and Quick exit are always one tap away.</span></div>
+        <div><b>R4</b><span>Only abuse and threats are blocked; everything else is the parent's decision.</span></div>
+        <div><b>R5</b><span>The one applied document drives care days, notice and travel rules.</span></div>
+        <div><b>R6</b><span>Nothing permanent without a tap: review before sending, saving or applying.</span></div>
+        <div><b>R7</b><span>Information, not advice. No legal advice and no dosing advice.</span></div>
+        <div><b>R8</b><span>Australian privacy law and data residency; minimum child data.</span></div>
+        <div><b>R9</b><span>Simple first view: six quick actions, the rest one tap deeper.</span></div>
+        <div><b>R10</b><span>Only health records are Advanced; ask before tiering anything else.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHEET H -->
+  <section class="sheet" id="sheet-h">
+    <div class="sheet-head"><div class="sheet-no">H</div><div class="sheet-title"><h2>Delivery phases</h2><span class="soft">Build what makes the app different first, then widen</span></div></div>
+    <div class="sheet-body">
+      <div class="phases">
+        <div class="phase"><span class="mono">PHASE 1</span><h3>Foundations</h3><ul><li>Accounts and family invite</li><li>Consent and privacy</li><li>Need help now, Quick exit</li><li>Protected mode</li><li>Australian hosting</li></ul><span class="gate">Gate: privacy and family violence review</span></div>
+        <div class="phase"><span class="mono">PHASE 2</span><h3>Core MVP</h3><ul><li>Messages and message checks</li><li>Voice notes, attachments</li><li>Documents and one applied plan</li><li>Plan-aware calendar, swaps</li><li>Today</li></ul><span class="gate">Gate: pilot parents find checks fair</span></div>
+        <div class="phase"><span class="mono">PHASE 3</span><h3>Admin relief</h3><ul><li>School email forwarding</li><li>Reminders</li><li>Assistant voice instructions</li><li>Moments</li><li>Analysis and progress</li></ul><span class="gate">Gate: extraction accuracy target met</span></div>
+        <div class="phase"><span class="mono">PHASE 4</span><h3>Advanced</h3><ul><li>Health records</li><li>Visit outcomes</li><li>Medication and dose log</li><li>Subscriptions, 14-day trial</li></ul><span class="gate">Gate: App Store and Play billing approved</span></div>
+        <div class="phase later"><span class="mono">LATER</span><h3>Widen</h3><ul><li>Shared expenses and payments</li><li>Court-ready PDF export</li><li>Check-ins and recorded calls</li><li>Solo mode</li><li>Professional access, languages</li></ul><span class="gate">Driven by pilot feedback</span></div>
+      </div>
+      <div class="refs">
+        <span class="mono soft">RELATED</span>
+        <a href="https://claude.ai/artifact/5kSKbBT2RfkxUbLWzPXBZy">Requirements and architecture</a>
+        <a href="https://claude.ai/artifact/3RHgX2P69KEENi22fKqGUB">Design approach and competitor scan</a>
+        <a href="https://claude.ai/artifact/PLHv1bqfDdwaY1gm61SJ9x">Clickable prototype</a>
+        <a href="https://claude.ai/artifact/5ZabJb9AjvbdUHWDUGxDSk">Prototype in the browser</a>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer-note">Common Ground · drawing set A–H · prototype v31 · names, prices and sample data are placeholders</p>
+</div>
+
+<script>
+(function () {
+  var LANES = [
+    ['actions', 'Parent does'],
+    ['front', 'App shows'],
+    ['vis', ''],
+    ['back', 'Services behind'],
+    ['support', 'AI and data']
+  ];
+  var J = [
+    { id: 'message', name: 'Send a message', sub: 'Compose, live checks, send', steps: [
+      { h: 'Start', actions: 'Opens Compose, or speaks a message', front: 'Subject suggested from the text; quick starters', back: '', support: '' },
+      { h: 'Type', actions: 'Writes the message', front: 'On-device rules flag abuse, capitals, always and never instantly', back: 'Message check runs when typing pauses', support: 'Content Safety; Azure OpenAI with the applied CareRules' },
+      { h: 'Review', actions: 'Reads the labels and reasons', front: 'Issues labelled; co-parenting version; style checklist', back: 'Suggestion re-checked before it is returned', support: 'Same models; safe fallback line' },
+      { h: 'Send', actions: 'Taps Send, uses the co-parenting version, or sends anyway', front: '<span class="gate">Abusive: Send off.</span> Provocative, harsh, plan: "Are you sure?"', back: 'Messages API stores the message', support: 'Azure SQL; immutable Blob; hash chain; CheckResult' },
+      { h: 'Deliver', actions: 'Sees the sent card', front: 'Card with calm label; co-parent notified', back: 'Push notification', support: 'Notification Hubs' }
+    ]},
+    { id: 'school', name: 'Forward a school email', sub: 'Newsletter to events and reminders', steps: [
+      { h: 'Forward', actions: 'Forwards the newsletter to the family address', front: '', back: 'Inbound email posts to a Function; sender checked', support: 'Inbound email service' },
+      { h: 'Read', actions: '', front: '', back: 'Extraction workflow', support: 'Azure OpenAI finds dated events and deadlines; term dates checked' },
+      { h: 'Add', actions: 'In "ask first" mode, ticks the items to keep', front: '"Added 3 events and 2 reminders", with Undo', back: 'Calendar API saves events and reminders', support: 'Event, Reminder, EmailIngest; raw email deleted' },
+      { h: 'Remind', actions: 'Gets a reminder on the day', front: 'Reminder in Today and on the calendar', back: 'Reminder scheduler', support: 'Notification Hubs' }
+    ]},
+    { id: 'plan', name: 'Apply a parenting plan', sub: 'Plan, orders or mediation agreement', steps: [
+      { h: 'Upload', actions: 'Picks the document type and uploads a PDF or photos', front: 'Family › Documents', back: 'Family API stores the file', support: 'Immutable Blob' },
+      { h: 'Extract', actions: '', front: '', back: 'Document extraction workflow', support: 'Document Intelligence reads it; Azure OpenAI extracts the rules' },
+      { h: 'Review', actions: 'Checks each rule; Apply or Keep for reference', front: '"Check what we found"', back: '', support: '' },
+      { h: 'Apply', actions: 'Sees care days and the month and year tables', front: 'Applied now; calendar coloured; Today shows whose week', back: 'Calendar and plan API regenerates handovers', support: 'Document, CareRule, generated Events' },
+      { h: 'Notify', actions: '', front: 'Co-parent sees the new schedule', back: 'Push notification', support: 'Notification Hubs' }
+    ]},
+    { id: 'swap', name: 'Request a swap', sub: 'From a calendar day to an agreed change', steps: [
+      { h: 'Pick a day', actions: 'Taps a day, then Request a swap', front: 'Warning if inside the plan\'s notice period', back: 'Calendar API reads the CareRules', support: 'CareRule' },
+      { h: 'Ask', actions: 'Sends the prefilled message', front: 'Message check runs; day shows "Swap requested"', back: 'Messages API', support: 'Message, SwapRequest' },
+      { h: 'Agree', actions: 'Co-parent replies and agrees', front: '"Swap agreed · calendar updated"', back: 'SwapRequest set to agreed', support: 'SwapRequest' },
+      { h: 'Update', actions: 'Sees the new care day', front: 'Care day colour, swap handovers, nights total', back: 'Handovers regenerated', support: 'Event' }
+    ]},
+    { id: 'voice', name: 'Voice instruction', sub: 'Ask the assistant to message or add an event', steps: [
+      { h: 'Speak', actions: 'Taps Ask, then the mic, and speaks', front: 'Listening panel', back: '', support: 'On-device speech, or AI Speech' },
+      { h: 'Understand', actions: '', front: 'Draft card or event card', back: 'Assistant API', support: 'Azure OpenAI works out the intent and fields' },
+      { h: 'Confirm', actions: 'Taps Add, Edit details, or Review and send', front: 'Event added, or Compose opens', back: 'Calendar API, or the message flow', support: 'Event, Message' },
+      { h: 'Check', actions: 'Sends from Compose', front: 'Message checks apply as usual', back: 'Message check workflow', support: 'Content Safety, Azure OpenAI' }
+    ]},
+    { id: 'health', name: 'Health update', sub: 'Advanced tier', steps: [
+      { h: 'Open', actions: 'Family › Health', front: 'Essentials: upgrade screen and 14-day trial', back: 'Tier check', support: 'App Store and Play billing' },
+      { h: 'Record', actions: 'Adds the visit outcome', front: 'Outcome form', back: 'Family API', support: 'HealthRecord' },
+      { h: 'Medication', actions: 'Adds medication from the label; attaches the letter', front: 'Current medication card', back: 'Family API', support: 'Medication, Attachment' },
+      { h: 'Share', actions: 'Marks morning and evening doses', front: 'Both homes see doses given', back: 'Co-parent notified', support: 'Dose log; Notification Hubs' }
+    ]}
+  ];
+
+  var bar = document.getElementById('journeys');
+  var bp = document.getElementById('bp');
+  var title = document.getElementById('j-title');
+  var sub = document.getElementById('j-sub');
+  var current = 'message';
+  try { current = localStorage.getItem('cg-bp-journey') || current; } catch (e) { /* storage may be blocked */ }
+  if (!J.some(function (j) { return j.id === current; })) current = 'message';
+
+  function esc(s) { return s; }
+
+  function render() {
+    var j = J.filter(function (x) { return x.id === current; })[0];
+    bar.innerHTML = '';
+    J.forEach(function (x) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'journey-' + x.id;
+      b.textContent = x.name;
+      b.setAttribute('aria-pressed', x.id === current ? 'true' : 'false');
+      b.addEventListener('click', function () { current = x.id; try { localStorage.setItem('cg-bp-journey', current); } catch (e) {} render(); });
+      bar.appendChild(b);
+    });
+    title.textContent = j.name;
+    sub.textContent = j.sub + ' · ' + j.steps.length + ' steps';
+    bp.style.gridTemplateColumns = '120px repeat(' + j.steps.length + ', minmax(150px, 1fr))';
+    var html = '<div class="lane" style="border-bottom:1.5px solid var(--ink)">Step</div>';
+    j.steps.forEach(function (s, i) {
+      html += '<div class="step-h' + (i === j.steps.length - 1 ? ' last' : '') + '"><b>' + String(i + 1).padStart(2, '0') + '</b>' + s.h + '</div>';
+    });
+    LANES.forEach(function (l) {
+      if (l[0] === 'vis') { html += '<div class="visibility">Line of visibility</div>'; return; }
+      html += '<div class="lane' + (l[0] === 'actions' ? ' lane-actions' : '') + '">' + l[1] + '</div>';
+      j.steps.forEach(function (s, i) {
+        html += '<div class="cell' + (l[0] === 'actions' ? ' row-actions' : '') + (i === j.steps.length - 1 ? ' last' : '') + '">' + esc(s[l[0]] || '') + '</div>';
+      });
+    });
+    bp.innerHTML = html;
+  }
+  render();
+})();
+</script>
+
+</body></html>
