@@ -1,0 +1,47 @@
+{
+  "observedAt": "2026-12-11T04:58:04.187029+00:00",
+  "account": "737498657979",
+  "region": "ap-south-1",
+  "releaseCommit": "882e99596bdf16cde9c7cd101c270f3d2af99d5d",
+  "verifyWorkflow": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/48716324271",
+  "deployWorkflow": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/48716324282",
+  "schemaReport": {
+    "database": "co_parenting",
+    "role": "co_parenting_migrator",
+    "schemas": [
+      "calendar",
+      "communication",
+      "family",
+      "identity",
+      "migration",
+      "parenting",
+      "storage"
+    ],
+    "tables": [
+      "family.households",
+      "family.document_commands",
+      "communication.messages",
+      "parenting.documents",
+      "identity.users",
+      "identity.groups",
+      "identity.memberships",
+      "identity.invitations",
+      "identity.membership_events",
+      "storage.files",
+      "calendar.events",
+      "calendar.swaps",
+      "calendar.commands",
+      "migration.schema_versions"
+    ],
+    "migrations": {
+      "0001_core.sql": "94478ae460f5291787f81e2824169c450d1c5e3c286d2fdf99df88b6e8ee5a5f",
+      "0002_users_groups_files.sql": "50113c946244e62fddd277e759bca8ac7873f31f5b176cff3fa4c40964c87f21",
+      "0003_identity_row_locks.sql": "f6c977cd69ac8ea62b20665354f331252a4cebcd740c785a9e3bfd954a07d729",
+      "0004_calendar_events_swaps.sql": "869340a7b506d565bf1d346f29a2a199b3bc97b72f92589dd74a7d0748347391"
+    },
+    "runtimePermissionsVerified": true
+  },
+  "bothRolesAndTLSVerified": true,
+  "deployedApiMigrationSignupHashesMatchTestedArtifacts": true,
+  "anonymousSessionStatus": 401
+}
