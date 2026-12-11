@@ -1,0 +1,67 @@
+appId: au.commonground.local
+name: Checked message persists across native app restart
+---
+- launchApp:
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: Open
+    commands:
+      - tapOn: Cancel
+- extendedWaitUntil:
+    visible:
+      id: tab-messages
+    timeout: 30000
+- tapOn:
+    id: tab-messages
+- extendedWaitUntil:
+    visible: New message
+    timeout: 30000
+- tapOn:
+    id: message-subject
+- inputText: ${E2E_SUBJECT}
+- assertVisible:
+    id: message-subject
+    text: ${E2E_SUBJECT}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: message-body
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: message-body
+- inputText: Could you pack the school hat please?
+- hideKeyboard
+- extendedWaitUntil:
+    visible: Calm and clear
+    timeout: 10000
+- scrollUntilVisible:
+    element: Send message
+    direction: DOWN
+- tapOn:
+    text: Send message
+    enabled: true
+    retryTapIfNoChange: true
+- assertVisible: Message sent
+- stopApp
+- launchApp:
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: Open
+    commands:
+      - tapOn: Cancel
+- extendedWaitUntil:
+    visible:
+      id: tab-messages
+    timeout: 30000
+- tapOn:
+    id: tab-messages
+- scrollUntilVisible:
+    element: ${E2E_SUBJECT}
+    direction: DOWN
+    timeout: 20000
+- assertVisible: Could you pack the school hat please?

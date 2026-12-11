@@ -25,3 +25,31 @@ Passed: `go test -race ./...`, `go vet ./...`, `go build ./...` before final inc
 User explicitly disabled authentication for local testing. X-Local-Parent chooses Alex/Jordan and grants no verified identity. API enforces loopback binding; use synthetic data only. Production identity and tenancy remain pending.
 
 Xcode 26.6 and iOS 26.5 runtime installed. Created iPhone 17 Pro Max simulator DBB452DC-726A-478E-9992-B9B80E774381. First-boot migration and native build are in progress; this is not native acceptance yet.
+
+## Native messaging foundation (runtime acceptance in progress)
+
+Passed component tests: failed-send input retention and stable command retry; warned original text requires confirmation; abuse disables send and suggested replacement is rechecked; check outage preserves input with retry. A separate TDD red/green cycle found and fixed missing read/check timeouts; all mobile requests now time out after ten seconds.
+
+Passed commands: `npm run typecheck`, `npm run lint`, `npm test`, `npx expo-doctor` (21/21), and `npx expo export --platform ios --output-dir .expo/verification-export`. The full native `expo run:ios --device DBB452DC-726A-478E-9992-B9B80E774381 --no-bundler` build succeeded with zero errors and one duplicate-library linker warning. Template Icon Composer rendering stalled; app.json now uses a standard PNG icon and native code was regenerated through Expo.
+
+Simulator execution is NOT accepted yet. First boot was waiting in CoreLocation migration; process sampling showed a synchronous XPC wait. A graceful simulator restart was attempted without erasing data. App installation completed, but opening its development URL timed out while the simulator remained on Apple's boot screen. The boot-status handle is still being observed. Maestro CLI 2.13.0 installed from mobile-dev-inc's Homebrew tap; native E2E source and script exist but have not passed yet.
+
+Calendar/Family/Support overview screens clearly identify remaining workflows as in development. The app has a working messaging implementation and safety shell; this is not the full prototype yet. Android, full accessibility, keyboard and device runtime acceptance remain pending.
+
+Dependency audit observed 30 findings (27 moderate, 3 high) in SDK/test transitive packages. Automatic suggestions include incompatible SDK downgrades/major upgrades; no forced version changes were applied. This remains unresolved and must be assessed before release, without claiming Expo Doctor is a vulnerability audit.
+
+### Observed native runtime
+
+After the graceful restart, the simulator completed migration and boot-status returned terminal success. The app launched with the localhost development URL and rendered all five navigation tabs. Through native UI controls, entered “Local simulator check” / “Could you pack the school hat please?”, observed “Calm and clear”, tapped Send, and observed cleared fields, “Message sent”, and the immutable Alex record with the exact saved subject/body. This verifies one real native UI → Go API → local persistence/readback journey; broader E2E is still running.
+
+Visual review found the Today link rendered as plain text and tabs using default generic icons. Replaced the primary link with the shared native Button and supplied distinct Expo Symbols; lint/typecheck/component suites passed again. Shared `scripts/check.sh` validates contract drift, Go formatting/tests/vet/build, mobile typecheck/lint/tests and Expo Doctor. Formatting check found one HTTP test file and it was gofmt-corrected.
+
+### Final native test acceptance for this increment
+
+`./scripts/test-mobile-e2e.sh` passed all three flows on iPhone 17 Pro Max / iOS 26.5 in 2m 28s: send and native restart persistence; explicit warning choice plus blocked-abuse replacement/recheck; help and Quick exit. The subsequent real API readback, as Jordan, verified exactly three uniquely labelled Alex records, exact calm/original wording, the warning result, a clean replacement and no abusive send. Script exit status was 0. Report: `.local/maestro/results.xml`; detailed artifacts remain ignored under `.local/maestro/.maestro/tests/2026-12-11_113330/`.
+
+Earlier UI-only passes were rejected when exact API readback found a blank-subject replacement. Input-value assertions, isolated native scenarios, keyboard/scroll stabilization and state-aware taps corrected the harness; the final three-record postcondition was preserved. Component coverage separately confirms that using a suggestion retains the subject. Tests deny optional device permissions, never call support services, and generate lowercase unique fixture labels to avoid incidental capitals warnings.
+
+Another observed red/green component cycle corrected stale rejection text after draft revision. Current mobile suites: six passing tests across composer and transport. `./scripts/check.sh` passed contract drift, Go format/race/vet/build, mobile typecheck/lint/tests and Expo Doctor 21/21. Additional API-process coverage proves that the executable refuses a non-loopback listener; `go test -race ./e2e` passed after adding it. Markdown links, shell syntax and ignore-path checks passed.
+
+This acceptance covers native messaging and the safety shell. It does not establish the remaining prototype workflows, Android acceptance, full screen-reader/large-text behavior, production identity or external release gates.

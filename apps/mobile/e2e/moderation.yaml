@@ -1,0 +1,100 @@
+appId: au.commonground.local
+name: Warning choice and abusive replacement use real API checks
+---
+- launchApp:
+    permissions:
+      all: deny
+- tapOn:
+    id: tab-messages
+- extendedWaitUntil:
+    visible: New message
+    timeout: 30000
+- tapOn:
+    id: message-subject
+- inputText: ${E2E_SUBJECT} reviewed original
+- assertVisible:
+    id: message-subject
+    text: ${E2E_SUBJECT} reviewed original
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: message-body
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: message-body
+- inputText: You are lazy.
+- hideKeyboard
+- scrollUntilVisible:
+    element: Review before sending
+    direction: DOWN
+- scrollUntilVisible:
+    element: Send message
+    direction: DOWN
+- assertVisible:
+    text: Send message
+    enabled: false
+- scrollUntilVisible:
+    element: I have reviewed the concerns
+    direction: UP
+- tapOn: I have reviewed the concerns
+- scrollUntilVisible:
+    element: Send message
+    direction: DOWN
+- tapOn:
+    text: Send message
+    enabled: true
+    retryTapIfNoChange: true
+- assertVisible: Message sent
+- stopApp
+- launchApp:
+    permissions:
+      all: deny
+- tapOn:
+    id: tab-messages
+- extendedWaitUntil:
+    visible: New message
+    timeout: 30000
+- tapOn:
+    id: message-subject
+- inputText: ${E2E_SUBJECT} replacement
+- assertVisible:
+    id: message-subject
+    text: ${E2E_SUBJECT} replacement
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: message-body
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: message-body
+- inputText: Fuck you
+- hideKeyboard
+- scrollUntilVisible:
+    element: Cannot send this wording
+    direction: DOWN
+- scrollUntilVisible:
+    element: Send message
+    direction: DOWN
+- assertVisible:
+    text: Send message
+    enabled: false
+- assertNotVisible: I have reviewed the concerns
+- scrollUntilVisible:
+    element: Use suggested message
+    direction: UP
+- tapOn:
+    text: Use suggested message
+    retryTapIfNoChange: true
+- scrollUntilVisible:
+    element: Calm and clear
+    direction: UP
+- scrollUntilVisible:
+    element: Send message
+    direction: DOWN
+- tapOn:
+    text: Send message
+    enabled: true
+    retryTapIfNoChange: true
+- assertVisible: Message sent

@@ -1,0 +1,6 @@
+node_modules
+.expo
+ios
+android
+src/api/openapi.gen.ts
+package-lock.json

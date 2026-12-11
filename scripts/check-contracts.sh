@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+contract_tmp=$(mktemp -d)
+trap 'rm -rf "$contract_tmp"' EXIT HUP INT TERM
+(cd services/api && go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1 -generate types -package contract ../../api/openapi.yaml) > "$contract_tmp/go.gen.go"
+npx --yes openapi-typescript@7.13.0 api/openapi.yaml -o "$contract_tmp/types.gen.ts"
+cmp "$contract_tmp/go.gen.go" services/api/internal/contract/types.gen.go
+cmp "$contract_tmp/types.gen.ts" apps/mobile/src/api/openapi.gen.ts

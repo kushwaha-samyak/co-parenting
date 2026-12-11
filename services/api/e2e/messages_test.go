@@ -22,6 +22,10 @@ func TestMessageSurvivesAPIProcessRestartAndReplay(t *testing.T) {
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, output)
 	}
+	blocked := exec.CommandContext(t.Context(), binary, "-listen", "0.0.0.0:0", "-data", filepath.Join(t.TempDir(), "unexposed.json"))
+	if output, err := blocked.CombinedOutput(); err == nil || !strings.Contains(string(output), "local API must bind to 127.0.0.1") {
+		t.Fatalf("non-loopback listener accepted: %v: %s", err, output)
+	}
 	state := filepath.Join(t.TempDir(), "messages.json")
 	url, stop := launch(t, binary, state)
 	body := `{"subject":"School hat","body":"Could you pack the school hat?","confirmed":false}`

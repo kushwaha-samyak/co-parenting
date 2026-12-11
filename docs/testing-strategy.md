@@ -1,0 +1,31 @@
+# Test strategy and acceptance
+
+Use red → green → refactor for each new behavior and regression. Capture the intended failure before implementation. A missing simulator, dependency or import is infrastructure evidence, not proof of a behavioral test. Extend coverage at the cheapest boundary that proves the claim; native acceptance must still cross the actual app/API boundary.
+
+## Current tests
+
+| Boundary | Evidence |
+| --- | --- |
+| Message unit tests | Calm, abuse in subject/body, harsh/provocative/legal concerns, exact applied notice/no plan assumption, omitted negative sentences, dangling references, rechecked fallback and AU capitals exceptions |
+| Real local persistence | Restart, rejected commands, replay/conflict, actor/family scope, concurrent duplicates, storage failure, cancellation, altered history and detached returned state |
+| HTTP integration | Actual Gin handlers and file adapter; valid send/list, immutable route surface, unknown actor, missing command key, block/confirmation, malformed/blank/duplicate/unknown/trailing/oversized inputs |
+| OpenAPI contract | Validates canonical spec, actual request and response payloads/statuses for health/check/list/send/replay/conflict/warn/block |
+| API process E2E | Builds executable; launches with isolated loopback port and temporary state; send/restart/replay; exactly one record visible to the other local actor |
+| Mobile component | Failed-send draft retention, stable retry identity, warning confirmation, blocked abuse, suggestion recheck, check outage/retry, stale server rejection cleared after draft revision |
+| Mobile transport | Fake-clock test proves network timeout aborts the request without aborting caller state |
+| Native UI E2E | Passed three Maestro flows: send/app restart/persisted record, warning confirmation/abuse replacement and help/quick exit; exact three-record API readback also passed |
+
+Run API tests with `cd services/api && go test -race ./...`. Run mobile tests with `cd apps/mobile && npm test`. Run shared checks with `./scripts/check.sh`. Run simulator journeys with `./scripts/test-mobile-e2e.sh` after starting the API, Metro and installed app. Each UI run uses a unique synthetic subject; it does not delete shared history or invoke emergency/support services.
+
+## Required additions as features are implemented
+
+- Reviewed document application: one applied version, reference-only isolation, version retention, malformed file/unsupported source, extraction uncertainty, stale review and repeated apply.
+- Calendar/care: no plan/real plan, family timezone, DST boundaries, month/year boundaries, overnight care counts, generated handovers, travel notice and itinerary/consent.
+- Swaps: requested does not alter care, only recipient agreement changes schedule, decline, duplicate/stale/conflicting agreement and regenerated handovers.
+- School: sender/provenance, extraction review, duplicate emails/items, mode differences, raw-data retention, undo with downstream edits, reminder delivery boundaries.
+- Moments: both-party consent before disclosure, revoked agreement, location stripping and face/privacy processing, download authorization.
+- Health: per-parent entitlement, trial expiry, Essentials calendar access, 24-hour lock boundary/corrections, prescribed-only fields, concurrent/duplicate dose commands.
+- Assistant/voice/import: microphone denial/cancel/interruption, actual transcription, draft-only intent, explicit confirmation, ambiguous dates, files/size/type limits, immutable imports, consent/retention and unavailable AI.
+- Safety: protected policy denial enforced on API and navigation; no monitoring features; Quick exit, keyboard, screen reader, enlarged text and narrow-device navigation.
+
+No production security, regulatory compliance, clinical validity, model fairness or extraction accuracy is claimed by these local tests. No authentication is currently requested. When it is added, include unauthorized, foreign-family, expiry/revocation and entitlement tests before exposing real data.

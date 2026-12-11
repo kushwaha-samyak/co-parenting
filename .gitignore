@@ -42,3 +42,15 @@ Pods/
 DerivedData/
 .gradle/
 .kotlin/
+
+# Claude instruction overrides and local native reports
+CLAUDE.md
+CLAUDE.local.md
+build/
+xcuserdata/
+*.xcuserstate
+*.xcactivitylog
+*.profraw
+*.coverprofile
+coverage.out
+/services/api/api

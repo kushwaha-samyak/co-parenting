@@ -1,0 +1,29 @@
+appId: au.commonground.local
+name: Safety support and quick exit remain reachable
+---
+- launchApp:
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: Open
+    commands:
+      - tapOn: Cancel
+- extendedWaitUntil:
+    visible:
+      id: tab-messages
+    timeout: 30000
+- tapOn:
+    id: tab-messages
+- extendedWaitUntil:
+    visible: New message
+    timeout: 30000
+- tapOn: Need help now
+- assertVisible: Call emergency services.*
+- assertVisible: Close help
+- tapOn: Close help
+- tapOn: Quick exit
+- assertVisible: Notes
+- assertNotVisible: New message
+- tapOn: Open Common Ground
+- assertVisible: COMMON GROUND
