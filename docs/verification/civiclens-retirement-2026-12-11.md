@@ -45,4 +45,6 @@ Removed CivicLens-only files and enrollment references from the older modified `
 
 The additional GAR mirror path `asia-south1-docker.pkg.dev/tesseracthub-480811/ghcr-remote/tesserix/civiclens-api` also returns not found. Cloud Asset search can still show the custom IAM role during soft-deletion retention; the authoritative role readback remains `deleted=true`.
 
-The separate GitHub container package `ghcr.io/tesserix/civiclens-api` remains present (706 total downloads observed). It is not removed by repository deletion. CLI package inventory/deletion is blocked by missing package scopes; its browser deletion requires action-time confirmation. Expo still refuses deletion without account-owner password confirmation. These two assets must not be reported as removed.
+After the owner explicitly confirmed package deletion, deleted the separate GitHub container package `ghcr.io/tesserix/civiclens-api` and all versions through its package settings. The original package URL now visibly returns GitHub’s 404 page in the same signed-in browser. CLI package deletion lacked package scopes, so no CLI permissions were expanded. Expo remains present on authoritative project-ID lookup and still refuses deletion without account-owner password confirmation.
+
+Removed the isolated Python test environment and generated test caches created for this cleanup after recording validation results. Private recovery archives remain retained as required before destructive actions.
