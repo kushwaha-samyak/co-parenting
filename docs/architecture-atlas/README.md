@@ -1,0 +1,30 @@
+# Common Ground domain atlas
+
+Architecture snapshot dated 11 December 2026, grounded in the retained v31 blueprint, business rules, source analysis, current Go HTTP/router/store code and OpenAPI. Current means observed source, not tested product acceptance. Planned means a product requirement; proposed means a candidate design or API. Another agent is developing the application concurrently, so check current code before implementation.
+
+The [tldraw board](https://www.tldraw.com/f/w91WH_iNZfN8fC_qBXb5u) contains all fourteen completed pages as editable native shapes. Pages 08–13 were inserted through the native canvas clipboard to avoid the connector’s selected-page limitation. The board metadata confirms content on every page; each of the six final pages contains 21 shapes. See `publication.json` for verified publication status. The original user-supplied screenshots and task workflow are indexed in [the architecture reference](../architecture/README.md).
+
+Open [the local index](index.html) to view all fourteen pages. Each diagram has user journeys, record/API ownership, tools and integration handoffs, rules, recovery paths and development acceptance. The layout follows Helivantha's domain-page pattern with fewer cards.
+
+| Page | Area |
+| --- | --- |
+| 00 | Start here: domain map |
+| 01 | User journeys: first day and daily use |
+| 02 | Current local architecture and future Azure blueprint |
+| 03 | Family, identity and safety |
+| 04 | Communication and immutable message records |
+| 05 | Reviewed documents and applied parenting rules |
+| 06 | Care calendar, handovers, travel and swaps |
+| 07 | School ingestion, reminders and undo |
+| 08 | Moments, two-parent consent and file privacy |
+| 09 | Health records, prescribed medication and shared dose log |
+| 10 | Assistant, voice, imports and conversation insights |
+| 11 | Support, progress, personal subscriptions and trial |
+| 12 | Current APIs and proposed integration contracts |
+| 13 | Tools, operations, delivery order and unresolved decisions |
+
+Edit [atlas.json](atlas.json), then run `python3 docs/architecture-atlas/render.py` from the repository root. It uses Python's standard library and the installed `rsvg-convert` command. `rendered/` contains editable SVGs and high-resolution PNGs. `tldraw-ops.json` retains corresponding native canvas operations and stable page IDs for connector publication; update those operations when content changes. No upload tokens or credentials are retained here.
+
+Documentation-only validation: render every diagram, parse SVG/XML, check referenced source files and inspect representative images. Application tests are outside this change; application code and unrelated changes are untouched.
+
+Native operations are retained as source material. Do not blindly replay creation batches on populated pages: clipboard insertion remaps shape IDs and replaying creates duplicates. Inspect the existing page before updating its shapes.
