@@ -57,6 +57,6 @@ func main() {
 	if err != nil {
 		fail("initialize identity boundary")
 	}
-	lambda.Start(httpadapter.NewV2(handler).ProxyWithContext)
+	lambda.Start(database.WithInvocationPool(pool, httpadapter.NewV2(handler).ProxyWithContext))
 }
 func fail(message string) { slog.Error(message); os.Exit(1) }
