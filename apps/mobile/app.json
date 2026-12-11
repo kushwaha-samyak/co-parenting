@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "Common Ground",
-    "slug": "common-ground",
+    "name": "Co-Parenting",
+    "slug": "co-parenting",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/brand/icon.png",
     "scheme": "commonground",
     "userInterfaceStyle": "light",
     "ios": {
@@ -18,13 +18,20 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#F8F7F2",
+        "foregroundImage": "./assets/brand/adaptive-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "au.commonground.local"
+      "package": "app.tesserix.coparenting",
+      "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "output": "static",
@@ -55,6 +62,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "tesserix-org",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "0f493aa9-2728-42a7-b17f-00a34e224765"
+      }
     }
   }
 }

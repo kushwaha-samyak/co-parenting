@@ -1,6 +1,6 @@
 # Google mobile identity and profile photos
 
-Design and implementation: 11 December 2026. Complements atlas domains 03 (identity), 12 (contracts), and 13 (delivery). Apple remains deferred at the user's request.
+Design and implementation: 11 December 2026. Complements atlas domains 03 (identity), 12 (contracts), and 13 (delivery). Apple remains deferred at the user's request; its icon has been removed. Google is the only visible and supported sign-in provider.
 
 The native app uses the dedicated public Cognito mobile client `1j9v5gp3c2s1lurvgodf25quu9`, authorization code flow with PKCE, and callback `commonground://auth`. It requests `openid email profile` and explicitly selects Google. Google OAuth project `co-parenting-517401` uses its existing web client to federate into the development Cognito domain. Native apps do not receive a Google client secret. Continuing with Google signs in an existing identity or registers a new private workspace through the existing verified-Google pre-signup policy. Password signup is rejected; accounts are not linked merely because addresses match.
 

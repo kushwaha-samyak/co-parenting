@@ -10,7 +10,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { SymbolView } from "expo-symbols";
 
 const green = "#285C4C";
 type Props = {
@@ -113,24 +112,6 @@ export function WelcomeScreen({ busy, error, onGoogle, children }: Props) {
                   />
                 )}
               </Pressable>
-              <Text style={styles.providerLabel}>Google</Text>
-            </View>
-            <View style={styles.provider}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Continue with Apple, coming soon"
-                accessibilityState={{ disabled: true }}
-                disabled
-                style={styles.apple}
-              >
-                <SymbolView
-                  name="apple.logo"
-                  tintColor="#80877B"
-                  size={28}
-                  fallback={<Text style={styles.appleFallback}>Apple</Text>}
-                />
-              </Pressable>
-              <Text style={styles.appleLabel}>Apple · soon</Text>
             </View>
           </View>
           {error ? (
@@ -315,33 +296,15 @@ const styles = StyleSheet.create({
   dividerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   divider: { flex: 1, height: 1, backgroundColor: "#DBDFD3" },
   authHeading: { fontSize: 12, color: "#56624F", fontWeight: "500" },
-  providers: { flexDirection: "row", gap: 22, justifyContent: "center" },
-  provider: { alignItems: "center", gap: 9 },
+  providers: { flexDirection: "row", gap: 28, justifyContent: "center" },
+  provider: { alignItems: "center" },
   google: {
-    width: 88,
-    height: 62,
-    borderRadius: 18,
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#D6DCCF",
-    alignItems: "center",
-    justifyContent: "center",
-    boxShadow: "0 3px 8px rgba(34,65,45,0.04)",
-  },
-  googleIcon: { width: 25, height: 25 },
-  apple: {
-    width: 88,
-    height: 62,
-    borderRadius: 18,
-    backgroundColor: "#E9ECE3",
-    borderWidth: 1,
-    borderColor: "#E0E4D9",
+    width: 56,
+    height: 56,
     alignItems: "center",
     justifyContent: "center",
   },
-  appleFallback: { fontSize: 12, color: "#80877B" },
-  providerLabel: { fontSize: 11, fontWeight: "500", color: "#465341" },
-  appleLabel: { fontSize: 11, color: "#727B6C" },
+  googleIcon: { width: 30, height: 30 },
   note: { fontSize: 11, color: "#6F7868", textAlign: "center", lineHeight: 18 },
   error: {
     fontSize: 13,

@@ -1,0 +1,13 @@
+# Google Play delivery
+
+Current work, 11 December 2026. Co-Parenting uses Common Ground's Google-only native sign-in and private API journey. Apple login is removed at the owner's request. The owner wants a separate Apple organization eventually, but that work is paused; never configure the existing Apple team implicitly.
+
+Google Play target: TESSERIX PTY LTD, developer account `8954783266163102142`. New app: Co-Parenting, Android package `app.tesserix.coparenting`. Expo project: `@tesserix-org/co-parenting`, ID `0f493aa9-2728-42a7-b17f-00a34e224765`. The iOS bundle ID and existing simulator are unchanged.
+
+`apps/mobile/eas.json` prepares signed Android App Bundles with hosted authentication forced on. `play-testing` explicitly targets the existing development API and dedicated public Cognito mobile client; it is a test build profile, not proof of a production backend. The public backend decision is still awaiting the owner. Production submission defaults to a draft on the production track for required Play review; it does not silently roll out a build.
+
+Broad image-library, storage, camera, and microphone permissions are blocked. Profile selection uses the system picker; group files use the system document picker. Android device acceptance, real Google callback, persisted photos, and a signed bundle inspection are required before claiming store readiness. The owner requested no additional emulators.
+
+The owner explicitly requested public release after the initial testing discussion. Upload, Google review submission, and public availability are separate observed states. Record the Play app ID, bundle version and signed build ID, track, review outcome, and installation link as they become available. Do not claim an upload or public availability from a successful JS export or cloud build alone. Account deletion, app access, privacy/data-safety declarations and listing assets must reflect implemented behavior and actual data flows.
+
+CivicLens removal is a separate explicitly requested task. Its package is `app.tesserix.civiclens`, Play app ID `4975894389147404320`. It was unpublished through Advanced settings on 11 December. The pre-change metadata is retained locally in `.local/store-backups/civiclens-2026-12-11/state.json`. The original developer-registration receipt was found in Google Payments, and deletion verification completed without retaining the transaction ID. Google Play confirmed the app is deleted with recovery available until 18 December 2026. Do not confuse CivicLens with other published apps. Keep registration/payment IDs out of source, documentation and chat. Play currently offers a seven-day recovery period after deletion; verify the actual deletion result before claiming completion.
