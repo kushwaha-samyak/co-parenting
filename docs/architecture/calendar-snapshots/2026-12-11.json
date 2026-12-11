@@ -3,7 +3,7 @@
     "n": 6,
     "title": "Care calendar, handovers & swaps",
     "intro": "Make the agreed schedule understandable; preserve a written decision whenever parents change it.",
-    "scope": "PLANNED DOMAIN · Essentials · Calendar + Today.\nSeven event types: School, Reminder, Health, Travel, Activities, Handover, Other. Use the family timezone and current dates.",
+    "scope": "CURRENT LOCAL · Essentials · Month/day care, shared events and recipient-agreed swaps.\nSeven kinds use the family timezone and actual dates. PLANNED · richer patterns, year overview and Today attention integration.",
     "steps": [
       "1  Understand the day\nCalendar month → day detail.\nShow care colour + text, event dots/filters, call times and handovers.\nOwner: care/calendar.\nNo applied plan → no invented pattern.",
       "2  Add ordinary events\nReview event date/time/type and participants.\nTravel shows applied notice/itinerary/consent requirements.\nOutcome: event with source and visible save result.",
@@ -17,9 +17,9 @@
         "green"
       ],
       [
-        "API SURFACE · PROPOSED",
-        "GET /care?from=&to=\nGET/POST /events\nPATCH /events/{id} (ordinary events)\nPOST /swaps\nPOST /swaps/{id}/decision\nGET /care-totals?period=\nAll routes under /api/v1; range limits TBD.",
-        "blue"
+        "LOCAL API + OPEN ITEMS",
+        "GET /care-calendar?month=YYYY-MM\nGET/POST /events · POST /event-checks\nGET/POST /swaps · POST /swap-checks\nPOST /swaps/{id}/decision\nAll routes under /api/v1.\nPLANNED: ordinary event edits, year totals and durable travel-consent evidence.",
+        "violet"
       ],
       [
         "TOOLS + HANDOFFS · PLANNED",
@@ -42,12 +42,12 @@
         "green"
       ],
       [
-        "LOCAL EVENTS + CARE REQUESTS · IMPLEMENTED SOURCE",
+        "LOCAL CALENDAR · IMPLEMENTED",
         "OpenAPI 0.3.0: event list/review/save and swap list/review/request/decision. Family JSON aggregate owns commands + immutable written swap messages. Request leaves care unchanged; recipient-only agreement changes one 17:00–17:00 overnight. Care projects final ownership transitions. Unsupported backends return 503; hosted calendar persistence remains open.",
         "green"
       ]
     ],
-    "proof": "BUILD SLICE · Applied plan → real calendar → request swap → second parent agrees → care and handovers update once.\nOPEN · Ambiguous overlapping swaps, travel-consent evidence and reviewed plan conflict policy.\nDEPENDENTS · Today overview, reminders, messaging context and assistant drafts.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md."
+    "proof": "BUILD SLICE · Applied plan → real calendar → request swap → second parent agrees → care and handovers update once.\nOPEN · Reviewed holiday/year patterns, travel-consent evidence and production plan-conflict policy.\nDEPENDENTS · Today overview, reminders, messaging context and assistant drafts.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md."
   },
   {
     "n": 12,
@@ -92,7 +92,7 @@
         "green"
       ],
       [
-        "LOCAL EVENTS + CARE REQUESTS · IMPLEMENTED SOURCE",
+        "LOCAL CALENDAR · IMPLEMENTED",
         "OpenAPI 0.3.0: event list/review/save and swap list/review/request/decision. Family JSON aggregate owns commands + immutable written swap messages. Request leaves care unchanged; recipient-only agreement changes one 17:00–17:00 overnight. Care projects final ownership transitions. Unsupported backends return 503; hosted calendar persistence remains open.",
         "green"
       ]

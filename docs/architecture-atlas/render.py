@@ -60,7 +60,8 @@ def render(page):
             yy = step_y + step_h / 2
             shapes.append(f'<path d="M{x+477},{yy} h30 m-8,-7 l8,7 -8,7" fill="none" stroke="#86958b" stroke-width="3"/>')
     y = step_y + step_h + 70
-    for row, label in [(0, "B / OWNERS, APIs & TOOLS"), (1, "C / RULES, RECOVERY & ACCEPTANCE")]:
+    for row in range((len(page["cards"]) + 2) // 3):
+        label = ["B / OWNERS, APIs & TOOLS", "C / RULES, RECOVERY & ACCEPTANCE", "D / DATED DEVELOPMENT UPDATE"][min(row, 2)]
         section(label, y)
         y += 35
         cards = page["cards"][row * 3:row * 3 + 3]
@@ -79,7 +80,7 @@ def render(page):
     path = OUT / f"{name}.svg"
     path.write_text(svg)
     subprocess.run(["rsvg-convert", "-w", "3240", "-o", str(OUT / f"{name}.png"), str(path)], check=True)
-    return {"page": page["n"], "title": page["title"], "width": 2160, "height": height, "svg": str(path), "png": str(OUT / f"{name}.png")}
+    return {"page": page["n"], "title": page["title"], "width": 2160, "height": height, "svg": f"rendered/{name}.svg", "png": f"rendered/{name}.png"}
 
 
 if __name__ == "__main__":
