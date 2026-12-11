@@ -36,28 +36,21 @@ type documentCommand struct {
 }
 
 func (s *Store) replayDocument(family, actor, key, operation string, payload []byte) (*contract.DocumentResult, string, error) {
-	if s.calendarKeyUsed(family, actor, key) {
-		return nil, "", message.ErrConflict
-	}
 	digest := sha256.Sum256(payload)
 	hash := hex.EncodeToString(digest[:])
-	for _, entry := range s.data.Entries {
-		if entry.Family == family && entry.Key == actor+":"+key {
-			return nil, "", message.ErrConflict
-		}
+	if s.spentElsewhere(family, actor, key, ledgerDocument) {
+		return nil, "", message.ErrConflict
 	}
-	for _, command := range s.data.Commands {
-		if command.Family != family || command.Actor != actor || command.Key != key {
-			continue
-		}
-		if command.Operation != operation || command.PayloadHash != hash {
-			return nil, "", message.ErrConflict
-		}
-		result := command.Result
-		result.Document = copyDocument(result.Document)
-		return &result, hash, nil
+	command := s.findDocumentCommand(family, actor, key)
+	if command == nil {
+		return nil, hash, nil
 	}
-	return nil, hash, nil
+	if command.Operation != operation || command.PayloadHash != hash {
+		return nil, "", message.ErrConflict
+	}
+	result := command.Result
+	result.Document = copyDocument(result.Document)
+	return &result, hash, nil
 }
 
 type storedDocument struct {

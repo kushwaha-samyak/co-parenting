@@ -3,6 +3,7 @@ package httpapi
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"mime"
 	"net/http"
@@ -10,13 +11,16 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/gin-gonic/gin"
-	"github.com/kushwaha-samyak/co-parenting/services/api/internal/message"
 )
+
+const maxJSONDepth = 16
+
+var errBadRequest = errors.New("invalid request body")
 
 func decodeJSON[T any](c *gin.Context, target *T, schema *openapi3.Schema, limit int64) error {
 	contentType, _, err := mime.ParseMediaType(c.GetHeader("Content-Type"))
 	if err != nil || contentType != "application/json" {
-		return message.ErrInvalid
+		return errBadRequest
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
 	content, err := io.ReadAll(c.Request.Body)
@@ -24,73 +28,73 @@ func decodeJSON[T any](c *gin.Context, target *T, schema *openapi3.Schema, limit
 		return err
 	}
 	if !utf8.Valid(content) {
-		return message.ErrInvalid
+		return errBadRequest
 	}
 	decoder := json.NewDecoder(bytes.NewReader(content))
-	if err := consumeJSON(decoder, 0); err != nil {
-		return message.ErrInvalid
+	value, err := parseStrict(decoder, 0)
+	if err != nil {
+		return errBadRequest
 	}
 	if _, err := decoder.Token(); err != io.EOF {
-		return message.ErrInvalid
-	}
-	var value any
-	if err := json.Unmarshal(content, &value); err != nil {
-		return message.ErrInvalid
+		return errBadRequest
 	}
 	if err := schema.VisitJSON(value); err != nil {
-		return message.ErrInvalid
+		return errBadRequest
 	}
 	if err := json.Unmarshal(content, target); err != nil {
-		return message.ErrInvalid
+		return errBadRequest
 	}
 	return nil
 }
 
-func consumeJSON(decoder *json.Decoder, depth int) error {
-	if depth > 16 {
-		return message.ErrInvalid
+// parseStrict builds the generic JSON value while rejecting duplicate keys and excessive nesting.
+func parseStrict(decoder *json.Decoder, depth int) (any, error) {
+	if depth > maxJSONDepth {
+		return nil, errBadRequest
 	}
 	token, err := decoder.Token()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	delimiter, ok := token.(json.Delim)
 	if !ok {
-		return nil
+		return token, nil
 	}
 	switch delimiter {
 	case '{':
-		seen := map[string]bool{}
+		object := map[string]any{}
 		for decoder.More() {
 			key, err := decoder.Token()
 			if err != nil {
-				return err
+				return nil, err
 			}
 			name, ok := key.(string)
-			if !ok || seen[name] {
-				return message.ErrInvalid
+			if _, duplicate := object[name]; !ok || duplicate {
+				return nil, errBadRequest
 			}
-			seen[name] = true
-			if err := consumeJSON(decoder, depth+1); err != nil {
-				return err
+			if object[name], err = parseStrict(decoder, depth+1); err != nil {
+				return nil, err
 			}
 		}
-		end, err := decoder.Token()
-		if err != nil || end != json.Delim('}') {
-			return message.ErrInvalid
-		}
+		return object, closeContainer(decoder, '}')
 	case '[':
+		array := []any{}
 		for decoder.More() {
-			if err := consumeJSON(decoder, depth+1); err != nil {
-				return err
+			item, err := parseStrict(decoder, depth+1)
+			if err != nil {
+				return nil, err
 			}
+			array = append(array, item)
 		}
-		end, err := decoder.Token()
-		if err != nil || end != json.Delim(']') {
-			return message.ErrInvalid
-		}
-	default:
-		return message.ErrInvalid
+		return array, closeContainer(decoder, ']')
+	}
+	return nil, errBadRequest
+}
+
+func closeContainer(decoder *json.Decoder, want json.Delim) error {
+	end, err := decoder.Token()
+	if err != nil || end != want {
+		return errBadRequest
 	}
 	return nil
 }
