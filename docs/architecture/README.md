@@ -4,6 +4,8 @@ Start here when implementing or reviewing a task. The architecture connects user
 
 The [complete fourteen-page atlas](../architecture-atlas/index.html) includes all domains. Its [editable content](../architecture-atlas/atlas.json), [SVG/PNG diagrams](../architecture-atlas/rendered/) and [native tldraw operations](../architecture-atlas/tldraw-ops.json) are retained for maintenance. The [live tldraw board](https://www.tldraw.com/f/w91WH_iNZfN8fC_qBXb5u) is the shared visual workspace; [publication status](../architecture-atlas/publication.json) records verified board coverage.
 
+The current Google mobile sign-in, session, and profile-photo journey is described in [Google mobile identity](google-mobile-auth.md). Apple is deferred.
+
 ## Original supplied diagrams
 
 These fourteen images are exact copies of the user's screenshots supplied on 11 December 2026. They preserve the original tldraw diagrams, independently of the generated atlas renderings. Their checksums are in [the snapshot manifest](snapshots/manifest.json).

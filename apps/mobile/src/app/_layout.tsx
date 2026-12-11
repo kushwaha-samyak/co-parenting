@@ -1,4 +1,5 @@
 import "../global.css";
+import { HostedGate } from "@/features/auth/HostedGate";
 import {
   QueryClient,
   QueryClientProvider,
@@ -50,7 +51,9 @@ export default function RootLayout() {
               help: () => setHelp(true),
             }}
           >
-            <Stack screenOptions={{ headerShown: false }} />
+            <HostedGate>
+              <Stack screenOptions={{ headerShown: false }} />
+            </HostedGate>
           </SafetyContext.Provider>
         )}
         <Modal

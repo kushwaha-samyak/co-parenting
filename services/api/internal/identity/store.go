@@ -21,8 +21,10 @@ var (
 
 // Principal carries only server-verified identity and current membership.
 type Principal struct {
-	User  contract.User
-	Group contract.Group
+	Name    string
+	Picture string
+	User    contract.User
+	Group   contract.Group
 }
 type contextKey struct{}
 

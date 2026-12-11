@@ -23,3 +23,7 @@ Run real integration checks against a dedicated local PostgreSQL server with `TE
 Delivery updates the migration Lambda first, checks `current_database() = co_parenting` and the exact migrator role before DDL, applies checksummed forward SQL, then verifies required tables, constraints, grants and the canonical ledger before updating the API artifact. Schema metadata is safe to record; credentials and application payloads are not. These additive migrations have no destructive down migration: keep the prior API during failure and correct by a forward migration. Do not drop event/decision history to roll back application code.
 
 The API’s [working instructions](../services/api/AGENTS.md) require the PostgreSQL, Go, distributed-systems, security, testing and cloud skills for this workflow. School, Moments, Health, billing and assistant SQL will be added with their implemented contracts; no empty schema is presented as delivered functionality.
+
+## Private profile photos
+
+Migration `0006_profile_photos.sql` adds `identity.profile_photos` for Google, uploaded, or no-photo selection per verified user. Uploaded images are validated and re-encoded JPEG, capped at 512 KiB. Runtime grants exclude ownership changes and deletion. See [Google mobile identity](architecture/google-mobile-auth.md) for the complete private account journey and roll-forward recovery.

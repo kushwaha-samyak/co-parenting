@@ -8,7 +8,7 @@ import (
 )
 
 func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
-	for _, damage := range []string{"missing-table", "excess-privilege", "changed-checksum", "missing-insert"} {
+	for _, damage := range []string{"missing-table", "excess-privilege", "changed-checksum", "missing-insert", "photo-owner-update", "photo-missing-insert"} {
 		t.Run(damage, func(t *testing.T) {
 			pool := testdb.New(t)
 			conn, err := pool.Acquire(t.Context())
@@ -20,10 +20,16 @@ func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
 				t.Fatal(err)
 			}
 			report, err := Verify(t.Context(), conn.Conn())
-			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 5 || len(report.Schemas) != 9 || !report.RuntimePermissionsVerified {
+			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 6 || len(report.Schemas) != 9 || !report.RuntimePermissionsVerified {
 				t.Fatalf("%+v %v", report, err)
 			}
 			sql := `DROP TABLE calendar.commands`
+			if damage == "photo-owner-update" {
+				sql = `GRANT UPDATE(user_id) ON identity.profile_photos TO co_parenting_app`
+			}
+			if damage == "photo-missing-insert" {
+				sql = `REVOKE INSERT ON identity.profile_photos FROM co_parenting_app`
+			}
 			if damage == "missing-insert" {
 				sql = `REVOKE INSERT ON calendar.events FROM co_parenting_app`
 			}

@@ -1,0 +1,95 @@
+import { currentSession } from "./client";
+import { clearSession, saveSession, hasSession } from "@/features/auth/session";
+import * as AuthSession from "expo-auth-session";
+jest.mock("@/features/auth/runtime", () => ({
+  connection: { baseURL: "https://api.example.test", authRequired: true },
+}));
+jest.mock("expo-secure-store", () => ({
+  getItemAsync: jest.fn(),
+  setItemAsync: jest.fn(),
+  deleteItemAsync: jest.fn(),
+}));
+jest.mock("expo-auth-session", () => ({ refreshAsync: jest.fn() }));
+afterEach(async () => {
+  jest.restoreAllMocks();
+  await clearSession();
+});
+test("a forbidden operation preserves the valid signed-in session", async () => {
+  await saveSession({
+    accessToken: "valid",
+    refreshToken: "refresh",
+    expiresAt: Date.now() + 300000,
+  });
+  jest
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: async () => ({ code: "access_denied", message: "Denied" }),
+    } as Response);
+  await expect(currentSession(new AbortController().signal)).rejects.toThrow(
+    "Denied",
+  );
+  expect(hasSession()).toBe(true);
+});
+test("a rejected access token refreshes once and retries using the renewed token", async () => {
+  await saveSession({
+    accessToken: "rejected",
+    refreshToken: "refresh",
+    expiresAt: Date.now() + 300000,
+  });
+  jest
+    .mocked(AuthSession.refreshAsync)
+    .mockResolvedValue({
+      accessToken: "renewed",
+      issuedAt: Date.now() / 1000,
+      expiresIn: 300,
+    } as AuthSession.TokenResponse);
+  const fetch = jest
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce({ ok: false, status: 401 } as Response)
+    .mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ parent: "alex" }),
+    } as Response);
+  await expect(currentSession(new AbortController().signal)).resolves.toEqual({
+    parent: "alex",
+  });
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(
+    new Headers(fetch.mock.calls[1][1]?.headers).get("Authorization"),
+  ).toBe("Bearer renewed");
+});
+test("a late unauthorized response never retries an old request as a different account", async () => {
+  await saveSession(
+    {
+      accessToken: "old-account",
+      refreshToken: "old-refresh",
+      expiresAt: Date.now() + 300000,
+    },
+    true,
+  );
+  let complete!: (r: Response) => void;
+  const fetch = jest.spyOn(globalThis, "fetch").mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        complete = resolve;
+      }),
+  );
+  const pending = currentSession(new AbortController().signal);
+  await Promise.resolve();
+  await Promise.resolve();
+  await saveSession(
+    {
+      accessToken: "other-account",
+      refreshToken: "other-refresh",
+      expiresAt: Date.now() + 300000,
+    },
+    true,
+  );
+  complete({ ok: false, status: 401 } as Response);
+  await expect(pending).rejects.toThrow("Account changed");
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(hasSession()).toBe(true);
+});

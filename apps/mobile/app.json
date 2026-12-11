@@ -42,6 +42,14 @@
         {
           "backgroundColor": "#F6F7F4"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo to use for your Common Ground profile.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
