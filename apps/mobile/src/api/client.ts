@@ -1,13 +1,9 @@
-import { Platform } from "react-native";
+import { connection } from "@/features/auth/runtime";
 import type { components } from "./openapi.gen";
 
 type Schemas = components["schemas"];
 export type LocalParent = "alex" | "jordan";
-const baseURL =
-  process.env.EXPO_PUBLIC_API_URL ??
-  (Platform.OS === "android"
-    ? "http://10.0.2.2:8080"
-    : "http://127.0.0.1:8080");
+const baseURL = connection.baseURL;
 
 export class APIError extends Error {
   constructor(
