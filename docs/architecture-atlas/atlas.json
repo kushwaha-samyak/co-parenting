@@ -130,6 +130,11 @@
         "FAILURE + OPERABILITY",
         "Lost send response: same actor/key/body returns original result.\nStore unavailable: no claimed send.\nOptional push failure cannot undo a committed event.\nIdentity/integrity failure blocks unsafe actions.\nHosted restore, RPO/RTO and capacity remain undecided.",
         "orange"
+      ],
+      [
+        "LOCAL CONNECTION MODE · IMPLEMENTED SOURCE",
+        "scripts/dev-mobile.sh exports loopback API + auth off. Shared connection resolver rejects off for remote URLs. Auto distinguishes emulator targets; on marks authenticated integration required. Hosted sign-in delivery remains separate. Keep local env settings consistent and reload after mode changes. One original iPhone 17 Pro Max, sequential native suites.",
+        "green"
       ]
     ],
     "proof": "CURRENT FILES · services/api/cmd/api/main.go · internal/httpapi/router.go · internal/message/{check,store}.go · api/openapi.yaml.\nHOSTED ACCEPTANCE · identity/region/provider capability, privacy, durable jobs, restore and measured moderation/extraction must be proved.\nDO NOT INFER · Local source presence is not deployment, validated AI, real account security or full native acceptance."
@@ -174,6 +179,11 @@
       [
         "EVIDENCE TO ACCEPT",
         "Two distinct parents; foreign-family reads and writes denied; invite replay and revoked sessions.\nProtected-mode bypass denied through direct API.\nHelp/exit reachable with keyboard and large text.\nContact policy and safety review remain open.",
+        "green"
+      ],
+      [
+        "LOCAL CONNECTION MODE · IMPLEMENTED SOURCE",
+        "scripts/dev-mobile.sh exports loopback API + auth off. Shared connection resolver rejects off for remote URLs. Auto distinguishes emulator targets; on marks authenticated integration required. Hosted sign-in delivery remains separate. Keep local env settings consistent and reload after mode changes. One original iPhone 17 Pro Max, sequential native suites.",
         "green"
       ]
     ],

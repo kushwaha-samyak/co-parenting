@@ -14,7 +14,7 @@ Verification target is iPhone 17 Pro Max with the installed iOS runtime (the dev
 
 ## Local testing override
 
-The user explicitly requested no authentication on 11 December 2026. The current API serves one synthetic family with an Alex/Jordan local actor header. It must bind to 127.0.0.1; the executable rejects other hosts. This replaces session authentication for the local prototype only. The production trust-boundary design above remains future work, not an implemented guarantee. Messages are currently stored by one process using atomic local JSON replacement; concurrency/idempotency/integrity tests cover that actual adapter.
+The user explicitly requested no authentication on 11 December 2026. The current API serves one synthetic family with an Alex/Jordan local actor header. It must bind to 127.0.0.1; the executable rejects other hosts. This replaces session authentication for the local prototype only. The mobile connection resolver accepts explicit off only for exact local emulator addresses; scripts/dev-mobile.sh selects off and loopback. Auto distinguishes local and remote targets; on marks authentication required for the separate hosted integration. Reload after changing modes. The production trust-boundary design above remains future work, not an implemented guarantee. Messages are currently stored by one process using atomic local JSON replacement; concurrency/idempotency/integrity tests cover that actual adapter.
 
 ## Reviewed-rule ownership (11 December 2026)
 

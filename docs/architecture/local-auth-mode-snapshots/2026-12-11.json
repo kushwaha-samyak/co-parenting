@@ -1,0 +1,102 @@
+[
+  {
+    "n": 2,
+    "title": "Architecture — local & hosted blueprint",
+    "intro": "One application boundary now; explicit adapters for the future Australian hosted system.",
+    "scope": "CURRENT SOURCE · Expo Router / TypeScript + Go / Gin + one single-process local file store.\nPLANNED HOSTING · Azure Australia East. Domain names describe ownership; service separation is a future decision.",
+    "steps": [
+      "1  Parent interface\nExpo / React Native app.\nToday · Messages · Calendar · Family · Support.\nTyped API models generated from canonical OpenAPI.\nNative acceptance in progress.",
+      "2  Local HTTP boundary\n127.0.0.1:8080 → Go/Gin.\nGET /healthz\nPOST /api/v1/message-checks\nGET/POST /api/v1/messages\nSynthetic actor headers only.",
+      "3  Domain decision\nmessage.Check: deterministic rules.\nmessage.Store: validate, recheck, deduplicate, append.\nPROPOSED: family, plan, care, school, moments, health, assistant domains.",
+      "4  Commit and respond\n.local/messages.json\nMutex + atomic file replacement.\nCommand result and message retained together; hashes checked on load.\nOne process only; no cloud durability claim."
+    ],
+    "cards": [
+      [
+        "HOSTED ENTRY · PLANNED",
+        "React Native clients → HTTPS → Front Door/WAF → API Management → Container Apps application.\nEntra External ID supplies verified identity.\nMobile/web/Mac reach are blueprint targets, not observed cross-platform acceptance.",
+        "blue"
+      ],
+      [
+        "HOSTED AI / JOBS · PLANNED",
+        "Azure OpenAI: rewrite / intent / insights.\nContent Safety: abuse/threat signals.\nDocument Intelligence: PDF/photo extraction.\nSpeech: transcription.\nFunctions + Service Bus: durable background work where needed.",
+        "violet"
+      ],
+      [
+        "HOSTED DATA / OUTSIDE · PLANNED",
+        "Azure SQL + immutable Blob in blueprint.\nKey Vault; Monitor/Defender.\nInbound email, Notification Hubs, App Store/Play + RevenueCat.\nSQL choice vs house Postgres preference is unresolved.",
+        "green"
+      ],
+      [
+        "SYNC AND ASYNC BOUNDARIES",
+        "Sync: check, authorize, confirm, commit and return result.\nAsync: extraction, ingestion, media and push may remain pending.\nPROPOSED: commit effect + outbox together; idempotent consumers; bounded retry and visible failed jobs.",
+        "orange"
+      ],
+      [
+        "AUTHORITY + CONSISTENCY",
+        "Family authority at every object/file boundary.\nPlan activation + generated care must change atomically within the owning transaction.\nSuggested text/AI never grants permission.\nSensitive hosted processing must meet Australian residency requirements.",
+        "red"
+      ],
+      [
+        "FAILURE + OPERABILITY",
+        "Lost send response: same actor/key/body returns original result.\nStore unavailable: no claimed send.\nOptional push failure cannot undo a committed event.\nIdentity/integrity failure blocks unsafe actions.\nHosted restore, RPO/RTO and capacity remain undecided.",
+        "orange"
+      ],
+      [
+        "LOCAL CONNECTION MODE · IMPLEMENTED SOURCE",
+        "scripts/dev-mobile.sh exports loopback API + auth off. Shared connection resolver rejects off for remote URLs. Auto distinguishes emulator targets; on marks authenticated integration required. Hosted sign-in delivery remains separate. Keep local env settings consistent and reload after mode changes. One original iPhone 17 Pro Max, sequential native suites.",
+        "green"
+      ]
+    ],
+    "proof": "CURRENT FILES · services/api/cmd/api/main.go · internal/httpapi/router.go · internal/message/{check,store}.go · api/openapi.yaml.\nHOSTED ACCEPTANCE · identity/region/provider capability, privacy, durable jobs, restore and measured moderation/extraction must be proved.\nDO NOT INFER · Local source presence is not deployment, validated AI, real account security or full native acceptance."
+  },
+  {
+    "n": 3,
+    "title": "Family, identity & safety",
+    "intro": "Separate parent accounts, one family boundary, and reachable safety actions.",
+    "scope": "PLANNED DOMAIN · Essentials · Parent A and Parent B have equal rules; children have no login.\nCURRENT LOCAL LIMIT: Alex/Jordan headers choose synthetic actors; they are not authentication.",
+    "steps": [
+      "1  Set up safely\nParent signs in, chooses country/state and reviews privacy.\nScreen: welcome + safety setup.\nOwner: identity / family.\nProof: personal account, no shared credentials.",
+      "2  Create or join a family\nCreate relationship; invite the other parent; accept into the intended family.\nScreen: family setup / invite.\nProof: correct membership; pending invite grants no access.",
+      "3  Choose contact settings\nReview protected-mode restrictions and minimum child details.\nScreen: safety + family settings.\nProof: restrictions checked by the API, not only hidden controls.",
+      "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nProof: account switch clears prior private content."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "Family / Parent / Child / Membership / SafetyPolicy.\nFamily owns relationship scope; identity owns verified sessions.\nTier belongs to each parent, not the whole family.\nNo monitoring, location tracking or parent rankings.",
+        "blue"
+      ],
+      [
+        "API SURFACE · PROPOSED",
+        "GET /me\nPOST /families\nPOST /families/{id}/invites\nPOST /family-invites/{token}/accept\nGET/PATCH /families/{id}/safety-policy\nNo family routes exist in the current local API.",
+        "violet"
+      ],
+      [
+        "INTEGRATIONS · PLANNED",
+        "Entra External ID: sign-in / MFA / Apple / Google.\nSecureStore: device credentials.\nEvery domain consumes current membership and contact policy.\nInvitation delivery provider remains undecided.",
+        "green"
+      ],
+      [
+        "RULES AT EVERY BOUNDARY",
+        "Session supplies acting identity. Query within family scope; invisible objects → 404.\nFail closed if membership or restrictions cannot be checked.\nA checkbox does not establish lawful contact permission.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Expired or replayed invite: show safe next action, no membership grant.\nExpired session: reauthenticate and restore safe input.\nUnknown invitation outcome: recover original command.\nQuick exit cannot erase OS/app history.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Two distinct parents; foreign-family reads and writes denied; invite replay and revoked sessions.\nProtected-mode bypass denied through direct API.\nHelp/exit reachable with keyboard and large text.\nContact policy and safety review remain open.",
+        "green"
+      ],
+      [
+        "LOCAL CONNECTION MODE · IMPLEMENTED SOURCE",
+        "scripts/dev-mobile.sh exports loopback API + auth off. Shared connection resolver rejects off for remote URLs. Auto distinguishes emulator targets; on marks authenticated integration required. Hosted sign-in delivery remains separate. Keep local env settings consistent and reload after mode changes. One original iPhone 17 Pro Max, sequential native suites.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · Personal sessions + family membership before real data or internet exposure.\nOPEN POLICY · protected-contact rules, lawful authority, invitation abuse limits, retention and privacy/family-violence review.\nDEPENDENTS · every domain on pages 04–11 rechecks this authority."
+  }
+]
