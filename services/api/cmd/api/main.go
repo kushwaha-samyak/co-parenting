@@ -18,6 +18,7 @@ import (
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	slog.SetDefault(logger)
 	listenAddress := flag.String("listen", "127.0.0.1:8080", "loopback API address")
 	dataPath := flag.String("data", ".local/messages.json", "local synthetic message store")
 	flag.Parse()
@@ -31,7 +32,7 @@ func main() {
 		logger.Error("open local store", "error", err)
 		os.Exit(1)
 	}
-	router, err := httpapi.NewRouter(store)
+	router, err := httpapi.NewRouter(store, httpapi.WithLocalActors())
 	if err != nil {
 		logger.Error("prepare local API", "error", err)
 		os.Exit(1)

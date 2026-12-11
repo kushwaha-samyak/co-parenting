@@ -9,24 +9,63 @@ import (
 	"time"
 )
 
-func loadCalendar(ctx context.Context, tx pgx.Tx, family string, data *state) error {
-	rows, err := tx.Query(ctx, `SELECT id,kind,title,starts_on::text,ends_on::text,COALESCE(to_char(local_time,'HH24:MI'),''),timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,created_at FROM calendar.events WHERE family_id=$1 ORDER BY position`, family)
-	if err != nil {
+type swapFilter struct{ clause string }
+
+var (
+	allSwaps  = swapFilter{}
+	openSwaps = swapFilter{clause: ` AND status IN ('requested','agreed')`}
+)
+
+// loadEvents reads every event, or only those overlapping the month when one is given; an invalid month loads nothing so the operation reports it.
+func loadEvents(month string) loader {
+	return func(ctx context.Context, tx pgx.Tx, family string, data *state) (err error) {
+		query, args := eventsQuery, []any{family}
+		if month != "" {
+			lower, upper, err := monthRange(month)
+			if err != nil {
+				return nil
+			}
+			query, args = eventsQuery+` AND starts_on<=$3::date AND ends_on>=$2::date`, []any{family, lower, upper}
+		}
+		rows, err := tx.Query(ctx, query+` ORDER BY position`, args...)
+		if err != nil {
+			return err
+		}
+		data.Events, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (storedEvent, error) {
+			item := storedEvent{Family: family}
+			e := &item.Event
+			d := &e.Details
+			var created time.Time
+			err := row.Scan(&e.ID, &d.Kind, &d.Title, &d.Date, &d.EndDate, &d.Time, &d.Timezone, &d.Participant, &d.Notes, &d.Destination, &d.TravelScope, &d.ItineraryShared, &d.Confirmed, &d.CheckedDocumentID, &e.CreatedBy, &e.Review, &created)
+			e.CreatedAt = created.UTC().Format(time.RFC3339Nano)
+			return item, err
+		})
 		return err
 	}
-	data.Events, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (storedEvent, error) {
-		item := storedEvent{Family: family}
-		e := &item.Event
-		d := &e.Details
-		var created time.Time
-		err := row.Scan(&e.ID, &d.Kind, &d.Title, &d.Date, &d.EndDate, &d.Time, &d.Timezone, &d.Participant, &d.Notes, &d.Destination, &d.TravelScope, &d.ItineraryShared, &d.Confirmed, &d.CheckedDocumentID, &e.CreatedBy, &e.Review, &created)
-		e.CreatedAt = created.UTC().Format(time.RFC3339Nano)
-		return item, err
-	})
-	if err != nil {
-		return err
+}
+
+const eventsQuery = `SELECT id,kind,title,starts_on::text,ends_on::text,COALESCE(to_char(local_time,'HH24:MI'),''),timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,created_at FROM calendar.events WHERE family_id=$1`
+
+func loadSwaps(filter swapFilter) loader {
+	return func(ctx context.Context, tx pgx.Tx, family string, data *state) error {
+		return queryStoredSwaps(ctx, tx, family, swapsQuery+filter.clause, nil, data)
 	}
-	rows, err = tx.Query(ctx, `SELECT id,care_date::text,reason,requester,recipient,starts_at,ends_at,timezone,from_parent,to_parent,document_id,notice_hours,version,status,request_message_id,decision_by,decision_at,decision_message_id,created_at FROM calendar.swaps WHERE family_id=$1 ORDER BY position`, family)
+}
+
+func loadSwapsInMonth(month string) loader {
+	return func(ctx context.Context, tx pgx.Tx, family string, data *state) error {
+		lower, upper, err := monthRange(month)
+		if err != nil {
+			return nil
+		}
+		return queryStoredSwaps(ctx, tx, family, swapsQuery+` AND care_date>=$2::date AND care_date<=$3::date`, []any{lower, upper}, data)
+	}
+}
+
+const swapsQuery = `SELECT id,care_date::text,reason,requester,recipient,starts_at,ends_at,timezone,from_parent,to_parent,document_id,notice_hours,version,status,request_message_id,decision_by,decision_at,decision_message_id,created_at FROM calendar.swaps WHERE family_id=$1`
+
+func queryStoredSwaps(ctx context.Context, tx pgx.Tx, family, query string, extra []any, data *state) (err error) {
+	rows, err := tx.Query(ctx, query+` ORDER BY position`, append([]any{family}, extra...)...)
 	if err != nil {
 		return err
 	}
@@ -53,10 +92,11 @@ func loadCalendar(ctx context.Context, tx pgx.Tx, family string, data *state) er
 		}
 		return item, nil
 	})
-	if err != nil {
-		return err
-	}
-	rows, err = tx.Query(ctx, `SELECT actor,command_key,operation,payload_hash,result FROM calendar.commands WHERE family_id=$1 ORDER BY position`, family)
+	return err
+}
+
+func loadCalendarCommands(ctx context.Context, tx pgx.Tx, family string, data *state) error {
+	rows, err := tx.Query(ctx, `SELECT actor,command_key,operation,payload_hash,result FROM calendar.commands WHERE family_id=$1 ORDER BY position`, family)
 	if err != nil {
 		return err
 	}
@@ -136,12 +176,16 @@ func persistCalendar(ctx context.Context, tx pgx.Tx, family string, before, afte
 	return nil
 }
 
-func calendarParents(ctx context.Context, tx pgx.Tx) (map[contract.Parent]string, error) {
+func calendarParents(ctx context.Context, tx pgx.Tx, lock bool) (map[contract.Parent]string, error) {
 	principal, ok := identity.FromContext(ctx)
 	if !ok {
 		return nil, nil
 	}
-	rows, err := tx.Query(ctx, `SELECT user_id FROM identity.memberships WHERE group_id=$1::uuid ORDER BY user_id LIMIT 3 FOR SHARE`, principal.Group.ID)
+	query := `SELECT user_id FROM identity.memberships WHERE group_id=$1::uuid ORDER BY user_id LIMIT 3`
+	if lock {
+		query += ` FOR SHARE`
+	}
+	rows, err := tx.Query(ctx, query, principal.Group.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -169,35 +213,35 @@ func calendarActor(ctx context.Context, actor string) error {
 }
 
 func (p *Postgres) ReadEvents(ctx context.Context, f, month string) ([]contract.CalendarEvent, error) {
-	return runPostgres(ctx, p, f, func(s *Store) ([]contract.CalendarEvent, error) { return s.Events(f, month) })
+	return readPostgres(ctx, p, f, loadEvents(month), false, func(s *Store) ([]contract.CalendarEvent, error) { return s.Events(f, month) })
 }
 func (p *Postgres) ReviewEvent(ctx context.Context, f string, input contract.EventInput) (contract.EventReview, error) {
-	return runPostgres(ctx, p, f, func(s *Store) (contract.EventReview, error) { return s.PreviewEvent(f, input) })
+	return readPostgres(ctx, p, f, appliedScope, false, func(s *Store) (contract.EventReview, error) { return s.PreviewEvent(f, input) })
 }
 func (p *Postgres) SaveEvent(ctx context.Context, f, actor, key string, input contract.EventInput) (contract.CalendarEvent, error) {
 	if err := calendarActor(ctx, actor); err != nil {
 		return contract.CalendarEvent{}, err
 	}
-	return runPostgres(ctx, p, f, func(s *Store) (contract.CalendarEvent, error) { return s.SaveEvent(ctx, f, actor, key, input) })
+	return writePostgres(ctx, p, f, func(s *Store) (contract.CalendarEvent, error) { return s.SaveEvent(ctx, f, actor, key, input) })
 }
 func (p *Postgres) ReadSwaps(ctx context.Context, f, month string) ([]contract.CareSwap, error) {
-	return runPostgres(ctx, p, f, func(s *Store) ([]contract.CareSwap, error) { return s.Swaps(f, month) })
+	return readPostgres(ctx, p, f, loadSwapsInMonth(month), false, func(s *Store) ([]contract.CareSwap, error) { return s.Swaps(f, month) })
 }
 func (p *Postgres) ReviewSwap(ctx context.Context, f, actor string, input contract.SwapInput) (contract.SwapPreview, error) {
 	if err := calendarActor(ctx, actor); err != nil {
 		return contract.SwapPreview{}, err
 	}
-	return runPostgres(ctx, p, f, func(s *Store) (contract.SwapPreview, error) { return s.PreviewSwap(f, actor, input) })
+	return readPostgres(ctx, p, f, careScope, true, func(s *Store) (contract.SwapPreview, error) { return s.PreviewSwap(f, actor, input) })
 }
 func (p *Postgres) RequestSwap(ctx context.Context, f, actor, key string, input contract.SwapInput) (contract.CareSwap, error) {
 	if err := calendarActor(ctx, actor); err != nil {
 		return contract.CareSwap{}, err
 	}
-	return runPostgres(ctx, p, f, func(s *Store) (contract.CareSwap, error) { return s.RequestSwap(ctx, f, actor, key, input) })
+	return writePostgres(ctx, p, f, func(s *Store) (contract.CareSwap, error) { return s.RequestSwap(ctx, f, actor, key, input) })
 }
 func (p *Postgres) DecideSwap(ctx context.Context, f, actor, key, id string, input contract.SwapDecisionInput) (contract.CareSwap, error) {
 	if err := calendarActor(ctx, actor); err != nil {
 		return contract.CareSwap{}, err
 	}
-	return runPostgres(ctx, p, f, func(s *Store) (contract.CareSwap, error) { return s.DecideSwap(ctx, f, actor, key, id, input) })
+	return writePostgres(ctx, p, f, func(s *Store) (contract.CareSwap, error) { return s.DecideSwap(ctx, f, actor, key, id, input) })
 }
