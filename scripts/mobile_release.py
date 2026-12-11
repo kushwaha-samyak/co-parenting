@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and upload the exact verified Android commit; never roll out publicly."""
+"""Build and upload the exact verified Android commit; release only to internal testers."""
 import argparse
 import json
 import os
@@ -34,13 +34,13 @@ def build_and_upload(expected_sha, run):
         raise RuntimeError('EAS returned an invalid or ambiguous build receipt.') from None
     if not valid:
         raise RuntimeError('Build identity, project, commit or completion did not match; upload refused.')
-    print('Signed build verified; uploading its exact ID to a Play production draft...', flush=True)
-    submitted = run(['eas', 'submit', '--platform', 'android', '--id', build_id, '--profile', 'production', '--non-interactive', '--wait'])
+    print('Signed build verified; uploading its exact ID to Play internal testing...', flush=True)
+    submitted = run(['eas', 'submit', '--platform', 'android', '--id', build_id, '--profile', 'internal', '--non-interactive', '--wait'])
     if submitted.returncode:
         raise RuntimeError('Play upload failed. The successful EAS build remains available; inspect submission logs.')
     return {'buildId': build_id, 'commit': expected_sha, 'appId': APP_ID,
             'version': payload.get('appVersion'), 'versionCode': payload.get('appBuildVersion'),
-            'track': 'production', 'releaseStatus': 'draft'}
+            'track': 'internal', 'releaseStatus': 'completed'}
 
 
 def main():
@@ -55,7 +55,7 @@ def main():
         return subprocess.run(command, cwd=mobile, text=True, capture_output=True, check=False)
     receipt = build_and_upload(args.expected_sha, run)
     args.receipt.write_text(json.dumps(receipt, indent=2) + '\n')
-    print(f'Uploaded Co-Parenting {receipt["version"]} ({receipt["versionCode"]}) to the Play production draft track. Public rollout is not automatic.')
+    print(f'Uploaded Co-Parenting {receipt["version"]} ({receipt["versionCode"]}) to Play internal testing. This does not publish a public release.')
 
 
 if __name__ == '__main__':

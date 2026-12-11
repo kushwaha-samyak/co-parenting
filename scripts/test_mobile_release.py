@@ -15,10 +15,12 @@ class MobileReleaseTests(unittest.TestCase):
             return subprocess.CompletedProcess(command, build_code if len(self.calls) == 1 else 0, json.dumps([build]) if len(self.calls) == 1 else '{}', '')
         return run
 
-    def test_uploads_exact_verified_build_as_production_draft(self):
+    def test_uploads_exact_verified_build_to_internal_testing(self):
         receipt = build_and_upload(SHA, self.runner(BUILD))
         self.assertEqual(receipt['buildId'], BUILD['id'])
-        self.assertEqual(receipt['releaseStatus'], 'draft')
+        self.assertEqual(receipt['releaseStatus'], 'completed')
+        self.assertEqual(receipt['track'], 'internal')
+        self.assertEqual(self.calls[1][self.calls[1].index('--profile')+1], 'internal')
         self.assertIn(BUILD['id'], self.calls[1])
         self.assertNotIn('--latest', self.calls[1])
 

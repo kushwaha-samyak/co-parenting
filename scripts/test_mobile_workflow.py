@@ -10,20 +10,18 @@ class AndroidWorkflowTests(unittest.TestCase):
         out = subprocess.check_output(['node','-e',"const fs=require('fs');const yaml=require(process.argv[1]);process.stdout.write(JSON.stringify(yaml.parse(fs.readFileSync(process.argv[2],'utf8'))));",str(ROOT/'apps/mobile/node_modules/yaml'),str(ROOT/'.github/workflows/android-play.yml')],text=True)
         return json.loads(out)
 
-    def test_only_verified_main_and_explicit_main_dispatch_can_use_publish_credentials(self):
+    def test_only_explicit_main_dispatch_can_use_publish_credentials(self):
         w=self.workflow()
-        self.assertEqual(w['on']['workflow_run']['workflows'],['Verify'])
-        self.assertEqual(w['on']['workflow_run']['branches'],['main'])
-        self.assertEqual(w['permissions'],{'contents':'read'})
+        self.assertEqual(set(w['on']), {'workflow_dispatch'})
+        self.assertEqual(w['permissions'], {'contents':'read'})
         self.assertFalse(w['concurrency']['cancel-in-progress'])
         job=w['jobs']['upload']
-        self.assertEqual(job['environment'],'google-play')
-        self.assertIn("github.event.workflow_run.conclusion == 'success'",job['if'])
-        self.assertIn('github.event.workflow_run.head_repository.full_name == github.repository',job['if'])
-        self.assertIn("github.ref == 'refs/heads/main'",job['if'])
+        self.assertEqual(job['environment'], 'google-play')
+        self.assertEqual(job['if'], "github.ref == 'refs/heads/main'")
         checkout=next(s for s in job['steps'] if s.get('uses','').startswith('actions/checkout@'))
         self.assertFalse(checkout['with']['persist-credentials'])
-        self.assertIn('github.event.workflow_run.head_sha',checkout['with']['ref'])
+        self.assertEqual(checkout['with']['ref'], '${{ github.sha }}')
+        self.assertNotIn('production', json.dumps(w).lower())
 
     def test_checks_precede_upload_and_tokens_are_not_job_wide(self):
         job=self.workflow()['jobs']['upload']

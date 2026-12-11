@@ -1,9 +1,5 @@
-name: Android Play upload
+name: Publish Android internal test
 on:
-  workflow_run:
-    workflows: [Verify]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,43 +8,25 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
+    if: github.ref == 'refs/heads/main'
     environment: google-play
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - name: Check whether the mobile release changed
-        id: changes
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          changes="$(git diff --name-only HEAD^ HEAD -- apps/mobile scripts/mobile_release.py .github/workflows/android-play.yml)"
-          if [ "$EVENT_NAME" = workflow_dispatch ] || [ -n "$changes" ]; then
-            echo 'changed=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'changed=false' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        if: steps.changes.outputs.changed == 'true'
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: apps/mobile/package-lock.json
       - name: Install mobile dependencies
-        if: steps.changes.outputs.changed == 'true'
         run: npm ci
         working-directory: apps/mobile
       - name: Check mobile release
-        if: steps.changes.outputs.changed == 'true'
         working-directory: apps/mobile
         run: |
           npm run typecheck
@@ -56,21 +34,17 @@ jobs:
           npm test
           npx expo-doctor
       - name: Check upload safeguards
-        if: steps.changes.outputs.changed == 'true'
         run: python3 -m unittest scripts/test_mobile_release.py scripts/test_mobile_store_config.py scripts/test_mobile_workflow.py
       - name: Install pinned EAS CLI
-        if: steps.changes.outputs.changed == 'true'
         run: npm install --global eas-cli@28.2.0
-      - name: Build and upload the exact commit to a Play production draft
-        if: steps.changes.outputs.changed == 'true'
+      - name: Build and publish the exact commit to Play internal testing
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: python3 scripts/mobile_release.py --expected-sha "$(git rev-parse HEAD)" --receipt "$RUNNER_TEMP/play-receipt.json"
       - name: Record upload evidence
-        if: steps.changes.outputs.changed == 'true'
         run: |
           {
-            echo '### Co-Parenting Play upload (production draft)'
-            echo 'Google review and public rollout remain separate steps.'
+            echo '### Co-Parenting internal testing release'
+            echo 'Uses the development backend. Testers must opt in with an approved Google account.'
             cat "$RUNNER_TEMP/play-receipt.json"
           } >> "$GITHUB_STEP_SUMMARY"

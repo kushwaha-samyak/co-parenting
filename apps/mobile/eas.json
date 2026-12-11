@@ -4,6 +4,13 @@
     "appVersionSource": "remote"
   },
   "build": {
+    "team-testing": {
+      "extends": "play-testing",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
     "play-testing": {
       "distribution": "store",
       "environment": "preview",
@@ -21,10 +28,10 @@
     }
   },
   "submit": {
-    "production": {
+    "internal": {
       "android": {
-        "track": "production",
-        "releaseStatus": "draft"
+        "track": "internal",
+        "releaseStatus": "completed"
       }
     }
   }
