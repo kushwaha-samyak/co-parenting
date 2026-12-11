@@ -84,8 +84,11 @@ an item above it; a separate stop/launch/readback flow scrolled up and passed
 (11 seconds), confirming that saved reminder after restart. The original checked-in
 cross-platform runner needs this retained-scroll handling for repeatable iOS
 write/reopen automation. Earlier uncentered tapping selected the Calendar tab
-instead of the offscreen editor action; that failed attempt is retained. Device-local seen persistence, late IDs, account/workspace isolation
-and storage/feed failures have component coverage, not complete native coverage.
+instead of the offscreen editor action; that failed attempt is retained. iOS also passed a real delivered-calendar activity → mark seen → close →
+stop/launch → no new marker flow (28 seconds). A calendar activity entry appeared
+after the saved reminder; the earlier inbox had contained a message entry only.
+Late IDs, account/workspace isolation and storage/feed failures have component
+coverage, not complete native coverage.
 No new SNS event delivery was injected or inferred from a successful save.
 The inbox reads existing delivered activity; full fresh-event pipeline latency
 and APNs/FCM background pushes are not claimed. Private native artifacts remain
