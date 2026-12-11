@@ -2,7 +2,6 @@ name: Deploy development
 on:
   push:
     branches: [main]
-    paths: ['services/api/**', 'api/**', 'scripts/**', '.github/workflows/development.yml']
   workflow_dispatch:
 permissions:
   contents: read

@@ -663,7 +663,7 @@ export interface components {
             details: components["schemas"]["EventInput"];
             /** Format: date-time */
             createdAt: string;
-            createdBy: components["schemas"]["Parent"];
+            createdBy: components["schemas"]["CalendarActor"];
             review: components["schemas"]["EventReview"];
         };
         EventReview: {
@@ -689,12 +689,12 @@ export interface components {
             end: string;
             from: components["schemas"]["Parent"];
             to: components["schemas"]["Parent"];
-            recipient: components["schemas"]["Parent"];
+            recipient: components["schemas"]["CalendarActor"];
             check: components["schemas"]["CheckResult"];
             noticeHours: number;
         };
         SwapDecision: {
-            by: components["schemas"]["Parent"];
+            by: components["schemas"]["CalendarActor"];
             /** Format: date-time */
             at: string;
             messageId: string;
@@ -703,8 +703,8 @@ export interface components {
             id: string;
             date: string;
             reason: string;
-            requester: components["schemas"]["Parent"];
-            recipient: components["schemas"]["Parent"];
+            requester: components["schemas"]["CalendarActor"];
+            recipient: components["schemas"]["CalendarActor"];
             /** Format: date-time */
             start: string;
             /** Format: date-time */
@@ -721,6 +721,8 @@ export interface components {
             requestMessageId: string;
             decision?: components["schemas"]["SwapDecision"];
         };
+        /** @description Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority. */
+        CalendarActor: string;
     };
     responses: {
         /** @description Review required, stale state or command identity conflict; inspect the stable error code. */

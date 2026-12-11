@@ -156,6 +156,8 @@ func respondErr(c *gin.Context, err error) {
 		status, code, description = 413, "body_too_large", "The request is too large."
 	case errors.Is(err, family.ErrSwapRecipient):
 		status, code, description = 403, "swap_decision_forbidden", "Only the recipient can agree or decline this request."
+	case errors.Is(err, family.ErrCalendarParticipants):
+		status, code, description = 409, "calendar_participants_required", "Care requests need exactly two current workspace members. Review workspace sharing before continuing."
 	case errors.Is(err, family.ErrSwapChanged):
 		status, code, description = 409, "swap_changed", "This request has already changed. Refresh its current decision."
 	case errors.Is(err, family.ErrSwapOverlap):

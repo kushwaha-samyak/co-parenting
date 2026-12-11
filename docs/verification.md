@@ -89,3 +89,7 @@ The exact proposed mobile commit was exported from a separate Git index to ignor
 ## Native shared events and recipient-agreed care — 11 December 2026
 
 See [the dated acceptance record](verification/calendar-2026-12-11.md) for canonical contracts, local persistence, process restart/replay, storage failure and four passing native flows with strict other-parent API readback. Calendar source is integrated; hosted persistence and the remaining full-prototype journeys are open.
+
+## PostgreSQL calendar and automatic development delivery
+
+See [the dated SQL acceptance record](verification/sql-development-2026-12-11.md) for runtime-role tests, forward migration, schema verification and workflow evidence.

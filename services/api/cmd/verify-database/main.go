@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"github.com/aws/aws-sdk-go-v2/config"
@@ -81,6 +82,15 @@ func run(ctx context.Context, port int) error {
 					return fmt.Errorf("migration ledger checksum mismatch")
 				}
 			}
+			report, err := database.Verify(ctx, conn)
+			if err != nil {
+				return err
+			}
+			output, err := json.Marshal(report)
+			if err != nil {
+				return fmt.Errorf("encode schema verification report")
+			}
+			fmt.Println(string(output))
 		}
 	}
 	fmt.Println("Verified co_parenting roles, TLS, immutable-record/DDL/ledger denials and canonical migration checksum; persisted counts:", "messages="+strconv.Itoa(runtimeCounts[0]), "documents="+strconv.Itoa(runtimeCounts[1]), "document_commands="+strconv.Itoa(runtimeCounts[2]))

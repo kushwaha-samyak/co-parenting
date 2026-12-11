@@ -10,3 +10,7 @@ export function careInstantLabel(value: string, timezone: string) {
     hourCycle: "h23",
   }).format(new Date(value));
 }
+
+export function calendarActorLabel(value: string) {
+ return value === "alex" ? "Alex" : value === "jordan" ? "Jordan" : "Workspace member";
+}

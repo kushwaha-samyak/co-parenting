@@ -19,7 +19,7 @@
     "page": 2,
     "title": "Architecture \u2014 local & hosted blueprint",
     "width": 2160,
-    "height": 2614,
+    "height": 2707,
     "svg": "rendered/02.svg",
     "png": "rendered/02.png"
   },
@@ -51,7 +51,7 @@
     "page": 6,
     "title": "Care calendar, handovers & swaps",
     "width": 2160,
-    "height": 2639,
+    "height": 2732,
     "svg": "rendered/06.svg",
     "png": "rendered/06.png"
   },
@@ -99,7 +99,7 @@
     "page": 12,
     "title": "API catalogue & integration contracts",
     "width": 2160,
-    "height": 2732,
+    "height": 2825,
     "svg": "rendered/12.svg",
     "png": "rendered/12.png"
   },

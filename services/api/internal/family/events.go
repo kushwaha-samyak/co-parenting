@@ -76,12 +76,12 @@ func calendarCommandResult[T any](family, actor, key, operation, hash string, re
 }
 func (s *Store) calendarNow() time.Time {
 	if s.clock != nil {
-		return s.clock()
+		return s.clock().Truncate(time.Microsecond)
 	}
-	return time.Now()
+	return time.Now().Truncate(time.Microsecond)
 }
 func calendarIdentity(family, actor, key string) bool {
-	return family != "" && (actor == "alex" || actor == "jordan") && strings.TrimSpace(key) != "" && len(key) <= 128
+	return family != "" && strings.TrimSpace(actor) != "" && len(actor) <= 128 && strings.TrimSpace(key) != "" && len(key) <= 128
 }
 func calendarID() (string, error) {
 	id := make([]byte, 16)
@@ -193,7 +193,7 @@ func (s *Store) SaveEvent(ctx context.Context, family, actor, key string, input 
 	if err != nil {
 		return contract.CalendarEvent{}, err
 	}
-	result := contract.CalendarEvent{ID: id, Details: input, CreatedAt: s.calendarNow().UTC().Format(time.RFC3339Nano), CreatedBy: contract.Parent(actor), Review: review}
+	result := contract.CalendarEvent{ID: id, Details: input, CreatedAt: s.calendarNow().UTC().Format(time.RFC3339Nano), CreatedBy: actor, Review: review}
 	command, err := calendarCommandResult(family, actor, key, "event", hash, result)
 	if err != nil {
 		return contract.CalendarEvent{}, err

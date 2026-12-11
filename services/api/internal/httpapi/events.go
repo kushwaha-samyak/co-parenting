@@ -10,7 +10,7 @@ import (
 func registerEvents(router *gin.Engine, store eventBackend, schemas openapi3.Schemas) {
 	events := router.Group("/api/v1/events", localActor)
 	events.GET("", func(c *gin.Context) {
-		result, err := store.ReadEvents(c.Request.Context(), localFamily, c.Query("month"))
+		result, err := store.ReadEvents(c.Request.Context(), requestFamily(c), c.Query("month"))
 		if err != nil {
 			respondErr(c, err)
 			return
@@ -23,7 +23,7 @@ func registerEvents(router *gin.Engine, store eventBackend, schemas openapi3.Sch
 			respondErr(c, err)
 			return
 		}
-		result, err := store.SaveEvent(c.Request.Context(), localFamily, c.GetString("localParent"), c.GetHeader("Idempotency-Key"), input)
+		result, err := store.SaveEvent(c.Request.Context(), requestFamily(c), c.GetString("localParent"), c.GetHeader("Idempotency-Key"), input)
 		if err != nil {
 			respondErr(c, err)
 			return
@@ -36,7 +36,7 @@ func registerEvents(router *gin.Engine, store eventBackend, schemas openapi3.Sch
 			respondErr(c, err)
 			return
 		}
-		result, err := store.ReviewEvent(c.Request.Context(), localFamily, input)
+		result, err := store.ReviewEvent(c.Request.Context(), requestFamily(c), input)
 		if err != nil {
 			respondErr(c, err)
 			return

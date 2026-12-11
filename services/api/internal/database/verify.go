@@ -1,0 +1,91 @@
+package database
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"github.com/jackc/pgx/v5"
+	"slices"
+)
+
+// Report is schema metadata only; it never includes credentials or application records.
+type Report struct {
+	Database                   string            `json:"database"`
+	Role                       string            `json:"role"`
+	Schemas                    []string          `json:"schemas"`
+	Tables                     []string          `json:"tables"`
+	Migrations                 map[string]string `json:"migrations"`
+	RuntimePermissionsVerified bool              `json:"runtimePermissionsVerified"`
+}
+
+// Verify proves the canonical migration ledger, required tables and runtime grants.
+// It is read-only and runs through the migration role, not the application role.
+func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
+	report := Report{Schemas: []string{"calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
+	if err := conn.QueryRow(ctx, `SELECT current_database(),current_user`).Scan(&report.Database, &report.Role); err != nil {
+		return report, fmt.Errorf("read database identity")
+	}
+	rows, err := conn.Query(ctx, `SELECT name,checksum FROM migration.schema_versions ORDER BY name`)
+	if err != nil {
+		return report, fmt.Errorf("read migration ledger")
+	}
+	ledger, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) ([2]string, error) {
+		var item [2]string
+		err := row.Scan(&item[0], &item[1])
+		return item, err
+	})
+	if err != nil {
+		return report, err
+	}
+	files, err := migrations.ReadDir("migrations")
+	if err != nil {
+		return report, err
+	}
+	if len(ledger) != len(files) {
+		return report, fmt.Errorf("migration ledger count mismatch")
+	}
+	for _, file := range files {
+		content, err := migrations.ReadFile("migrations/" + file.Name())
+		if err != nil {
+			return report, err
+		}
+		sum := fmt.Sprintf("%x", sha256.Sum256(content))
+		if !slices.Contains(ledger, [2]string{file.Name(), sum}) {
+			return report, fmt.Errorf("canonical migration checksum mismatch: %s", file.Name())
+		}
+		report.Migrations[file.Name()] = sum
+	}
+	for _, table := range report.Tables {
+		var exists bool
+		if err := conn.QueryRow(ctx, `SELECT to_regclass($1) IS NOT NULL`, table).Scan(&exists); err != nil || !exists {
+			return report, fmt.Errorf("required table missing: %s", table)
+		}
+	}
+	var constraints bool
+	if err := conn.QueryRow(ctx, `SELECT
+ (SELECT count(*) FROM pg_constraint WHERE conrelid='calendar.events'::regclass AND contype='p')=1 AND
+ (SELECT count(*) FROM pg_constraint WHERE conrelid='calendar.swaps'::regclass AND contype='f')=7 AND
+ (SELECT count(*) FROM pg_constraint WHERE conrelid='calendar.swaps'::regclass AND contype='c')>=9 AND
+ (SELECT count(*) FROM pg_constraint WHERE conrelid='calendar.commands'::regclass AND contype='p')=1`).Scan(&constraints); err != nil || !constraints {
+		return report, fmt.Errorf("calendar constraints not verified")
+	}
+	var permissions bool
+	if err := conn.QueryRow(ctx, `SELECT
+ has_table_privilege('co_parenting_app','calendar.events','SELECT') AND has_table_privilege('co_parenting_app','calendar.events','INSERT') AND
+ NOT has_table_privilege('co_parenting_app','calendar.events','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','calendar.events','DELETE') AND
+ has_column_privilege('co_parenting_app','calendar.swaps','decision_by','UPDATE') AND
+ NOT has_column_privilege('co_parenting_app','calendar.swaps','requester','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','calendar.swaps','DELETE') AND
+ has_table_privilege('co_parenting_app','calendar.commands','SELECT') AND has_table_privilege('co_parenting_app','calendar.commands','INSERT') AND has_table_privilege('co_parenting_app','calendar.swaps','SELECT') AND has_table_privilege('co_parenting_app','calendar.swaps','INSERT') AND
+ NOT has_table_privilege('co_parenting_app','calendar.commands','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','calendar.commands','DELETE') AND
+ NOT has_table_privilege('co_parenting_app','migration.schema_versions','SELECT') AND
+ NOT has_schema_privilege('co_parenting_app','calendar','CREATE') AND
+ NOT has_table_privilege('co_parenting_app','communication.messages','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','parenting.documents','UPDATE')`).Scan(&permissions); err != nil || !permissions {
+		return report, fmt.Errorf("runtime schema privileges not verified")
+	}
+	report.RuntimePermissionsVerified = true
+	return report, nil
+}

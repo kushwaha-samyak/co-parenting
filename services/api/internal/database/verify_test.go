@@ -1,0 +1,44 @@
+//go:build integration
+
+package database
+
+import (
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/testdb"
+	"testing"
+)
+
+func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
+	for _, damage := range []string{"missing-table", "excess-privilege", "changed-checksum", "missing-insert"} {
+		t.Run(damage, func(t *testing.T) {
+			pool := testdb.New(t)
+			conn, err := pool.Acquire(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer conn.Release()
+			if err := Migrate(t.Context(), conn.Conn()); err != nil {
+				t.Fatal(err)
+			}
+			report, err := Verify(t.Context(), conn.Conn())
+			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 4 || len(report.Schemas) != 7 || !report.RuntimePermissionsVerified {
+				t.Fatalf("%+v %v", report, err)
+			}
+			sql := `DROP TABLE calendar.commands`
+			if damage == "missing-insert" {
+				sql = `REVOKE INSERT ON calendar.events FROM co_parenting_app`
+			}
+			if damage == "excess-privilege" {
+				sql = `GRANT UPDATE ON calendar.events TO co_parenting_app`
+			}
+			if damage == "changed-checksum" {
+				sql = `UPDATE migration.schema_versions SET checksum='changed'`
+			}
+			if _, err := conn.Exec(t.Context(), sql); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := Verify(t.Context(), conn.Conn()); err == nil {
+				t.Fatal("accepted", damage)
+			}
+		})
+	}
+}

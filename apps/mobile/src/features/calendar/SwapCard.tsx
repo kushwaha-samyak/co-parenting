@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
-import type { LocalParent } from "@/api/client";
 import { Button } from "@/ui/Button";
 import { Checkbox } from "@/ui/Checkbox";
-import { careInstantLabel, parentNames } from "./labels";
+import { calendarActorLabel, careInstantLabel, parentNames } from "./labels";
 type Swap = components["schemas"]["CareSwap"];
 type Decision = components["schemas"]["SwapDecisionInput"];
 type Props = {
   swap: Swap;
-  parent: LocalParent;
+  parent: string;
   timezone: string;
   documentId: string;
   now: Date;
@@ -100,7 +99,7 @@ export function SwapCard({
     <View className="gap-4 rounded-3xl bg-white p-5">
       <Text className="text-sm font-semibold text-forest">
         {swap.status === "requested"
-          ? `Waiting for ${parentNames[swap.recipient]}`
+          ? `Waiting for ${calendarActorLabel(swap.recipient)}`
           : swap.status === "agreed"
             ? "Agreed care swap"
             : "Declined care request"}
@@ -120,12 +119,12 @@ export function SwapCard({
       </Text>
       <Text className="leading-6 text-ink">{swap.reason}</Text>
       <Text className="text-sm text-muted">
-        Requested by {parentNames[swap.requester]} · reviewed notice:{" "}
+        Requested by {calendarActorLabel(swap.requester)} · reviewed notice:{" "}
         {swap.noticeHours} hours
       </Text>
       {swap.decision ? (
         <Text className="text-sm text-muted">
-          Decision recorded by {parentNames[swap.decision.by]} ·{" "}
+          Decision recorded by {calendarActorLabel(swap.decision.by)} ·{" "}
           {careInstantLabel(swap.decision.at, timezone)}
         </Text>
       ) : null}

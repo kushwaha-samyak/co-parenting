@@ -66,6 +66,10 @@ func (s *Store) previewSwap(family, actor string, input contract.SwapInput) (con
 	if !calendarIdentity(family, actor, "preview") || strings.TrimSpace(input.Reason) == "" || utf8.RuneCountInString(input.Reason) > 4000 {
 		return contract.SwapPreview{}, ErrCalendarInput
 	}
+	recipient, err := s.otherActor(actor)
+	if err != nil {
+		return contract.SwapPreview{}, err
+	}
 	document := s.appliedDocument(family)
 	if document == nil {
 		return contract.SwapPreview{}, ErrCarePlanRequired
@@ -116,7 +120,7 @@ func (s *Store) previewSwap(family, actor string, input contract.SwapInput) (con
 	if from != contract.Alex && from != contract.Jordan {
 		return contract.SwapPreview{}, ErrCalendarInput
 	}
-	result := contract.SwapPreview{Start: start.Format(time.RFC3339), End: end.Format(time.RFC3339), From: from, To: oppositeParent(from), Recipient: oppositeParent(contract.Parent(actor)), NoticeHours: document.Rules.NoticeHours}
+	result := contract.SwapPreview{Start: start.Format(time.RFC3339), End: end.Format(time.RFC3339), From: from, To: oppositeParent(from), Recipient: recipient, NoticeHours: document.Rules.NoticeHours}
 	subject, body := swapWording(input, result)
 	result.Check = message.Check(subject, body, s.messageRules(family))
 	if start.Sub(s.calendarNow()) < time.Duration(document.Rules.NoticeHours)*time.Hour {
@@ -183,7 +187,7 @@ func (s *Store) RequestSwap(ctx context.Context, family, actor, key string, inpu
 	if err != nil {
 		return contract.CareSwap{}, err
 	}
-	result := contract.CareSwap{ID: id, Date: input.Date, Reason: input.Reason, Requester: contract.Parent(actor), Recipient: preview.Recipient, Start: preview.Start, End: preview.End, From: preview.From, To: preview.To, DocumentID: input.CheckedDocumentID, NoticeHours: preview.NoticeHours, CreatedAt: at.UTC().Format(time.RFC3339Nano), Version: 1, Status: "requested", RequestMessageID: written.ID}
+	result := contract.CareSwap{ID: id, Date: input.Date, Reason: input.Reason, Requester: actor, Recipient: preview.Recipient, Start: preview.Start, End: preview.End, From: preview.From, To: preview.To, DocumentID: input.CheckedDocumentID, NoticeHours: preview.NoticeHours, CreatedAt: at.UTC().Format(time.RFC3339Nano), Version: 1, Status: "requested", RequestMessageID: written.ID}
 	command, err := calendarCommandResult(family, actor, key, "swap-request", hash, result)
 	if err != nil {
 		return contract.CareSwap{}, err
@@ -251,7 +255,7 @@ func (s *Store) DecideSwap(ctx context.Context, family, actor, key, id string, i
 	result.Status = contract.CareSwapStatus(input.Decision)
 	result.Version++
 	subject := "Care swap: " + result.Date
-	body := fmt.Sprintf("%s %s the care swap for %s.", parentLabel(contract.Parent(actor)), input.Decision, result.Date)
+	body := fmt.Sprintf("%s %s the care swap for %s.", parentLabel(s.actorRole(actor)), input.Decision, result.Date)
 	if input.Decision == "agreed" {
 		body += fmt.Sprintf(" Overnight care changes from %s to %s, from %s until %s.", parentLabel(result.From), parentLabel(result.To), result.Start, result.End)
 	} else {
@@ -263,7 +267,7 @@ func (s *Store) DecideSwap(ctx context.Context, family, actor, key, id string, i
 	if err != nil {
 		return contract.CareSwap{}, err
 	}
-	result.Decision = &contract.SwapDecision{By: contract.Parent(actor), At: at.UTC().Format(time.RFC3339Nano), MessageID: written.ID}
+	result.Decision = &contract.SwapDecision{By: actor, At: at.UTC().Format(time.RFC3339Nano), MessageID: written.ID}
 	next.Swaps = append([]storedSwap{}, s.data.Swaps...)
 	next.Swaps[index] = storedSwap{Family: family, Swap: result}
 	command, err := calendarCommandResult(family, actor, key, operation, hash, result)

@@ -73,6 +73,12 @@
         ],
         "type": "object"
       },
+      "CalendarActor": {
+        "description": "Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.",
+        "maxLength": 128,
+        "minLength": 1,
+        "type": "string"
+      },
       "CalendarEvent": {
         "additionalProperties": false,
         "properties": {
@@ -82,7 +88,7 @@
             "x-go-type": "string"
           },
           "createdBy": {
-            "$ref": "#/components/schemas/Parent"
+            "$ref": "#/components/schemas/CalendarActor"
           },
           "details": {
             "$ref": "#/components/schemas/EventInput"
@@ -348,14 +354,14 @@
             "type": "string"
           },
           "recipient": {
-            "$ref": "#/components/schemas/Parent"
+            "$ref": "#/components/schemas/CalendarActor"
           },
           "requestMessageId": {
             "type": "string",
             "x-go-name": "RequestMessageID"
           },
           "requester": {
-            "$ref": "#/components/schemas/Parent"
+            "$ref": "#/components/schemas/CalendarActor"
           },
           "start": {
             "format": "date-time",
@@ -1192,7 +1198,7 @@
             "x-go-type": "string"
           },
           "by": {
-            "$ref": "#/components/schemas/Parent"
+            "$ref": "#/components/schemas/CalendarActor"
           },
           "messageId": {
             "type": "string",
@@ -1278,7 +1284,7 @@
             "type": "integer"
           },
           "recipient": {
-            "$ref": "#/components/schemas/Parent"
+            "$ref": "#/components/schemas/CalendarActor"
           },
           "start": {
             "format": "date-time",
@@ -1337,7 +1343,7 @@
   "info": {
     "description": "Google-authenticated AWS development API. Each user has a private workspace; group access requires current membership. Swagger documentation is restricted separately to two developer accounts. Browser testing uses its HttpOnly session. Native clients use a Cognito access token. Synthetic content only.",
     "title": "Common Ground development API",
-    "version": "0.3.0"
+    "version": "0.3.1"
   },
   "openapi": "3.0.3",
   "paths": {
