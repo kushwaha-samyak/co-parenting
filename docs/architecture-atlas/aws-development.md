@@ -12,7 +12,9 @@ Google user may use the app with their own workspace and accepted memberships.
 
 The API contract provides named feature groups rather than an undifferentiated
 `default` section. Browser testing reuses the signed-in session automatically;
-manual token entry is omitted. Expiry requires signing in again and an explicit
+manual token entry is omitted. JSON request bodies use labelled fields generated
+from the canonical schema, and Swagger assembles typed JSON before Execute.
+The form remains disabled until Try it out is selected. Expiry requires signing in again and an explicit
 retry, including after an uncertain write result. Runtime dependency failures
 must not be shown as a successful session or an empty workspace.
 
