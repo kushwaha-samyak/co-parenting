@@ -45,6 +45,8 @@ jobs:
       - name: Check mobile app and build safeguards
         working-directory: apps/mobile
         run: |
+          npm audit
+          npm run test:dependencies
           npm run typecheck
           npm run lint
           npm test
