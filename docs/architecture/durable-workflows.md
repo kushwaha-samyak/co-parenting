@@ -64,4 +64,4 @@ fixing poison payload/IAM/schema failures. The publication DLQ may contain SNS
 envelopes: validate and publish only the reference body. Pause via Terraform
 `enable_workflows=false`; API writes still commit pending events. Fix forward.
 
-Migration 0006 also captures document application in the combined review/apply command, with the same replay identity as explicit application. Neither migration backfills historical records.
+Migration 0007 also captures document application in the combined review/apply command, with the same replay identity as explicit application. Neither migration backfills historical records.
