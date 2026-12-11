@@ -101,3 +101,28 @@ it is still compiling at this documentation update. A later Android seen-state
 native attempt could not connect after the shared emulator's reverse mapping
 changed from host port 8081 to 8085; this is not recorded as a passed native
 seen-persistence test. The isolated component coverage remains passing.
+
+
+## Signed Android handoff
+
+[Build Android APK run 48895837755](https://github.com/kushwaha-samyak/co-parenting/actions/runs/48895837755)
+completed successfully for feature commit `6ad3a8a805430548d40e7f9d001160d2d9c19b95`.
+Its mobile Git tree matches the subsequent documentation commits on main.
+The downloadable [artifact](https://github.com/kushwaha-samyak/co-parenting/actions/runs/48895837755/artifacts/16583040611)
+contains the APK, SHA-256, package and source evidence. Retention is 30 days.
+
+The downloaded APK passed `shasum -a 256 -c co-parenting-dev.apk.sha256`
+and `apksigner verify --verbose`. `aapt dump badging` confirmed package
+`app.tesserix.coparenting`, versionName `1.0.0`, versionCode `11`, not debuggable.
+`adb -s emulator-5566 install -r` succeeded without clearing existing data.
+The installed release's notification inbox flow passed in 24 seconds on rerun.
+The first release attempt loaded the inbox but it closed before the final Close
+action; that automation inconsistency remains recorded, not silently counted as
+a clean first-attempt pass. The earlier Debug inbox and reminder flows and iOS
+inbox, persisted reminder readback and seen-state flow have separate results above.
+
+Partner installation uses the signed APK with the development HTTPS API and auth
+on; Metro is not required. Each partner signs in separately and accepts a shared
+workspace invitation. This is internal APK distribution, not a Play Store upload.
+Feature and documentation commits through `d35698c` passed Verify and Deploy
+development; this final evidence-only follow-up does not change the mobile artifact.
