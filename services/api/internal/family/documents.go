@@ -116,7 +116,7 @@ func (s *Store) SaveDocument(ctx context.Context, family, actor, key string, inp
 		return contract.DocumentResult{}, ErrRevision
 	}
 	signed, err := time.Parse(time.DateOnly, input.SignedDate)
-	if err != nil || signed.Year() < 1900 || signed.Year() > 2200 || input.Title == "" || utf8.RuneCountInString(input.Title) > 200 || strings.TrimSpace(input.SourceText) == "" || utf8.RuneCountInString(input.SourceText) > 32000 || (input.Kind != contract.Plan && input.Kind != contract.Orders && input.Kind != contract.Mediation) || family == "" || (actor != "alex" && actor != "jordan") || strings.TrimSpace(key) == "" || len(key) > 128 {
+	if err != nil || signed.Year() < 1900 || signed.Year() > 2200 || input.Title == "" || utf8.RuneCountInString(input.Title) > 200 || strings.TrimSpace(input.SourceText) == "" || utf8.RuneCountInString(input.SourceText) > 32000 || (input.Kind != contract.Plan && input.Kind != contract.Orders && input.Kind != contract.Mediation) || family == "" || (actor == "" || len(actor) > 128) || strings.TrimSpace(key) == "" || len(key) > 128 {
 		return contract.DocumentResult{}, ErrInvalidDocument
 	}
 	if err := care.Validate(input.Rules); err != nil {
@@ -132,7 +132,7 @@ func (s *Store) SaveDocument(ctx context.Context, family, actor, key string, inp
 			version++
 		}
 	}
-	document := copyDocument(contract.ParentingDocument{ID: hex.EncodeToString(id), Kind: input.Kind, Title: input.Title, SignedDate: input.SignedDate, SourceText: input.SourceText, Rules: input.Rules, ReviewedAt: time.Now().UTC().Format(time.RFC3339Nano), ReviewedBy: contract.Parent(actor), Version: version, Status: contract.Reference})
+	document := copyDocument(contract.ParentingDocument{ID: hex.EncodeToString(id), Kind: input.Kind, Title: input.Title, SignedDate: input.SignedDate, SourceText: input.SourceText, Rules: input.Rules, ReviewedAt: time.Now().UTC().Format(time.RFC3339Nano), ReviewedBy: actor, Version: version, Status: contract.Reference})
 	next := s.data
 	next.Documents = append(append([]storedDocument{}, s.data.Documents...), storedDocument{Family: family, Document: document})
 	next.Revisions = maps.Clone(s.data.Revisions)
@@ -197,7 +197,7 @@ func (s *Store) ApplyDocument(ctx context.Context, family, actor, key, id string
 	if err := ctx.Err(); err != nil {
 		return contract.DocumentResult{}, err
 	}
-	if family == "" || (actor != "alex" && actor != "jordan") || strings.TrimSpace(key) == "" || len(key) > 128 {
+	if family == "" || (actor == "" || len(actor) > 128) || strings.TrimSpace(key) == "" || len(key) > 128 {
 		return contract.DocumentResult{}, ErrInvalidDocument
 	}
 	payload, err := json.Marshal(input)

@@ -44,6 +44,26 @@ const (
 	EventKindTravel     EventKind = "Travel"
 )
 
+// Defines values for FileInputContentType.
+const (
+	Applicationpdf FileInputContentType = "application/pdf"
+	Imagejpeg      FileInputContentType = "image/jpeg"
+	Imagepng       FileInputContentType = "image/png"
+	Textplain      FileInputContentType = "text/plain"
+)
+
+// Defines values for FileRecordStatus.
+const (
+	FileRecordStatusPending FileRecordStatus = "pending"
+	FileRecordStatusReady   FileRecordStatus = "ready"
+)
+
+// Defines values for InvitationStatus.
+const (
+	InvitationStatusAccepted InvitationStatus = "accepted"
+	InvitationStatusPending  InvitationStatus = "pending"
+)
+
 // Defines values for Parent.
 const (
 	Alex   Parent = "alex"
@@ -251,6 +271,64 @@ type EventReview struct {
 	DocumentID           string   `json:"documentId"`
 }
 
+// FileInput defines model for FileInput.
+type FileInput struct {
+	Checksum    string               `json:"checksum"`
+	ContentType FileInputContentType `json:"contentType"`
+	Name        string               `json:"name"`
+	Size        int64                `json:"size"`
+}
+
+// FileInputContentType defines model for FileInput.ContentType.
+type FileInputContentType string
+
+// FileLink defines model for FileLink.
+type FileLink struct {
+	ExpiresIn int    `json:"expiresIn"`
+	URL       string `json:"url"`
+}
+
+// FilePage defines model for FilePage.
+type FilePage struct {
+	Files      []FileRecord `json:"files"`
+	NextCursor string       `json:"nextCursor"`
+}
+
+// FileRecord defines model for FileRecord.
+type FileRecord struct {
+	Checksum    string           `json:"checksum"`
+	ContentType string           `json:"contentType"`
+	CreatedAt   string           `json:"createdAt"`
+	GroupID     string           `json:"groupId"`
+	ID          string           `json:"id"`
+	Name        string           `json:"name"`
+	OwnerID     string           `json:"ownerId"`
+	Size        int64            `json:"size"`
+	Status      FileRecordStatus `json:"status"`
+}
+
+// FileRecordStatus defines model for FileRecord.Status.
+type FileRecordStatus string
+
+// FileUpload defines model for FileUpload.
+type FileUpload struct {
+	File      FileRecord        `json:"file"`
+	Headers   map[string]string `json:"headers"`
+	UploadURL string            `json:"uploadUrl"`
+}
+
+// Group defines model for Group.
+type Group struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	OwnerID string `json:"ownerId"`
+}
+
+// GroupInput defines model for GroupInput.
+type GroupInput struct {
+	Name string `json:"name"`
+}
+
 // Handover defines model for Handover.
 type Handover struct {
 	At       string `json:"at"`
@@ -262,11 +340,34 @@ type Handover struct {
 	To     Parent `json:"to"`
 }
 
+// Invitation defines model for Invitation.
+type Invitation struct {
+	Email     string           `json:"email"`
+	ExpiresAt string           `json:"expiresAt"`
+	GroupID   string           `json:"groupId"`
+	GroupName string           `json:"groupName"`
+	ID        string           `json:"id"`
+	Status    InvitationStatus `json:"status"`
+}
+
+// InvitationStatus defines model for Invitation.Status.
+type InvitationStatus string
+
+// InvitationInput defines model for InvitationInput.
+type InvitationInput struct {
+	Email string `json:"email"`
+}
+
 // Issue defines model for Issue.
 type Issue struct {
 	Category string `json:"category"`
 	Code     string `json:"code"`
 	Reason   string `json:"reason"`
+}
+
+// JoinInput defines model for JoinInput.
+type JoinInput struct {
+	Confirmed bool `json:"confirmed"`
 }
 
 // Message defines model for Message.
@@ -276,9 +377,11 @@ type Message struct {
 	Hash         string      `json:"hash"`
 	ID           string      `json:"id"`
 	PreviousHash string      `json:"previousHash"`
-	Sender       string      `json:"sender"`
-	SentAt       string      `json:"sentAt"`
-	Subject      string      `json:"subject"`
+
+	// Sender Verified user subject when hosted; alex/jordan only in local synthetic mode.
+	Sender  string `json:"sender"`
+	SentAt  string `json:"sentAt"`
+	Subject string `json:"subject"`
 }
 
 // Parent defines model for Parent.
@@ -286,10 +389,12 @@ type Parent string
 
 // ParentingDocument defines model for ParentingDocument.
 type ParentingDocument struct {
-	ID         string                  `json:"id"`
-	Kind       DocumentKind            `json:"kind"`
-	ReviewedAt string                  `json:"reviewedAt"`
-	ReviewedBy Parent                  `json:"reviewedBy"`
+	ID         string       `json:"id"`
+	Kind       DocumentKind `json:"kind"`
+	ReviewedAt string       `json:"reviewedAt"`
+
+	// ReviewedBy Verified user subject when hosted; local actor otherwise.
+	ReviewedBy string                  `json:"reviewedBy"`
 	Rules      CareRules               `json:"rules"`
 	SignedDate string                  `json:"signedDate"`
 	SourceText string                  `json:"sourceText"`
@@ -300,6 +405,13 @@ type ParentingDocument struct {
 
 // ParentingDocumentStatus defines model for ParentingDocument.Status.
 type ParentingDocumentStatus string
+
+// Session defines model for Session.
+type Session struct {
+	Group  *Group `json:"group,omitempty"`
+	Parent Parent `json:"parent"`
+	User   *User  `json:"user,omitempty"`
+}
 
 // SwapDecision defines model for SwapDecision.
 type SwapDecision struct {
@@ -334,6 +446,12 @@ type SwapPreview struct {
 	Recipient   Parent      `json:"recipient"`
 	Start       string      `json:"start"`
 	To          Parent      `json:"to"`
+}
+
+// User defines model for User.
+type User struct {
+	Email string `json:"email"`
+	Id    string `json:"id"`
 }
 
 // CommandKey defines model for CommandKey.
@@ -401,6 +519,26 @@ type CreateEventParams struct {
 	IdempotencyKey CommandKey  `json:"Idempotency-Key"`
 }
 
+// ListFilesParams defines parameters for ListFiles.
+type ListFilesParams struct {
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// PrepareFileUploadParams defines parameters for PrepareFileUpload.
+type PrepareFileUploadParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// CreateGroupParams defines parameters for CreateGroup.
+type CreateGroupParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// InviteGroupMemberParams defines parameters for InviteGroupMember.
+type InviteGroupMemberParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
 // ListMessagesParams defines parameters for ListMessages.
 type ListMessagesParams struct {
 	// XLocalParent Synthetic local actor; not an authentication mechanism.
@@ -413,6 +551,11 @@ type SendMessageParams struct {
 
 	// XLocalParent Synthetic local actor; not an authentication mechanism.
 	XLocalParent string `json:"X-Local-Parent"`
+}
+
+// CurrentSessionParams defines parameters for CurrentSession.
+type CurrentSessionParams struct {
+	XLocalParent Parent `json:"X-Local-Parent"`
 }
 
 // PreviewSwapParams defines parameters for PreviewSwap.
@@ -449,6 +592,18 @@ type PreviewEventJSONRequestBody = EventInput
 
 // CreateEventJSONRequestBody defines body for CreateEvent for application/json ContentType.
 type CreateEventJSONRequestBody = EventInput
+
+// PrepareFileUploadJSONRequestBody defines body for PrepareFileUpload for application/json ContentType.
+type PrepareFileUploadJSONRequestBody = FileInput
+
+// CreateGroupJSONRequestBody defines body for CreateGroup for application/json ContentType.
+type CreateGroupJSONRequestBody = GroupInput
+
+// InviteGroupMemberJSONRequestBody defines body for InviteGroupMember for application/json ContentType.
+type InviteGroupMemberJSONRequestBody = InvitationInput
+
+// AcceptInvitationJSONRequestBody defines body for AcceptInvitation for application/json ContentType.
+type AcceptInvitationJSONRequestBody = JoinInput
 
 // CheckMessageJSONRequestBody defines body for CheckMessage for application/json ContentType.
 type CheckMessageJSONRequestBody = CheckInput

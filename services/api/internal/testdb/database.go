@@ -1,0 +1,55 @@
+//go:build integration
+
+package testdb
+
+import (
+	"context"
+	"crypto/rand"
+	"fmt"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"os"
+	"testing"
+)
+
+// New creates a disposable database on the explicitly configured test server.
+func New(t *testing.T) *pgxpool.Pool {
+	t.Helper()
+	url := os.Getenv("TEST_DATABASE_URL")
+	if url == "" {
+		t.Fatal("TEST_DATABASE_URL must point to an isolated test PostgreSQL server")
+	}
+	config, err := pgxpool.ParseConfig(url)
+	if err != nil {
+		t.Fatal("invalid test database configuration")
+	}
+	if config.ConnConfig.Host != "127.0.0.1" && config.ConnConfig.Host != "localhost" {
+		t.Fatal("test database must be local")
+	}
+	admin, err := pgx.ConnectConfig(t.Context(), config.ConnConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := admin.Exec(t.Context(), `DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='co_parenting_app') THEN CREATE ROLE co_parenting_app NOLOGIN; END IF; END $$`); err != nil {
+		t.Fatal(err)
+	}
+	name := fmt.Sprintf("co_parenting_test_%x", rand.Text()[:12])
+	quoted := pgx.Identifier{name}.Sanitize()
+	if _, err := admin.Exec(t.Context(), "CREATE DATABASE "+quoted); err != nil {
+		admin.Close(context.Background())
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		defer admin.Close(context.Background())
+		if _, err := admin.Exec(context.Background(), "DROP DATABASE "+quoted); err != nil {
+			t.Error(err)
+		}
+	})
+	config.ConnConfig.Database = name
+	pool, err := pgxpool.NewWithConfig(t.Context(), config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	return pool
+}

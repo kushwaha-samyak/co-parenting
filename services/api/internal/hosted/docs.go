@@ -1,0 +1,85 @@
+package hosted
+
+import (
+	"embed"
+	"encoding/json"
+	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
+	"io/fs"
+	"net/http"
+	"strings"
+)
+
+//go:embed static/*
+var assets embed.FS
+
+// Specification derives hosted security from the same canonical business contract.
+func Specification(baseURL string) ([]byte, error) {
+	spec, err := openapi3.NewLoader().LoadFromData([]byte(contract.Specification))
+	if err != nil {
+		return nil, err
+	}
+	spec.Info.Title = "Common Ground development API"
+	spec.Info.Description = "Google-authenticated AWS development API. Each user has a private workspace; group access requires current membership. Swagger documentation is restricted separately to two developer accounts. Browser testing uses its HttpOnly session. Native clients use a Cognito access token. Synthetic content only."
+	spec.Servers = openapi3.Servers{&openapi3.Server{URL: baseURL}}
+	spec.Components.SecuritySchemes = openapi3.SecuritySchemes{
+		"CognitoAccessToken":   &openapi3.SecuritySchemeRef{Value: &openapi3.SecurityScheme{Type: "http", Scheme: "bearer", BearerFormat: "JWT"}},
+		"DocumentationSession": &openapi3.SecuritySchemeRef{Value: &openapi3.SecurityScheme{Type: "apiKey", In: "cookie", Name: "__Host-session"}},
+	}
+	spec.Security = openapi3.SecurityRequirements{{"CognitoAccessToken": {}}, {"DocumentationSession": {}}}
+	for _, path := range spec.Paths.Map() {
+		filtered := openapi3.Parameters{}
+		for _, p := range path.Parameters {
+			if p.Value.Name != "X-Local-Parent" {
+				filtered = append(filtered, p)
+			}
+		}
+		path.Parameters = filtered
+		for _, operation := range path.Operations() {
+			operation.Parameters = append(operation.Parameters, &openapi3.ParameterRef{Value: &openapi3.Parameter{Name: "X-Group-ID", In: "header", Description: "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.", Schema: &openapi3.SchemaRef{Value: openapi3.NewStringSchema()}}})
+			filtered := openapi3.Parameters{}
+			for _, p := range operation.Parameters {
+				if p.Value.Name != "X-Local-Parent" {
+					filtered = append(filtered, p)
+				}
+			}
+			operation.Parameters = filtered
+			for _, code := range []string{"401", "403"} {
+				operation.Responses.Set(code, &openapi3.ResponseRef{Value: openapi3.NewResponse().WithDescription("Sign in with an authorized development account.").WithJSONSchemaRef(spec.Components.Schemas["Error"])})
+			}
+			operation.Description = strings.ReplaceAll(operation.Description, "synthetic local family", "development pilot family")
+		}
+	}
+	for name, parameter := range spec.Components.Parameters {
+		if parameter.Value != nil && parameter.Value.Name == "X-Local-Parent" {
+			delete(spec.Components.Parameters, name)
+		}
+	}
+	return json.MarshalIndent(spec, "", "  ")
+}
+
+// WithDocs serves private, vendored Swagger UI behind the hosted boundary.
+func WithDocs(baseURL string, api http.Handler) (http.Handler, error) {
+	spec, err := Specification(baseURL)
+	if err != nil {
+		return nil, err
+	}
+	static, err := fs.Sub(assets, "static")
+	if err != nil {
+		return nil, err
+	}
+	mux := http.NewServeMux()
+	for _, page := range []string{"about", "privacy"} {
+		name := page
+		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, static, name+".html") })
+	}
+	mux.Handle("/api/", api)
+	mux.Handle("/healthz", api)
+	mux.HandleFunc("GET /openapi.json", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write(spec)
+	})
+	mux.Handle("/assets/", http.StripPrefix("/assets/", http.FileServerFS(static)))
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, static, "index.html") })
+	return mux, nil
+}
