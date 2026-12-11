@@ -1,6 +1,7 @@
 import {
   fireEvent,
   render,
+  renderAsync,
   screen,
   waitFor,
 } from "@testing-library/react-native";
@@ -29,15 +30,15 @@ test("recovers an unknown send after remount and resolves its exact original com
     expect(saved).toEqual({ id: "original-command", draft: { subject: "School", body: "Please pack the hat.", confirmed: false } });
     throw new Error("Response lost");
   }).mockResolvedValue(undefined);
-  const first = render(<Composer check={async () => calm} send={send} makeCommandId={() => "original-command"} recovery={recovery} />);
+  const first = await renderAsync(<Composer check={async () => calm} send={send} makeCommandId={() => "original-command"} recovery={recovery} />);
   await screen.findByLabelText("Subject");
   fireEvent.changeText(screen.getByLabelText("Subject"), "School");
   fireEvent.changeText(screen.getByLabelText("Message"), "Please pack the hat.");
   await screen.findByText("Calm and clear");
   fireEvent.press(screen.getByRole("button", { name: "Send message" }));
   await screen.findByText("Response lost");
-  first.unmount();
-  render(<Composer check={async () => calm} send={send} makeCommandId={() => "must-not-be-used"} recovery={recovery} />);
+  await first.unmountAsync();
+  await renderAsync(<Composer check={async () => calm} send={send} makeCommandId={() => "must-not-be-used"} recovery={recovery} />);
   const retry = await screen.findByRole("button", { name: "Retry same message" });
   expect(screen.getByLabelText("Subject")).toHaveDisplayValue("School");
   expect(screen.getByLabelText("Message")).toHaveDisplayValue("Please pack the hat.");
@@ -53,7 +54,7 @@ test.each([401, 403, 409, 503])("keeps protected recovery locked after an unreso
   const pending: PendingMessage = { id: "original", draft: { subject: "School", body: "Please pack the hat.", confirmed: true } };
   const recovery: MessageRecovery = { load: async () => pending, save: jest.fn(), clear: jest.fn() };
   const send = jest.fn().mockRejectedValue(Object.assign(new Error("Outcome unavailable"), { status, code: status === 409 ? "command_conflict" : "unavailable" }));
-  render(<Composer check={async () => calm} send={send} makeCommandId={jest.fn()} recovery={recovery} />);
+  await renderAsync(<Composer check={async () => calm} send={send} makeCommandId={jest.fn()} recovery={recovery} />);
   fireEvent.press(await screen.findByRole("button", { name: "Retry same message" }));
   await screen.findByText("Outcome unavailable");
   expect(recovery.clear).not.toHaveBeenCalled();
@@ -64,7 +65,7 @@ test.each([401, 403, 409, 503])("keeps protected recovery locked after an unreso
 test("does not send without protected persistence and retries the same approved identity", async () => {
   const recovery: MessageRecovery = { load: async () => null, save: jest.fn().mockRejectedValueOnce(new Error("device locked")).mockResolvedValue(undefined), clear: jest.fn() };
   const send = jest.fn().mockResolvedValue(undefined);
-  render(<Composer check={async () => calm} send={send} makeCommandId={() => "approved"} recovery={recovery} />);
+  await renderAsync(<Composer check={async () => calm} send={send} makeCommandId={() => "approved"} recovery={recovery} />);
   await screen.findByLabelText("Message");
   fireEvent.changeText(screen.getByLabelText("Message"), "Please pack the hat.");
   await screen.findByText("Calm and clear");
@@ -78,7 +79,7 @@ test("does not send without protected persistence and retries the same approved 
 
 test("unreadable recovery blocks the composer until a successful explicit retry", async () => {
   const recovery: MessageRecovery = { load: jest.fn().mockRejectedValueOnce(new Error("locked")).mockResolvedValue(null), save: jest.fn(), clear: jest.fn() };
-  render(<Composer check={async () => calm} send={jest.fn()} makeCommandId={jest.fn()} recovery={recovery} />);
+  await renderAsync(<Composer check={async () => calm} send={jest.fn()} makeCommandId={jest.fn()} recovery={recovery} />);
   fireEvent.press(await screen.findByRole("button", { name: "Retry message recovery" }));
   expect(screen.queryByLabelText("Message")).toBeNull();
   await screen.findByLabelText("Message");
@@ -88,7 +89,7 @@ test("keeps the original command when acknowledged recovery cleanup fails", asyn
   const pending: PendingMessage = { id: "original", draft: { subject: "School", body: "Please pack the hat.", confirmed: true } };
   const recovery: MessageRecovery = { load: async () => pending, save: jest.fn(), clear: jest.fn().mockRejectedValueOnce(new Error("native storage error")).mockResolvedValue(undefined) };
   const send = jest.fn().mockResolvedValue(undefined);
-  render(<Composer check={async () => calm} send={send} makeCommandId={jest.fn()} recovery={recovery} />);
+  await renderAsync(<Composer check={async () => calm} send={send} makeCommandId={jest.fn()} recovery={recovery} />);
   fireEvent.press(await screen.findByRole("button", { name: "Retry same message" }));
   await screen.findByText("Message was accepted, but protected recovery could not be cleared. Retry the same message safely.");
   expect(screen.queryByText("Message sent")).toBeNull();
