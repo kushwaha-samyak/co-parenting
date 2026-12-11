@@ -1,5 +1,7 @@
 # Common Ground engineering notebook
 
+- [Authenticated Today overview](architecture/today-overview.md) — live home data, first-use setup, and [verification](verification/today-overview-2026-12-12.md).
+
 - [Product context](product-context.md) — users, domain map, design sources and current versus planned behavior.
 - [Agent harness](agent-harness.md) — portable skills, issue workflow, commands and evidence boundaries; start with [AGENTS.md](../AGENTS.md).
 - [Agent harness setup verification](verification/agent-harness-2026-12-12.md) — skill, link/template, original-snapshot and instruction-scenario checks.

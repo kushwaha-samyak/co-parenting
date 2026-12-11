@@ -1,0 +1,33 @@
+appId: ${APP_ID}
+name: Authenticated notification inbox preserves the home journey
+---
+- launchApp:
+    clearState: false
+    arguments:
+      RCT_jsLocation: 127.0.0.1:8081
+- runFlow:
+    when:
+      visible: Retry session check
+    commands:
+      - tapOn: Retry session check
+- extendedWaitUntil:
+    visible: Open account menu
+    timeout: 60000
+- tapOn: Notifications.*
+- extendedWaitUntil:
+    visible: Close notifications
+    timeout: 15000
+- assertVisible: Recent changes in this workspace. Updates may take a moment to arrive.
+- runFlow:
+    when:
+      visible: Retry notifications
+    commands:
+      - tapOn: Retry notifications
+- assertNotVisible: Your session is unavailable.*
+- takeScreenshot: notifications-inbox
+- tapOn: Close notifications
+- extendedWaitUntil:
+    visible: Need help now
+    timeout: 15000
+- assertVisible: Quick exit
+- takeScreenshot: today-with-bell

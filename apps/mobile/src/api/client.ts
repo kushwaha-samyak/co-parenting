@@ -377,3 +377,10 @@ export function updateProfilePhoto(input: Schemas["ProfilePhotoInput"]) {
     body: JSON.stringify(input),
   });
 }
+
+export function listActivity(cursor: string, signal: AbortSignal) {
+  return request<Schemas['ActivityPage']>(
+    `/api/v1/activity${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
+    { signal },
+  );
+}

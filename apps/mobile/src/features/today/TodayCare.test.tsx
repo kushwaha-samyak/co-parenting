@@ -39,3 +39,15 @@ test("keeps actual care with Jordan until the afternoon handover", () => {
   expect(screen.getByText("With Alex now")).toBeTruthy();
   expect(screen.queryByText("With Jordan now")).toBeNull();
 });
+test("uses authorised parent labels instead of demo names in an authenticated home", () => {
+  render(
+    <TodayCare
+      month={month}
+      date="2026-12-07"
+      now={new Date("2026-12-07T04:14:00Z")}
+      parentLabels={{ alex: "you", jordan: "coparent@example.test" }}
+    />,
+  );
+  expect(screen.getByText("With coparent@example.test now")).toBeTruthy();
+  expect(screen.queryByText("With Jordan now")).toBeNull();
+});

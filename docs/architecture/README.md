@@ -1,5 +1,9 @@
 # Architecture reference
 
+The [notification bell](notifications.md) connects the mobile header to the SNS-backed workspace activity feed.
+
+The [Today overview](today-overview.md) describes live reminders, attention items, care and first-use setup.
+
 The [repository and modular API decision](repository-layout.md) records the
 12 December owner-requested `api/<service-name>` modular monolith and one API
 Docker image target. The current Go module remains in `services/api` with Lambda

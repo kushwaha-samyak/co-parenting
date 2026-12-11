@@ -1,0 +1,45 @@
+{
+  "n": 1,
+  "title": "User journeys — first day to daily use",
+  "intro": "From a new parent account to confident daily coordination, with explicit review before permanent changes.",
+  "scope": "PLANNED PRODUCT JOURNEYS · Two separate parents; one family; no child login.\nJourney cards identify screens, domain owners and observable outcomes. Current implementation is a partial local build.",
+  "steps": [
+    "1  First day\nWelcome → privacy and safety → personal account → create/join family.\nOwner: 03 identity/family.\nOutcome: intended relationship, minimum child data; invite may remain pending.",
+    "2  Establish the plan\nFamily/Documents → upload → extract → review → apply one version.\nOwners: 05 documents + 06 care.\nOutcome: care/notice/call rules visible with their source.",
+    "3  Coordinate everyday life\nToday → current care, handover/call, attention and next three events.\nMessage / event / swap / speak / Ask / school email; More for other actions.\nOutcome: complete one useful task.",
+    "4  Return and recover\nNotification → scoped detail → review current state → act.\nForeground refresh and session check.\nOutcome: safe draft preserved; pending and unknown outcomes visible."
+  ],
+  "cards": [
+    [
+      "COMMUNICATE · MESSAGES → 04",
+      "Inbox by subject → search/filter → compose/reply → subject + body checks → review rewrite/omissions → confirm warnings → send.\nOutcome: one immutable message; blocked abuse stays editable. Imports stay read-only.",
+      "green"
+    ],
+    [
+      "CHANGE CARE · CALENDAR → 05/06",
+      "Review applied rules → month/day → propose swap → other parent agrees/declines → refresh care and handovers.\nTravel shows the plan's notice/consent requirements.\nOutcome: request alone changes no care.",
+      "blue"
+    ],
+    [
+      "REDUCE ADMIN · FAMILY → 07/08",
+      "School: forwarding → candidate review/explicit auto mode → events/reminders → compensating undo.\nMoments: both-parent agreement → choose controls → upload → strip metadata/process → share.",
+      "violet"
+    ],
+    [
+      "RECORD HEALTH · FAMILY → 09",
+      "Appointment: ordinary Calendar, Essentials.\nAdvanced: visit outcome/prescription → prescribed medication → shared dose log → correction history.\nOutcome: same dose cannot be recorded twice across homes.",
+      "green"
+    ],
+    [
+      "ASK + REFLECT · GLOBAL → 10/11",
+      "Type or speak → review transcript → draft action → edit → confirm using owning domain.\nAnalysis: choose lawful source → consent → results → optional next action.\nSupport: country/state guidance and measured progress.",
+      "blue"
+    ],
+    [
+      "COMMON ALTERNATE PATHS",
+      "Invite unaccepted: no implied membership.\nNo plan: no invented schedule or notice rule.\nAI/permission denied: actionable manual path.\nNetwork timeout: retain command identity.\nHelp and Quick exit remain one tap away.",
+      "orange"
+    ]
+  ],
+  "proof": "JOURNEY ACCEPTANCE · Verify actual screen → API → persisted state → reload, using synthetic parents in both roles.\nCHECK EVERY JOURNEY · loading, empty, failure, denied, interrupted and unknown outcome; keyboard, large text and accessible status.\nBOUNDARY · No silent offline writes or fabricated analytics; safe input survives navigation and retry.\nMOBILE DESIGN UPDATE · Shared iOS/Android tabs use a rounded selected pill, active marker and reduced-motion-aware spring feedback. Login uses aligned rounded controls; co-parent connection needs separate accounts and accepted workspace invitation. Evidence: docs/verification/mobile-design-2026-12-11.md.\nTODAY UPDATE 12 DEC 2026 · Authenticated account/workspace overview: live invitations, recipient-only upcoming care requests, next three saved events/reminders, reviewed care, honest section failure/retry and first-use setup. No sample records, inferred unread counts or simulated notifications. See docs/architecture/today-overview.md and dated verification. Header bell reads the existing SNS-backed authorised activity feed; device-local seen markers, recovery and paging. See docs/architecture/notifications.md."
+}
