@@ -5,6 +5,16 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 class StoreReleaseContract(unittest.TestCase):
+    def test_team_build_is_a_standalone_apk_using_hosted_test_backend(self):
+        config = json.loads((ROOT / "apps/mobile/eas.json").read_text())
+        profile = config["build"]["team-testing"]
+        inherited = config["build"][profile["extends"]]
+        self.assertEqual(profile["distribution"], "internal")
+        self.assertEqual(profile["android"]["buildType"], "apk")
+        self.assertFalse(profile.get("developmentClient", False))
+        self.assertEqual(inherited["env"]["EXPO_PUBLIC_AUTH_MODE"], "on")
+        self.assertEqual(inherited["env"]["EXPO_PUBLIC_API_URL"], "https://co-parenting-dev.tesserix.app")
+
     def test_android_identity_is_not_the_local_prototype(self):
         app = json.loads((ROOT / "apps/mobile/app.json").read_text())["expo"]
         self.assertEqual(app["android"]["package"], "app.tesserix.coparenting")
@@ -25,8 +35,9 @@ class StoreReleaseContract(unittest.TestCase):
         self.assertEqual(profile["env"]["EXPO_PUBLIC_AUTH_MODE"], "on")
         self.assertTrue(profile["env"]["EXPO_PUBLIC_API_URL"].startswith("https://"))
         self.assertFalse(profile.get("developmentClient", False))
-        self.assertEqual(config["submit"]["production"]["android"]["track"], "production")
-        self.assertEqual(config["submit"]["production"]["android"]["releaseStatus"], "draft")
+        self.assertEqual(config["submit"]["internal"]["android"]["track"], "internal")
+        self.assertEqual(config["submit"]["internal"]["android"]["releaseStatus"], "completed")
+        self.assertNotIn("production", config["submit"])
 
 if __name__ == "__main__":
     unittest.main()
