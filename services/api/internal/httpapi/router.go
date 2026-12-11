@@ -26,6 +26,7 @@ func NewRouter(store *family.Store) (*gin.Engine, error) {
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.New()
 	router.Use(gin.Recovery())
+	registerCalendar(router, store, schemas)
 	router.GET("/healthz", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"status": "ok"}) })
 	router.POST("/api/v1/message-checks", func(c *gin.Context) {
 		var input contract.CheckInput
@@ -110,14 +111,28 @@ func respondErr(c *gin.Context, err error) {
 	switch {
 	case errors.As(err, &maxBytes):
 		status, code, description = 413, "body_too_large", "The request is too large."
-	case errors.Is(err, message.ErrInvalid), errors.Is(err, family.ErrInvalidDocument), errors.Is(err, care.ErrInvalid):
+	case errors.Is(err, family.ErrSwapRecipient):
+		status, code, description = 403, "swap_decision_forbidden", "Only the recipient can agree or decline this request."
+	case errors.Is(err, family.ErrSwapChanged):
+		status, code, description = 409, "swap_changed", "This request has already changed. Refresh its current decision."
+	case errors.Is(err, family.ErrSwapOverlap):
+		status, code, description = 409, "swap_overlap", "This care period already has a pending request or agreement. Review it first."
+	case errors.Is(err, family.ErrSwapExpired):
+		status, code, description = 409, "swap_expired", "This care period has already started. Choose a future period."
+	case errors.Is(err, family.ErrCarePlanRequired):
+		status, code, description = 409, "care_plan_required", "Review and apply your parenting rules before requesting a care swap."
+	case errors.Is(err, family.ErrSwapNotFound):
+		status, code, description = 404, "swap_unavailable", "This care request is unavailable. Refresh the list."
+	case errors.Is(err, family.ErrEventReview):
+		status, code, description = 409, "event_review_required", "Review the event concerns and confirm before saving."
+	case errors.Is(err, family.ErrCalendarInput), errors.Is(err, message.ErrInvalid), errors.Is(err, family.ErrInvalidDocument), errors.Is(err, care.ErrInvalid):
 		status, code, description = 400, "invalid_input", "Check the required fields, dates and limits before trying again."
 	case errors.Is(err, family.ErrReviewRequired):
 		status, code, description = 409, "document_review_required", "Check the terms against your document and confirm the review."
 	case errors.Is(err, family.ErrRevision):
 		status, code, description = 409, "library_changed", "The document library changed. Refresh and review the current version before applying."
 	case errors.Is(err, family.ErrStalePlan):
-		status, code, description = 409, "stale_plan", "The applied document changed. Review the updated message check before sending."
+		status, code, description = 409, "stale_plan", "The applied document changed. Refresh and review the current rules before continuing."
 	case errors.Is(err, family.ErrNotFound):
 		status, code, description = 404, "document_unavailable", "This document is unavailable. Refresh the library."
 	case errors.Is(err, message.ErrBlocked):

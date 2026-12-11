@@ -22,4 +22,4 @@ fi
 maestro test --udid "$simulator_id" \
   --debug-output .local/maestro --format junit --output .local/maestro/results.xml \
   -e "E2E_SUBJECT=$CG_E2E_SUBJECT" "$@"
-curl --fail --silent -H 'X-Local-Parent: jordan' http://127.0.0.1:8080/api/v1/messages | python3 scripts/verify-mobile-e2e.py
+curl --fail --silent -H 'X-Local-Parent: jordan' "http://127.0.0.1:${CG_E2E_API_PORT:-8080}/api/v1/messages" | python3 scripts/verify-mobile-e2e.py

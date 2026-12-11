@@ -1,0 +1,102 @@
+[
+  {
+    "n": 6,
+    "title": "Care calendar, handovers & swaps",
+    "intro": "Make the agreed schedule understandable; preserve a written decision whenever parents change it.",
+    "scope": "PLANNED DOMAIN · Essentials · Calendar + Today.\nSeven event types: School, Reminder, Health, Travel, Activities, Handover, Other. Use the family timezone and current dates.",
+    "steps": [
+      "1  Understand the day\nCalendar month → day detail.\nShow care colour + text, event dots/filters, call times and handovers.\nOwner: care/calendar.\nNo applied plan → no invented pattern.",
+      "2  Add ordinary events\nReview event date/time/type and participants.\nTravel shows applied notice/itinerary/consent requirements.\nOutcome: event with source and visible save result.",
+      "3  Request a care swap\nChoose affected date(s), explain request and submit.\nState: requested.\nOther parent sees attention item.\nOutcome: care stays unchanged.",
+      "4  Agree or decline\nOnly the other parent decides.\nAgree → care change + regenerated handovers + immutable record.\nDecline → original schedule.\nRefresh month/year care totals."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "Care: effective pattern and handovers.\nCalendar: Event and call occurrences.\nSwapRequest: requester, affected dates, version, state, written record.\nToday reads upcoming events and attention.\nNo shared direct table writes by other domains.",
+        "green"
+      ],
+      [
+        "API SURFACE · PROPOSED",
+        "GET /care?from=&to=\nGET/POST /events\nPATCH /events/{id} (ordinary events)\nPOST /swaps\nPOST /swaps/{id}/decision\nGET /care-totals?period=\nAll routes under /api/v1; range limits TBD.",
+        "blue"
+      ],
+      [
+        "TOOLS + HANDOFFS · PLANNED",
+        "05 applied-plan rules → care generator.\n07 school candidate acceptance → event/reminder command.\n10 assistant → draft only.\n04 immutable written swap record.\nPush is a notification, never consent.",
+        "violet"
+      ],
+      [
+        "STATE TRANSITIONS",
+        "Swap requested → agreed OR declined.\nRequester cannot self-agree; only current other-parent authority.\nAgreement transaction owns care, handovers and decision record.\nGenerated handovers are not ordinary editable events.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Stale swap or changed plan: reload and reassess.\nDuplicate decision: recover original result.\nNotification failure: decision remains committed.\nConflict/unavailable calendar: preserve form and explain pending outcome.\nDST uses family timezone rules.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Both parent directions; self/foreign decision denied; duplicate and concurrent agreement; changed plan conflict.\nMonth/year totals, DST, holidays, overnight care and date boundaries.\nUI reload proves changed handover only after agreement.",
+        "green"
+      ],
+      [
+        "LOCAL EVENTS + CARE REQUESTS · IMPLEMENTED SOURCE",
+        "OpenAPI 0.3.0: event list/review/save and swap list/review/request/decision. Family JSON aggregate owns commands + immutable written swap messages. Request leaves care unchanged; recipient-only agreement changes one 17:00–17:00 overnight. Care projects final ownership transitions. Unsupported backends return 503; hosted calendar persistence remains open.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · Applied plan → real calendar → request swap → second parent agrees → care and handovers update once.\nOPEN · Ambiguous overlapping swaps, travel-consent evidence and reviewed plan conflict policy.\nDEPENDENTS · Today overview, reminders, messaging context and assistant drafts.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md."
+  },
+  {
+    "n": 12,
+    "title": "API catalogue & integration contracts",
+    "intro": "Use one canonical HTTP contract and route each consequential command to its business owner.",
+    "scope": "CURRENT CONTRACT · api/openapi.yaml → generated Go types + mobile wire types.\nPROPOSED CATALOGUE · paths below are design candidates, not claims of implemented endpoints. Prefix /api/v1 unless shown otherwise.",
+    "steps": [
+      "1  Mobile request\nCanonical generated types.\nPreview/local validation for usability.\nStable command key for a write.\nDo not submit trusted identity, entitlement or applied-rule authority.",
+      "2  HTTP boundary\nVerify session/provider identity when hosted.\nBound JSON/files/timeouts.\nAuthorize family + object + transition.\nCurrent synthetic headers are a local exception.",
+      "3  Owner commit\nRecheck current business state.\nEffect + command result in one transaction.\nProposed async work: outbox + idempotent consumer.\nDo not call external services while holding DB locks.",
+      "4  Client outcome\nCommitted / pending / failed / unknown.\nBranch on stable code.\nRecover lost response using same key/body.\nRefresh authoritative views; no fabricated success."
+    ],
+    "cards": [
+      [
+        "CURRENT · MESSAGING + HEALTH CHECK",
+        "GET /healthz\nPOST /api/v1/message-checks\nGET/POST /api/v1/messages\nSend: X-Local-Parent alex/jordan + Idempotency-Key + Draft.\n200 preview/read; 201 original/replayed send.\nNo real authentication in current local contract.",
+        "green"
+      ],
+      [
+        "PROPOSED · FOUNDATION + CORE",
+        "03 /me, /families, /invites, /safety-policy\n04 /threads, /attachments, /history-imports\n05 /documents, /reviews, /apply, /applied-plan\n06 /care, /events, /swaps, /decision\nDomain pages specify candidates and owners.",
+        "blue"
+      ],
+      [
+        "PROPOSED · ADMIN + ASSISTANCE",
+        "07 /school/ingestions, /items, /undo, /reminders\n08 /moments, /agreements, /media\n09 /health/records, /corrections, /medications, /doses\n10 /assistant/drafts, /voice/transcriptions, /conversation-analyses\n11 /support, /progress, /me/entitlements",
+        "violet"
+      ],
+      [
+        "PUBLIC/PROVIDER TRUST BOUNDARY",
+        "Planned email and billing webhooks need verified signatures, replay protection and scoped mapping.\nFiles stay private; authorize exact released bytes.\nPush deep-links identify a resource, then app fetch reauthorizes.\nUntrusted content never grants authority.",
+        "red"
+      ],
+      [
+        "ERROR + COMMAND CONTRACT",
+        "Current: 400 input, 413 size, 409 confirmation/conflict, 422 blocked, 503 store.\nCurrent limits: 40,000-byte request, 200-char subject, 8,000-char body, 128-byte key.\nProposed hosted: 401 session; 404 invisible object; stale-version conflicts; paginated bounded reads.",
+        "orange"
+      ],
+      [
+        "SCHEMAS + COMPATIBILITY",
+        "scripts/generate-contracts.sh generates internal/contract/types.gen.go and src/api/openapi.gen.ts.\nAdd candidate APIs only with implemented owner/tests.\nDefine timezone, version, pagination and command retention before contract promotion.\nBreaking semantics need explicit version transition.",
+        "green"
+      ],
+      [
+        "LOCAL EVENTS + CARE REQUESTS · IMPLEMENTED SOURCE",
+        "OpenAPI 0.3.0: event list/review/save and swap list/review/request/decision. Family JSON aggregate owns commands + immutable written swap messages. Request leaves care unchanged; recipient-only agreement changes one 17:00–17:00 overnight. Care projects final ownership transitions. Unsupported backends return 503; hosted calendar persistence remains open.",
+        "green"
+      ]
+    ],
+    "proof": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md."
+  }
+]

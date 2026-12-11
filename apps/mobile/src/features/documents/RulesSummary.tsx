@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
-import { localCareTime } from "./careTime";
+import { localCareTime } from "../calendar/careTime";
 export const kindLabels = {
   plan: "Parenting plan",
   orders: "Court orders",

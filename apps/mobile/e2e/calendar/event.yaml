@@ -1,0 +1,37 @@
+appId: au.commonground.local
+---
+- stopApp
+- launchApp:
+    arguments:
+      RCT_jsLocation: ${METRO_ADDRESS}
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible:
+      id: tab-calendar
+    timeout: 60000
+- tapOn:
+    id: tab-calendar
+    retryTapIfNoChange: true
+- tapOn: Add event
+- scrollUntilVisible:
+    element:
+      id: input-Event title
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: input-Event title
+- inputText: ${EVENT_TITLE}
+- tapOn: Done editing
+- tapOn:
+    id: input-Event date
+- eraseText
+- inputText: ${CARE_DATE}
+- tapOn: Done editing
+- scrollUntilVisible:
+    element: Review event
+    direction: DOWN
+- tapOn: Review event
+- assertVisible: Review shared event
+- tapOn: Save shared event
+- assertVisible: Add event

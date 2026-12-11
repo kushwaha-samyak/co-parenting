@@ -4,6 +4,88 @@
  */
 
 export interface paths {
+    "/api/v1/swap-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["previewSwap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/swaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSwaps"];
+        put?: never;
+        post: operations["requestSwap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/swaps/{swapId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                swapId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decideSwap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/event-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["previewEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listEvents"];
+        put?: never;
+        post: operations["createEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -263,8 +345,110 @@ export interface components {
             alexNights: number;
             jordanNights: number;
         };
+        /** @enum {string} */
+        EventKind: "School" | "Reminder" | "Health" | "Travel" | "Activities" | "Handover" | "Other";
+        EventInput: {
+            kind: components["schemas"]["EventKind"];
+            title: string;
+            date: string;
+            /** @description Inclusive final date; same as date for a single-day event. */
+            endDate: string;
+            time: string;
+            timezone: string;
+            /** @enum {string} */
+            participant: "alex" | "jordan" | "both" | "child";
+            notes: string;
+            destination: string;
+            /** @enum {string} */
+            travelScope: "" | "within_state" | "interstate" | "overseas";
+            itineraryShared: boolean;
+            confirmed: boolean;
+            /** @description Must match the current applied version for a Travel event. */
+            checkedDocumentId: string;
+        };
+        CalendarEvent: {
+            id: string;
+            details: components["schemas"]["EventInput"];
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: components["schemas"]["Parent"];
+            review: components["schemas"]["EventReview"];
+        };
+        EventReview: {
+            documentId: string;
+            concerns: string[];
+            confirmationRequired: boolean;
+        };
+        SwapInput: {
+            date: string;
+            reason: string;
+            checkedDocumentId: string;
+            confirmed: boolean;
+        };
+        SwapDecisionInput: {
+            /** @enum {string} */
+            decision: "agreed" | "declined";
+            expectedVersion: number;
+        };
+        SwapPreview: {
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            from: components["schemas"]["Parent"];
+            to: components["schemas"]["Parent"];
+            recipient: components["schemas"]["Parent"];
+            check: components["schemas"]["CheckResult"];
+            noticeHours: number;
+        };
+        SwapDecision: {
+            by: components["schemas"]["Parent"];
+            /** Format: date-time */
+            at: string;
+            messageId: string;
+        };
+        CareSwap: {
+            id: string;
+            date: string;
+            reason: string;
+            requester: components["schemas"]["Parent"];
+            recipient: components["schemas"]["Parent"];
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            from: components["schemas"]["Parent"];
+            to: components["schemas"]["Parent"];
+            documentId: string;
+            noticeHours: number;
+            /** Format: date-time */
+            createdAt: string;
+            version: number;
+            /** @enum {string} */
+            status: "requested" | "agreed" | "declined";
+            requestMessageId: string;
+            decision?: components["schemas"]["SwapDecision"];
+        };
     };
     responses: {
+        /** @description Review required, stale state or command identity conflict; inspect the stable error code. */
+        Conflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Save unavailable or result unknown; retry the same command identity and content. */
+        Unavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
         /** @description Invalid, blank, ambiguous or unknown input */
         Invalid: {
             headers: {
@@ -284,13 +468,303 @@ export interface components {
             };
         };
     };
-    parameters: never;
+    parameters: {
+        LocalParent: components["schemas"]["Parent"];
+        CommandKey: string;
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    previewSwap: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Local-Parent": components["parameters"]["LocalParent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapInput"];
+            };
+        };
+        responses: {
+            /** @description Authoritative original or replayed result; previews do not save or change care */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SwapPreview"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            /** @description Only the recipient may decide a care request */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request unavailable in this family */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            /** @description Abusive request wording must be revised */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listSwaps: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header: {
+                "X-Local-Parent": components["parameters"]["LocalParent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Written care requests and their current decisions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareSwap"][];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    requestSwap: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Local-Parent": components["parameters"]["LocalParent"];
+                "Idempotency-Key": components["parameters"]["CommandKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapInput"];
+            };
+        };
+        responses: {
+            /** @description Authoritative original or replayed result; previews do not save or change care */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareSwap"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            /** @description Only the recipient may decide a care request */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request unavailable in this family */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            /** @description Abusive request wording must be revised */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    decideSwap: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Local-Parent": components["parameters"]["LocalParent"];
+                "Idempotency-Key": components["parameters"]["CommandKey"];
+            };
+            path: {
+                swapId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description Authoritative original or replayed result; previews do not save or change care */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareSwap"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            /** @description Only the recipient may decide a care request */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request unavailable in this family */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            /** @description Abusive request wording must be revised */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    previewEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Local-Parent": components["parameters"]["LocalParent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventInput"];
+            };
+        };
+        responses: {
+            /** @description Current travel concerns; this preview neither grants consent nor saves an event. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventReview"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            413: components["responses"]["TooLarge"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listEvents: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header: {
+                "X-Local-Parent": components["parameters"]["LocalParent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shared events that overlap the selected calendar month */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEvent"][];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    createEvent: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Local-Parent": components["parameters"]["LocalParent"];
+                "Idempotency-Key": components["parameters"]["CommandKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventInput"];
+            };
+        };
+        responses: {
+            /** @description Original or replayed shared event; care is unchanged */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEvent"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
     health: {
         parameters: {
             query?: never;

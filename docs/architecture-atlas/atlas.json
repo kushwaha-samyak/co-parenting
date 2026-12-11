@@ -310,9 +310,14 @@
         "EVIDENCE TO ACCEPT",
         "Both parent directions; self/foreign decision denied; duplicate and concurrent agreement; changed plan conflict.\nMonth/year totals, DST, holidays, overnight care and date boundaries.\nUI reload proves changed handover only after agreement.",
         "green"
+      ],
+      [
+        "LOCAL EVENTS + CARE REQUESTS · IMPLEMENTED SOURCE",
+        "OpenAPI 0.3.0: event list/review/save and swap list/review/request/decision. Family JSON aggregate owns commands + immutable written swap messages. Request leaves care unchanged; recipient-only agreement changes one 17:00–17:00 overnight. Care projects final ownership transitions. Unsupported backends return 503; hosted calendar persistence remains open.",
+        "green"
       ]
     ],
-    "proof": "BUILD SLICE · Applied plan → real calendar → request swap → second parent agrees → care and handovers update once.\nOPEN · Ambiguous overlapping swaps, travel-consent evidence and reviewed plan conflict policy.\nDEPENDENTS · Today overview, reminders, messaging context and assistant drafts."
+    "proof": "BUILD SLICE · Applied plan → real calendar → request swap → second parent agrees → care and handovers update once.\nOPEN · Ambiguous overlapping swaps, travel-consent evidence and reviewed plan conflict policy.\nDEPENDENTS · Today overview, reminders, messaging context and assistant drafts.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md."
   },
   {
     "n": 7,
@@ -580,9 +585,14 @@
         "SCHEMAS + COMPATIBILITY",
         "scripts/generate-contracts.sh generates internal/contract/types.gen.go and src/api/openapi.gen.ts.\nAdd candidate APIs only with implemented owner/tests.\nDefine timezone, version, pagination and command retention before contract promotion.\nBreaking semantics need explicit version transition.",
         "green"
+      ],
+      [
+        "LOCAL EVENTS + CARE REQUESTS · IMPLEMENTED SOURCE",
+        "OpenAPI 0.3.0: event list/review/save and swap list/review/request/decision. Family JSON aggregate owns commands + immutable written swap messages. Request leaves care unchanged; recipient-only agreement changes one 17:00–17:00 overnight. Care projects final ownership transitions. Unsupported backends return 503; hosted calendar persistence remains open.",
+        "green"
       ]
     ],
-    "proof": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization."
+    "proof": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md."
   },
   {
     "n": 13,

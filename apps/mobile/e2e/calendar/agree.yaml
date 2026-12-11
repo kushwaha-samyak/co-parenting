@@ -1,0 +1,45 @@
+appId: au.commonground.local
+---
+- stopApp
+- launchApp:
+    arguments:
+      RCT_jsLocation: ${METRO_ADDRESS}
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible:
+      id: tab-calendar
+    timeout: 60000
+- tapOn:
+    id: tab-calendar
+    retryTapIfNoChange: true
+- tapOn: Care requests
+- tapOn: Switch to Jordan
+- scrollUntilVisible:
+    element: I agree to the care change shown above
+    direction: DOWN
+- assertVisible:
+    text: Agree to care swap
+    enabled: false
+- tapOn: I agree to the care change shown above
+- tapOn:
+    text: Agree to care swap
+    enabled: true
+- extendedWaitUntil:
+    visible: Agreed care swap
+    timeout: 15000
+- stopApp
+- launchApp:
+    arguments:
+      RCT_jsLocation: ${METRO_ADDRESS}
+- extendedWaitUntil:
+    visible:
+      id: tab-calendar
+    timeout: 30000
+- tapOn:
+    id: tab-calendar
+- tapOn: Care requests
+- scrollUntilVisible:
+    element: Agreed care swap
+    direction: DOWN
+- assertVisible: ${REQUEST_REASON}

@@ -72,3 +72,43 @@ test("does not invent care or totals before a reviewed document is applied", () 
     screen.getByRole("button", { name: "1 December 2026, care not set" }),
   ).toBeTruthy();
 });
+
+test("marks shared events on every covered day without inventing overnight care", () => {
+  const event: components["schemas"]["CalendarEvent"] = {
+    id: "event-one",
+    createdAt: "2026-12-01T00:00:00Z",
+    createdBy: "alex",
+    review: { documentId: "", concerns: [], confirmationRequired: false },
+    details: {
+      kind: "School",
+      title: "School concert",
+      date: "2026-12-07",
+      endDate: "2026-12-07",
+      time: "16:00",
+      timezone: "Australia/Melbourne",
+      participant: "both",
+      notes: "",
+      destination: "",
+      travelScope: "",
+      itineraryShared: false,
+      confirmed: false,
+      checkedDocumentId: "",
+    },
+  };
+  render(
+    <CareCalendar
+      month={month}
+      selectedDate="2026-12-07"
+      onSelect={jest.fn()}
+      events={[event]}
+    />,
+  );
+  expect(
+    screen.getByRole("button", {
+      name: "7 December 2026, Alex overnight, handover, call, 1 event",
+    }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "6 December 2026, Alex overnight" }),
+  ).toBeTruthy();
+});
