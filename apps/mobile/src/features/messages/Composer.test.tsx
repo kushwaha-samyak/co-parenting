@@ -1,11 +1,13 @@
 import {
   fireEvent,
   render,
+  renderAsync,
   screen,
   waitFor,
 } from "@testing-library/react-native";
 import { Composer } from "./Composer";
 import type { components } from "@/api/openapi.gen";
+import type { MessageRecovery, PendingMessage } from "./recovery";
 
 type Check = components["schemas"]["CheckResult"];
 const calm: Check = {
@@ -16,6 +18,85 @@ const calm: Check = {
   suggestion: "",
   leftOut: [],
 };
+
+test("recovers an unknown send after remount and resolves its exact original command", async () => {
+  let saved: PendingMessage | null = null;
+  const recovery: MessageRecovery = {
+    load: async () => saved,
+    save: async (command) => { saved = structuredClone(command); },
+    clear: async () => { saved = null; },
+  };
+  const send = jest.fn().mockImplementationOnce(async () => {
+    expect(saved).toEqual({ id: "original-command", draft: { subject: "School", body: "Please pack the hat.", confirmed: false } });
+    throw new Error("Response lost");
+  }).mockResolvedValue(undefined);
+  const first = await renderAsync(<Composer check={async () => calm} send={send} makeCommandId={() => "original-command"} recovery={recovery} />);
+  await screen.findByLabelText("Subject");
+  fireEvent.changeText(screen.getByLabelText("Subject"), "School");
+  fireEvent.changeText(screen.getByLabelText("Message"), "Please pack the hat.");
+  await screen.findByText("Calm and clear");
+  fireEvent.press(screen.getByRole("button", { name: "Send message" }));
+  await screen.findByText("Response lost");
+  await first.unmountAsync();
+  await renderAsync(<Composer check={async () => calm} send={send} makeCommandId={() => "must-not-be-used"} recovery={recovery} />);
+  const retry = await screen.findByRole("button", { name: "Retry same message" });
+  expect(screen.getByLabelText("Subject")).toHaveDisplayValue("School");
+  expect(screen.getByLabelText("Message")).toHaveDisplayValue("Please pack the hat.");
+  expect(screen.getByLabelText("Message")).toHaveProp("editable", false);
+  expect(send).toHaveBeenCalledTimes(1);
+  fireEvent.press(retry);
+  await screen.findByText("Message sent");
+  expect(send.mock.calls[1]).toEqual(send.mock.calls[0]);
+  expect(saved).toBeNull();
+});
+
+test.each([401, 403, 409, 503])("keeps protected recovery locked after an unresolved HTTP %i", async (status) => {
+  const pending: PendingMessage = { id: "original", draft: { subject: "School", body: "Please pack the hat.", confirmed: true } };
+  const recovery: MessageRecovery = { load: async () => pending, save: jest.fn(), clear: jest.fn() };
+  const send = jest.fn().mockRejectedValue(Object.assign(new Error("Outcome unavailable"), { status, code: status === 409 ? "command_conflict" : "unavailable" }));
+  await renderAsync(<Composer check={async () => calm} send={send} makeCommandId={jest.fn()} recovery={recovery} />);
+  fireEvent.press(await screen.findByRole("button", { name: "Retry same message" }));
+  await screen.findByText("Outcome unavailable");
+  expect(recovery.clear).not.toHaveBeenCalled();
+  expect(screen.getByLabelText("Message")).toHaveProp("editable", false);
+  expect(screen.queryByRole("button", { name: "Send message" })).toBeNull();
+});
+
+test("does not send without protected persistence and retries the same approved identity", async () => {
+  const recovery: MessageRecovery = { load: async () => null, save: jest.fn().mockRejectedValueOnce(new Error("device locked")).mockResolvedValue(undefined), clear: jest.fn() };
+  const send = jest.fn().mockResolvedValue(undefined);
+  await renderAsync(<Composer check={async () => calm} send={send} makeCommandId={() => "approved"} recovery={recovery} />);
+  await screen.findByLabelText("Message");
+  fireEvent.changeText(screen.getByLabelText("Message"), "Please pack the hat.");
+  await screen.findByText("Calm and clear");
+  fireEvent.press(screen.getByRole("button", { name: "Send message" }));
+  await screen.findByText("Protected recovery storage is unavailable. No send was started. Retry the same message.");
+  expect(send).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByRole("button", { name: "Retry same message" }));
+  await screen.findByText("Message sent");
+  expect(send).toHaveBeenCalledWith({ subject: "", body: "Please pack the hat.", confirmed: false }, "approved");
+});
+
+test("unreadable recovery blocks the composer until a successful explicit retry", async () => {
+  const recovery: MessageRecovery = { load: jest.fn().mockRejectedValueOnce(new Error("locked")).mockResolvedValue(null), save: jest.fn(), clear: jest.fn() };
+  await renderAsync(<Composer check={async () => calm} send={jest.fn()} makeCommandId={jest.fn()} recovery={recovery} />);
+  fireEvent.press(await screen.findByRole("button", { name: "Retry message recovery" }));
+  expect(screen.queryByLabelText("Message")).toBeNull();
+  await screen.findByLabelText("Message");
+});
+
+test("keeps the original command when acknowledged recovery cleanup fails", async () => {
+  const pending: PendingMessage = { id: "original", draft: { subject: "School", body: "Please pack the hat.", confirmed: true } };
+  const recovery: MessageRecovery = { load: async () => pending, save: jest.fn(), clear: jest.fn().mockRejectedValueOnce(new Error("native storage error")).mockResolvedValue(undefined) };
+  const send = jest.fn().mockResolvedValue(undefined);
+  await renderAsync(<Composer check={async () => calm} send={send} makeCommandId={jest.fn()} recovery={recovery} />);
+  fireEvent.press(await screen.findByRole("button", { name: "Retry same message" }));
+  await screen.findByText("Message was accepted, but protected recovery could not be cleared. Retry the same message safely.");
+  expect(screen.queryByText("Message sent")).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Retry same message" }));
+  await screen.findByText("Message sent");
+  expect(send.mock.calls).toEqual([[pending.draft, pending.id], [pending.draft, pending.id]]);
+});
 
 test("preserves the draft after a failed send and retries the same command", async () => {
   const send = jest

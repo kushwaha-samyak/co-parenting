@@ -34,41 +34,24 @@ type calendarCommand struct {
 	Result      json.RawMessage `json:"result"`
 }
 
-func (s *Store) calendarKeyUsed(family, actor, key string) bool {
-	for _, command := range s.data.CalendarCommands {
-		if command.Family == family && command.Actor == actor && command.Key == key {
-			return true
-		}
-	}
-	return false
-}
 func replayCalendar[T any](s *Store, family, actor, key, operation string, payload []byte) (*T, string, error) {
 	hash := sha256.Sum256(payload)
 	digest := hex.EncodeToString(hash[:])
-	for _, command := range s.data.CalendarCommands {
-		if command.Family != family || command.Actor != actor || command.Key != key {
-			continue
-		}
-		if command.Operation != operation || command.PayloadHash != digest {
-			return nil, "", message.ErrConflict
-		}
-		var result T
-		if err := json.Unmarshal(command.Result, &result); err != nil {
-			return nil, "", err
-		}
-		return &result, digest, nil
+	if s.spentElsewhere(family, actor, key, ledgerCalendar) {
+		return nil, "", message.ErrConflict
 	}
-	for _, command := range s.data.Commands {
-		if command.Family == family && command.Actor == actor && command.Key == key {
-			return nil, "", message.ErrConflict
-		}
+	command := s.findCalendarCommand(family, actor, key)
+	if command == nil {
+		return nil, digest, nil
 	}
-	for _, entry := range s.data.Entries {
-		if entry.Family == family && entry.Key == actor+":"+key {
-			return nil, "", message.ErrConflict
-		}
+	if command.Operation != operation || command.PayloadHash != digest {
+		return nil, "", message.ErrConflict
 	}
-	return nil, digest, nil
+	var result T
+	if err := json.Unmarshal(command.Result, &result); err != nil {
+		return nil, "", err
+	}
+	return &result, digest, nil
 }
 func calendarCommandResult[T any](family, actor, key, operation, hash string, result T) (calendarCommand, error) {
 	data, err := json.Marshal(result)
@@ -90,9 +73,11 @@ func calendarID() (string, error) {
 	}
 	return hex.EncodeToString(id), nil
 }
+
+var eventKinds = map[contract.EventKind]bool{"School": true, "Reminder": true, "Health": true, "Travel": true, "Activities": true, "Handover": true, "Other": true}
+
 func validateEvent(input contract.EventInput) error {
-	kinds := map[contract.EventKind]bool{"School": true, "Reminder": true, "Health": true, "Travel": true, "Activities": true, "Handover": true, "Other": true}
-	if !kinds[input.Kind] || strings.TrimSpace(input.Title) == "" || utf8.RuneCountInString(input.Title) > 200 || utf8.RuneCountInString(input.Notes) > 4000 || utf8.RuneCountInString(input.Destination) > 200 || len(input.Timezone) > 80 {
+	if !eventKinds[input.Kind] || strings.TrimSpace(input.Title) == "" || utf8.RuneCountInString(input.Title) > 200 || utf8.RuneCountInString(input.Notes) > 4000 || utf8.RuneCountInString(input.Destination) > 200 || len(input.Timezone) > 80 {
 		return ErrCalendarInput
 	}
 	if input.Participant != "alex" && input.Participant != "jordan" && input.Participant != "both" && input.Participant != "child" {
@@ -209,13 +194,21 @@ func (s *Store) SaveEvent(ctx context.Context, family, actor, key string, input 
 	return result, nil
 }
 
-// Events returns family-scoped records overlapping the requested month.
-func (s *Store) Events(family, month string) ([]contract.CalendarEvent, error) {
+// monthRange is the first and last calendar date of a supported YYYY-MM month.
+func monthRange(month string) (lower, upper string, err error) {
 	first, err := time.Parse("2006-01", month)
 	if err != nil || first.Year() < 1900 || first.Year() > 2200 {
-		return nil, ErrCalendarInput
+		return "", "", ErrCalendarInput
 	}
-	lower, upper := first.Format(time.DateOnly), first.AddDate(0, 1, -1).Format(time.DateOnly)
+	return first.Format(time.DateOnly), first.AddDate(0, 1, -1).Format(time.DateOnly), nil
+}
+
+// Events returns family-scoped records overlapping the requested month.
+func (s *Store) Events(family, month string) ([]contract.CalendarEvent, error) {
+	lower, upper, err := monthRange(month)
+	if err != nil {
+		return nil, err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	result := []contract.CalendarEvent{}

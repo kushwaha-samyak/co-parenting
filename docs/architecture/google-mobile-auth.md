@@ -17,3 +17,17 @@ The mobile system image picker permits cancellation without mutation and resizes
 Migration `0006_profile_photos.sql` adds `identity.profile_photos`, keyed by the verified user with a foreign key and source/data size constraints. The runtime may read/insert and change photo columns, but cannot transfer ownership, delete rows, or perform DDL. Photo choice is loaded from PostgreSQL on subsequent sessions/devices. This forward migration does not modify existing records. Recovery is roll-forward; there is no automated down migration or live drop. Native photo modules require a fresh native binary, not an OTA-only update.
 
 Development acceptance and actual commands are tracked in [the verification record](../verification/google-mobile-2026-12-11.md). Implementation and local test success do not by themselves prove real-provider login or live migration acceptance.
+
+## Account controls on signed-in screens
+
+The shared safe-area header has a top-right profile icon. Tapping it opens a dismissible account dropdown with the server-verified email and active workspace, links to Your profile and Workspaces and files, and Sign out. The account controls no longer sit above the safe area or consume the home screen. Help and Quick exit remain visible in the header. The local unauthenticated prototype has no account menu.
+
+The menu reuses the verified session context and existing sign-out/cache-clear operation. Profile details and photo editing still use the existing authenticated `/api/v1/profile` contract; this presentation change adds no API or persistence behavior. Today uses a short introduction before care and messaging. Component tests cover disclosure, dismissal, navigation and sign out. Native acceptance is recorded in [the home header verification](../verification/home-header-2026-12-11.md).
+
+## Connecting two parents for messaging
+
+Each parent signs in separately. Messages shows the verified sending email and the active workspace’s other members, without synthetic actor switching. An account alone sees Connect your co-parent, leading to the existing invitation/acceptance flow in Workspaces and files. Both accounts must select the same shared workspace. The connection can be refreshed after acceptance; the conversation supports pull-to-refresh. All current workspace members can read the record, so every other member is disclosed rather than claiming private one-to-one delivery. Sender authority and membership remain server-derived; no message or invitation API schema changes were made. [Verification and the deferred two-account acceptance checklist](../verification/co-parent-connection-2026-12-11.md) distinguish component checks from real-account testing.
+
+## Header profile photo
+
+The shared account-menu button displays the current account’s saved photo from `GET /api/v1/profile`. It uses the same account-scoped query and cache update as Your profile, so Google/upload/removal changes propagate immediately. The photo remains visible only to the signed-in account, with no group-wide disclosure. Missing/loading/failed images use the existing person icon without blocking the menu. Account changes use separate query keys and reset the image view to prevent a previous account’s photo appearing while the next loads. The API and persisted photo format are unchanged.

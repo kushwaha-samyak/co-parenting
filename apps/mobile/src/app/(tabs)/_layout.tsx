@@ -1,4 +1,7 @@
 import { Tabs } from "expo-router";
+import { useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TabButton } from "@/ui/TabButton";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 
 const icons: Record<string, SymbolViewProps["name"]> = {
@@ -18,6 +21,8 @@ const icons: Record<string, SymbolViewProps["name"]> = {
 };
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+  const { fontScale } = useWindowDimensions();
   return (
     <Tabs
       screenOptions={({ route }) => ({
@@ -28,12 +33,21 @@ export default function TabsLayout() {
             size={size}
           />
         ),
+        tabBarButton: (props) => <TabButton {...props} />,
         tabBarButtonTestID: `tab-${route.name}`,
         headerShown: false,
         tabBarActiveTintColor: "#1F4D40",
         tabBarInactiveTintColor: "#55605C",
-        tabBarStyle: { backgroundColor: "#FFFFFF" },
-        tabBarLabelStyle: { fontSize: 12 },
+        tabBarStyle: {
+          height: 72 + Math.max(0, fontScale - 1) * 24 + insets.bottom,
+          paddingTop: 8,
+          paddingBottom: Math.max(insets.bottom, 8),
+          paddingHorizontal: 10,
+          backgroundColor: "#FFFFFF",
+          borderTopColor: "#E0E6E0",
+          elevation: 0,
+        },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600", marginTop: 2 },
       })}
     >
       <Tabs.Screen name="index" options={{ title: "Today" }} />

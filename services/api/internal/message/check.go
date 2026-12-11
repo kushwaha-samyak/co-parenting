@@ -118,9 +118,10 @@ var capitals = regexp.MustCompile(`\b[A-Z]{3,}\b`)
 var sentences = regexp.MustCompile(`[^.!?\n]+[.!?]?`)
 var dangling = regexp.MustCompile(`(?i)\b(it|that|this|them|these)\b`)
 
+var rank = map[string]int{"calm": 0, "plan_legal": 1, "harsh": 2, "provocative": 3, "abusive": 4}
+
 func classify(text string) CheckResult {
 	result := CheckResult{Level: "calm", Issues: []Issue{}, LeftOut: []string{}}
-	rank := map[string]int{"calm": 0, "plan_legal": 1, "harsh": 2, "provocative": 3, "abusive": 4}
 	for _, rule := range concerns {
 		if rule.pattern.MatchString(text) {
 			result.Issues = append(result.Issues, Issue{Code: rule.code, Category: rule.category, Reason: rule.reason})

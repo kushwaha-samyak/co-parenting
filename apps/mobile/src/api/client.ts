@@ -24,6 +24,8 @@ export class APIError extends Error {
 
 async function request<T>(path: string, init: RequestInit): Promise<T> {
   const requestAccount = getAccountVersion();
+  const requestGroup = getActiveGroup();
+  const scopeChanged = () => getAccountVersion() !== requestAccount || getActiveGroup() !== requestGroup;
   const controller = new AbortController();
   const abort = () => controller.abort();
   if (init.signal?.aborted) controller.abort();
@@ -37,7 +39,7 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
       if (group && !headers.has("X-Group-ID")) headers.set("X-Group-ID", group);
       headers.delete("X-Local-Parent");
       accessToken = await getAccessToken();
-      if (getAccountVersion() !== requestAccount)
+      if (scopeChanged())
         throw new Error("Account changed. Retry from your current account.");
       headers.set("Authorization", `Bearer ${accessToken}`);
     }
@@ -46,11 +48,11 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
       headers,
       signal: controller.signal,
     });
-    if (hosted && getAccountVersion() !== requestAccount)
+    if (hosted && scopeChanged())
       throw new Error("Account changed. Retry from your current account.");
     if (accessToken && response.status === 401) {
       const renewed = await getAccessToken(accessToken);
-      if (getAccountVersion() !== requestAccount)
+      if (scopeChanged())
         throw new Error("Account changed. Retry from your current account.");
       headers.set("Authorization", `Bearer ${renewed}`);
       response = await fetch(baseURL + path, {
@@ -60,7 +62,7 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
       });
       if (response.status === 401) await invalidateAccessToken(renewed);
     }
-    if (hosted && getAccountVersion() !== requestAccount)
+    if (hosted && scopeChanged())
       throw new Error("Account changed. Retry from your current account.");
     if (!response.ok) {
       const error = (await response.json()) as Schemas["Error"];

@@ -107,15 +107,9 @@ func (s *Store) previewSwap(family, actor string, input contract.SwapInput) (con
 	if err != nil {
 		return contract.SwapPreview{}, err
 	}
-	month, err := care.Month(input.Date[:7], document, changes...)
+	from, err := care.OvernightOn(document, input.Date, changes...)
 	if err != nil {
 		return contract.SwapPreview{}, err
-	}
-	var from contract.Parent
-	for _, day := range month.Days {
-		if day.Date == input.Date {
-			from = contract.Parent(day.OvernightParent)
-		}
 	}
 	if from != contract.Alex && from != contract.Jordan {
 		return contract.SwapPreview{}, ErrCalendarInput
@@ -291,9 +285,8 @@ func copySwap(value contract.CareSwap) contract.CareSwap {
 
 // Swaps returns detached current requests and decisions for the selected month.
 func (s *Store) Swaps(family, month string) ([]contract.CareSwap, error) {
-	parsed, err := time.Parse("2006-01", month)
-	if err != nil || parsed.Year() < 1900 || parsed.Year() > 2200 {
-		return nil, ErrCalendarInput
+	if _, _, err := monthRange(month); err != nil {
+		return nil, err
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()

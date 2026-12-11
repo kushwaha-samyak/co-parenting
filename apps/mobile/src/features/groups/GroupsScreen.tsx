@@ -77,8 +77,10 @@ function Workspace() {
         keyboardShouldPersistTaps="handled"
       >
         <Text className="text-base">
-          Signed in as {account.user.email}. Your account starts separately from
-          every other user. Sharing requires an invitation and acceptance.
+          Signed in as {account.user.email}. Each parent uses their own account.
+          Invite your co-parent below, or review an invitation sent to you.
+          After acceptance, select the same workspace to share messages and
+          records.
         </Text>
         {notice ? (
           <Text accessibilityRole="alert" className="text-base">
@@ -292,7 +294,7 @@ function Workspace() {
         {owner ? (
           <>
             <FormField
-              label="Invite Google email"
+              label="Co-parent’s Google email"
               hint="Use the recipient's exact Google email. No email message is sent; the invitation appears after they sign in."
               autoCapitalize="none"
               keyboardType="email-address"
@@ -305,7 +307,7 @@ function Workspace() {
               }}
             />
             <Button
-              label="Create invitation"
+              label="Invite co-parent"
               disabled={busy || !email.trim()}
               onPress={() => {
                 void run(async () => {
