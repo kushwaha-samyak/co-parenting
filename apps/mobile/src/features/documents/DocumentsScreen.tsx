@@ -1,3 +1,4 @@
+import { usePersonLabel } from "@/features/groups/usePersonLabel";
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,6 +13,7 @@ import { ApplyReview } from "./ApplyReview";
 import { kindLabels } from "./RulesSummary";
 type Document = components["schemas"]["ParentingDocument"];
 export function DocumentsScreen() {
+ const personLabel=usePersonLabel();
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<Document>();
   const [saved, setSaved] = useState(false);
@@ -153,7 +155,7 @@ export function DocumentsScreen() {
                 {item.signedDate}
               </Text>
               <Text className="text-sm text-muted">
-                Reviewed by {item.reviewedBy === "alex" ? "Alex" : "Jordan"}
+                Reviewed by {personLabel(item.reviewedBy)}
               </Text>
               <Button
                 secondary

@@ -1,8 +1,14 @@
-import { render, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Text } from "react-native";
 import { currentSession } from "@/api/client";
 import { HostedGate } from "./HostedGate";
+import { Screen } from "@/ui/Screen";
+import { router } from "expo-router";
+import { signOut } from "./session";
+
+jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
+jest.mock("expo-symbols", () => ({ SymbolView: "SymbolView" }));
 
 jest.mock("expo-web-browser", () => ({ maybeCompleteAuthSession: jest.fn() }));
 jest.mock("./session", () => ({
@@ -17,7 +23,7 @@ jest.mock("./session", () => ({
   subscribe: () => () => {},
   loadSession: jest.fn().mockResolvedValue(undefined),
   saveSession: jest.fn(),
-  signOut: jest.fn(),
+  signOut: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock("@/api/client", () => ({ currentSession: jest.fn() }));
 
@@ -28,7 +34,9 @@ function view() {
   render(
     <QueryClientProvider client={client}>
       <HostedGate>
-        <Text>Private family screen</Text>
+        <Screen title="Today">
+          <Text>Private family screen</Text>
+        </Screen>
       </HostedGate>
     </QueryClientProvider>,
   );
@@ -45,7 +53,7 @@ test("does not render family content until the server verifies the session", asy
   expect(screen.queryByText("Private family screen")).toBeNull();
   client.clear();
 });
-test("renders protected content and the server-derived parent after verification", async () => {
+test("keeps verified account details behind the menu and preserves account actions", async () => {
   jest
     .mocked(currentSession)
     .mockResolvedValue({
@@ -61,10 +69,25 @@ test("renders protected content and the server-derived parent after verification
   await waitFor(() =>
     expect(screen.getByText("Private family screen")).toBeTruthy(),
   );
-  expect(
-    screen.getByText(
-      "Development · signed in as jordan@example.invalid · Jordan workspace",
-    ),
-  ).toBeTruthy();
+  expect(screen.queryByText("jordan@example.invalid")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  expect(screen.getByText("jordan@example.invalid")).toBeTruthy();
+  expect(screen.getByText("Jordan workspace")).toBeTruthy();
+  fireEvent.press(screen.getByRole("button", { name: "Your profile" }));
+  expect(router.push).toHaveBeenCalledWith("/profile");
+  expect(screen.queryByText("jordan@example.invalid")).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  fireEvent.press(screen.getByRole("button", { name: "Workspaces and files" }));
+  expect(router.push).toHaveBeenCalledWith("/groups");
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  fireEvent.press(screen.getByRole("button", { name: "Dismiss account menu" }));
+  expect(screen.queryByText("jordan@example.invalid")).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  fireEvent.press(screen.getByRole("button", { name: "Close account menu" }));
+  expect(screen.queryByText("jordan@example.invalid")).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
+  await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1));
   client.clear();
 });

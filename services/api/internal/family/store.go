@@ -127,21 +127,14 @@ func (s *Store) Send(ctx context.Context, family, sender, key string, draft mess
 	}
 	payloadHash := sha256.Sum256(payload)
 
-	if s.calendarKeyUsed(family, sender, key) {
+	if s.spentElsewhere(family, sender, key, ledgerMessage) {
 		return message.Message{}, message.ErrConflict
 	}
-	for _, command := range s.data.Commands {
-		if command.Family == family && command.Actor == sender && command.Key == key {
+	if prior := s.findMessage(family, sender, key); prior != nil {
+		if prior.PayloadHash != hex.EncodeToString(payloadHash[:]) {
 			return message.Message{}, message.ErrConflict
 		}
-	}
-	for _, entry := range s.data.Entries {
-		if entry.Family == family && entry.Key == sender+":"+key {
-			if entry.PayloadHash != hex.EncodeToString(payloadHash[:]) {
-				return message.Message{}, message.ErrConflict
-			}
-			return detached(entry.Message), nil
-		}
+		return detached(prior.Message), nil
 	}
 	if draft.CheckedDocumentID != s.data.Applied[family] {
 		return message.Message{}, ErrStalePlan

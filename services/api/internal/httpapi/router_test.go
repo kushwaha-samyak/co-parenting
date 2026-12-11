@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"github.com/gin-gonic/gin"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/family"
@@ -103,15 +105,64 @@ func TestSendAndListPersistImmutableLocalMessages(t *testing.T) {
 	}
 }
 
-func testRouter(t *testing.T) *gin.Engine {
+func openLocalStore(t *testing.T) *family.Store {
 	t.Helper()
 	store, err := family.Open(filepath.Join(t.TempDir(), "messages.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	router, err := NewRouter(store)
+	return store
+}
+
+func testRouter(t *testing.T) *gin.Engine {
+	t.Helper()
+	router, err := NewRouter(openLocalStore(t), WithLocalActors())
 	if err != nil {
 		t.Fatal(err)
 	}
 	return router
+}
+
+func TestSessionReturnsSelectedLocalActor(t *testing.T) {
+	router := testRouter(t)
+	request := httptest.NewRequest("GET", "/api/v1/session", nil)
+	request.Header.Set("X-Local-Parent", "jordan")
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	if response.Code != 200 || strings.TrimSpace(response.Body.String()) != `{"parent":"jordan"}` {
+		t.Fatalf("session status=%d body=%s", response.Code, response.Body.String())
+	}
+}
+
+type panicBackend struct{ *family.Store }
+
+func (p *panicBackend) ReadMessages(context.Context, string) ([]message.Message, error) {
+	panic("synthetic panic")
+}
+
+func TestRecoveryDoesNotLogSessionCookies(t *testing.T) {
+	var output bytes.Buffer
+	original := gin.DefaultErrorWriter
+	gin.DefaultErrorWriter = &output
+	t.Cleanup(func() { gin.DefaultErrorWriter = original })
+	store, err := family.Open(filepath.Join(t.TempDir(), "family.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	router, err := NewRouter(&panicBackend{Store: store}, WithLocalActors())
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := httptest.NewRequest("GET", "/api/v1/messages", nil)
+	request.Header.Set("X-Local-Parent", "alex")
+	request.Header.Set("Cookie", "__Host-session=private-session-value")
+	request.Header.Set("Authorization", "Bearer private-access-value")
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	if response.Code != 500 {
+		t.Fatalf("panic status=%d", response.Code)
+	}
+	if strings.Contains(output.String(), "private-session-value") || strings.Contains(output.String(), "private-access-value") {
+		t.Fatal("recovery logged authentication credentials")
+	}
 }

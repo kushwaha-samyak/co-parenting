@@ -87,7 +87,7 @@
         "orange"
       ]
     ],
-    "proof": "JOURNEY ACCEPTANCE · Verify actual screen → API → persisted state → reload, using synthetic parents in both roles.\nCHECK EVERY JOURNEY · loading, empty, failure, denied, interrupted and unknown outcome; keyboard, large text and accessible status.\nBOUNDARY · No silent offline writes or fabricated analytics; safe input survives navigation and retry."
+    "proof": "JOURNEY ACCEPTANCE · Verify actual screen → API → persisted state → reload, using synthetic parents in both roles.\nCHECK EVERY JOURNEY · loading, empty, failure, denied, interrupted and unknown outcome; keyboard, large text and accessible status.\nBOUNDARY · No silent offline writes or fabricated analytics; safe input survives navigation and retry.\nMOBILE DESIGN UPDATE · Shared iOS/Android tabs use a rounded selected pill, active marker and reduced-motion-aware spring feedback. Login uses aligned rounded controls; co-parent connection needs separate accounts and accepted workspace invitation. Evidence: docs/verification/mobile-design-2026-12-11.md."
   },
   {
     "n": 2,
@@ -132,8 +132,13 @@
         "orange"
       ],
       [
-        "LOCAL CONNECTION MODE · IMPLEMENTED SOURCE",
-        "scripts/dev-mobile.sh exports loopback API + auth off. Shared connection resolver rejects off for remote URLs. Auto distinguishes emulator targets; on marks authenticated integration required. Hosted sign-in delivery remains separate. Keep local env settings consistent and reload after mode changes. One original iPhone 17 Pro Max, sequential native suites.",
+        "AWS DEVELOPMENT PILOT · 11 DEC 2026",
+        "Existing AWS dev VPC; dedicated product private subnets → Lambda → dedicated co_parenting database on shared RDS. Cognito, private Swagger UI and SQL migration job. Retained Azure cards are historical production proposals, not the selected dev target.",
+        "green"
+      ],
+      [
+        "LOCAL AUTH MODE · IMPLEMENTED SOURCE",
+        "scripts/dev-mobile.sh selects auth off + loopback API. Exact emulator addresses only. Shared resolver drives sign-in gate and request credentials; hosted URLs retain authentication. Full reload to switch. One iPhone 17 Pro Max, sequential native suites.",
         "green"
       ],
       [
@@ -147,7 +152,7 @@
         "green"
       ]
     ],
-    "proof": "CURRENT FILES · services/api/cmd/api/main.go · internal/httpapi/router.go · internal/message/{check,store}.go · api/openapi.yaml.\nHOSTED ACCEPTANCE · identity/region/provider capability, privacy, durable jobs, restore and measured moderation/extraction must be proved.\nDO NOT INFER · Local source presence is not deployment, validated AI, real account security or full native acceptance.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md."
+    "proof": "CURRENT FILES · services/api/cmd/api/main.go · internal/httpapi/router.go · internal/message/{check,store}.go · api/openapi.yaml.\nHOSTED ACCEPTANCE · identity/region/provider capability, privacy, durable jobs, restore and measured moderation/extraction must be proved.\nDO NOT INFER · Local source presence is not deployment, validated AI, real account security or full native acceptance.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md."
   },
   {
     "n": 3,
@@ -158,7 +163,7 @@
       "1  Set up safely\nParent signs in, chooses country/state and reviews privacy.\nScreen: welcome + safety setup.\nOwner: identity / family.\nProof: personal account, no shared credentials.",
       "2  Create or join a family\nCreate relationship; invite the other parent; accept into the intended family.\nScreen: family setup / invite.\nProof: correct membership; pending invite grants no access.",
       "3  Choose contact settings\nReview protected-mode restrictions and minimum child details.\nScreen: safety + family settings.\nProof: restrictions checked by the API, not only hidden controls.",
-      "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nProof: account switch clears prior private content."
+      "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nCURRENT UI: top-right saved-photo account menu shows verified email/workspace, profile, workspaces/files and sign out.\nProof: account switch clears prior private content."
     ],
     "cards": [
       [
@@ -192,38 +197,43 @@
         "green"
       ],
       [
-        "LOCAL CONNECTION MODE · IMPLEMENTED SOURCE",
-        "scripts/dev-mobile.sh exports loopback API + auth off. Shared connection resolver rejects off for remote URLs. Auto distinguishes emulator targets; on marks authenticated integration required. Hosted sign-in delivery remains separate. Keep local env settings consistent and reload after mode changes. One original iPhone 17 Pro Max, sequential native suites.",
+        "AWS PILOT IDENTITY · IMPLEMENTED SOURCE",
+        "Admin-only Cognito pool: two provisioned subjects map to synthetic Alex/Jordan. Server verifies issuer/client/signature/expiration and replaces actor headers. Native PKCE + SecureStore; docs code/PKCE + HttpOnly session. This is synthetic pilot access, not delivered real-family membership.",
+        "green"
+      ],
+      [
+        "LOCAL AUTH MODE · IMPLEMENTED SOURCE",
+        "scripts/dev-mobile.sh selects auth off + loopback API. Exact emulator addresses only. Shared resolver drives sign-in gate and request credentials; hosted URLs retain authentication. Full reload to switch. One iPhone 17 Pro Max, sequential native suites.",
         "green"
       ]
     ],
-    "proof": "BUILD SLICE · Personal sessions + family membership before real data or internet exposure.\nOPEN POLICY · protected-contact rules, lawful authority, invitation abuse limits, retention and privacy/family-violence review.\nDEPENDENTS · every domain on pages 04–11 rechecks this authority."
+    "proof": "BUILD SLICE · Personal sessions + family membership before real data or internet exposure.\nOPEN POLICY · protected-contact rules, lawful authority, invitation abuse limits, retention and privacy/family-violence review.\nDEPENDENTS · every domain on pages 04–11 rechecks this authority.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately."
   },
   {
     "n": 4,
     "title": "Calm communication & message records",
     "intro": "Help parents express a child-focused request while preserving the exact message they choose to send.",
-    "scope": "CURRENT SOURCE · deterministic message checks + synthetic local list/send + file persistence.\nPLANNED · full inbox/threads, attachments, voice notes, read-only imports and human mistaken-flag review.",
+    "scope": "CURRENT SOURCE · deterministic checks; verified hosted account/family scope; protected approved-command recovery.\nLocal file + hosted PostgreSQL record stores. Full subject inbox, attachments, voice and human review remain planned.",
     "steps": [
-      "1  Start a conversation\nMessages → subject inbox → compose/reply.\nSearch, unread/category filters, subject suggestion and quick starters are planned.\nInput: subject + body.",
+      "1  Start a conversation\nCURRENT: signed-in account → active workspace → verified co-parent membership → compose. No actor switch.\nNo peer: invite → second account accepts → select same workspace → refresh connection.\nInput: subject + body.",
       "2  Check and improve\nPOST message-checks previews both fields.\nCalm / plan-legal / harsh / provocative / abusive.\nReview suggestion and Left out text.\nRecheck suggested wording.",
       "3  Choose deliberately\nCalm may send.\nWarnings need explicit confirmation.\nAbuse/threats block; edit required.\nSend rechecks server-side; preview is not permission.",
-      "4  Save a reliable record\nPOST messages with stable command key.\nRecord sender/time/hash/previous hash/check.\nGET messages and reload same record.\nSent records cannot be edited."
+      "4  Save and recover a reliable record\nProtect approved Draft + command ID before POST.\nUnknown outcome → lock edits → restore on restart.\nExplicit same-command retry returns the original record.\nGET messages preserves sender/time/hash/previous hash."
     ],
     "cards": [
       [
         "OWNER + RECORDS",
-        "message domain owns checks and append.\nCurrent: Draft, CheckResult, Issue, Message + retained command result.\nPlanned: Thread, Attachment, Import provenance, mistaken-flag review.\nNo parent read surveillance.",
+        "message domain checks wording; identity layer resolves sender/family.\nfamily store commits messages and replay identity atomically.\nCurrent: Draft, CheckResult, Message and retained command result.\nMobile recovery: one protected approved command per scope.\nNo parent read surveillance.",
         "green"
       ],
       [
         "API SURFACE · CURRENT",
-        "POST /api/v1/message-checks\nGET /api/v1/messages\nPOST /api/v1/messages\nSynthetic actor: X-Local-Parent.\nSend: Idempotency-Key + subject/body/confirmed.\nNo real sessions or family selection yet.",
+        "POST /api/v1/message-checks\nGET /api/v1/messages\nPOST /api/v1/messages\nHosted: verified session sender + selected workspace; all current members share the record.\nExplicit auth-off fixture: fixed synthetic Alex.\nSend: Idempotency-Key + subject/body/confirmed.",
         "blue"
       ],
       [
         "TOOLS + HANDOFFS",
-        "Current: Go rules + local JSON file.\nPlanned: Content Safety/OpenAI; bounded private file processing; Speech; lawful history imports.\nApplied plan supplies reviewed notice hours; current HTTP checker passes no plan.",
+        "Current: Go deterministic rules; local file or hosted PostgreSQL record store.\nReviewed family document supplies notice constraints; send rechecks its version.\nNative SecureStore protects approved command recovery.\nPlanned: semantic moderation, bounded private attachments, voice and lawful imports.",
         "violet"
       ],
       [
@@ -240,9 +250,14 @@
         "EVIDENCE TO ACCEPT",
         "Both parent roles; abuse in subject and body; warnings; rechecked fallback; exact notice and absent plan.\nDuplicate/concurrent send, restart, lost response, corrupted store and failed persistence.\nUI sending/sent/unknown states and draft recovery.",
         "green"
+      ],
+      [
+        "APPROVED SEND RECOVERY · 11 DEC 2026",
+        "E03-03: SecureStore retains one approved command per API/account/family.\nCommit protected payload/key before HTTP; Unicode-safe chunks + integrity manifest.\nUnknown result locks editing; restart loads the same command for explicit retry.\nAuth/conflict failures preserve recovery; resolved outcomes clear it.\nDevelopment retention: until resolved; no silent expiry or background resend.",
+        "blue"
       ]
     ],
-    "proof": "BUILD SLICE · Wire actual mobile composer → preview → confirmation → durable send → reopen conversation.\nOPEN · Semantic moderation validation, escalation staffing, private attachment retention and import authority.\nDEPENDENCIES · 03 scope/safety · 05 applied rules · 10 voice/import tooling · 12 canonical contract."
+    "proof": "BUILD SLICE · Wire actual mobile composer → preview → confirmation → durable send → reopen conversation.\nOPEN · Semantic moderation validation, escalation staffing, private attachment retention and import authority.\nDEPENDENCIES · 03 scope/safety · 05 applied rules · 10 voice/import tooling · 12 canonical contract.\nRECOVERY UPDATE · docs/architecture/message-send-recovery.md; dated native/test evidence is tracked separately. Live board publication is not implied."
   },
   {
     "n": 5,
@@ -612,6 +627,11 @@
         "green"
       ],
       [
+        "HOSTED CONTRACT · IMPLEMENTED SOURCE",
+        "api/openapi.dev.json derives from canonical OpenAPI, omits local actor selection and requires verified Cognito/session credentials. Private /openapi.json + Swagger UI; GET /api/v1/session returns the authenticated actor. SQL commits command replay with domain effects.",
+        "green"
+      ],
+      [
         "LOCAL CALENDAR · IMPLEMENTED",
         "OpenAPI 0.3.0: event list/review/save and swap list/review/request/decision. Family JSON aggregate owns commands + immutable written swap messages. Request leaves care unchanged; recipient-only agreement changes one 17:00–17:00 overnight. Care projects final ownership transitions. Unsupported backends return 503; hosted calendar persistence remains open.",
         "green"
@@ -627,7 +647,7 @@
         "green"
       ]
     ],
-    "proof": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md."
+    "proof": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md."
   },
   {
     "n": 13,
@@ -675,8 +695,13 @@
         "DURABLE DELIVERY · DEV IMPLEMENTATION",
         "Committed SQL writes → transactional outbox → SNS FIFO → SQS FIFO → Step Functions Standard → idempotent workspace activity. References only; bounded retry, DLQs and retained failed events. See docs/architecture/durable-workflows.md for deployment acceptance.",
         "green"
+      ],
+      [
+        "AWS DELIVERY · IMPLEMENTED SOURCE",
+        "GitHub CI gates + real PostgreSQL tests; scoped dev OIDC role runs checksummed migration Lambda before publishing API code. Terraform in aws-foundation owns dedicated subnets, configuration and billing tags. See the dated AWS verification record for actual deployment/native evidence.",
+        "green"
       ]
     ],
-    "proof": "SOURCE REGISTER · docs/sources/Common Ground Blueprint.html (v31, 1 Nov 2026); docs/research/prototype-analysis.md; business-rules.md; architecture.md; delivery-plan.md.\nCURRENT API EVIDENCE · api/openapi.yaml + services/api/internal/{httpapi,message}; implementation may change while another agent works.\nMAINTENANCE · Update status from verified code/acceptance evidence, then regenerate this atlas. Do not turn a proposal into a delivered claim."
+    "proof": "SOURCE REGISTER · docs/sources/Common Ground Blueprint.html (v31, 1 Nov 2026); docs/research/prototype-analysis.md; business-rules.md; architecture.md; delivery-plan.md.\nCURRENT API EVIDENCE · api/openapi.yaml + services/api/internal/{httpapi,message}; implementation may change while another agent works.\nMAINTENANCE · Update status from verified code/acceptance evidence, then regenerate this atlas. Do not turn a proposal into a delivered claim.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately."
   }
 ]
