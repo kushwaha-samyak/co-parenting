@@ -78,10 +78,23 @@ iOS inbox attempt exposed a modal safe-area overlap; nesting a SafeAreaProvider
 fixed the unreachable close control. Jest uses the library's native-provider mock;
 layout acceptance comes from the real iOS rerun, not that mock.
 
-The iOS reminder write/reopen flow is still being checked; it is not yet claimed
-as accepted. Device-local seen persistence, late IDs, account/workspace isolation
+The iOS centered-scroll variant saved the reminder and displayed it on Today.
+Its combined restart assertion scrolled down from a retained offset and missed
+an item above it; a separate stop/launch/readback flow scrolled up and passed
+(11 seconds), confirming that saved reminder after restart. The original checked-in
+cross-platform runner needs this retained-scroll handling for repeatable iOS
+write/reopen automation. Earlier uncentered tapping selected the Calendar tab
+instead of the offscreen editor action; that failed attempt is retained. Device-local seen persistence, late IDs, account/workspace isolation
 and storage/feed failures have component coverage, not complete native coverage.
 No new SNS event delivery was injected or inferred from a successful save.
 The inbox reads existing delivered activity; full fresh-event pipeline latency
 and APNs/FCM background pushes are not claimed. Private native artifacts remain
-ignored. Main merge, deployment and shareable APK status are recorded after CI.
+ignored. Main is `6ad3a8a805430548d40e7f9d001160d2d9c19b95` (fast-forward push).
+The exact commit's [Verify](https://github.com/kushwaha-samyak/co-parenting/actions/runs/48895837777)
+and [Deploy development](https://github.com/kushwaha-samyak/co-parenting/actions/runs/48895837708)
+workflows completed successfully. The signed APK is tracked in
+[Build Android APK](https://github.com/kushwaha-samyak/co-parenting/actions/runs/48895837755);
+it is still compiling at this documentation update. A later Android seen-state
+native attempt could not connect after the shared emulator's reverse mapping
+changed from host port 8081 to 8085; this is not recorded as a passed native
+seen-persistence test. The isolated component coverage remains passing.
