@@ -19,7 +19,13 @@ func TestGoogleUsersArePrivateUntilInvitationAcceptedAndRevocationTakesEffect(t 
 	if err != nil {
 		t.Fatal(err)
 	}
-	store := New(pool)
+	runtime := testdb.App(t, pool)
+	var protected bool
+	err = runtime.QueryRow(t.Context(), `SELECT NOT has_column_privilege(current_user,'identity.memberships','user_id','UPDATE') AND NOT has_column_privilege(current_user,'identity.memberships','group_id','UPDATE') AND NOT has_column_privilege(current_user,'identity.groups','owner_id','UPDATE') AND NOT has_table_privilege(current_user,'identity.membership_events','UPDATE') AND NOT has_table_privilege(current_user,'identity.membership_events','DELETE')`).Scan(&protected)
+	if err != nil || !protected {
+		t.Fatalf("runtime can rewrite authority or audit: %v", err)
+	}
+	store := New(runtime)
 	alice, err := store.Resolve(t.Context(), "alice-sub", "alice@example.test", "")
 	if err != nil {
 		t.Fatal(err)

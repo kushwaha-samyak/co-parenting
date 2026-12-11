@@ -6,6 +6,21 @@ window.onload = async () => {
     status.textContent = 'Your session has expired. Sign in with Google again, then retry your request.';
     login.hidden = false;
   };
+  const render = authenticated => {
+    SwaggerUIBundle({
+      url: '/openapi.json', dom_id: '#swagger-ui', withCredentials: true,
+      persistAuthorization: false, filter: true, docExpansion: 'list',
+      displayOperationId: true, supportedSubmitMethods: authenticated ? ['get', 'post', 'delete'] : [],
+      validatorUrl: null,
+      plugins: [() => ({ components: {
+        authorizeBtn: () => null, authorizationPopup: () => null, authorizeOperationBtn: () => null
+      } })],
+      responseInterceptor: response => {
+        if (response.status === 401) expired();
+        return response;
+      }
+    });
+  };
   try {
     const session = await fetch('/api/v1/session', {
       credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000)
@@ -16,21 +31,10 @@ window.onload = async () => {
     }
     if (!session.ok) throw new Error('Session unavailable');
     status.textContent = 'Signed in with Google. Try it out uses this session automatically; no token is needed.';
-    SwaggerUIBundle({
-      url: '/openapi.json', dom_id: '#swagger-ui', withCredentials: true,
-      persistAuthorization: false, filter: true, docExpansion: 'list',
-      displayOperationId: true, supportedSubmitMethods: ['get', 'post', 'delete'],
-      validatorUrl: null,
-      plugins: [() => ({ components: {
-        authorizeBtn: () => null, authorizationPopup: () => null, authorizeOperationBtn: () => null
-      } })],
-      responseInterceptor: response => {
-        if (response.status === 401) expired();
-        return response;
-      }
-    });
+    render(true);
   } catch {
     status.textContent = 'Your session could not be checked. Reload to retry.';
     retry.hidden = false;
+    render(false);
   }
 };

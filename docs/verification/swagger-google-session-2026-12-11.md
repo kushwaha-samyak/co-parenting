@@ -26,3 +26,11 @@ boundary tests use fake object storage; they do not certify live uploads.
 Deployment and browser acceptance are recorded after the verified release. Google
 public audience publishing, broad native acceptance, Android and live S3 upload
 acceptance remain outside this docs verification.
+
+Live acceptance found a missing runtime role privilege for `SELECT FOR SHARE` on
+membership rows. The earlier identity/storage tests used the admin connection;
+they now use `SET ROLE co_parenting_app` through an isolated runtime pool. The
+regression failed with SQLSTATE 42501 before migration 0003. The forward migration
+grants UPDATE only on membership creation/group update timestamps to permit row
+locks, and tests deny authority-key and audit rewrites. Applied migrations 0001
+and 0002 are unchanged.

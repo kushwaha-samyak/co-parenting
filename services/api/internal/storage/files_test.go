@@ -37,6 +37,7 @@ func TestFilesRequireMembershipAndVerifiedUploadBeforeSharedDownload(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
+	pool = testdb.App(t, pool)
 	users := identity.New(pool)
 	alice, err := users.Resolve(t.Context(), "files-alice", "alice@example.test", "")
 	if err != nil {

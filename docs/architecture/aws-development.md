@@ -21,8 +21,8 @@ on same-origin requests. The page never reads or copies a token into JavaScript,
 local storage or an authorization input. Native clients use the separate app
 client's access token. Cookie-authenticated writes require the expected Origin.
 Expired sessions show a Google sign-in link; failed requests are never replayed
-automatically. A dependency failure shows a retry state rather than authenticated
-success. Session duration follows Cognito token expiry; this release does not
+automatically. A dependency failure shows a retry state and readable documentation with testing
+disabled rather than authenticated success. Session duration follows Cognito token expiry; this release does not
 silently refresh browser credentials.
 
 The canonical `api/openapi.yaml` owns feature tags and operation IDs. Swagger
@@ -39,7 +39,9 @@ The dedicated `co_parenting` database resides on the existing shared development
 RDS. Migration Lambda applies embedded forward-only SQL with an advisory lock,
 checksums and an atomic ledger before API deployment. Migration 0001 owns core
 records; 0002 adds users, groups, explicit email-bound invitations, membership
-audit records and file metadata. The API role cannot perform DDL or alter the
+audit records and file metadata. Migration 0003 grants column-scoped UPDATE
+permission needed for membership/group row locks; membership keys, group ownership
+and audit records remain protected from updates. The API role cannot perform DDL or alter the
 migration ledger. Existing applied SQL must never be edited.
 
 Each user initially has a private workspace. Group owners may invite another
