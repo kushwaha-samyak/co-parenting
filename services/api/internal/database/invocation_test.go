@@ -15,9 +15,14 @@ import (
 func TestInvocationsReleaseLimitedRoleConnectionsBeforeReturning(t *testing.T) {
 	admin := testdb.New(t)
 	role := "invocation_" + rand.Text()[:12]
+	password := rand.Text()
 	quoted := pgx.Identifier{role}.Sanitize()
-	if _, err := admin.Exec(t.Context(), "CREATE ROLE "+quoted+" LOGIN CONNECTION LIMIT 1"); err != nil {
-		t.Fatal(err)
+	var createRole string
+	if err := admin.QueryRow(t.Context(), "SELECT format('CREATE ROLE %I LOGIN PASSWORD %L CONNECTION LIMIT 1', $1::text, $2::text)", role, password).Scan(&createRole); err != nil {
+		t.Fatal("prepare isolated login role")
+	}
+	if _, err := admin.Exec(t.Context(), createRole); err != nil {
+		t.Fatal("create isolated login role")
 	}
 	t.Cleanup(func() {
 		if _, err := admin.Exec(context.Background(), "DROP ROLE "+quoted); err != nil {
@@ -28,6 +33,7 @@ func TestInvocationsReleaseLimitedRoleConnectionsBeforeReturning(t *testing.T) {
 	for i := range pools {
 		config := admin.Config()
 		config.ConnConfig.User = role
+		config.ConnConfig.Password = password
 		config.MaxConns = 1
 		config.MinConns = 0
 		pool, err := pgxpool.NewWithConfig(t.Context(), config)
