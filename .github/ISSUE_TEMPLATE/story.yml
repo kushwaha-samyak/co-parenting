@@ -1,0 +1,40 @@
+name: Product story
+description: A complete Common Ground user journey with verifiable acceptance.
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: User and outcome
+      description: Who acts, in which personal/family context, and what should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Product rules and design sources
+      description: Link the applicable business rule, atlas page, API, prototype or current design evidence. Identify unresolved policy decisions.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Parent epic and dependencies
+      description: Link the epic, release/milestone and blocking stories, or state none.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Describe observable outcomes, authority, persisted state and relevant failure/recovery behavior. Avoid implementation-only checklists.
+      placeholder: |
+        - [ ] Authorised user completes the journey and sees the persisted result after reopening.
+        - [ ] Relevant denial, stale state and lost-response recovery preserve the domain invariant.
+        - [ ] Changed native journey is verified separately on iOS and Android.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Verification scope and remaining decisions
+      description: Identify relevant unit/component, contract, isolated SQL and native checks, plus known acceptance gaps. Use synthetic data only; omit credentials and personal family content.

@@ -1,11 +1,17 @@
 # Common Ground engineering notebook
 
+- [Product context](product-context.md) — users, domain map, design sources and current versus planned behavior.
+- [Agent harness](agent-harness.md) — portable skills, issue workflow, commands and evidence boundaries; start with [AGENTS.md](../AGENTS.md).
+- [Agent harness setup verification](verification/agent-harness-2026-12-12.md) — skill, link/template, original-snapshot and instruction-scenario checks.
+- [Engineering skill expansion](verification/engineering-skills-2026-12-12.md) — architecture/integration guidance and validation of the expanded 15-skill catalog.
+- [Modular API direction](architecture/repository-layout.md) — requested `api/<service-name>` layout and one API image, with the current runtime and staged transition made explicit.
+
 Use the [architecture reference and original domain diagrams](architecture/README.md) before each task, as required by the project [AGENTS.md](../AGENTS.md). Follow the relevant user journey through its API, owner, persistence and integration boundaries, and record actual end-to-end acceptance evidence.
 
 The [domain architecture atlas](architecture-atlas/README.md) maps all user journeys, business areas, APIs, integrations and tools. Open its [visual index](architecture-atlas/index.html) for the complete fourteen-page set; board publication progress is tracked separately.
 
 Start with [research](research/prototype-analysis.md), [business rules](business-rules.md), [architecture](architecture.md), and [delivery plan](delivery-plan.md). Source copies are retained under `sources/`, including the decoded prototype for inspection. This is source analysis, not user research or a legal/privacy review.
 
-Status: repository started from an empty `main` on 11 December 2026. Full native prototype interface and local Go API are requested. Nothing is deployed to cloud. Simulator acceptance remains pending installation of Xcode.
+Status orientation: see [product context](product-context.md), [AWS architecture](architecture/aws-development.md) and dated [verification](verification.md) for current implementation and acceptance. Local synthetic mode and hosted development are distinct; older prototype/hosting proposals do not establish release status.
 
 [PostgreSQL schema ownership and migration workflow](database.md) describes the implemented database boundaries.

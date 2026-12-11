@@ -1,5 +1,16 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Repository skills and component ownership
+
+Follow root `AGENTS.md` and load `.agents/skills/expo-mobile/SKILL.md` and
+`.agents/skills/ux-workflow-quality/SKILL.md` from the repository root for mobile
+work. Read `docs/product-context.md` and the relevant product/design references.
+Reuse controls in `src/ui`, compose journey-specific components under
+`src/features`, and keep `src/app` route entries thin. Shared API transport and
+generated wire contracts belong in `src/api`; domain policy remains server-owned.
+Do not persist sensitive caches/drafts in plaintext or add an offline write queue
+without an approved scoped retention/replay contract.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
@@ -30,6 +41,10 @@ Run lint and typecheck before declaring any task done.
 - Docs: https://docs.expo.dev/router/introduction.md
 
 ## Building with EAS
+
+Local `expo run:ios` / `expo run:android`, simulators/emulators, databases and
+Docker/Colima are also authorised for requested development. EAS is an option,
+not a hosted-only requirement; publication still needs task authorisation.
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
