@@ -1,0 +1,16 @@
+{
+  "ios": {
+    "CFBundleIdentifier": "au.commonground.local",
+    "CFBundleExecutable": "CoParenting",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "1.0.0",
+    "executable_sha256": "19115222a862c91495194f13b3a8cafb9627157c8e530f92130829e5ebde9068",
+    "debug_dylib_sha256": "ed0aa36d5bd28b4435bc76fa1d789be14012f41a0bb1975f303b56eab389133f"
+  },
+  "android": {
+    "package": "app.tesserix.coparenting",
+    "debug_apk_sha256": "d1cafd0d8268c74d8ee9e37bf35a9cce07aa06db036369de381934814238fa6f",
+    "bytes": 83084311
+  },
+  "ios_api_sha256": "0215437a702f4410d7ebcab65aacd04e349d948a07ddd41b2cb67dda350fcf94"
+}

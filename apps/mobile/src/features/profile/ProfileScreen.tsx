@@ -5,23 +5,23 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { currentProfile, updateProfilePhoto } from "@/api/client";
+import { updateProfilePhoto } from "@/api/client";
+import { useAccount } from "@/features/auth/HostedGate";
+import { profileQueryOptions } from "./queries";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
 
 export function ProfileScreen() {
   const client = useQueryClient();
-  const profile = useQuery({
-    queryKey: ["my-profile"],
-    queryFn: ({ signal }) => currentProfile(signal),
-    retry: false,
-  });
+  const account = useAccount();
+  const options = profileQueryOptions(account?.user.id);
+  const profile = useQuery(options);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function save(input: components["schemas"]["ProfilePhotoInput"]) {
     const result = await updateProfilePhoto(input);
-    client.setQueryData(["my-profile"], result);
+    client.setQueryData(options.queryKey, result);
   }
   async function choose(
     source: components["schemas"]["ProfilePhotoInput"]["source"],

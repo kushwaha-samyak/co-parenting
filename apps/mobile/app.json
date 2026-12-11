@@ -8,7 +8,7 @@
     "scheme": "commonground",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/images/icon.png",
+      "icon": "./assets/brand/icon.png",
       "bundleIdentifier": "au.commonground.local",
       "infoPlist": {
         "NSAppTransportSecurity": {

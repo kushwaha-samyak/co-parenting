@@ -4153,7 +4153,7 @@
         ]
       },
       "post": {
-        "description": "Rechecks subject and body, blocks abuse and requires confirmed=true for\nwarnings. Sent records cannot be edited or deleted. Same actor/key/body\nreturns the original record, including after restart. Reusing a key with\nchanged content returns 409. No plan is assumed until one is reviewed.\n",
+        "description": "Rechecks subject and body, blocks abuse and requires confirmed=true for\nwarnings. Sent records cannot be edited or deleted. Same actor/key/payload\nreturns the original record, including after restart. Reusing a key with\nchanged content returns 409. No plan is assumed until one is reviewed.\nClients protect the approved Draft and its command key before sending,\nscoped to the API origin, verified account and selected family. An unknown\noutcome is resolved only by an explicit retry of that same payload/key;\napp restart must not manufacture a replacement command or auto-send it.\n",
         "operationId": "sendMessage",
         "parameters": [
           {

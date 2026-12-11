@@ -1,0 +1,22 @@
+name: Bug report
+description: Reproduce a Common Ground failure without disclosing private family data.
+body:
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps and synthetic context
+      description: Include app build, iOS/Android version, API mode and steps using fictional data. Do not include tokens, private messages, child details or secret configuration.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+      description: Link the relevant product rule or issue. Describe visible state, scope and any unknown command outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Safe evidence and impact
+      description: Include redacted errors/screenshots, reproducibility and affected platforms. A suspected privacy incident needs restricted reporting; do not post private content here.

@@ -1,5 +1,12 @@
 # Architecture reference
 
+The [repository and modular API decision](repository-layout.md) records the
+12 December owner-requested `api/<service-name>` modular monolith and one API
+Docker image target. The current Go module remains in `services/api` with Lambda
+development delivery until the coordinated move/container increment is verified.
+Use [product context](../product-context.md) and the [agent harness](../agent-harness.md)
+to select relevant domain references and implementation/testing skills.
+
 Start here when implementing or reviewing a task. The architecture connects user journeys to domain ownership, API contracts, integrations, tools, business rules and recovery paths. The project [AGENTS.md](../../AGENTS.md) requires consulting the relevant references and completing the requested journey end to end.
 
 The [complete fourteen-page atlas](../architecture-atlas/index.html) includes all domains. Its [editable content](../architecture-atlas/atlas.json), [SVG/PNG diagrams](../architecture-atlas/rendered/) and [native tldraw operations](../architecture-atlas/tldraw-ops.json) are retained for maintenance. The [live tldraw board](https://www.tldraw.com/f/w91WH_iNZfN8fC_qBXb5u) is the shared visual workspace; [publication status](../architecture-atlas/publication.json) records verified board coverage.
