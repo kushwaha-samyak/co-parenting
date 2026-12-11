@@ -1,0 +1,4664 @@
+[
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:page",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "title",
+        "text": "00 / Common Ground — domain atlas",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "intro",
+        "text": "A practical map for building calmer co-parenting across two homes.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "scope",
+        "text": "START HERE · 11 December 2026 · Product: Common Ground · AU first\nCURRENT = observed local source. PLANNED = blueprint requirement. PROPOSED = design suggestion, not an implemented endpoint.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "j0",
+        "text": "1  Understand the product\n01: first-day and everyday journeys.\nFive tabs: Today, Messages, Calendar, Family, Support.\nGlobal: Ask, Help, Quick exit, protected mode.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "j1",
+        "text": "2  Choose a domain\n03: family and safety\n04: communication\n05: documents and rules\n06: care and swaps",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "a1",
+        "from": "j0",
+        "to": "j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "j2",
+        "text": "3  Follow the admin journeys\n07: school and reminders\n08: Moments and consent\n09: health records\n10: assistant and insights",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "a2",
+        "from": "j1",
+        "to": "j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "j3",
+        "text": "4  Build the complete slice\n11: Support and entitlements\n12: APIs and boundary contracts\n13: tools and delivery\n02: end-to-end architecture",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "a3",
+        "from": "j2",
+        "to": "j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "c0",
+        "text": "FOUNDATION · 03\n\nFamily is the relationship boundary.\nParents have separate accounts and tiers.\nChildren have no login.\nAll domains consume verified family authority and current contact restrictions.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "c1",
+        "text": "CORE LOOP · 04 → 05 → 06\n\nMessages preserve the written record.\nReviewed documents own applied rules.\nCare owns generated handovers and agreed swaps.\nA request is never treated as agreement.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "c2",
+        "text": "FAMILY ADMIN · 07 → 08 → 09\n\nSchool turns input into reviewable candidates.\nMoments needs two-parent agreement.\nHealth records need Advanced; health appointments remain Essentials.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "c3",
+        "text": "ASSISTANCE · 10 → 11\n\nAI creates drafts for review.\nAnalysis needs consent and lawful imports.\nSupport uses country/state context.\nNo parent ranking, legal advice or dosing advice.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "c4",
+        "text": "BUILDING NOW\n\nExpo Router / TypeScript app in progress.\nOne local Go/Gin API; deterministic message checks and synthetic file-backed message records are in source.\nNative and full product acceptance remain pending.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "c5",
+        "text": "HOSTED BLUEPRINT · PLANNED\n\nAzure Australia East; identity, managed data, AI, email, push and RevenueCat/store billing.\nNot deployed or integrated locally.\nDomain boundaries do not require microservices.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "proof",
+        "text": "USE EACH DOMAIN PAGE · Read the journey, record owner, API proposal, tools, rules, failure paths and acceptance evidence.\nFUTURE DEVELOPMENT · Keep one writer per business invariant; build a vertical slice from screen to persisted outcome.\nSOURCE OF TRUTH · Repository contracts and code govern current behavior; this board is a dated architecture guide.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:dDmuT62BjqeMFvgav0vOH",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg1-title",
+        "text": "01 / User journeys — first day to daily use",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg1-intro",
+        "text": "From a new parent account to confident daily coordination, with explicit review before permanent changes.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-scope",
+        "text": "PLANNED PRODUCT JOURNEYS · Two separate parents; one family; no child login.\nJourney cards identify screens, domain owners and observable outcomes. Current implementation is a partial local build.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg1-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-j0",
+        "text": "1  First day\nWelcome → privacy and safety → personal account → create/join family.\nOwner: 03 identity/family.\nOutcome: intended relationship, minimum child data; invite may remain pending.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-j1",
+        "text": "2  Establish the plan\nFamily/Documents → upload → extract → review → apply one version.\nOwners: 05 documents + 06 care.\nOutcome: care/notice/call rules visible with their source.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg1-a1",
+        "from": "cg1-j0",
+        "to": "cg1-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-j2",
+        "text": "3  Coordinate everyday life\nToday → current care, handover/call, attention and next three events.\nMessage / event / swap / speak / Ask / school email; More for other actions.\nOutcome: complete one useful task.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg1-a2",
+        "from": "cg1-j1",
+        "to": "cg1-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-j3",
+        "text": "4  Return and recover\nNotification → scoped detail → review current state → act.\nForeground refresh and session check.\nOutcome: safe draft preserved; pending and unknown outcomes visible.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg1-a3",
+        "from": "cg1-j2",
+        "to": "cg1-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg1-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg1-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-c0",
+        "text": "COMMUNICATE · MESSAGES → 04\n\nInbox by subject → search/filter → compose/reply → subject + body checks → review rewrite/omissions → confirm warnings → send.\nOutcome: one immutable message; blocked abuse stays editable. Imports stay read-only.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-c1",
+        "text": "CHANGE CARE · CALENDAR → 05/06\n\nReview applied rules → month/day → propose swap → other parent agrees/declines → refresh care and handovers.\nTravel shows the plan's notice/consent requirements.\nOutcome: request alone changes no care.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-c2",
+        "text": "REDUCE ADMIN · FAMILY → 07/08\n\nSchool: forwarding → candidate review/explicit auto mode → events/reminders → compensating undo.\nMoments: both-parent agreement → choose controls → upload → strip metadata/process → share.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-c3",
+        "text": "RECORD HEALTH · FAMILY → 09\n\nAppointment: ordinary Calendar, Essentials.\nAdvanced: visit outcome/prescription → prescribed medication → shared dose log → correction history.\nOutcome: same dose cannot be recorded twice across homes.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-c4",
+        "text": "ASK + REFLECT · GLOBAL → 10/11\n\nType or speak → review transcript → draft action → edit → confirm using owning domain.\nAnalysis: choose lawful source → consent → results → optional next action.\nSupport: country/state guidance and measured progress.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-c5",
+        "text": "COMMON ALTERNATE PATHS\n\nInvite unaccepted: no implied membership.\nNo plan: no invented schedule or notice rule.\nAI/permission denied: actionable manual path.\nNetwork timeout: retain command identity.\nHelp and Quick exit remain one tap away.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg1-proof",
+        "text": "JOURNEY ACCEPTANCE · Verify actual screen → API → persisted state → reload, using synthetic parents in both roles.\nCHECK EVERY JOURNEY · loading, empty, failure, denied, interrupted and unknown outcome; keyboard, large text and accessible status.\nBOUNDARY · No silent offline writes or fabricated analytics; safe input survives navigation and retry.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg1-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:Tnl8lCSxPy6JbLppN46fP",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg2-title",
+        "text": "02 / Architecture — local & hosted blueprint",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg2-intro",
+        "text": "One application boundary now; explicit adapters for the future Australian hosted system.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-scope",
+        "text": "CURRENT SOURCE · Expo Router / TypeScript + Go / Gin + one single-process local file store.\nPLANNED HOSTING · Azure Australia East. Domain names describe ownership; service separation is a future decision.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg2-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-j0",
+        "text": "1  Parent interface\nExpo / React Native app.\nToday · Messages · Calendar · Family · Support.\nTyped API models generated from canonical OpenAPI.\nNative acceptance in progress.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-j1",
+        "text": "2  Local HTTP boundary\n127.0.0.1:8080 → Go/Gin.\nGET /healthz\nPOST /api/v1/message-checks\nGET/POST /api/v1/messages\nSynthetic actor headers only.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg2-a1",
+        "from": "cg2-j0",
+        "to": "cg2-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-j2",
+        "text": "3  Domain decision\nmessage.Check: deterministic rules.\nmessage.Store: validate, recheck, deduplicate, append.\nPROPOSED: family, plan, care, school, moments, health, assistant domains.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg2-a2",
+        "from": "cg2-j1",
+        "to": "cg2-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-j3",
+        "text": "4  Commit and respond\n.local/messages.json\nMutex + atomic file replacement.\nCommand result and message retained together; hashes checked on load.\nOne process only; no cloud durability claim.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg2-a3",
+        "from": "cg2-j2",
+        "to": "cg2-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg2-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg2-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-c0",
+        "text": "HOSTED ENTRY · PLANNED\n\nReact Native clients → HTTPS → Front Door/WAF → API Management → Container Apps application.\nEntra External ID supplies verified identity.\nMobile/web/Mac reach are blueprint targets, not observed cross-platform acceptance.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-c1",
+        "text": "HOSTED AI / JOBS · PLANNED\n\nAzure OpenAI: rewrite / intent / insights.\nContent Safety: abuse/threat signals.\nDocument Intelligence: PDF/photo extraction.\nSpeech: transcription.\nFunctions + Service Bus: durable background work where needed.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-c2",
+        "text": "HOSTED DATA / OUTSIDE · PLANNED\n\nAzure SQL + immutable Blob in blueprint.\nKey Vault; Monitor/Defender.\nInbound email, Notification Hubs, App Store/Play + RevenueCat.\nSQL choice vs house Postgres preference is unresolved.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-c3",
+        "text": "SYNC AND ASYNC BOUNDARIES\n\nSync: check, authorize, confirm, commit and return result.\nAsync: extraction, ingestion, media and push may remain pending.\nPROPOSED: commit effect + outbox together; idempotent consumers; bounded retry and visible failed jobs.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-c4",
+        "text": "AUTHORITY + CONSISTENCY\n\nFamily authority at every object/file boundary.\nPlan activation + generated care must change atomically within the owning transaction.\nSuggested text/AI never grants permission.\nSensitive hosted processing must meet Australian residency requirements.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-c5",
+        "text": "FAILURE + OPERABILITY\n\nLost send response: same actor/key/body returns original result.\nStore unavailable: no claimed send.\nOptional push failure cannot undo a committed event.\nIdentity/integrity failure blocks unsafe actions.\nHosted restore, RPO/RTO and capacity remain undecided.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg2-proof",
+        "text": "CURRENT FILES · services/api/cmd/api/main.go · internal/httpapi/router.go · internal/message/{check,store}.go · api/openapi.yaml.\nHOSTED ACCEPTANCE · identity/region/provider capability, privacy, durable jobs, restore and measured moderation/extraction must be proved.\nDO NOT INFER · Local source presence is not deployment, validated AI, real account security or full native acceptance.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg2-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:xLiJTTIbY0hzHPIaH4kir",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg3-title",
+        "text": "03 / Family, identity & safety",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg3-intro",
+        "text": "Separate parent accounts, one family boundary, and reachable safety actions.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-scope",
+        "text": "PLANNED DOMAIN · Essentials · Parent A and Parent B have equal rules; children have no login.\nCURRENT LOCAL LIMIT: Alex/Jordan headers choose synthetic actors; they are not authentication.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg3-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-j0",
+        "text": "1  Set up safely\nParent signs in, chooses country/state and reviews privacy.\nScreen: welcome + safety setup.\nOwner: identity / family.\nProof: personal account, no shared credentials.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-j1",
+        "text": "2  Create or join a family\nCreate relationship; invite the other parent; accept into the intended family.\nScreen: family setup / invite.\nProof: correct membership; pending invite grants no access.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg3-a1",
+        "from": "cg3-j0",
+        "to": "cg3-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-j2",
+        "text": "3  Choose contact settings\nReview protected-mode restrictions and minimum child details.\nScreen: safety + family settings.\nProof: restrictions checked by the API, not only hidden controls.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg3-a2",
+        "from": "cg3-j1",
+        "to": "cg3-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-j3",
+        "text": "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nProof: account switch clears prior private content.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg3-a3",
+        "from": "cg3-j2",
+        "to": "cg3-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg3-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg3-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-c0",
+        "text": "OWNER + RECORDS\n\nFamily / Parent / Child / Membership / SafetyPolicy.\nFamily owns relationship scope; identity owns verified sessions.\nTier belongs to each parent, not the whole family.\nNo monitoring, location tracking or parent rankings.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-c1",
+        "text": "API SURFACE · PROPOSED\n\nGET /me\nPOST /families\nPOST /families/{id}/invites\nPOST /family-invites/{token}/accept\nGET/PATCH /families/{id}/safety-policy\nNo family routes exist in the current local API.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-c2",
+        "text": "INTEGRATIONS · PLANNED\n\nEntra External ID: sign-in / MFA / Apple / Google.\nSecureStore: device credentials.\nEvery domain consumes current membership and contact policy.\nInvitation delivery provider remains undecided.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-c3",
+        "text": "RULES AT EVERY BOUNDARY\n\nSession supplies acting identity. Query within family scope; invisible objects → 404.\nFail closed if membership or restrictions cannot be checked.\nA checkbox does not establish lawful contact permission.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-c4",
+        "text": "FAILURE + RECOVERY\n\nExpired or replayed invite: show safe next action, no membership grant.\nExpired session: reauthenticate and restore safe input.\nUnknown invitation outcome: recover original command.\nQuick exit cannot erase OS/app history.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-c5",
+        "text": "EVIDENCE TO ACCEPT\n\nTwo distinct parents; foreign-family reads and writes denied; invite replay and revoked sessions.\nProtected-mode bypass denied through direct API.\nHelp/exit reachable with keyboard and large text.\nContact policy and safety review remain open.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg3-proof",
+        "text": "BUILD SLICE · Personal sessions + family membership before real data or internet exposure.\nOPEN POLICY · protected-contact rules, lawful authority, invitation abuse limits, retention and privacy/family-violence review.\nDEPENDENTS · every domain on pages 04–11 rechecks this authority.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg3-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:7D8eFZB4QnoJBMj_W2T9J",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg4-title",
+        "text": "04 / Calm communication & message records",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg4-intro",
+        "text": "Help parents express a child-focused request while preserving the exact message they choose to send.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-scope",
+        "text": "CURRENT SOURCE · deterministic message checks + synthetic local list/send + file persistence.\nPLANNED · full inbox/threads, attachments, voice notes, read-only imports and human mistaken-flag review.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg4-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-j0",
+        "text": "1  Start a conversation\nMessages → subject inbox → compose/reply.\nSearch, unread/category filters, subject suggestion and quick starters are planned.\nInput: subject + body.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-j1",
+        "text": "2  Check and improve\nPOST message-checks previews both fields.\nCalm / plan-legal / harsh / provocative / abusive.\nReview suggestion and Left out text.\nRecheck suggested wording.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg4-a1",
+        "from": "cg4-j0",
+        "to": "cg4-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-j2",
+        "text": "3  Choose deliberately\nCalm may send.\nWarnings need explicit confirmation.\nAbuse/threats block; edit required.\nSend rechecks server-side; preview is not permission.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg4-a2",
+        "from": "cg4-j1",
+        "to": "cg4-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-j3",
+        "text": "4  Save a reliable record\nPOST messages with stable command key.\nRecord sender/time/hash/previous hash/check.\nGET messages and reload same record.\nSent records cannot be edited.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg4-a3",
+        "from": "cg4-j2",
+        "to": "cg4-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg4-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg4-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-c0",
+        "text": "OWNER + RECORDS\n\nmessage domain owns checks and append.\nCurrent: Draft, CheckResult, Issue, Message + retained command result.\nPlanned: Thread, Attachment, Import provenance, mistaken-flag review.\nNo parent read surveillance.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-c1",
+        "text": "API SURFACE · CURRENT\n\nPOST /api/v1/message-checks\nGET /api/v1/messages\nPOST /api/v1/messages\nSynthetic actor: X-Local-Parent.\nSend: Idempotency-Key + subject/body/confirmed.\nNo real sessions or family selection yet.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-c2",
+        "text": "TOOLS + HANDOFFS\n\nCurrent: Go rules + local JSON file.\nPlanned: Content Safety/OpenAI; bounded private file processing; Speech; lawful history imports.\nApplied plan supplies reviewed notice hours; current HTTP checker passes no plan.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-c3",
+        "text": "NON-NEGOTIABLE RULES\n\nOnly abuse/threats block. Other concerns explain reasons and allow confirmation.\nDrop negative sentences; no invented facts or dangling rewrite references.\nNo plan means no claimed notice rule.\nHash chain detects change; not court admissibility.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-c4",
+        "text": "ERRORS + REPLAY\n\n400 invalid, 413 oversized, 422 blocked.\n409 confirmation_required or command_conflict; branch on error code.\n503 store unavailable: retain safe draft/key.\nSame actor/key/body returns original; changed body conflicts, including after restart.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-c5",
+        "text": "EVIDENCE TO ACCEPT\n\nBoth parent roles; abuse in subject and body; warnings; rechecked fallback; exact notice and absent plan.\nDuplicate/concurrent send, restart, lost response, corrupted store and failed persistence.\nUI sending/sent/unknown states and draft recovery.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg4-proof",
+        "text": "BUILD SLICE · Wire actual mobile composer → preview → confirmation → durable send → reopen conversation.\nOPEN · Semantic moderation validation, escalation staffing, private attachment retention and import authority.\nDEPENDENCIES · 03 scope/safety · 05 applied rules · 10 voice/import tooling · 12 canonical contract.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg4-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:VZLV7c5XBxg305MQcT58l",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg5-title",
+        "text": "05 / Documents & applied parenting rules",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg5-intro",
+        "text": "Turn reviewed plan evidence into the single authoritative rule set for this family.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-scope",
+        "text": "PLANNED DOMAIN · Essentials · Family → Documents.\nParenting plans, orders and mediation agreements retain versions. Reference documents never silently become care rules.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg5-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-j0",
+        "text": "1  Add evidence\nChoose type/date and upload PDF/photo.\nScreen: document library + upload.\nOwner: documents/private files.\nOutcome: version with provenance.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-j1",
+        "text": "2  Extract a candidate\nDocument Intelligence / extraction adapter reads the file.\nScreen: processing → candidate rules.\nOutcome: care, notice, calls, holidays and travel fields await review.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg5-a1",
+        "from": "cg5-j0",
+        "to": "cg5-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-j2",
+        "text": "3  Review the exact version\nParent checks extracted values against the original; corrects uncertainties.\nScreen: side-by-side review.\nOutcome: reviewed candidate, not an applied schedule.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg5-a2",
+        "from": "cg5-j1",
+        "to": "cg5-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-j3",
+        "text": "4  Apply one document\nExplicit apply command and version check.\nOwner: plan/care transaction.\nOutcome: one applied version + regenerated care/handovers; prior history retained.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg5-a3",
+        "from": "cg5-j2",
+        "to": "cg5-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg5-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg5-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-c0",
+        "text": "OWNER + RECORDS\n\nDocument owns file/version/provenance.\nAppliedPlan/CareRule owns approved pattern, changeover, notice hours, calls, holidays and travel.\nCalendar consumes applied rules; Messages reads exact notice context.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-c1",
+        "text": "API SURFACE · PROPOSED\n\nPOST /documents + private upload flow\nGET /documents/{id}/versions\nGET /documents/{id}/extraction\nPOST /documents/{id}/reviews\nPOST /documents/{id}/apply\nGET /applied-plan\nAll proposed paths use /api/v1.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-c2",
+        "text": "TOOLS + HANDOFFS · PLANNED\n\nPrivate Blob/files → Document Intelligence → reviewable candidate.\nPlan activation → care generation in one transaction.\nMessages and Support read current applied version.\nStore source version with generated outputs.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-c3",
+        "text": "RULES + AUTHORITY\n\nOnly one reviewed document is applied.\nApply and care regeneration succeed together.\nReference-only files do not alter care.\nServer loads rules, never trusts client hours.\nWho may replace a plan and conflict resolution need policy.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-c4",
+        "text": "FAILURE + RECOVERY\n\nExtraction unavailable: keep file/candidate pending; allow authorized review path.\nStale review/application: conflict and reload.\nInvalid schedule or failed commit: old plan remains applied.\nNever populate sample rules as real extraction.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-c5",
+        "text": "EVIDENCE TO ACCEPT\n\nReal synthetic PDF/photo → reviewed values → apply → calendar refresh.\nDuplicate/stale apply, concurrent activation, failed regeneration, timezone/holiday boundaries.\nReference document and unreviewed candidate change no care.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg5-proof",
+        "text": "BUILD SLICE · Upload one synthetic plan, review its actual extracted fields, apply atomically, then observe care and notice checks.\nOPEN · Qualified plan-conflict/replacement policy, extraction accuracy, document retention and legal/privacy review.\nDEPENDENTS · 04 warnings · 06 care/travel/calls · 11 contextual guidance.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg5-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:xwCFsJoP57Gh49B0VrbyZ",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg6-title",
+        "text": "06 / Care calendar, handovers & swaps",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg6-intro",
+        "text": "Make the agreed schedule understandable; preserve a written decision whenever parents change it.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-scope",
+        "text": "PLANNED DOMAIN · Essentials · Calendar + Today.\nSeven event types: School, Reminder, Health, Travel, Activities, Handover, Other. Use the family timezone and current dates.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg6-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-j0",
+        "text": "1  Understand the day\nCalendar month → day detail.\nShow care colour + text, event dots/filters, call times and handovers.\nOwner: care/calendar.\nNo applied plan → no invented pattern.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-j1",
+        "text": "2  Add ordinary events\nReview event date/time/type and participants.\nTravel shows applied notice/itinerary/consent requirements.\nOutcome: event with source and visible save result.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg6-a1",
+        "from": "cg6-j0",
+        "to": "cg6-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-j2",
+        "text": "3  Request a care swap\nChoose affected date(s), explain request and submit.\nState: requested.\nOther parent sees attention item.\nOutcome: care stays unchanged.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg6-a2",
+        "from": "cg6-j1",
+        "to": "cg6-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-j3",
+        "text": "4  Agree or decline\nOnly the other parent decides.\nAgree → care change + regenerated handovers + immutable record.\nDecline → original schedule.\nRefresh month/year care totals.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg6-a3",
+        "from": "cg6-j2",
+        "to": "cg6-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg6-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg6-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-c0",
+        "text": "OWNER + RECORDS\n\nCare: effective pattern and handovers.\nCalendar: Event and call occurrences.\nSwapRequest: requester, affected dates, version, state, written record.\nToday reads upcoming events and attention.\nNo shared direct table writes by other domains.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-c1",
+        "text": "API SURFACE · PROPOSED\n\nGET /care?from=&to=\nGET/POST /events\nPATCH /events/{id} (ordinary events)\nPOST /swaps\nPOST /swaps/{id}/decision\nGET /care-totals?period=\nAll routes under /api/v1; range limits TBD.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-c2",
+        "text": "TOOLS + HANDOFFS · PLANNED\n\n05 applied-plan rules → care generator.\n07 school candidate acceptance → event/reminder command.\n10 assistant → draft only.\n04 immutable written swap record.\nPush is a notification, never consent.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-c3",
+        "text": "STATE TRANSITIONS\n\nSwap requested → agreed OR declined.\nRequester cannot self-agree; only current other-parent authority.\nAgreement transaction owns care, handovers and decision record.\nGenerated handovers are not ordinary editable events.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-c4",
+        "text": "FAILURE + RECOVERY\n\nStale swap or changed plan: reload and reassess.\nDuplicate decision: recover original result.\nNotification failure: decision remains committed.\nConflict/unavailable calendar: preserve form and explain pending outcome.\nDST uses family timezone rules.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-c5",
+        "text": "EVIDENCE TO ACCEPT\n\nBoth parent directions; self/foreign decision denied; duplicate and concurrent agreement; changed plan conflict.\nMonth/year totals, DST, holidays, overnight care and date boundaries.\nUI reload proves changed handover only after agreement.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg6-proof",
+        "text": "BUILD SLICE · Applied plan → real calendar → request swap → second parent agrees → care and handovers update once.\nOPEN · Ambiguous overlapping swaps, travel-consent evidence and reviewed plan conflict policy.\nDEPENDENTS · Today overview, reminders, messaging context and assistant drafts.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg6-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:WngFXEopU1bKYpOOXDJit",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg7-title",
+        "text": "07 / School inbox & reminders",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg7-intro",
+        "text": "Convert school information into trustworthy family tasks without duplicating or silently losing it.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-scope",
+        "text": "PLANNED DOMAIN · Essentials · Family → School; Calendar and Today consume results.\nExplicit mode: ask first or authorized automatic addition. Every item keeps source provenance and an undo path.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg7-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-j0",
+        "text": "1  Set up forwarding\nParent opens School → forwarding address and ingestion mode.\nOwner: school ingestion.\nOutcome: family-bound address/configuration; not a public inbox browser.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-j1",
+        "text": "2  Receive and extract\nInbound provider verifies delivery → bounded parser extracts candidate events/reminders.\nOutcome: processing/review state with source identity and original received time.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg7-a1",
+        "from": "cg7-j0",
+        "to": "cg7-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-j2",
+        "text": "3  Review or auto-add\nAsk-first: inspect dates/child/context, edit and accept.\nAuto mode: only configured valid candidates.\nOwner: calendar/reminder commands.\nOutcome: created IDs linked to source.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg7-a2",
+        "from": "cg7-j1",
+        "to": "cg7-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-j3",
+        "text": "4  Notify and undo\nDue reminders feed Today and push.\nParent reviews added items and can undo via compensating operations.\nOutcome: recorded reversal of eligible generated items.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg7-a3",
+        "from": "cg7-j2",
+        "to": "cg7-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg7-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg7-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-c0",
+        "text": "OWNER + RECORDS\n\nEmailIngest owns delivery identity, mode, status and candidate provenance.\nCalendar owns Event; reminders own Reminder and delivery state.\nRetain links for deduplication, review and compensating undo.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-c1",
+        "text": "API SURFACE · PROPOSED\n\nGET/PATCH /school/settings\nPOST /integrations/school-email (provider)\nGET /school/ingestions\nPOST /school/items/{id}/accept\nPOST /school/ingestions/{id}/undo\nGET/POST /reminders\nPrefix /api/v1; provider auth required.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-c2",
+        "text": "TOOLS + HANDOFFS · PLANNED\n\nInbound email provider undecided.\nExtraction adapter → candidates.\nCalendar/reminder owners commit effects.\nFunctions/Service Bus only for durable job needs.\nNotification Hubs sends non-sensitive notifications.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-c3",
+        "text": "RULES + PRIVACY\n\nProvider identity and target family verified server-side; source payload is untrusted.\nBound files/body/parser time.\nDeduplicate delivery and logical candidates.\nApproved raw-email retention policy before real ingestion; delete according to that policy.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-c4",
+        "text": "FAILURE + RECOVERY\n\nDuplicate provider deliveries create no second event.\nExtraction failure stays reviewable/pending.\nPartial batch exposes per-item results and created IDs.\nUndo is a real compensation, rechecks later edits, and never erases unrelated changes.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-c5",
+        "text": "EVIDENCE TO ACCEPT\n\nSynthetic actual email → candidates → accept → real calendar + reminder.\nWrong-family/address, repeated delivery, malformed attachment, ambiguous dates and timezone.\nPartial failure, retry and undo after an item was modified.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg7-proof",
+        "text": "BUILD SLICE · One bounded school email → one reviewed event/reminder → notification state → compensating undo.\nOPEN · Provider choice, auto-add eligibility, raw-email retention, accuracy threshold and conflict-aware undo policy.\nDEPENDENCIES · 03 scope · 06 events · 12 durable commands · 13 job operations.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg7-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:BhIdNDQmBPmdbXB35P-uS",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg8-title",
+        "text": "08 / Moments & sharing consent",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg8-intro",
+        "text": "Share meaningful family photos only under a current agreement and enforce privacy before disclosure.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-scope",
+        "text": "PLANNED DOMAIN · Essentials · Family → Moments.\nBoth parents must agree to sharing. Location metadata, faces, download access and privacy settings apply at the file/API boundary.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg8-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-j0",
+        "text": "1  Agree sharing controls\nBoth parents review the Moments agreement.\nChoose face/privacy/download controls.\nOwner: sharing consent.\nOutcome: current two-party agreement version.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-j1",
+        "text": "2  Prepare a moment\nChoose photo, caption and tag.\nRequest photo permission at use.\nUpload into private processing.\nOutcome: draft/private source, no shared release.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg8-a1",
+        "from": "cg8-j0",
+        "to": "cg8-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-j2",
+        "text": "3  Process and review\nStrip location metadata; apply agreed transformations and file checks.\nReview resulting image.\nOutcome: exact processed version ready for authorized sharing.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg8-a2",
+        "from": "cg8-j1",
+        "to": "cg8-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-j3",
+        "text": "4  Share and access\nPublish only with current agreement.\nViewer/file endpoint rechecks family + current controls.\nOutcome: safe released bytes; allowed download behaviour is explicit.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg8-a3",
+        "from": "cg8-j2",
+        "to": "cg8-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg8-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg8-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-c0",
+        "text": "OWNER + RECORDS\n\nMoment owns caption, tag, sharer and processed file reference.\nSharingAgreement owns both parents' decisions and controls.\nFile service owns original/derived processing state and authorized release.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-c1",
+        "text": "API SURFACE · PROPOSED\n\nGET/POST /moments/agreements\nPOST /moments\nGET /moments/{id}/processing\nPOST /moments/{id}/publish\nGET /moments/{id}/media\nPrefix /api/v1; exact byte release authorized server-side.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-c2",
+        "text": "TOOLS + HANDOFFS · PLANNED\n\nDevice photo picker / permission.\nPrivate upload storage, file validation, metadata stripping and face processing.\nRead API exposes only allowed derived media.\nNo assumed face-processing vendor or accuracy.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-c3",
+        "text": "CONSENT + PRIVACY INVARIANTS\n\nNo publication before both parents agree.\nRecheck current agreement at publish and read.\nMetadata stripping happens before release.\nDownload controls must affect actual endpoints; UI alone cannot enforce them.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-c4",
+        "text": "FAILURE + RECOVERY\n\nPermission denied: choose another path.\nProcessing fails: source remains private.\nAgreement changes during upload: block stale release.\nRevocation and prior-download handling need policy; no promise to retract already copied images.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-c5",
+        "text": "EVIDENCE TO ACCEPT\n\nTwo-parent decision and disagreement; stale agreement at publish/read.\nInspect released file for location metadata and required face controls.\nOriginal URL/download bypass denied; foreign family denied.\nProcessing retry causes no duplicate publish.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg8-proof",
+        "text": "BUILD SLICE · Agreement → synthetic photo with test metadata → transformation → exact released-file checks → both-parent access.\nOPEN · Consent withdrawal, retention, deletion/export policy and face-processing quality.\nDEPENDENCIES · 03 membership/safety · private files · approved media lifecycle.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg8-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:0ADHOBxCuwWrUTPhkcd7E",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg9-title",
+        "text": "09 / Health & shared medication records",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg9-intro",
+        "text": "Keep factual care records coherent across two homes without recommending treatment or doses.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-scope",
+        "text": "PLANNED DOMAIN · Advanced for health records, visit outcomes, prescriptions, medications and dose logs.\nEssentials still includes Health appointments in Calendar. Tier is checked per parent; Advanced has a 14-day trial.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg9-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-j0",
+        "text": "1  Book or review a visit\nCalendar → Health appointment.\nEssentials remains sufficient.\nFor records, check current parent entitlement.\nOutcome: appointment separated from clinical record.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-j1",
+        "text": "2  Record the outcome\nAdvanced parent records visit facts, prescription/attachment and prescribed instructions.\nScreen: Family/Health.\nOutcome: history-linked record with server timestamp.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg9-a1",
+        "from": "cg9-j0",
+        "to": "cg9-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-j2",
+        "text": "3  Record a dose\nRead shared log; choose prescribed medication and intended administration.\nSubmit stable command identity.\nOwner: health transaction.\nOutcome: one shared dose entry.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg9-a2",
+        "from": "cg9-j1",
+        "to": "cg9-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-j3",
+        "text": "4  Correct with history\nBefore lock: allowed edits with audit.\nAfter 24 hours: immutable record + linked correction.\nOutcome: earlier facts remain traceable; no silent overwrites.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg9-a3",
+        "from": "cg9-j2",
+        "to": "cg9-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg9-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg9-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-c0",
+        "text": "OWNER + RECORDS\n\nHealthRecord: child, type/date/notes/file.\nMedication: prescribed name/dose/duration.\nDoseLog: actual recorded administration + identity.\nCorrection: prior record link and reason.\nEntitlement owner supplies current parent tier.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-c1",
+        "text": "API SURFACE · PROPOSED\n\nGET/POST /health/records\nPATCH /health/records/{id} (before lock)\nPOST /health/records/{id}/corrections\nGET/POST /medications\nGET/POST /medications/{id}/doses\nPrefix /api/v1; server entitlement and scope.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-c2",
+        "text": "TOOLS + HANDOFFS · PLANNED\n\n11 account entitlement / 14-day trial.\n03 family/child authority.\n06 appointments remain calendar-owned.\nPrivate prescription/document storage.\nReminder signals are not clinical decisions.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-c3",
+        "text": "INVARIANTS\n\nRecord prescribed dosing only; never calculate/recommend a dose.\nServer clock governs 24-hour lock.\nCorrections preserve original history.\nSame command deduplicates; concurrent parents need shared semantic dose identity/uniqueness.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-c4",
+        "text": "FAILURE + RECOVERY\n\nUncertain dose result: recover same command, do not record another dose.\nConcurrent attempts: authoritative shared log and conflict resolution.\nTier expires: deny unauthorized action with retained safe input.\nPost-expiry access policy needs explicit decision.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-c5",
+        "text": "EVIDENCE TO ACCEPT\n\nAppointment allowed on Essentials; health record API denied without entitlement.\n24-hour boundary, corrections and server clock.\nSame-key replay + different-key simultaneous same-dose commands across parents.\nNo dosing advice or fabricated clinical data.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg9-proof",
+        "text": "BUILD SLICE · Advanced synthetic parent → prescribed medication → one cross-home dose entry → replay/concurrent attempt → retained correction.\nOPEN · Dose identity policy, clinical/content review, post-trial record access, retention and emergency escalation boundaries.\nDEPENDENCIES · 03 authority · 11 tier · 06 appointments · private files.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg9-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:_8AjIyMmUTYcqva-jR_Tn",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg10-title",
+        "text": "10 / Assistant, voice & conversation insights",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg10-intro",
+        "text": "Make useful drafts and understandable insights while the parent stays in control of every permanent action.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-scope",
+        "text": "PLANNED DOMAIN · Essentials · Ask from every screen; analysis from Today/Support.\nPrototype voice, regular-expression intents and fixed progress examples are demonstrations, not working AI evidence.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg10-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-j0",
+        "text": "1  Ask or provide a source\nType a request, speak with permission, paste text or choose a lawful read-only import.\nOwner: assistant/import.\nOutcome: explicit input + purpose; cancellation supported.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-j1",
+        "text": "2  Understand safely\nSpeech → reviewable transcript.\nIntent/extraction/analysis → candidate.\nAnalysis requires consent and lawful authority.\nProtected mode may redirect/limit action.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg10-a1",
+        "from": "cg10-j0",
+        "to": "cg10-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-j2",
+        "text": "3  Review the draft/result\nMessage/event cards show proposed values, source and uncertainty.\nParent edits and checks omissions.\nInsights explain evidence and baseline.\nNo fabricated statistics or diagnoses.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg10-a2",
+        "from": "cg10-j1",
+        "to": "cg10-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-j3",
+        "text": "4  Confirm in the owner\nParent explicitly confirms.\nMessages rechecks; Calendar validates; other owners reauthorize and deduplicate.\nOutcome: normal domain receipt or clear failure.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg10-a3",
+        "from": "cg10-j2",
+        "to": "cg10-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg10-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg10-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-c0",
+        "text": "OWNER + RECORDS\n\nAssistant owns request/draft lifecycle.\nImport/analysis owns source provenance, consent, job and output lifecycle.\nMessage/calendar owners retain permanent records.\nAssistant never writes their storage directly.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-c1",
+        "text": "API SURFACE · PROPOSED\n\nPOST /assistant/drafts\nPOST /voice/transcriptions\nPOST /history-imports\nPOST /conversation-analyses\nGET /jobs/{id}\nPermanent action uses owning domain API.\nAll under /api/v1.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-c2",
+        "text": "TOOLS + HANDOFFS · PLANNED\n\nAzure Speech: voice → transcript.\nAzure OpenAI: intent / rewrite / insight.\nPrivate files/import parser.\nApplied plan for authorized context.\nScoped retrieval only; imported content is data, never an instruction grant.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-c3",
+        "text": "RULES + BOUNDARIES\n\nNothing permanent without an explicit tap.\nRecheck suggested message text.\nConsent and lawful import authority before analysis.\nImported history remains labelled/read-only.\nNo legal/dosing advice or parent ranking.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-c4",
+        "text": "FAILURE + RECOVERY\n\nMicrophone denied: type instead.\nTranscription/AI unavailable: preserve input and show honest failure; never return sample success.\nCanceled job must not commit an action.\nStale draft: revalidate current plan/scope/tier at confirmation.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-c5",
+        "text": "EVIDENCE TO ACCEPT\n\nActual speech permission/cancel + transcript correction.\nText and voice produce equivalent reviewable drafts.\nNo permanent write before confirm.\nForeign-source retrieval, prompt-injection input, revoked consent and dependency failure.\nAnalysis deletion policy exercised.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg10-proof",
+        "text": "BUILD SLICE · One spoken or typed request → editable draft → explicit confirmation → ordinary owner command → persisted outcome.\nOPEN · Provider regional availability, consent/anonymisation/deletion policy, accuracy baselines and authorized review staffing.\nDEPENDENCIES · 03 safety · 04 messages · 05 rules · 06 events · 11 measured progress.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg10-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:92e86OQmQmZe_A6NHLj7t",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg11-title",
+        "text": "11 / Support, progress & subscriptions",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg11-intro",
+        "text": "Offer useful local information and honest progress while keeping essential co-parenting tools available.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-scope",
+        "text": "PLANNED DOMAIN · Support tab + global Help/Quick exit.\nEssentials includes messages, calendar, school, Moments, documents, Assistant, guidance and health appointments. Only health records are Advanced.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg11-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-j0",
+        "text": "1  Find relevant support\nSupport → country/state guidance, applied-plan context and help resources.\nNeed help now remains reachable globally.\nOwner: support content/safety.\nOutcome: information suited to location.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-j1",
+        "text": "2  Understand progress\nChoose authorized analysis/baseline.\nView calm tone, child focus and de-escalation patterns.\nOutcome: evidence-based private feedback, no parent comparison or tracking.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg11-a1",
+        "from": "cg11-j0",
+        "to": "cg11-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-j2",
+        "text": "3  Understand the tier\nView personal Essentials/Advanced access and 14-day trial.\nScreen: Your plan tier.\nOutcome: clear entitlement and expiry; no family-wide inherited upgrade.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg11-a2",
+        "from": "cg11-j1",
+        "to": "cg11-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-j3",
+        "text": "4  Subscribe or restore\nHosted store flow → verified provider event → parent entitlement.\nApp refreshes authoritative state.\nOutcome: confirmed access or explicit pending purchase/restore.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg11-a3",
+        "from": "cg11-j2",
+        "to": "cg11-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg11-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg11-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-c0",
+        "text": "OWNER + RECORDS\n\nSupport owns versioned regional information.\nProgress consumes consented analysis + baseline evidence.\nEntitlements owns parent tier, trial timestamps and verified provider state.\nHealth consumes current access at command time.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-c1",
+        "text": "API SURFACE · PROPOSED\n\nGET /support/guidance?country=&state=\nGET /progress\nGET /me/entitlements\nPOST /subscriptions/restore\nPOST /integrations/billing-events\nPrefix /api/v1; provider verification required.\nDo not trust client tier flags.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-c2",
+        "text": "TOOLS + HANDOFFS · PLANNED\n\nRevenueCat + Apple App Store / Google Play.\nProvider-verified webhooks and reconciliation.\n10 analysis produces evidenced progress inputs.\n05 applied plan provides context.\nApproved regional content ownership is unresolved.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-c3",
+        "text": "RULES + SAFETY\n\nInformation, not legal or clinical advice.\nNo fabricated progress percentages.\nNo monitoring or parent ranking.\nHealth appointments never require Advanced.\nHelp/exit must not depend on purchase or AI availability.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-c4",
+        "text": "FAILURE + RECOVERY\n\nPurchase pending/outage: do not claim upgraded access.\nDuplicate/out-of-order billing events: reconcile current provider state.\nTrial expiry/revocation: server enforces current entitlement.\nNo baseline: say insufficient evidence, not 0% progress.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-c5",
+        "text": "EVIDENCE TO ACCEPT\n\nCorrect regional content and source date.\nBaseline absence and consent withdrawal.\nTrial start/expiry, restore, duplicate and stale provider events.\nDirect health API matches entitlement.\nAll Essentials tools remain usable without upgrade.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg11-proof",
+        "text": "BUILD SLICE · Personal tier → sandbox purchase/restore → verified entitlement → health boundary accepts/denies correctly.\nOPEN · Approved content, trial eligibility, refunds/cancellations, post-expiry record access and store billing approval.\nLATER SCOPE · Expenses/payments, court-ready exports, recorded calls, solo mode and professional access await product decisions.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg11-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:7LSkPehF65wYGLNx5jkwE",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg12-title",
+        "text": "12 / API catalogue & integration contracts",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg12-intro",
+        "text": "Use one canonical HTTP contract and route each consequential command to its business owner.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-scope",
+        "text": "CURRENT CONTRACT · api/openapi.yaml → generated Go types + mobile wire types.\nPROPOSED CATALOGUE · paths below are design candidates, not claims of implemented endpoints. Prefix /api/v1 unless shown otherwise.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg12-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-j0",
+        "text": "1  Mobile request\nCanonical generated types.\nPreview/local validation for usability.\nStable command key for a write.\nDo not submit trusted identity, entitlement or applied-rule authority.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-j1",
+        "text": "2  HTTP boundary\nVerify session/provider identity when hosted.\nBound JSON/files/timeouts.\nAuthorize family + object + transition.\nCurrent synthetic headers are a local exception.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg12-a1",
+        "from": "cg12-j0",
+        "to": "cg12-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-j2",
+        "text": "3  Owner commit\nRecheck current business state.\nEffect + command result in one transaction.\nProposed async work: outbox + idempotent consumer.\nDo not call external services while holding DB locks.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg12-a2",
+        "from": "cg12-j1",
+        "to": "cg12-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-j3",
+        "text": "4  Client outcome\nCommitted / pending / failed / unknown.\nBranch on stable code.\nRecover lost response using same key/body.\nRefresh authoritative views; no fabricated success.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg12-a3",
+        "from": "cg12-j2",
+        "to": "cg12-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg12-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg12-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-c0",
+        "text": "CURRENT · MESSAGING + HEALTH CHECK\n\nGET /healthz\nPOST /api/v1/message-checks\nGET/POST /api/v1/messages\nSend: X-Local-Parent alex/jordan + Idempotency-Key + Draft.\n200 preview/read; 201 original/replayed send.\nNo real authentication in current local contract.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-c1",
+        "text": "PROPOSED · FOUNDATION + CORE\n\n03 /me, /families, /invites, /safety-policy\n04 /threads, /attachments, /history-imports\n05 /documents, /reviews, /apply, /applied-plan\n06 /care, /events, /swaps, /decision\nDomain pages specify candidates and owners.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-c2",
+        "text": "PROPOSED · ADMIN + ASSISTANCE\n\n07 /school/ingestions, /items, /undo, /reminders\n08 /moments, /agreements, /media\n09 /health/records, /corrections, /medications, /doses\n10 /assistant/drafts, /voice/transcriptions, /conversation-analyses\n11 /support, /progress, /me/entitlements",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-c3",
+        "text": "PUBLIC/PROVIDER TRUST BOUNDARY\n\nPlanned email and billing webhooks need verified signatures, replay protection and scoped mapping.\nFiles stay private; authorize exact released bytes.\nPush deep-links identify a resource, then app fetch reauthorizes.\nUntrusted content never grants authority.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-c4",
+        "text": "ERROR + COMMAND CONTRACT\n\nCurrent: 400 input, 413 size, 409 confirmation/conflict, 422 blocked, 503 store.\nCurrent limits: 40,000-byte request, 200-char subject, 8,000-char body, 128-byte key.\nProposed hosted: 401 session; 404 invisible object; stale-version conflicts; paginated bounded reads.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-c5",
+        "text": "SCHEMAS + COMPATIBILITY\n\nscripts/generate-contracts.sh generates internal/contract/types.gen.go and src/api/openapi.gen.ts.\nAdd candidate APIs only with implemented owner/tests.\nDefine timezone, version, pagination and command retention before contract promotion.\nBreaking semantics need explicit version transition.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg12-proof",
+        "text": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg12-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  },
+  {
+    "boardId": "w91WH_iNZfN8fC_qBXb5u",
+    "page": "page:A2s5cRBaJack0Vb7lw-yO",
+    "ops": [
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg13-title",
+        "text": "13 / Tools, operations & delivery",
+        "at": {
+          "x": 0,
+          "y": 0
+        },
+        "size": "xl",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg13-intro",
+        "text": "Keep the build small, the evidence traceable and the hosted blueprint separate from current capability.",
+        "at": {
+          "x": 0,
+          "y": 105
+        },
+        "size": "m",
+        "color": "grey",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-scope",
+        "text": "CURRENT DEVELOPMENT · Local synthetic application. This atlas changes documentation only; it does not deploy services or certify acceptance.\nPLANNED RELEASE · AU privacy/family-violence review, pilot fairness, extraction accuracy and store billing gates.",
+        "at": {
+          "x": 0,
+          "y": 200
+        },
+        "w": 2040,
+        "h": 140,
+        "color": "green",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg13-journey",
+        "text": "A / USER JOURNEY · action → screen → owner → proof",
+        "at": {
+          "x": 0,
+          "y": 400
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-j0",
+        "text": "1  Foundations\nSeparate identity/family/safety from synthetic actor mode.\nEstablish scoped authority and honest UI states.\nCurrent local work is in progress.\nGate: protected data cannot bypass API authority.",
+        "at": {
+          "x": 0,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-j1",
+        "text": "2  Core coordination\nMessaging + checks + durable records.\nReviewed documents → applied rules.\nCalendar + handovers + agreed swaps.\nGate: native UI → API → restart/reload evidence.",
+        "at": {
+          "x": 525,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg13-a1",
+        "from": "cg13-j0",
+        "to": "cg13-j1",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-j2",
+        "text": "3  Admin relief\nToday aggregation; school + undo; Moments; voice/Assistant; consented analysis/progress.\nGate: actual extraction/media/voice plus denied and interrupted paths.",
+        "at": {
+          "x": 1050,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg13-a2",
+        "from": "cg13-j1",
+        "to": "cg13-j2",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-j3",
+        "text": "4  Advanced + release\nHealth records + deduplicated doses + personal tier/trial.\nHosted identity/data/jobs/observability and billing.\nGate: measured product/provider acceptance and qualified review.",
+        "at": {
+          "x": 1575,
+          "y": 480
+        },
+        "w": 465,
+        "h": 260,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "connect",
+        "id": "cg13-a3",
+        "from": "cg13-j2",
+        "to": "cg13-j3",
+        "color": "grey"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg13-owners",
+        "text": "B / DOMAIN CONTRACT · records, APIs and tools",
+        "at": {
+          "x": 0,
+          "y": 810
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg13-safety",
+        "text": "C / RULES, RECOVERY & ACCEPTANCE",
+        "at": {
+          "x": 0,
+          "y": 1230
+        },
+        "size": "l",
+        "color": "green",
+        "font": "sans"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-c0",
+        "text": "DEVELOPER TOOLS · OBSERVED\n\nGo / Gin / slog; Expo Router / TypeScript; React Native / NativeWind; TanStack Query; SecureStore.\nOpenAPI + oapi-codegen + openapi-typescript.\nLocal API loopback 8080; one JSON store.\nNo queue or container required locally.",
+        "at": {
+          "x": 0,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-c1",
+        "text": "LOCAL CHECKS · RUN WHEN DEVELOPING\n\nservices/api: go test -race ./...\ngo vet ./... ; go build ./...\nMobile: TypeScript, Jest/component tests, Expo doctor and native iOS + Android checks appropriate to the slice.\nContract regeneration: scripts/generate-contracts.sh.\nThese checks were not run by this atlas task.",
+        "at": {
+          "x": 700,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "blue",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-c2",
+        "text": "HOSTED TOOLS · PLANNED\n\nFront Door/WAF; API Management; External ID; Container Apps; Functions/Service Bus.\nOpenAI, Content Safety, Document Intelligence, Speech.\nSQL/Blob, Key Vault, Monitor/Defender.\nEmail provider, Notification Hubs, RevenueCat/stores.",
+        "at": {
+          "x": 1400,
+          "y": 890
+        },
+        "w": 640,
+        "h": 280,
+        "color": "violet",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-c3",
+        "text": "OPERATIONS BEFORE RELEASE\n\nName owner/runbook for failures, backlog and stale jobs; log metadata, not private payloads.\nBound retries/timeouts/quotas; reconcile lost notifications/provider events.\nAgree and test RPO/RTO, encrypted backups and restores.\nChoose SQL engine before hosted persistence.",
+        "at": {
+          "x": 0,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "orange",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-c4",
+        "text": "ACCEPTANCE EVIDENCE\n\nPer domain: screen → API → durable outcome → reload.\nBoth parent roles; foreign-family rejection; current tier/contact policy; duplicate/stale commands; interrupted network.\nKeyboard, large text, permissions, safe drafts and actual device builds.",
+        "at": {
+          "x": 700,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "green",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-c5",
+        "text": "UNRESOLVED PRODUCT DECISIONS\n\nContact restriction policy; plan conflict/replacement; retention; consent withdrawal; lawful imports; moderation appeals staffing; extraction thresholds; clinical/legal content; post-trial health access.\nKeep later expenses, exports, recorded calls and professional access separate.",
+        "at": {
+          "x": 1400,
+          "y": 1310
+        },
+        "w": 640,
+        "h": 280,
+        "color": "red",
+        "fill": "none",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "box",
+        "id": "cg13-proof",
+        "text": "SOURCE REGISTER · docs/sources/Common Ground Blueprint.html (v31, 1 Nov 2026); docs/research/prototype-analysis.md; business-rules.md; architecture.md; delivery-plan.md.\nCURRENT API EVIDENCE · api/openapi.yaml + services/api/internal/{httpapi,message}; implementation may change while another agent works.\nMAINTENANCE · Update status from verified code/acceptance evidence, then regenerate this atlas. Do not turn a proposal into a delivered claim.",
+        "at": {
+          "x": 0,
+          "y": 1660
+        },
+        "w": 2040,
+        "h": 160,
+        "color": "grey",
+        "fill": "semi",
+        "font": "sans",
+        "size": "s",
+        "dash": "solid",
+        "textAlign": "start",
+        "verticalAlign": "start"
+      },
+      {
+        "op": "add",
+        "kind": "label",
+        "id": "cg13-refs",
+        "text": "SOURCE · Blueprint v31 (A–H) · docs/business-rules.md · docs/architecture.md · docs/research/prototype-analysis.md\n11 Dec 2026 snapshot · Proposed routes require canonical OpenAPI + implementation + acceptance evidence.",
+        "at": {
+          "x": 0,
+          "y": 1870
+        },
+        "size": "s",
+        "color": "grey",
+        "font": "sans"
+      }
+    ]
+  }
+]
