@@ -1,0 +1,65 @@
+appId: ${APP_ID}
+name: Authenticated Today saves and reloads a reminder
+---
+- launchApp:
+    clearState: false
+    arguments:
+      RCT_jsLocation: 127.0.0.1:8081
+- runFlow:
+    when:
+      visible: Retry session check
+    commands:
+      - tapOn: Retry session check
+- extendedWaitUntil:
+    visible: Open account menu
+    timeout: 30000
+- assertVisible: A little clarity for today.
+- assertVisible: Need help now
+- assertVisible: Quick exit
+- takeScreenshot: today-home
+- scrollUntilVisible:
+    element: Add event or reminder
+    direction: DOWN
+- tapOn: Add event or reminder
+- extendedWaitUntil:
+    visible: Event details
+    timeout: 20000
+- tapOn: Reminder
+- tapOn:
+    id: input-Event title
+- inputText: ${REMINDER_TITLE}
+- tapOn:
+    text: Done editing
+    optional: true
+- scrollUntilVisible:
+    element: Review event
+    direction: DOWN
+- tapOn: Review event
+- extendedWaitUntil:
+    visible: Review shared event
+    timeout: 20000
+- scrollUntilVisible:
+    element: Save shared event
+    direction: DOWN
+- tapOn: Save shared event
+- extendedWaitUntil:
+    visible: Coming up
+    timeout: 20000
+- scrollUntilVisible:
+    element: ${REMINDER_TITLE}
+    direction: UP
+- assertVisible: ${REMINDER_TITLE}
+- takeScreenshot: today-reminder-saved
+- stopApp
+- launchApp:
+    clearState: false
+    arguments:
+      RCT_jsLocation: 127.0.0.1:8081
+- extendedWaitUntil:
+    visible: Open account menu
+    timeout: 30000
+- scrollUntilVisible:
+    element: ${REMINDER_TITLE}
+    direction: DOWN
+- assertVisible: ${REMINDER_TITLE}
+- takeScreenshot: today-reminder-reopened

@@ -1,7 +1,6 @@
 import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 type Month = components["schemas"]["CareMonth"];
-const name = (parent: string) => (parent === "alex" ? "Alex" : "Jordan");
 function eventTime(at: string, timezone: string) {
   return new Intl.DateTimeFormat("en-AU", {
     timeZone: timezone,
@@ -17,11 +16,21 @@ export function TodayCare({
   month,
   date,
   now,
+  parentLabels,
 }: {
   month: Month;
   date: string;
   now: Date;
+  parentLabels?: Partial<Record<"alex" | "jordan", string>>;
 }) {
+  const name = (parent: string) =>
+    parent !== "alex" && parent !== "jordan"
+      ? "Parent name unavailable"
+      : parentLabels
+        ? (parentLabels[parent] ?? "Parent name unavailable")
+        : parent === "alex"
+          ? "Alex"
+          : "Jordan";
   if (!month.documentId)
     return (
       <View className="gap-3">

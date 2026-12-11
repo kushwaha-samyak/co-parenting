@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { hosted } from "@/features/auth/session";
 import { Button } from "./Button";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { AccountMenu } from "@/features/profile/AccountMenu";
 
 export const SafetyContext = createContext({ exit: () => {}, help: () => {} });
@@ -22,7 +23,10 @@ export function Screen({
           <Text className="text-sm font-semibold tracking-widest text-forest">
             COMMON GROUND
           </Text>
-          <AccountMenu />
+          <View className="flex-row items-center gap-2">
+            <NotificationBell />
+            <AccountMenu />
+          </View>
         </View>
         <View className="flex-row gap-3">
           <View className="flex-1">
