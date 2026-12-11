@@ -14,16 +14,9 @@ export default function Today() {
   return (
     <Screen title="Today">
       <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }}>
-        <View className="gap-3 rounded-3xl bg-forest p-6">
-          <Text className="text-sm text-white">TWO HOMES. ONE TEAM.</Text>
-          <Text className="text-2xl font-semibold text-white">
-            A calmer way forward
-          </Text>
-          <Text className="text-base leading-6 text-white">
-            Keep your child’s arrangements in one place, with room to pause
-            before you reply.
-          </Text>
-        </View>
+        <Text className="text-base leading-6 text-muted">
+          Your shared plan, one day at a time.
+        </Text>
         <TodayCareCard />
         <Button
           label="Write a message"
@@ -54,15 +47,12 @@ export default function Today() {
           ) : (
             <Text className="text-base text-muted">
               {messages.data.length}{" "}
-              {messages.data.length === 1 ? "message" : "messages"} saved in
-              this local family.
+              {messages.data.length === 1 ? "message" : "messages"} saved.
             </Text>
           )}
         </View>
         <Text className="text-sm leading-5 text-muted">
-          Messaging, reviewed documents and care calendars are connected
-          locally. Events, care swaps and the remaining family and support
-          workflows are still in development.
+          Some family and support features are still in development.
         </Text>
       </ScrollView>
     </Screen>

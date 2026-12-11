@@ -1,4 +1,4 @@
-import { checkDraft } from "./client";
+import { checkDraft, listMessages } from "./client";
 
 test("bounds the message-check wait and aborts its network request", async () => {
   jest.useFakeTimers();
@@ -26,4 +26,19 @@ test("bounds the message-check wait and aborts its network request", async () =>
     fetchMock.mockRestore();
     jest.useRealTimers();
   }
+});
+
+
+test("local auth-off reads use the selected synthetic actor without credentials", async () => {
+ const fetchMock = jest.spyOn(globalThis, "fetch").mockResolvedValue({
+  ok: true, status: 200, json: async () => [],
+ } as unknown as Response);
+ try {
+  await expect(listMessages("jordan", new AbortController().signal)).resolves.toEqual([]);
+  const [url, options] = fetchMock.mock.calls[0];
+  expect(url).toBe("http://127.0.0.1:8080/api/v1/messages");
+  const headers = new Headers(options?.headers);
+  expect(headers.get("X-Local-Parent")).toBe("jordan");
+  expect(headers.has("Authorization")).toBe(false);
+ } finally { fetchMock.mockRestore(); }
 });

@@ -1,0 +1,56 @@
+appId: ${APP_ID}
+name: Preserve an approved send when its committed response is lost
+---
+- launchApp:
+    clearState: false
+    arguments:
+      RCT_jsLocation: ${METRO_ADDRESS}
+- scrollUntilVisible:
+    element: "0 messages saved."
+    direction: DOWN
+    timeout: 60000
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      id: tab-messages
+    timeout: 60000
+- tapOn:
+    id: tab-messages
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: New message
+    timeout: 30000
+- tapOn:
+    id: message-subject
+- inputText: ${E2E_SUBJECT}
+- assertVisible:
+    id: message-subject
+    text: ${E2E_SUBJECT}
+- tapOn: New message
+- scrollUntilVisible:
+    element:
+      id: message-body
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: message-body
+- inputText: Could you pack the school hat please?
+- assertVisible:
+    id: message-body
+    text: Could you pack the school hat please?
+- tapOn: New message
+- extendedWaitUntil:
+    visible: Calm and clear
+    timeout: 15000
+- scrollUntilVisible:
+    element: Send message
+    direction: DOWN
+- tapOn:
+    text: Send message
+    enabled: true
+- extendedWaitUntil:
+    visible: Connection interrupted. Retry the same message.
+    timeout: 25000
+- assertVisible: Retry same message
+- takeScreenshot: interrupted-send
+- stopApp

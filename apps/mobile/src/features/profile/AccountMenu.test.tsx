@@ -1,0 +1,122 @@
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { currentProfile, updateProfilePhoto } from "@/api/client";
+import { ProfileScreen } from "./ProfileScreen";
+import { useAccount } from "@/features/auth/HostedGate";
+import { AccountMenu } from "./AccountMenu";
+
+jest.mock("@/features/auth/HostedGate", () => ({ useAccount: jest.fn() }));
+jest.mock("@/api/client", () => ({
+  currentProfile: jest.fn(),
+  updateProfilePhoto: jest.fn(),
+}));
+jest.mock("expo-router", () => ({
+  router: { push: jest.fn(), back: jest.fn() },
+}));
+jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: jest.fn() }));
+jest.mock("expo-image-manipulator", () => ({
+  ImageManipulator: {},
+  SaveFormat: { JPEG: "jpeg" },
+}));
+jest.mock("expo-image", () => ({ Image: "Image" }));
+jest.mock("expo-symbols", () => ({ SymbolView: "SymbolView" }));
+const account = {
+  user: { id: "parent-a", email: "parent@example.test" },
+  group: { id: "family-a", name: "Our family", ownerId: "parent-a" },
+  selectGroup: jest.fn(),
+  signOut: jest.fn(),
+};
+const profile = {
+  email: account.user.email,
+  name: "Parent",
+  photoSource: "google" as const,
+  photoUrl: "https://lh3.googleusercontent.com/account-photo",
+  googlePhotoAvailable: true,
+};
+
+beforeEach(() => {
+  jest.mocked(useAccount).mockReturnValue(account);
+  jest.mocked(currentProfile).mockResolvedValue(profile);
+});
+function view() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  const result = render(
+    <QueryClientProvider client={client}>
+      <AccountMenu />
+    </QueryClientProvider>,
+  );
+  return () => {
+    result.unmount();
+    client.clear();
+  };
+}
+test("shows the saved profile photo inside the account-menu trigger", async () => {
+  const dispose = view();
+  const photo = await screen.findByLabelText("Your account photo");
+  expect(photo.props.source).toEqual({ uri: profile.photoUrl });
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  expect(screen.getByText("Your account")).toBeTruthy();
+  dispose();
+});
+
+test("falls back to the account icon when the saved image cannot load", async () => {
+  const dispose = view();
+  fireEvent(await screen.findByLabelText("Your account photo"), "error", {
+    error: "unavailable",
+  });
+  expect(screen.queryByLabelText("Your account photo")).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  expect(screen.getByText("Your account")).toBeTruthy();
+  dispose();
+});
+
+test("updates the header immediately when a profile photo is removed", async () => {
+  jest
+    .mocked(updateProfilePhoto)
+    .mockResolvedValue({ ...profile, photoSource: "none", photoUrl: "" });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  const result = render(
+    <QueryClientProvider client={client}>
+      <ProfileScreen />
+    </QueryClientProvider>,
+  );
+  await screen.findByLabelText("Your account photo");
+  fireEvent.press(screen.getByRole("button", { name: "Remove photo" }));
+  await screen.findByText("No profile photo selected");
+  expect(screen.queryByLabelText("Your account photo")).toBeNull();
+  expect(updateProfilePhoto).toHaveBeenCalledWith({ source: "none" });
+  result.unmount();
+  client.clear();
+});
+
+test("never displays a cached photo belonging to the previous account", async () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  const first = render(
+    <QueryClientProvider client={client}>
+      <AccountMenu />
+    </QueryClientProvider>,
+  );
+  await screen.findByLabelText("Your account photo");
+  first.unmount();
+  jest
+    .mocked(useAccount)
+    .mockReturnValue({
+      ...account,
+      user: { id: "parent-b", email: "other@example.test" },
+    });
+  jest.mocked(currentProfile).mockImplementation(() => new Promise(() => {}));
+  const second = render(
+    <QueryClientProvider client={client}>
+      <AccountMenu />
+    </QueryClientProvider>,
+  );
+  expect(screen.queryByLabelText("Your account photo")).toBeNull();
+  second.unmount();
+  client.clear();
+});

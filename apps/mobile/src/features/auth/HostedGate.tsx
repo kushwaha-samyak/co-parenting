@@ -6,7 +6,6 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { router } from "expo-router";
 import type { components } from "@/api/openapi.gen";
 import {
   ActivityIndicator,
@@ -43,6 +42,7 @@ type Account = {
   user: components["schemas"]["User"];
   group: components["schemas"]["Group"];
   selectGroup: (id: string) => void;
+  signOut: () => void;
 };
 const AccountContext = createContext<Account | null>(null);
 export function useAccount() {
@@ -225,40 +225,18 @@ function SignedInGate({ children }: { children: ReactNode }) {
           client.clear();
           selectGroup(id);
         },
+        signOut: () => {
+          client.clear();
+          void signOut().catch(() =>
+            setError(
+              "Signed out on this device. Remote session revocation could not be confirmed.",
+            ),
+          );
+        },
       }}
     >
       <ParentContext.Provider value={identity.data.parent}>
-        <View className="flex-1">
-          <View className="gap-2 p-4">
-            <Text>
-              Development · signed in as {identity.data.user.email} ·{" "}
-              {identity.data.group.name}
-            </Text>
-            <Button
-              secondary
-              label="Your profile"
-              onPress={() => router.push("/profile")}
-            />
-            <Button
-              secondary
-              label="Workspaces and files"
-              onPress={() => router.push("/groups")}
-            />
-            <Button
-              secondary
-              label="Sign out"
-              onPress={() => {
-                client.clear();
-                void signOut().catch(() =>
-                  setError(
-                    "Signed out on this device. Remote session revocation could not be confirmed.",
-                  ),
-                );
-              }}
-            />
-          </View>
-          {children}
-        </View>
+        {children}
       </ParentContext.Provider>
     </AccountContext.Provider>
   );

@@ -1,34 +1,84 @@
+import { usePersonLabel } from "@/features/groups/usePersonLabel";
+import { useAccount, useSignedInParent } from "@/features/auth/HostedGate";
+import { getAccountVersion, getActiveGroup } from "@/features/auth/session";
+import { connection } from "@/features/auth/runtime";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import { useCallback, useState } from "react";
+import { router } from "expo-router";
+import { useCallback, useMemo } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import {
   checkDraft,
   listMessages,
+  listGroupMembers,
   sendMessage,
-  type LocalParent,
 } from "@/api/client";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
 import { Composer } from "./Composer";
+import { messageRecovery } from "./recovery";
 
 type Draft = components["schemas"]["Draft"];
 
 export function MessagesScreen() {
-  const [parent, setParent] = useState<LocalParent>("alex");
+  const signedInParent = useSignedInParent();
+  const account = useAccount();
+  const personLabel = usePersonLabel();
+  const parent = signedInParent ?? "alex";
+  const verified = !!account && !!signedInParent;
+  const canRead = !connection.authRequired || verified;
+  const members = useQuery({
+    queryKey: ["group-members", account?.group.id ?? ""],
+    queryFn: ({ signal }) => listGroupMembers(account!.group.id, signal),
+    enabled: connection.authRequired && verified,
+  });
+  const recipients =
+    members.data?.filter((member) => member.id !== account?.user.id) ?? [];
+  const canCompose =
+    !connection.authRequired ||
+    (verified && members.isSuccess && recipients.length > 0);
+  const recoveryScope = JSON.stringify([
+    connection.baseURL,
+    account?.user.id ?? parent,
+    account?.group.id ?? "local-family",
+  ]);
+  const recovery = useMemo(
+    () => messageRecovery(JSON.parse(recoveryScope)),
+    [recoveryScope],
+  );
+  const accountVersion = getAccountVersion();
+  const activeGroup = getActiveGroup();
   const queryClient = useQueryClient();
   const messages = useQuery({
-    queryKey: ["messages", parent],
+    queryKey: ["messages", parent, account?.user.id, account?.group.id],
+    enabled: canRead,
     queryFn: ({ signal }) => listMessages(parent, signal),
   });
   const send = useCallback(
     async (draft: Draft, commandId: string) => {
+      if (!canCompose)
+        throw new Error("Connect your co-parent before sending a message.");
+      if (
+        getAccountVersion() !== accountVersion ||
+        getActiveGroup() !== activeGroup
+      )
+        throw new Error(
+          "Account or workspace changed. Return to the original workspace to resolve this message.",
+        );
       await sendMessage(parent, draft, commandId);
-      await queryClient.invalidateQueries({ queryKey: ["messages"] });
+      void queryClient.invalidateQueries({ queryKey: ["messages"] });
     },
-    [parent, queryClient],
+    [parent, queryClient, accountVersion, activeGroup, canCompose],
   );
+  if (!canRead)
+    return (
+      <Screen title="Messages">
+        <Text accessibilityRole="alert" className="p-5 text-base text-ink">
+          Your sign-in could not be verified. Sign in again to open messages.
+        </Text>
+      </Screen>
+    );
   return (
     <Screen title="Messages">
       <FlatList
@@ -36,28 +86,76 @@ export function MessagesScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ padding: 20, gap: 16 }}
         keyboardShouldPersistTaps="handled"
+        refreshing={messages.isRefetching}
+        onRefresh={() => {
+          void messages.refetch();
+        }}
         ListHeaderComponent={
           <View className="gap-5">
-            <View className="gap-3 rounded-2xl bg-white p-4">
-              <Text className="font-semibold text-ink">
-                Testing as {parent === "alex" ? "Alex" : "Jordan"}
-              </Text>
-              <Text className="text-sm text-muted">
-                Both local parents follow the same message rules. Switching
-                clears this unsent draft.
-              </Text>
-              <Button
-                secondary
-                label={`Switch to ${parent === "alex" ? "Jordan" : "Alex"}`}
-                onPress={() => setParent(parent === "alex" ? "jordan" : "alex")}
+            {connection.authRequired && account ? (
+              <View className="gap-3 rounded-2xl bg-white p-4">
+                <Text className="font-semibold text-ink">
+                  {account.group.name}
+                </Text>
+                <Text className="text-sm text-muted">
+                  Sending as {account.user.email}
+                </Text>
+                {members.isPending ? (
+                  <ActivityIndicator accessibilityLabel="Checking your co-parent connection" />
+                ) : members.isError ? (
+                  <>
+                    <Text accessibilityRole="alert">
+                      Your co-parent connection could not be checked.
+                    </Text>
+                    <Button
+                      secondary
+                      label="Retry connection"
+                      onPress={() => {
+                        void members.refetch();
+                      }}
+                    />
+                  </>
+                ) : recipients.length ? (
+                  <>
+                    <Text className="text-sm text-muted">Shared with</Text>
+                    {recipients.map((recipient) => (
+                      <Text key={recipient.id} className="text-base text-ink">
+                        {recipient.email}
+                      </Text>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    <Text className="text-sm leading-5 text-muted">
+                      Invite your co-parent to this workspace. They sign in with
+                      their own Google account and accept before you can message
+                      each other.
+                    </Text>
+                    <Button
+                      secondary
+                      label="Connect your co-parent"
+                      onPress={() => router.push("/groups")}
+                    />
+                    <Button
+                      secondary
+                      label="Refresh connection"
+                      onPress={() => {
+                        void members.refetch();
+                      }}
+                    />
+                  </>
+                )}
+              </View>
+            ) : null}
+            {canCompose ? (
+              <Composer
+                key={recoveryScope}
+                check={checkDraft}
+                send={send}
+                makeCommandId={Crypto.randomUUID}
+                recovery={recovery}
               />
-            </View>
-            <Composer
-              key={parent}
-              check={checkDraft}
-              send={send}
-              makeCommandId={Crypto.randomUUID}
-            />
+            ) : null}
             <Text
               accessibilityRole="header"
               className="text-xl font-semibold text-ink"
@@ -84,15 +182,15 @@ export function MessagesScreen() {
         ListEmptyComponent={
           !messages.isPending && !messages.isError ? (
             <Text className="leading-6 text-muted">
-              No messages yet. Send a brief child-focused message to start the
-              shared record.
+              No messages yet. Messages shared in this workspace will appear
+              here.
             </Text>
           ) : null
         }
         renderItem={({ item }) => (
           <View className="gap-2 rounded-2xl bg-white p-5">
             <Text className="text-xs font-semibold text-forest">
-              {item.sender === "alex" ? "Alex" : "Jordan"} ·{" "}
+              {personLabel(item.sender)} ·{" "}
               {new Date(item.sentAt).toLocaleString("en-AU")}
             </Text>
             <Text className="text-lg font-semibold text-ink">

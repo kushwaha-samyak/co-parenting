@@ -11,7 +11,7 @@
     "page": 1,
     "title": "User journeys \u2014 first day to daily use",
     "width": 2160,
-    "height": 2056,
+    "height": 2118,
     "svg": "rendered/01.svg",
     "png": "rendered/01.png"
   },
@@ -19,7 +19,7 @@
     "page": 2,
     "title": "Architecture \u2014 local & hosted blueprint",
     "width": 2160,
-    "height": 2707,
+    "height": 3184,
     "svg": "rendered/02.svg",
     "png": "rendered/02.png"
   },
@@ -27,7 +27,7 @@
     "page": 3,
     "title": "Family, identity & safety",
     "width": 2160,
-    "height": 2577,
+    "height": 2732,
     "svg": "rendered/03.svg",
     "png": "rendered/03.png"
   },
@@ -35,7 +35,7 @@
     "page": 4,
     "title": "Calm communication & message records",
     "width": 2160,
-    "height": 2112,
+    "height": 2824,
     "svg": "rendered/04.svg",
     "png": "rendered/04.png"
   },
@@ -99,7 +99,7 @@
     "page": 12,
     "title": "API catalogue & integration contracts",
     "width": 2160,
-    "height": 2825,
+    "height": 3302,
     "svg": "rendered/12.svg",
     "png": "rendered/12.png"
   },
@@ -107,7 +107,7 @@
     "page": 13,
     "title": "Tools, operations & delivery",
     "width": 2160,
-    "height": 2614,
+    "height": 2701,
     "svg": "rendered/13.svg",
     "png": "rendered/13.png"
   }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   Pressable,
   Text,
   TextInput,
@@ -8,6 +9,7 @@ import {
 } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
+import type { MessageRecovery, PendingMessage } from "./recovery";
 
 type Draft = components["schemas"]["Draft"];
 type Check = components["schemas"]["CheckResult"];
@@ -18,9 +20,10 @@ type Props = {
   ) => Promise<Check>;
   send: (input: Draft, commandId: string) => Promise<void>;
   makeCommandId: () => string;
+  recovery?: MessageRecovery;
 };
 
-export function Composer({ check, send, makeCommandId }: Props) {
+export function Composer({ check, send, makeCommandId, recovery }: Props) {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [preview, setPreview] = useState<{ key: string; result: Check }>();
@@ -31,13 +34,39 @@ export function Composer({ check, send, makeCommandId }: Props) {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [locked, setLocked] = useState(false);
-  const command = useRef<{ id: string; draft: Draft } | undefined>(undefined);
+  const command = useRef<PendingMessage | undefined>(undefined);
+  const busy = useRef(false);
+  const active = useRef(true);
+  const [ready, setReady] = useState(!recovery);
+  const [recoveryError, setRecoveryError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const draftKey = JSON.stringify([subject, body]);
   const result = preview?.key === draftKey ? preview.result : undefined;
 
   useEffect(() => {
+    active.current = true;
+    let current = true;
+    if (recovery) {
+      recovery.load().then((saved) => {
+        if (!current) return;
+        if (saved) {
+          command.current = saved;
+          setSubject(saved.draft.subject);
+          setBody(saved.draft.body);
+          setConfirmed(saved.draft.confirmed);
+          setLocked(true);
+        }
+        setReady(true);
+      }, () => {
+        if (current) setRecoveryError(true);
+      });
+    }
+    return () => { current = false; active.current = false; };
+  }, [recovery, loadAttempt]);
+
+  useEffect(() => {
     const controller = new AbortController();
-    if (!body.trim()) return () => controller.abort();
+    if (!ready || locked || !body.trim()) return () => controller.abort();
     const timer = setTimeout(() => {
       check({ subject, body }, controller.signal).then(
         (result) => {
@@ -55,7 +84,7 @@ export function Composer({ check, send, makeCommandId }: Props) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [body, subject, draftKey, check, checkingAttempt]);
+  }, [body, subject, draftKey, check, checkingAttempt, ready, locked]);
 
   function updateSubject(value: string) {
     setSubject(value);
@@ -74,13 +103,14 @@ export function Composer({ check, send, makeCommandId }: Props) {
 
   async function submit() {
     if (
-      sending ||
+      !ready || busy.current || sending ||
       (!command.current &&
         (!result ||
           result.blocked ||
           (result.confirmationRequired && !confirmed)))
     )
       return;
+    busy.current = true;
     command.current ??= {
       id: makeCommandId(),
       draft: {
@@ -95,7 +125,14 @@ export function Composer({ check, send, makeCommandId }: Props) {
     setSendError("");
     setSent(false);
     try {
+      if (recovery) {
+        try { await recovery.save(command.current); }
+        catch { throw new Error("Protected recovery storage is unavailable. No send was started. Retry the same message."); }
+      }
+      if (!active.current) return;
       await send(command.current.draft, command.current.id);
+      try { await recovery?.clear(); }
+      catch { throw new Error("Message was accepted, but protected recovery could not be cleared. Retry the same message safely."); }
       command.current = undefined;
       setSubject("");
       setBody("");
@@ -113,8 +150,14 @@ export function Composer({ check, send, makeCommandId }: Props) {
         typeof error === "object" &&
         "status" in error &&
         typeof error.status === "number" &&
-        error.status < 500
+        error.status < 500 &&
+        (!recovery || ("code" in error && ["stale_plan", "confirmation_required", "message_blocked", "invalid_input"].includes(String(error.code))))
       ) {
+        try { await recovery?.clear(); }
+        catch {
+          setSendError("The server rejected this message, but protected recovery could not be cleared. Retry the same message.");
+          return;
+        }
         command.current = undefined;
         setLocked(false);
         if ("code" in error && error.code === "stale_plan") {
@@ -125,9 +168,21 @@ export function Composer({ check, send, makeCommandId }: Props) {
         }
       }
     } finally {
+      busy.current = false;
       setSending(false);
     }
   }
+
+  if (!ready) return (
+    <View className="gap-3 rounded-3xl bg-white p-5">
+      <Text accessibilityRole={recoveryError ? "alert" : undefined}>
+        {recoveryError
+          ? "Protected message recovery could not be loaded. Retry before writing another message."
+          : "Checking protected message recovery…"}
+      </Text>
+      {recoveryError ? <Button label="Retry message recovery" onPress={() => { setRecoveryError(false); setLoadAttempt((value) => value + 1); }} /> : <ActivityIndicator />}
+    </View>
+  );
 
   return (
     <View className="gap-4 rounded-3xl bg-white p-5">
@@ -140,6 +195,9 @@ export function Composer({ check, send, makeCommandId }: Props) {
       <Text className="text-sm leading-5 text-muted">
         Keep it brief, about your child, and make one clear request.
       </Text>
+      {recovery ? <Text className="text-sm leading-5 text-muted">
+        Approved sends are protected on this device until their outcome is resolved. An unresolved send is kept across app restarts; retry it before writing another.
+      </Text> : null}
       <View className="gap-2">
         <Text className="font-semibold text-ink">Subject</Text>
         <TextInput
@@ -168,7 +226,8 @@ export function Composer({ check, send, makeCommandId }: Props) {
           className="min-h-32 rounded-xl border border-gray-300 p-3 text-base text-ink"
         />
       </View>
-      {body.trim() && !result && !checkError ? (
+      {!locked ? <Button secondary label="Done editing" onPress={Keyboard.dismiss} /> : null}
+      {body.trim() && !result && !checkError && !locked ? (
         <View className="flex-row items-center gap-3">
           <ActivityIndicator color="#2E6B5A" />
           <Text accessibilityLiveRegion="polite">Checking your message…</Text>

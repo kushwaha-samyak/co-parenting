@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-11",
+  "platforms": [
+    "ios",
+    "android"
+  ],
+  "navigation": {
+    "owner": "apps/mobile/src/ui/TabButton.tsx",
+    "routing": "Expo Router tabs",
+    "selected": "rounded pale green fill, active marker and accessibility selection",
+    "feedback": "spring expansion on selection, pointer hover, press or keyboard focus; ReduceMotion.System"
+  },
+  "login": {
+    "owner": "apps/mobile/src/features/auth/WelcomeScreen.tsx",
+    "provider": "Google",
+    "layout": "centered max-480-point content, rounded auth card and icon-only provider control"
+  },
+  "evidence": "docs/verification/mobile-design-2026-12-11.md",
+  "acceptanceGaps": [
+    "Android provider verification pending",
+    "two-account live test deferred by user",
+    "physical device, large text and screen reader acceptance pending"
+  ]
+}

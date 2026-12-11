@@ -1,0 +1,34 @@
+appId: ${APP_ID}
+name: Resolve the original command after both app and API restart
+---
+- launchApp:
+    clearState: false
+    arguments:
+      RCT_jsLocation: ${METRO_ADDRESS}
+- scrollUntilVisible:
+    element: "1 message saved."
+    direction: DOWN
+    timeout: 60000
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      id: tab-messages
+    timeout: 60000
+- tapOn:
+    id: tab-messages
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: New message
+    timeout: 30000
+- assertVisible:
+    id: message-subject
+    text: ${E2E_SUBJECT}
+- scrollUntilVisible:
+    element: Retry same message
+    direction: DOWN
+- tapOn: Retry same message
+- extendedWaitUntil:
+    visible: Message sent
+    timeout: 20000
+- takeScreenshot: resolved-send
+- stopApp
