@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 export GOTOOLCHAIN="go$(awk '$1 == "go" { print $2 }' services/api/go.mod)"
 repo_root=$(pwd)
 mkdir -p .local/lambda
-for command in api migrate signup; do
+for command in api migrate signup delivery workflow-start; do
   if [ "$command" = api ]; then source_command=lambda; else source_command=$command; fi
   (cd services/api && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags='-s -w' -o "$repo_root/.local/lambda/bootstrap" "./cmd/$source_command")
   python3 - "$command" <<'PY'

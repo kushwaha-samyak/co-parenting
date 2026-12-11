@@ -1,0 +1,52 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"github.com/aws/aws-lambda-go/lambda"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
+	"github.com/aws/aws-sdk-go-v2/service/sns"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/database"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/delivery"
+	"log/slog"
+	"os"
+	"time"
+)
+
+func main() {
+	if os.Getenv("TOPIC_ARN") != "arn:aws:sns:ap-south-1:737498657979:co-parenting-development-events.fifo" {
+		slog.Error("invalid development topic")
+		os.Exit(1)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	cfg, err := config.LoadDefaultConfig(ctx)
+	if err != nil {
+		slog.Error("AWS initialization unavailable")
+		os.Exit(1)
+	}
+	pool, err := database.OpenSecretPool(ctx, secretsmanager.NewFromConfig(cfg), os.Getenv("DATABASE_SECRET_ARN"))
+	if err != nil {
+		slog.Error("worker credential unavailable")
+		os.Exit(1)
+	}
+	defer pool.Close()
+	store := delivery.New(pool)
+	publisher := delivery.SNS{Client: sns.NewFromConfig(cfg), TopicARN: os.Getenv("TOPIC_ARN")}
+	lambda.Start(func(ctx context.Context, input json.RawMessage) (delivery.Outcome, error) {
+		outcome, err := store.Handle(ctx, input, publisher)
+		var command delivery.Command
+		if json.Unmarshal(input, &command) == nil && command.Action == "dispatch" {
+			if stats, statsErr := store.Stats(ctx); statsErr == nil {
+				metric := map[string]any{"_aws": map[string]any{"Timestamp": time.Now().UnixMilli(), "CloudWatchMetrics": []any{map[string]any{"Namespace": "CoParenting/Development", "Dimensions": [][]string{{"Service"}}, "Metrics": []any{map[string]string{"Name": "OutboxPending", "Unit": "Count"}, map[string]string{"Name": "OutboxFailed", "Unit": "Count"}, map[string]string{"Name": "OutboxOldestSeconds", "Unit": "Seconds"}}}}}, "Service": "co-parenting", "OutboxPending": stats.Pending, "OutboxFailed": stats.Failed, "OutboxOldestSeconds": stats.OldestSeconds}
+				encoded, _ := json.Marshal(metric)
+				fmt.Println(string(encoded))
+			} else {
+				slog.Error("outbox health unavailable")
+			}
+		}
+		return outcome, err
+	})
+}

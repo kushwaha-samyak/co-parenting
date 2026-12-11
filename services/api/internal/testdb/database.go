@@ -33,6 +33,9 @@ func New(t *testing.T) *pgxpool.Pool {
 	if _, err := admin.Exec(t.Context(), `DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='co_parenting_app') THEN CREATE ROLE co_parenting_app NOLOGIN; END IF; END $$`); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := admin.Exec(t.Context(), `DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='co_parenting_worker') THEN CREATE ROLE co_parenting_worker NOLOGIN; END IF; END $$`); err != nil {
+		t.Fatal(err)
+	}
 	name := fmt.Sprintf("co_parenting_test_%x", rand.Text()[:12])
 	quoted := pgx.Identifier{name}.Sanitize()
 	if _, err := admin.Exec(t.Context(), "CREATE DATABASE "+quoted); err != nil {

@@ -48,6 +48,8 @@ def main():
         metadata = aws('lambda', 'invoke', '--function-name', 'co-parenting-development-migrate', '--cli-read-timeout', '150', str(output))
         if metadata.get('FunctionError') or json.loads(output.read_text()) != 'migrations applied':
             raise SystemExit('Migration failed; API artifact was not released. Inspect private migration logs.')
+    update('co-parenting-development-delivery', root / '.local/lambda/delivery.zip')
+    update('co-parenting-development-workflow-start', root / '.local/lambda/workflow-start.zip')
     update('co-parenting-development-api', root / '.local/lambda/api.zip')
     verify_boundary()
     print('Migration succeeded; deployed artifact hashes and hosted authentication verified.')

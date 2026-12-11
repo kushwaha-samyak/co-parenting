@@ -33,3 +33,5 @@ These fourteen images are exact copies of the user's screenshots supplied on 11 
 4. Update the affected editable atlas and contracts when behavior or boundaries change, and record acceptance evidence in [the verification log](../verification.md). Preserve these original snapshots; keep future evidence clearly dated.
 
 This documentation describes the product and design. It does not itself certify production readiness, legal or clinical suitability, deployed integrations or native acceptance.
+
+The [durable delivery reference](durable-workflows.md) records the AWS outbox, queue, workflow and activity boundary introduced on 11 December 2026. Deployment evidence is recorded separately.

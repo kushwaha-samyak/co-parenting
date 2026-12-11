@@ -29,20 +29,21 @@ const adminSecret = "arn:aws:secretsmanager:ap-south-1:737498657979:secret:rds!d
 func main() {
 	port := flag.String("tunnel-port", "55440", "local SSM tunnel to the verified shared RDS")
 	apply := flag.Bool("create-co-parenting-dev-database", false, "create only the dedicated co_parenting database and roles")
+	worker := flag.Bool("create-workflow-worker", false, "create only the scoped co-parenting workflow worker role")
 	flag.Parse()
-	if !*apply {
+	if !*apply && !*worker {
 		fmt.Fprintln(os.Stderr, "explicit database creation flag required")
 		os.Exit(1)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
-	if err := run(ctx, *port); err != nil {
+	if err := run(ctx, *port, *worker); err != nil {
 		fmt.Fprintln(os.Stderr, "database provisioning stopped:", err)
 		os.Exit(1)
 	}
 	fmt.Println("co_parenting database and scoped credentials verified; schema migration is a separate job")
 }
-func run(ctx context.Context, port string) error {
+func run(ctx context.Context, port string, workerOnly bool) error {
 	cfg, err := config.LoadDefaultConfig(ctx, config.WithRegion("ap-south-1"))
 	if err != nil {
 		return errors.New("initialize AWS identity")
@@ -85,7 +86,15 @@ func run(ctx context.Context, port string) error {
 	if err := conn.QueryRow(ctx, "SELECT current_database(),inet_server_addr()::text").Scan(&databaseName, &server); err != nil || databaseName != "postgres" {
 		return errors.New("unexpected administration connection")
 	}
-	for _, suffix := range []string{"migrator", "app"} {
+	suffixes := []string{"migrator", "app"}
+	if workerOnly {
+		var owner string
+		if err := conn.QueryRow(ctx, "SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname='co_parenting'").Scan(&owner); err != nil || owner != "co_parenting_migrator" {
+			return errors.New("workflow worker requires the existing isolated database")
+		}
+		suffixes = []string{"worker"}
+	}
+	for _, suffix := range suffixes {
 		name := "co_parenting_" + suffix
 		credentials, err := credential(ctx, client, suffix, name)
 		if err != nil {
@@ -104,7 +113,7 @@ func run(ctx context.Context, port string) error {
 				return errors.New("unexpected credential format")
 			}
 			limit := 4
-			if suffix == "migrator" {
+			if suffix == "migrator" || suffix == "worker" {
 				limit = 2
 			}
 			sql := fmt.Sprintf("CREATE ROLE %s LOGIN PASSWORD '%s' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT %d", pgx.Identifier{name}.Sanitize(), credentials.Password, limit)
@@ -116,6 +125,16 @@ func run(ctx context.Context, port string) error {
 		if err := conn.QueryRow(ctx, "SELECT rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls OR NOT rolcanlogin FROM pg_roles WHERE rolname=$1", name).Scan(&unsafe); err != nil || unsafe {
 			return errors.New("unexpected product role capabilities")
 		}
+	}
+	if workerOnly {
+		if _, err := conn.Exec(ctx, "GRANT CONNECT ON DATABASE co_parenting TO co_parenting_worker"); err != nil {
+			return errors.New("grant isolated worker database connection")
+		}
+		var safe bool
+		if err := conn.QueryRow(ctx, `SELECT NOT EXISTS(SELECT 1 FROM pg_database WHERE NOT datistemplate AND datname NOT IN ('postgres','co_parenting') AND has_database_privilege('co_parenting_worker',datname,'CONNECT')) AND NOT pg_has_role('co_parenting_worker','co_parenting_migrator','MEMBER') AND NOT pg_has_role('co_parenting_worker','co_parenting_app','MEMBER')`).Scan(&safe); err != nil || !safe {
+			return errors.New("worker database isolation check failed")
+		}
+		return nil
 	}
 	if _, err := conn.Exec(ctx, "GRANT co_parenting_migrator TO postgres"); err != nil {
 		return errors.New("grant administrator ownership access to new product role")
