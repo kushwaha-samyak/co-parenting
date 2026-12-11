@@ -8,10 +8,11 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const green = "#285C4C";
+const green = "#2E6B5A";
 type Props = {
   busy: boolean;
   error: string;
@@ -21,9 +22,15 @@ type Props = {
 
 export function WelcomeScreen({ busy, error, onGoogle, children }: Props) {
   const [pressed, setPressed] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const { width } = useWindowDimensions();
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.page} bounces={false}>
+      <ScrollView
+        contentContainerStyle={[styles.page, { width: Math.min(width, 480) }]}
+        bounces={false}
+      >
         <View style={styles.brand}>
           <View
             accessibilityElementsHidden
@@ -92,10 +99,16 @@ export function WelcomeScreen({ busy, error, onGoogle, children }: Props) {
                 accessibilityState={{ disabled: busy, busy }}
                 disabled={busy}
                 onPress={onGoogle}
+                onHoverIn={() => setHovered(true)}
+                onHoverOut={() => setHovered(false)}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
                 onPressIn={() => setPressed(true)}
                 onPressOut={() => setPressed(false)}
                 style={{
                   ...styles.google,
+                  backgroundColor: hovered || focused ? "#EDF2EA" : "#FFFFFF",
+                  borderColor: focused ? green : "#DCE5DC",
                   opacity: busy ? 0.65 : pressed ? 0.75 : 1,
                 }}
               >
@@ -136,14 +149,15 @@ export function WelcomeScreen({ busy, error, onGoogle, children }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#F8F7F2" },
+  safe: { flex: 1, backgroundColor: "#F6F7F4" },
   page: {
     flexGrow: 1,
-    paddingHorizontal: 28,
+    paddingHorizontal: 20,
     paddingTop: 22,
     paddingBottom: 22,
     gap: 24,
     justifyContent: "space-between",
+    alignSelf: "center",
   },
   brand: {
     flexDirection: "row",
@@ -181,7 +195,7 @@ const styles = StyleSheet.create({
     color: green,
   },
   hero: { alignItems: "center", gap: 14 },
-  art: { width: 300, height: 205, position: "relative", marginBottom: 6 },
+  art: { width: 280, height: 205, position: "relative", marginBottom: 6 },
   archBack: {
     position: "absolute",
     width: 157,
@@ -292,15 +306,17 @@ const styles = StyleSheet.create({
     color: "#657061",
     textAlign: "center",
   },
-  auth: { gap: 18 },
+  auth: { gap: 18, borderRadius: 28, backgroundColor: "#FFFFFF", padding: 20 },
   dividerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   divider: { flex: 1, height: 1, backgroundColor: "#DBDFD3" },
   authHeading: { fontSize: 12, color: "#56624F", fontWeight: "500" },
   providers: { flexDirection: "row", gap: 28, justifyContent: "center" },
   provider: { alignItems: "center" },
   google: {
-    width: 56,
-    height: 56,
+    width: 64,
+    height: 64,
+    borderRadius: 22,
+    borderWidth: 2,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -313,6 +329,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   footer: {
+    paddingHorizontal: 8,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

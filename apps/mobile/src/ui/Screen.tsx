@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { hosted } from "@/features/auth/session";
 import { Button } from "./Button";
+import { AccountMenu } from "@/features/profile/AccountMenu";
 
 export const SafetyContext = createContext({ exit: () => {}, help: () => {} });
 
@@ -17,9 +18,12 @@ export function Screen({
   return (
     <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-paper">
       <View className="gap-3 px-5 pb-4 pt-3">
-        <Text className="text-sm font-semibold tracking-widest text-forest">
-          COMMON GROUND
-        </Text>
+        <View className="flex-row items-center justify-between gap-3">
+          <Text className="text-sm font-semibold tracking-widest text-forest">
+            COMMON GROUND
+          </Text>
+          <AccountMenu />
+        </View>
         <View className="flex-row gap-3">
           <View className="flex-1">
             <Button secondary label="Need help now" onPress={safety.help} />
@@ -34,9 +38,11 @@ export function Screen({
         >
           {title}
         </Text>
-        <Text className="text-xs text-muted">
-          {hosted ? "Development · private workspace" : "Local prototype · synthetic family · no authentication"}
-        </Text>
+        {!hosted ? (
+          <Text className="text-xs text-muted">
+            Local prototype · synthetic family · no authentication
+          </Text>
+        ) : null}
       </View>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
