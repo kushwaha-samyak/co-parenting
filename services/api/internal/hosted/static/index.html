@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Common Ground development API</title>
   <link rel="stylesheet" href="/assets/swagger-ui.css">
+  <style>
+    .swagger-ui .request-fields { border:0; padding:12px 0; margin:0; min-width:0 }
+    .swagger-ui .request-fields > legend { font-weight:700; font-size:16px }
+    .swagger-ui .request-field { margin:0 0 18px; max-width:900px }
+    .swagger-ui .request-field > label { display:block; font-weight:600; margin-bottom:6px }
+    .swagger-ui .request-field input:not([type=checkbox]), .swagger-ui .request-field select,
+    .swagger-ui .request-field textarea { width:100%; box-sizing:border-box; padding:10px; font:inherit }
+    .swagger-ui .request-field textarea { min-height:110px; height:auto; resize:vertical }
+    .swagger-ui .request-field-help { font-size:13px; line-height:1.5; margin:6px 0 14px; color:#4b5563 }
+    .swagger-ui .request-field-required { font-size:12px; font-weight:400 }
+    .swagger-ui .request-field-group { border:1px solid #b8c2cc; border-radius:4px; padding:14px; margin:16px 0 }
+    .swagger-ui .request-fields:disabled { opacity:.65 }
+  </style>
 </head>
 <body>
   <header style="max-width:1460px;margin:24px auto;padding:0 20px;font-family:sans-serif">
@@ -17,6 +30,7 @@
   </header>
   <div id="swagger-ui"></div>
   <script src="/assets/swagger-ui-bundle.js"></script>
+  <script src="/assets/forms.js"></script>
   <script src="/assets/init.js"></script>
 </body>
 </html>

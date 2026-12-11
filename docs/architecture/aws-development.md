@@ -27,7 +27,13 @@ silently refresh browser credentials.
 
 The canonical `api/openapi.yaml` owns feature tags and operation IDs. Swagger
 organizes operations into Session, Messages, Documents, Calendar, Groups, Files
-and Health, with searchable operations. The derived `api/openapi.dev.json` removes
+and Health, with searchable operations. JSON request bodies render as labelled form fields
+from the resolved canonical schema, including nested objects/arrays, dropdowns,
+booleans and numbers. The form serializes typed values into Swagger's request-body
+action; Execute and server validation remain unchanged. Generated placeholder
+examples are not submitted as user input. Unsupported non-JSON schemas retain the
+standard Swagger renderer. Static asset URLs contain content hashes so updated
+editors load after a normal refresh. The derived `api/openapi.dev.json` removes
 synthetic actor headers and documents browser-session/bearer authentication.
 The browser UI omits manual authorization controls because testing uses its
 existing session. External API tooling may still use the documented bearer scheme.

@@ -34,3 +34,20 @@ regression failed with SQLSTATE 42501 before migration 0003. The forward migrati
 grants UPDATE only on membership creation/group update timestamps to permit row
 locks, and tests deny authority-key and audit rewrites. Applied migrations 0001
 and 0002 are unchanged.
+
+Observed in live Swagger after correction, signed in as `samyak.rout@gmail.com`:
+
+- `GET /api/v1/session`: HTTP 200, actual user email and private workspace.
+- `POST /api/v1/message-checks`: HTTP 200 for a synthetic, non-persisted preview.
+- No manual token input or Authorization header was needed; the HttpOnly session
+  was reused. The expired session produced HTTP 401 and a Google sign-in link;
+  Google sign-in restored successful GET/POST testing.
+- All seven feature groups and operation IDs were visible, with manual
+  authorization controls removed. The second user's interactive Google login has
+  not been exercised in this browser; its subject/email allowlist is unchanged.
+
+The subsequent form editor adds five actual React component tests, including
+Swagger state feedback/reset, typed scalar serialization, nested objects/arrays,
+and disabled preview. Its updated assets use content-derived versions. Hosted
+handler tests verify asset load order and serving. Live form acceptance is recorded
+after deployment.

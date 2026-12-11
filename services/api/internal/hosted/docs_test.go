@@ -2,6 +2,9 @@ package hosted
 
 import (
 	"github.com/getkin/kin-openapi/openapi3"
+	"net/http"
+	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -51,6 +54,27 @@ func TestHostedOperationsBelongToDocumentedFeatureGroups(t *testing.T) {
 			if len(operation.Tags) != 1 || !groups[operation.Tags[0]] {
 				t.Errorf("%s %s has no documented feature group: %v", method, path, operation.Tags)
 			}
+		}
+	}
+}
+
+func TestDocsLoadVersionedFormAssetsInExecutionOrder(t *testing.T) {
+	handler, err := WithDocs("https://api.example.test", http.NotFoundHandler())
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	body := rec.Body.String()
+	match := regexp.MustCompile(`/assets/(swagger-ui-bundle.js|forms.js|init.js)\?v=[a-f0-9]{12}`).FindAllString(body, -1)
+	if len(match) != 3 || !strings.Contains(match[0], "swagger-ui-bundle") || !strings.Contains(match[1], "forms.js") || !strings.Contains(match[2], "init.js") {
+		t.Fatalf("missing ordered, versioned form assets: %v", match)
+	}
+	for _, asset := range match {
+		result := httptest.NewRecorder()
+		handler.ServeHTTP(result, httptest.NewRequest("GET", asset, nil))
+		if result.Code != 200 || !strings.Contains(result.Header().Get("Content-Type"), "javascript") {
+			t.Fatalf("asset %s: status=%d type=%q", asset, result.Code, result.Header().Get("Content-Type"))
 		}
 	}
 }

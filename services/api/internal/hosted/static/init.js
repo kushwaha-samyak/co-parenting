@@ -14,7 +14,7 @@ window.onload = async () => {
       validatorUrl: null,
       plugins: [() => ({ components: {
         authorizeBtn: () => null, authorizationPopup: () => null, authorizeOperationBtn: () => null
-      } })],
+      } }), window.CommonGroundForms],
       responseInterceptor: response => {
         if (response.status === 401) expired();
         return response;
