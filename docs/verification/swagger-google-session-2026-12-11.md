@@ -51,3 +51,21 @@ Swagger state feedback/reset, typed scalar serialization, nested objects/arrays,
 and disabled preview. Its updated assets use content-derived versions. Hosted
 handler tests verify asset load order and serving. Live form acceptance is recorded
 after deployment.
+
+Live form acceptance on release `4c3df8f`:
+
+- A normal browser refresh loaded Subject/Message controls, with no raw JSON
+  request editor. The signed-in state remained active.
+- Observed field input `Test Subject` / `Tested` serialized as the matching
+  `application/json` body in Swagger's request preview and produced HTTP 200 from
+  `POST /api/v1/message-checks`. Authentication used the existing browser session.
+- Nine JavaScript tests and the full local check passed. Hosted Verify run
+  https://github.com/kushwaha-samyak/co-parenting/actions/runs/48713441340 passed.
+- The initial hosted deploy failed at AWS OIDC assumption. GitHub's verified
+  immutable subject prefix includes owner ID 367607038 and repository ID
+  1491954692. Foundation commits `a0d459c` and `37f2fc9` preserve Google-normalized
+  email casing and trust that exact repository/environment subject. The reviewed
+  plan changed only the deploy role trust; all six Terraform tests and both
+  foundation CI runs passed. The failed deployment job was restarted after apply.
+- Local release deployment succeeded, verified all three artifact hashes,
+  rechecked the migration ledger and confirmed the anonymous HTTP 401 boundary.
