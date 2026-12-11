@@ -74,7 +74,17 @@ func TestReviewedAndAppliedDocumentsEmitDistinctReplaySafeEvents(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	apply := contract.ApplyDocumentInput{Confirmed: true, ExpectedRevision: saved.Revision}
+	input.Apply = true
+	input.ExpectedRevision = saved.Revision
+	combined, combinedErr := store.SaveDocument(ctx, alice.Group.ID, alice.User.Id, "combined", input)
+	if combinedErr != nil {
+		t.Fatal(combinedErr)
+	}
+	var combinedCount int
+	if err = admin.QueryRow(ctx, `SELECT count(*) FROM reliability.outbox WHERE group_id=$1::uuid AND event_type='document.applied' AND entity_id=$2`, alice.Group.ID, combined.Document.ID).Scan(&combinedCount); err != nil || combinedCount != 1 {
+		t.Fatalf("combined apply missing: %d %v", combinedCount, err)
+	}
+	apply := contract.ApplyDocumentInput{Confirmed: true, ExpectedRevision: combined.Revision}
 	for range 2 {
 		if _, err = store.ApplyDocument(ctx, alice.Group.ID, alice.User.Id, "apply", saved.Document.ID, apply); err != nil {
 			t.Fatal(err)
