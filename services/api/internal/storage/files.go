@@ -1,0 +1,252 @@
+package storage
+
+import (
+	"context"
+	"encoding/base64"
+	"errors"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/identity"
+	"strings"
+	"time"
+)
+
+var (
+	ErrPending  = errors.New("upload incomplete")
+	ErrMismatch = errors.New("uploaded object differs from declared file")
+)
+
+// Ticket grants a short-lived write to one checksum-bound object.
+type Ticket struct {
+	URL     string
+	Headers map[string]string
+}
+
+// Object describes the authoritative uploaded bytes.
+type Object struct {
+	Size                                int64
+	ContentType, Checksum, DetectedType string
+	Encrypted                           bool
+}
+
+// Objects supplies only the object operations required by authenticated file journeys.
+type Objects interface {
+	Upload(context.Context, string, string, int64, string) (Ticket, error)
+	Head(context.Context, string) (Object, error)
+	Download(context.Context, string) (string, error)
+}
+
+// Service binds all objects to current group membership.
+type Service struct {
+	pool    *pgxpool.Pool
+	objects Objects
+}
+
+// New shares the bounded application pool.
+func New(pool *pgxpool.Pool, objects Objects) *Service { return &Service{pool: pool, objects: objects} }
+
+const columns = `id::text,group_id::text,owner_id,name,content_type,size,checksum,status,created_at`
+
+func scan(row pgx.Row) (f contract.FileRecord, err error) {
+	var created time.Time
+	err = row.Scan(&f.ID, &f.GroupID, &f.OwnerID, &f.Name, &f.ContentType, &f.Size, &f.Checksum, &f.Status, &created)
+	f.CreatedAt = created.UTC().Format(time.RFC3339Nano)
+	return
+}
+func key(f contract.FileRecord) string { return "groups/" + f.GroupID + "/files/" + f.ID }
+func (s *Service) tx(ctx context.Context, p identity.Principal, run func(pgx.Tx) error) error {
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='8s'`); err != nil {
+			return err
+		}
+		if err := identity.LockMembership(ctx, tx, p.User.Id, p.Group.ID); err != nil {
+			return err
+		}
+		return run(tx)
+	})
+}
+func lookup(ctx context.Context, tx pgx.Tx, p identity.Principal, id string) (contract.FileRecord, error) {
+	if _, err := uuid.Parse(id); err != nil {
+		return contract.FileRecord{}, identity.ErrNotFound
+	}
+	f, err := scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM storage.files WHERE id=$1::uuid AND group_id=$2::uuid AND (status='ready' OR owner_id=$3)`, id, p.Group.ID, p.User.Id))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return f, identity.ErrNotFound
+	}
+	return f, err
+}
+func (s *Service) ticket(ctx context.Context, f contract.FileRecord) (out contract.FileUpload, err error) {
+	out.File = f
+	out.Headers = map[string]string{}
+	if f.Status == "ready" {
+		return out, nil
+	}
+	ticket, err := s.objects.Upload(ctx, key(f), f.ContentType, f.Size, f.Checksum)
+	if err != nil {
+		return out, err
+	}
+	out.UploadURL = ticket.URL
+	out.Headers = ticket.Headers
+	return out, nil
+}
+
+// Prepare reserves immutable metadata and signs only the declared bytes at the group prefix.
+func (s *Service) Prepare(ctx context.Context, p identity.Principal, input contract.FileInput, command string) (out contract.FileUpload, err error) {
+	input.Name = strings.TrimSpace(input.Name)
+	digest, e := base64.StdEncoding.DecodeString(input.Checksum)
+	allowed := map[string]bool{"application/pdf": true, "image/png": true, "image/jpeg": true, "text/plain": true}
+	if input.Name == "" || len([]rune(input.Name)) > 200 || !allowed[string(input.ContentType)] || input.Size < 1 || input.Size > 10485760 || e != nil || len(digest) != 32 || command == "" || len(command) > 128 {
+		return out, identity.ErrInvalid
+	}
+	var f contract.FileRecord
+	err = s.tx(ctx, p, func(tx pgx.Tx) error {
+		var user string
+		if err := tx.QueryRow(ctx, `SELECT id FROM identity.users WHERE id=$1 FOR UPDATE`, p.User.Id).Scan(&user); err != nil {
+			return err
+		}
+		var err error
+		f, err = scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM storage.files WHERE group_id=$1::uuid AND owner_id=$2 AND command_key=$3`, p.Group.ID, p.User.Id, command))
+		if errors.Is(err, pgx.ErrNoRows) {
+			var count int
+			if err := tx.QueryRow(ctx, `SELECT count(*) FROM storage.files WHERE owner_id=$1`, p.User.Id).Scan(&count); err != nil {
+				return err
+			}
+			if count >= 100 {
+				return identity.ErrLimit
+			}
+			id, generateErr := uuid.NewV7()
+			if generateErr != nil {
+				return generateErr
+			}
+			f, err = scan(tx.QueryRow(ctx, `INSERT INTO storage.files(id,group_id,owner_id,name,content_type,size,checksum,command_key) VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8) RETURNING `+columns, id.String(), p.Group.ID, p.User.Id, input.Name, string(input.ContentType), input.Size, input.Checksum, command))
+		}
+		if err != nil {
+			return err
+		}
+		if f.Name != input.Name || f.ContentType != string(input.ContentType) || f.Size != input.Size || f.Checksum != input.Checksum {
+			return identity.ErrConflict
+		}
+		return nil
+	})
+	if err != nil {
+		return out, err
+	}
+	return s.ticket(ctx, f)
+}
+
+// Retry renews only the original uploader's still-pending immutable upload.
+func (s *Service) Retry(ctx context.Context, p identity.Principal, id string) (out contract.FileUpload, err error) {
+	var f contract.FileRecord
+	err = s.tx(ctx, p, func(tx pgx.Tx) error {
+		var err error
+		f, err = lookup(ctx, tx, p, id)
+		if err != nil {
+			return err
+		}
+		if f.OwnerID != p.User.Id {
+			return identity.ErrNotFound
+		}
+		if f.Status != "pending" {
+			return identity.ErrConflict
+		}
+		return nil
+	})
+	if err != nil {
+		return out, err
+	}
+	return s.ticket(ctx, f)
+}
+
+// Complete checks real object size/type/checksum before making it shared and ready.
+func (s *Service) Complete(ctx context.Context, p identity.Principal, id string) (f contract.FileRecord, err error) {
+	err = s.tx(ctx, p, func(tx pgx.Tx) error {
+		var err error
+		f, err = lookup(ctx, tx, p, id)
+		if err != nil {
+			return err
+		}
+		if f.OwnerID != p.User.Id {
+			return identity.ErrNotFound
+		}
+		return nil
+	})
+	if err != nil || f.Status == "ready" {
+		return f, err
+	}
+	object, err := s.objects.Head(ctx, key(f))
+	if err != nil {
+		return f, err
+	}
+	if object.Size != f.Size || object.ContentType != f.ContentType || object.Checksum != f.Checksum || !object.Encrypted || object.DetectedType != f.ContentType {
+		return f, ErrMismatch
+	}
+	err = s.tx(ctx, p, func(tx pgx.Tx) error {
+		var err error
+		f, err = lookup(ctx, tx, p, id)
+		if err != nil {
+			return err
+		}
+		if f.OwnerID != p.User.Id {
+			return identity.ErrNotFound
+		}
+		_, err = tx.Exec(ctx, `UPDATE storage.files SET status='ready',updated_at=now() WHERE id=$1::uuid AND group_id=$2::uuid`, id, p.Group.ID)
+		return err
+	})
+	if err == nil {
+		f.Status = "ready"
+	}
+	return
+}
+
+// Link rechecks membership and issues a one-minute read lease only for ready bytes.
+func (s *Service) Link(ctx context.Context, p identity.Principal, id string) (out contract.FileLink, err error) {
+	var f contract.FileRecord
+	err = s.tx(ctx, p, func(tx pgx.Tx) error {
+		var err error
+		f, err = lookup(ctx, tx, p, id)
+		if err != nil {
+			return err
+		}
+		if f.Status != "ready" {
+			return ErrPending
+		}
+		return nil
+	})
+	if err != nil {
+		return out, err
+	}
+	out.URL, err = s.objects.Download(ctx, key(f))
+	out.ExpiresIn = 60
+	return
+}
+
+// List pages ready group files and the caller's own pending uploads.
+func (s *Service) List(ctx context.Context, p identity.Principal, cursor string) (out contract.FilePage, err error) {
+	out.Files = []contract.FileRecord{}
+	if cursor != "" {
+		if _, err := uuid.Parse(cursor); err != nil {
+			return out, identity.ErrInvalid
+		}
+	}
+	err = s.tx(ctx, p, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `SELECT `+columns+` FROM storage.files WHERE group_id=$1::uuid AND (status='ready' OR owner_id=$2) AND id>coalesce(nullif($3,'')::uuid,'00000000-0000-0000-0000-000000000000'::uuid) ORDER BY id LIMIT 101`, p.Group.ID, p.User.Id, cursor)
+		if err != nil {
+			return err
+		}
+		out.Files, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (contract.FileRecord, error) { return scan(row) })
+		if err != nil {
+			return err
+		}
+		if len(out.Files) > 100 {
+			out.Files = out.Files[:100]
+			out.NextCursor = out.Files[99].ID
+		}
+		if out.Files == nil {
+			out.Files = []contract.FileRecord{}
+		}
+		return nil
+	})
+	return
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Common Ground development API</title>
+  <link rel="stylesheet" href="/assets/swagger-ui.css">
+</head>
+<body>
+  <header style="max-width:1460px;margin:24px auto;padding:0 20px;font-family:sans-serif">
+    <h1>Common Ground development API</h1>
+    <p>Synthetic test data only. Requests use your signed-in identity and current workspace permissions.</p>
+    <p id="session-status" role="status">Checking your Google session…</p>
+    <a id="session-login" href="/login" hidden>Sign in with Google</a>
+    <a id="session-retry" href="/" hidden>Reload documentation</a>
+    <form method="post" action="/logout"><button type="submit">Sign out</button></form>
+  </header>
+  <div id="swagger-ui"></div>
+  <script src="/assets/swagger-ui-bundle.js"></script>
+  <script src="/assets/init.js"></script>
+</body>
+</html>

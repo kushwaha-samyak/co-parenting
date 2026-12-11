@@ -6,3 +6,5 @@ export GOTOOLCHAIN="go$(awk '$1 == "go" { print $2 }' services/api/go.mod)"
 npx --yes openapi-typescript@7.13.0 api/openapi.yaml -o apps/mobile/src/api/openapi.gen.ts
 
 (cd services/api && go run ./cmd/specgen ../../api/openapi.yaml > internal/contract/spec.gen.go)
+
+(cd services/api && go run ./cmd/hostedspec) > api/openapi.dev.json
