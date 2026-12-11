@@ -25,6 +25,7 @@ func TestCloudSessionAndMessageActorComeFromVerifiedContextAndMembership(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
+	pool = testdb.App(t, pool)
 	users := identity.New(pool)
 	alice, err := users.Resolve(t.Context(), "cloud-alice", "alice@example.test", "")
 	if err != nil {

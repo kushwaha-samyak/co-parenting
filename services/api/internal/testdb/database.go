@@ -53,3 +53,19 @@ func New(t *testing.T) *pgxpool.Pool {
 	t.Cleanup(pool.Close)
 	return pool
 }
+
+// App exercises the same restricted SQL role used by the deployed API.
+func App(t *testing.T, admin *pgxpool.Pool) *pgxpool.Pool {
+	t.Helper()
+	config := admin.Config()
+	config.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
+		_, err := conn.Exec(ctx, "SET ROLE co_parenting_app")
+		return err
+	}
+	pool, err := pgxpool.NewWithConfig(t.Context(), config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	return pool
+}

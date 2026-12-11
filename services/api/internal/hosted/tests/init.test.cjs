@@ -40,9 +40,10 @@ test('expired session offers Google sign-in and does not enable API testing', as
   assert.match(elements['session-status'].textContent, /expired/);
 });
 
-test('unavailable session shows retry rather than a false signed-in state', async () => {
+test('unavailable API keeps documentation readable with testing disabled', async () => {
   const { elements, configuration } = await load(503);
-  assert.equal(configuration, undefined);
+  assert.equal(configuration?.url, '/openapi.json');
+  assert.equal(configuration.supportedSubmitMethods.length, 0);
   assert.equal(elements['session-retry'].hidden, false);
   assert.match(elements['session-status'].textContent, /could not be checked/);
 });
