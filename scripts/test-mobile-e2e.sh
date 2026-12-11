@@ -15,7 +15,11 @@ if len(matches) != 1:
 print(matches[0]["udid"])
 ')}
 export CG_E2E_SUBJECT="Local e2e $(uuidgen | tr '[:upper:]' '[:lower:]')"
+set -- apps/mobile/e2e/messages.yaml apps/mobile/e2e/moderation.yaml apps/mobile/e2e/safety.yaml
+if [ -n "${CG_E2E_PLAN_ID:-}" ]; then
+  set -- "$@" apps/mobile/e2e/plan-awareness.yaml
+fi
 maestro test --udid "$simulator_id" \
   --debug-output .local/maestro --format junit --output .local/maestro/results.xml \
-  -e "E2E_SUBJECT=$CG_E2E_SUBJECT" apps/mobile/e2e/messages.yaml apps/mobile/e2e/moderation.yaml apps/mobile/e2e/safety.yaml
+  -e "E2E_SUBJECT=$CG_E2E_SUBJECT" "$@"
 curl --fail --silent -H 'X-Local-Parent: jordan' http://127.0.0.1:8080/api/v1/messages | python3 scripts/verify-mobile-e2e.py

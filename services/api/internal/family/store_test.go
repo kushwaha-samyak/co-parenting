@@ -1,9 +1,10 @@
-package message
+package family
 
 import (
 	"bytes"
 	"context"
 	"errors"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/message"
 	"os"
 	"path/filepath"
 	"sync"
@@ -16,7 +17,7 @@ func TestSentMessageSurvivesRestart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sent, err := store.Send(t.Context(), "family-a", "alex", "command-1", Draft{Subject: "Hat", Body: "Could you pack the school hat?"})
+	sent, err := store.Send(t.Context(), "family-a", "alex", "command-1", message.Draft{Subject: "Hat", Body: "Could you pack the school hat?"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,12 +40,12 @@ func TestSendEnforcesCheckAndExplicitConfirmation(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, input := range []struct {
-		draft Draft
+		draft message.Draft
 		want  error
 	}{
-		{Draft{Subject: "Reply", Body: "Fuck you", Confirmed: true}, ErrBlocked},
-		{Draft{Subject: "Reply", Body: "You are lazy"}, ErrConfirmation},
-		{Draft{Subject: "Reply", Body: "  "}, ErrInvalid},
+		{message.Draft{Subject: "Reply", Body: "Fuck you", Confirmed: true}, message.ErrBlocked},
+		{message.Draft{Subject: "Reply", Body: "You are lazy"}, message.ErrConfirmation},
+		{message.Draft{Subject: "Reply", Body: "  "}, message.ErrInvalid},
 	} {
 		_, err := store.Send(t.Context(), "family-a", "alex", "command", input.draft)
 		if !errors.Is(err, input.want) {
@@ -54,7 +55,7 @@ func TestSendEnforcesCheckAndExplicitConfirmation(t *testing.T) {
 	if len(store.List("family-a")) != 0 {
 		t.Fatal("rejected command persisted")
 	}
-	sent, err := store.Send(t.Context(), "family-a", "alex", "confirmed", Draft{Subject: "Reply", Body: "You are lazy", Confirmed: true})
+	sent, err := store.Send(t.Context(), "family-a", "alex", "confirmed", message.Draft{Subject: "Reply", Body: "You are lazy", Confirmed: true})
 	if err != nil || sent.Check.Level != "harsh" {
 		t.Fatalf("confirmed send = %+v, %v", sent, err)
 	}
@@ -66,7 +67,7 @@ func TestRetryReturnsOriginalAndRejectsChangedCommand(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	draft := Draft{Subject: "Hat", Body: "Could you pack Leo's hat?"}
+	draft := message.Draft{Subject: "Hat", Body: "Could you pack Leo's hat?"}
 	first, err := store.Send(t.Context(), "family-a", "alex", "key", draft)
 	if err != nil {
 		t.Fatal(err)
@@ -80,7 +81,7 @@ func TestRetryReturnsOriginalAndRejectsChangedCommand(t *testing.T) {
 		t.Fatalf("duplicate effect: %+v, %v", replay, err)
 	}
 	draft.Body = "Different request"
-	if _, err := reopened.Send(t.Context(), "family-a", "alex", "key", draft); !errors.Is(err, ErrConflict) {
+	if _, err := reopened.Send(t.Context(), "family-a", "alex", "key", draft); !errors.Is(err, message.ErrConflict) {
 		t.Fatalf("changed command error = %v", err)
 	}
 	other, err := reopened.Send(t.Context(), "family-a", "jordan", "key", draft)
@@ -95,7 +96,7 @@ func TestStoreRefusesTamperedHistory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.Send(t.Context(), "family-a", "alex", "key", Draft{Subject: "Hat", Body: "Please pack the hat"}); err != nil {
+	if _, err := store.Send(t.Context(), "family-a", "alex", "key", message.Draft{Subject: "Hat", Body: "Please pack the hat"}); err != nil {
 		t.Fatal(err)
 	}
 	content, err := os.ReadFile(path)
@@ -121,7 +122,7 @@ func TestConcurrentRetryCommitsExactlyOneMessage(t *testing.T) {
 	failures := make(chan error, 16)
 	for range 16 {
 		group.Go(func() {
-			sent, err := store.Send(t.Context(), "family-a", "alex", "same", Draft{Subject: "Hat", Body: "Please pack the hat"})
+			sent, err := store.Send(t.Context(), "family-a", "alex", "same", message.Draft{Subject: "Hat", Body: "Please pack the hat"})
 			if err != nil {
 				failures <- err
 				return
@@ -164,7 +165,7 @@ func TestStorageFailureAndCancellationDoNotPublishSuccess(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(directory, "state"), []byte("fixture"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.Send(t.Context(), "family-a", "alex", "key", Draft{Subject: "Hat", Body: "Please pack the hat"}); err == nil {
+	if _, err := store.Send(t.Context(), "family-a", "alex", "key", message.Draft{Subject: "Hat", Body: "Please pack the hat"}); err == nil {
 		t.Fatal("storage failure returned success")
 	}
 	if len(store.List("family-a")) != 0 {
@@ -172,7 +173,7 @@ func TestStorageFailureAndCancellationDoNotPublishSuccess(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if _, err := store.Send(ctx, "family-a", "alex", "key", Draft{Subject: "Hat", Body: "Please pack the hat"}); !errors.Is(err, context.Canceled) {
+	if _, err := store.Send(ctx, "family-a", "alex", "key", message.Draft{Subject: "Hat", Body: "Please pack the hat"}); !errors.Is(err, context.Canceled) {
 		t.Fatalf("cancel = %v", err)
 	}
 }
@@ -182,7 +183,7 @@ func TestReturnedChecksCannotMutateStoredHistory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sent, err := store.Send(t.Context(), "family-a", "alex", "key", Draft{Subject: "Hat", Body: "You are lazy", Confirmed: true})
+	sent, err := store.Send(t.Context(), "family-a", "alex", "key", message.Draft{Subject: "Hat", Body: "You are lazy", Confirmed: true})
 	if err != nil {
 		t.Fatal(err)
 	}

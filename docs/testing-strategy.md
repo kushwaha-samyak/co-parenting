@@ -29,3 +29,9 @@ Run API tests with `cd services/api && go test -race ./...`. Run mobile tests wi
 - Safety: protected policy denial enforced on API and navigation; no monitoring features; Quick exit, keyboard, screen reader, enlarged text and narrow-device navigation.
 
 No production security, regulatory compliance, clinical validity, model fairness or extraction accuracy is claimed by these local tests. No authentication is currently requested. When it is added, include unauthorized, foreign-family, expiry/revocation and entitlement tests before exposing real data.
+
+## Reviewed-rules coverage added 11 December 2026
+
+Family-store tests cover legacy preservation, reference isolation, immutable versions, stale revisions, cross-command replay conflicts, storage failure and detached results. Care tests cover pre-anchor weeks, actual/overnight ownership, timezone/DST ambiguity, overrides and real handover transitions. HTTP tests validate document/calendar requests and responses against OpenAPI and reject malformed nested input without persistence. API-process E2E verifies apply/send/restart/readback. Composer tests cover stale-plan recovery; the privacy-cover component verifies neutral copy and Return.
+
+For isolated native acceptance, stop only your owned working API, then run `./scripts/test-native-isolated.sh`. It refuses an occupied port, creates an owned temporary store, applies the synthetic reviewed fixture, runs four flows and verifies exactly four records. It cleans up its own process, never shared history. Restart the working API afterward.

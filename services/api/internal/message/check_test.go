@@ -94,3 +94,36 @@ func TestCapitalsWarnButAustralianAbbreviationsDoNot(t *testing.T) {
 		t.Fatalf("abbreviations = %+v", normal)
 	}
 }
+
+func TestSuggestedReplacementIsRecheckedAgainstAppliedRules(t *testing.T) {
+	rules := &CareRules{DocumentID: "reviewed-plan", NoticeHours: 72}
+	result := Check("Swap", "Could we swap tomorrow?", rules)
+	if result.Suggestion == "" || len(Check("", result.Suggestion, rules).Issues) != 0 {
+		t.Fatalf("suggestion still violates applied rules: %+v", result)
+	}
+}
+
+func TestTravelWarningsUseOnlyReviewedTerms(t *testing.T) {
+	rules := &CareRules{DocumentID: "plan", NoticeHours: 48, TravelNoticeDays: 21, InterstateItineraryRequired: true, OverseasConsentRequired: true, NoChildMessenger: true}
+	interstate := Check("Travel", "I'd like to plan an interstate trip.", rules)
+	if len(interstate.Issues) != 1 || !strings.Contains(interstate.Issues[0].Reason, "21 days") || !strings.Contains(interstate.Issues[0].Reason, "itinerary") {
+		t.Fatalf("interstate check = %+v", interstate)
+	}
+	overseas := Check("Travel", "I'd like to plan an overseas trip.", rules)
+	if len(overseas.Issues) != 1 || !strings.Contains(overseas.Issues[0].Reason, "written consent") {
+		t.Fatalf("overseas check = %+v", overseas)
+	}
+	child := Check("Arrangements", "Tell Leo to tell your dad.", rules)
+	if child.Issues[0].Category != "Your plan" {
+		t.Fatalf("child messenger check = %+v", child)
+	}
+	rules.TravelNoticeDays = 0
+	rules.InterstateItineraryRequired = false
+	rules.OverseasConsentRequired = false
+	if result := Check("Travel", "I'd like to plan an overseas trip.", rules); len(result.Issues) != 0 {
+		t.Fatalf("invented travel rule = %+v", result)
+	}
+	if result := Check("Travel", "I'd like to plan an interstate trip.", nil); len(result.Issues) != 0 {
+		t.Fatalf("invented plan = %+v", result)
+	}
+}

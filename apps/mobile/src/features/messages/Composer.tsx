@@ -83,7 +83,12 @@ export function Composer({ check, send, makeCommandId }: Props) {
       return;
     command.current ??= {
       id: makeCommandId(),
-      draft: { subject, body, confirmed },
+      draft: {
+        subject,
+        body,
+        confirmed,
+        ...(result?.documentId ? { checkedDocumentId: result.documentId } : {}),
+      },
     };
     setSending(true);
     setLocked(true);
@@ -112,6 +117,12 @@ export function Composer({ check, send, makeCommandId }: Props) {
       ) {
         command.current = undefined;
         setLocked(false);
+        if ("code" in error && error.code === "stale_plan") {
+          setConfirmed(false);
+          setPreview(undefined);
+          setCheckError("");
+          setCheckingAttempt((value) => value + 1);
+        }
       }
     } finally {
       setSending(false);

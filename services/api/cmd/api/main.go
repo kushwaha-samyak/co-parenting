@@ -12,8 +12,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/family"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/httpapi"
-	"github.com/kushwaha-samyak/co-parenting/services/api/internal/message"
 )
 
 func main() {
@@ -26,12 +26,17 @@ func main() {
 		logger.Error("local API must bind to 127.0.0.1")
 		os.Exit(1)
 	}
-	store, err := message.Open(*dataPath)
+	store, err := family.Open(*dataPath)
 	if err != nil {
 		logger.Error("open local store", "error", err)
 		os.Exit(1)
 	}
-	server := &http.Server{Addr: *listenAddress, Handler: httpapi.NewRouter(store), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
+	router, err := httpapi.NewRouter(store)
+	if err != nil {
+		logger.Error("prepare local API", "error", err)
+		os.Exit(1)
+	}
+	server := &http.Server{Addr: *listenAddress, Handler: router, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	listener, err := net.Listen("tcp", server.Addr)

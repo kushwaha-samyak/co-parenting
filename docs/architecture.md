@@ -15,3 +15,9 @@ Verification target is iPhone 17 Pro Max with the installed iOS runtime (the dev
 ## Local testing override
 
 The user explicitly requested no authentication on 11 December 2026. The current API serves one synthetic family with an Alex/Jordan local actor header. It must bind to 127.0.0.1; the executable rejects other hosts. This replaces session authentication for the local prototype only. The production trust-boundary design above remains future work, not an implemented guarantee. Messages are currently stored by one process using atomic local JSON replacement; concurrency/idempotency/integrity tests cover that actual adapter.
+
+## Reviewed-rule ownership (11 December 2026)
+
+`internal/family` owns one atomic version-2 JSON aggregate: messages, document versions, applied reference, revision and command replay. It reads legacy message arrays without rewriting history. `internal/care` projects the reviewed rules into a month; `internal/message` evaluates text against those rules. HTTP handlers validate bodies against embedded canonical OpenAPI before dispatching. A checked document ID binds each new send to the current applied version; an already committed command replays its original result.
+
+Document routes expose list, reviewed-text creation and explicit apply. Care calendar is a read projection. These APIs are implemented; uploads, extraction, native document/calendar editing, ordinary events and swaps are planned. The neutral privacy cover unmounts family content and clears query state; Return remounts the app.

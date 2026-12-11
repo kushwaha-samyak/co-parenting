@@ -16,6 +16,6 @@ Work directly on main, commit/push after affected checks pass. Every increment r
 
 External release gates from blueprint: privacy/family-violence review, pilot fairness review, measured extraction accuracy, approved store billing. Local testing cannot satisfy these; no production release is requested.
 
-## Current environment evidence
+## Current delivery evidence — 11 December 2026
 
-11 December 2026: Go 1.27.4, Node 26.14.0; repository initially empty. `xcrun simctl list devices booted` fails because active developer directory is CommandLineTools. Xcode absent from /Applications and Spotlight. `mas install 497799835` attempted; failed because sudo requires an interactive password. Install Xcode through the App Store or run that command in the user's terminal, complete first-launch licensing/components, then install an iOS runtime. Never request or handle the user's password.
+Xcode 26.6 and iOS 26.5 are installed. The iPhone 17 Pro Max simulator runs the native app with the Go API on loopback. Messaging and safety have native acceptance. Reviewed document version/reference/apply and care projection have API-process acceptance; their native forms and swaps remain unfinished. See [verification](verification.md) for commands and remaining limits. Use `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` because the machine default still selects CommandLineTools.

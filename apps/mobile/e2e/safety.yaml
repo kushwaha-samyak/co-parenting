@@ -25,5 +25,7 @@ name: Safety support and quick exit remain reachable
 - tapOn: Quick exit
 - assertVisible: Notes
 - assertNotVisible: New message
-- tapOn: Open Common Ground
+- assertNotVisible: Open Common Ground
+- assertVisible: No notes yet.
+- tapOn: Return
 - assertVisible: COMMON GROUND

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Common Ground local API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Local synthetic-data API. No authentication, by explicit development request.
     Bind to 127.0.0.1 only. X-Local-Parent selects a synthetic actor and is not
@@ -20,11 +20,13 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [status]
+                required:
+                  - status
                 properties:
                   status:
                     type: string
-                    enum: [ok]
+                    enum:
+                      - ok
   /api/v1/message-checks:
     post:
       operationId: checkMessage
@@ -54,7 +56,9 @@ paths:
         description: Synthetic local actor; not an authentication mechanism.
         schema:
           type: string
-          enum: [alex, jordan]
+          enum:
+            - alex
+            - jordan
     get:
       operationId: listMessages
       responses:
@@ -99,7 +103,7 @@ paths:
         '400':
           $ref: '#/components/responses/Invalid'
         '409':
-          description: Confirmation required or command identity conflicts
+          description: Confirmation required, stale applied document preview, or command identity conflict.
           content:
             application/json:
               schema:
@@ -118,6 +122,159 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/documents:
+    parameters:
+      - name: X-Local-Parent
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Parent'
+        description: Synthetic local actor; not authentication.
+    get:
+      operationId: listDocuments
+      responses:
+        '200':
+          description: Reviewed documents and the one applied reference.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentLibrary'
+        '400':
+          $ref: '#/components/responses/Invalid'
+    post:
+      operationId: saveReviewedDocument
+      description: >-
+        Save explicitly reviewed terms as an immutable version. Source text is supplied by the parent; this
+        endpoint does not claim AI extraction. Apply only when apply=true and confirmed=true. No unreviewed
+        document drives care.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentInput'
+      responses:
+        '201':
+          description: Reviewed version saved; original result returned on command replay.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResult'
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '409':
+          description: Stale family revision, missing review confirmation, or reused command key with different input.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '503':
+          description: Local persistence unavailable; retry the same command.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/documents/{documentId}/apply:
+    parameters:
+      - name: X-Local-Parent
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Parent'
+        description: Synthetic local actor; not authentication.
+      - name: documentId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: applyReviewedDocument
+      description: >-
+        Atomically replace the applied reference while retaining all versions. Requires current library
+        revision and explicit confirmation.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyDocumentInput'
+      responses:
+        '200':
+          description: Applied reviewed version; original result returned on replay.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResult'
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '404':
+          description: Document unavailable in this family.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Stale family revision, missing review confirmation, or reused command key with different input.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '503':
+          description: Local persistence unavailable; retry the same command.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/care-calendar:
+    parameters:
+      - name: X-Local-Parent
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Parent'
+        description: Synthetic local actor; not authentication.
+    get:
+      operationId: getCareCalendar
+      description: >-
+        Week-about care from the reviewed anchor, family timezone and explicit override intervals. Overnight
+        owner is evaluated at the end of the local calendar day. Handovers and calls are derived, never
+        supplied as ordinary events.
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: ^\d{4}-\d{2}$
+      responses:
+        '200':
+          description: Care projection, or dated days without invented ownership when no plan is applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareMonth'
+        '400':
+          $ref: '#/components/responses/Invalid'
 components:
   responses:
     Invalid:
@@ -127,7 +284,9 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     TooLarge:
-      description: Request body exceeds 40,000 bytes
+      description: >-
+        Request body exceeds the endpoint limit: 40,000 bytes for messages, 200,000 bytes for reviewed
+        documents.
       content:
         application/json:
           schema:
@@ -136,7 +295,9 @@ components:
     CheckInput:
       type: object
       additionalProperties: false
-      required: [subject, body]
+      required:
+        - subject
+        - body
       properties:
         subject:
           type: string
@@ -148,7 +309,10 @@ components:
     Draft:
       type: object
       additionalProperties: false
-      required: [subject, body, confirmed]
+      required:
+        - subject
+        - body
+        - confirmed
       properties:
         subject:
           type: string
@@ -159,10 +323,20 @@ components:
           maxLength: 8000
         confirmed:
           type: boolean
+        checkedDocumentId:
+          type: string
+          x-go-name: CheckedDocumentID
+          x-go-type-skip-optional-pointer: true
+          description: >-
+            Must match the currently applied reviewed document. Omit only when no document is applied. A stale
+            value returns stale_plan and requires a new preview and confirmation.
     Issue:
       type: object
       additionalProperties: false
-      required: [code, category, reason]
+      required:
+        - code
+        - category
+        - reason
       properties:
         code:
           type: string
@@ -173,7 +347,13 @@ components:
     CheckResult:
       type: object
       additionalProperties: false
-      required: [level, blocked, confirmationRequired, issues, suggestion, leftOut]
+      required:
+        - level
+        - blocked
+        - confirmationRequired
+        - issues
+        - suggestion
+        - leftOut
       properties:
         level:
           type: string
@@ -192,10 +372,22 @@ components:
           type: array
           items:
             type: string
+        documentId:
+          type: string
+          x-go-name: DocumentID
+          x-go-type-skip-optional-pointer: true
     Message:
       type: object
       additionalProperties: false
-      required: [id, sender, subject, body, sentAt, previousHash, hash, check]
+      required:
+        - id
+        - sender
+        - subject
+        - body
+        - sentAt
+        - previousHash
+        - hash
+        - check
       properties:
         id:
           type: string
@@ -219,9 +411,326 @@ components:
     Error:
       type: object
       additionalProperties: false
-      required: [code, message]
+      required:
+        - code
+        - message
       properties:
         code:
           type: string
         message:
           type: string
+    Parent:
+      type: string
+      enum:
+        - alex
+        - jordan
+    DocumentKind:
+      type: string
+      enum:
+        - plan
+        - orders
+        - mediation
+    CareOverride:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - start
+        - end
+        - parent
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        start:
+          type: string
+          format: date-time
+          x-go-type: string
+        end:
+          type: string
+          format: date-time
+          x-go-type: string
+        parent:
+          $ref: '#/components/schemas/Parent'
+    CareRules:
+      type: object
+      additionalProperties: false
+      required:
+        - anchorDate
+        - anchorParent
+        - timezone
+        - handoverTime
+        - handoverLocation
+        - noticeHours
+        - callDays
+        - callTime
+        - travelNoticeDays
+        - interstateItineraryRequired
+        - overseasConsentRequired
+        - noChildMessenger
+        - informationNoticeDays
+        - overrides
+      properties:
+        anchorDate:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        anchorParent:
+          $ref: '#/components/schemas/Parent'
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 80
+        handoverTime:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+        handoverLocation:
+          type: string
+          minLength: 1
+          maxLength: 200
+        noticeHours:
+          type: integer
+          minimum: 1
+          maximum: 720
+        callDays:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+            maximum: 6
+          uniqueItems: true
+          maxItems: 7
+        callTime:
+          type: string
+          pattern: ^$|^([01]\d|2[0-3]):[0-5]\d$
+        travelNoticeDays:
+          type: integer
+          minimum: 0
+          maximum: 365
+        interstateItineraryRequired:
+          type: boolean
+        overseasConsentRequired:
+          type: boolean
+        noChildMessenger:
+          type: boolean
+        informationNoticeDays:
+          type: integer
+          minimum: 0
+          maximum: 365
+        overrides:
+          type: array
+          items:
+            $ref: '#/components/schemas/CareOverride'
+          maxItems: 100
+    DocumentInput:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - title
+        - signedDate
+        - sourceText
+        - rules
+        - confirmed
+        - apply
+        - expectedRevision
+      properties:
+        kind:
+          $ref: '#/components/schemas/DocumentKind'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        signedDate:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}$
+        sourceText:
+          type: string
+          minLength: 1
+          maxLength: 32000
+        rules:
+          $ref: '#/components/schemas/CareRules'
+        confirmed:
+          type: boolean
+        apply:
+          type: boolean
+        expectedRevision:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+    ApplyDocumentInput:
+      type: object
+      additionalProperties: false
+      required:
+        - confirmed
+        - expectedRevision
+      properties:
+        confirmed:
+          type: boolean
+        expectedRevision:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+    ParentingDocument:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - kind
+        - title
+        - signedDate
+        - sourceText
+        - rules
+        - version
+        - reviewedAt
+        - reviewedBy
+        - status
+      properties:
+        id:
+          type: string
+          x-go-name: ID
+        kind:
+          $ref: '#/components/schemas/DocumentKind'
+        title:
+          type: string
+        signedDate:
+          type: string
+        sourceText:
+          type: string
+        rules:
+          $ref: '#/components/schemas/CareRules'
+        version:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        reviewedAt:
+          type: string
+          format: date-time
+          x-go-type: string
+        reviewedBy:
+          $ref: '#/components/schemas/Parent'
+        status:
+          type: string
+          enum:
+            - reference
+            - applied
+    DocumentResult:
+      type: object
+      additionalProperties: false
+      required:
+        - document
+        - revision
+      properties:
+        document:
+          $ref: '#/components/schemas/ParentingDocument'
+        revision:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+    DocumentLibrary:
+      type: object
+      additionalProperties: false
+      required:
+        - documents
+        - appliedDocumentId
+        - revision
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParentingDocument'
+        appliedDocumentId:
+          type: string
+          x-go-name: AppliedDocumentID
+        revision:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+    CareDay:
+      type: object
+      additionalProperties: false
+      required:
+        - date
+        - overnightParent
+      properties:
+        date:
+          type: string
+        overnightParent:
+          type: string
+          description: Empty until a reviewed document is applied; otherwise alex or jordan.
+    Handover:
+      type: object
+      additionalProperties: false
+      required:
+        - at
+        - from
+        - to
+        - location
+        - source
+      properties:
+        at:
+          type: string
+          format: date-time
+          x-go-type: string
+        from:
+          $ref: '#/components/schemas/Parent'
+        to:
+          $ref: '#/components/schemas/Parent'
+        location:
+          type: string
+        source:
+          type: string
+          description: Normal pattern or reviewed override.
+    CareCall:
+      type: object
+      additionalProperties: false
+      required:
+        - at
+        - parent
+      properties:
+        at:
+          type: string
+          format: date-time
+          x-go-type: string
+        parent:
+          $ref: '#/components/schemas/Parent'
+    CareMonth:
+      type: object
+      additionalProperties: false
+      required:
+        - month
+        - timezone
+        - documentId
+        - days
+        - handovers
+        - calls
+        - alexNights
+        - jordanNights
+      properties:
+        month:
+          type: string
+        timezone:
+          type: string
+        documentId:
+          type: string
+          x-go-name: DocumentID
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/CareDay'
+        handovers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Handover'
+        calls:
+          type: array
+          items:
+            $ref: '#/components/schemas/CareCall'
+        alexNights:
+          type: integer
+          minimum: 0
+          maximum: 31
+        jordanNights:
+          type: integer
+          minimum: 0
+          maximum: 31

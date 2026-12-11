@@ -62,6 +62,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Synthetic local actor; not authentication. */
+                "X-Local-Parent": components["schemas"]["Parent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDocuments"];
+        put?: never;
+        /** @description Save explicitly reviewed terms as an immutable version. Source text is supplied by the parent; this endpoint does not claim AI extraction. Apply only when apply=true and confirmed=true. No unreviewed document drives care. */
+        post: operations["saveReviewedDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{documentId}/apply": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Synthetic local actor; not authentication. */
+                "X-Local-Parent": components["schemas"]["Parent"];
+            };
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Atomically replace the applied reference while retaining all versions. Requires current library revision and explicit confirmation. */
+        post: operations["applyReviewedDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/care-calendar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Synthetic local actor; not authentication. */
+                "X-Local-Parent": components["schemas"]["Parent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Week-about care from the reviewed anchor, family timezone and explicit override intervals. Overnight owner is evaluated at the end of the local calendar day. Handovers and calls are derived, never supplied as ordinary events. */
+        get: operations["getCareCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -74,6 +136,8 @@ export interface components {
             subject: string;
             body: string;
             confirmed: boolean;
+            /** @description Must match the currently applied reviewed document. Omit only when no document is applied. A stale value returns stale_plan and requires a new preview and confirmation. */
+            checkedDocumentId?: string;
         };
         Issue: {
             code: string;
@@ -88,6 +152,7 @@ export interface components {
             issues: components["schemas"]["Issue"][];
             suggestion: string;
             leftOut: string[];
+            documentId?: string;
         };
         Message: {
             id: string;
@@ -104,6 +169,100 @@ export interface components {
             code: string;
             message: string;
         };
+        /** @enum {string} */
+        Parent: "alex" | "jordan";
+        /** @enum {string} */
+        DocumentKind: "plan" | "orders" | "mediation";
+        CareOverride: {
+            title: string;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            parent: components["schemas"]["Parent"];
+        };
+        CareRules: {
+            anchorDate: string;
+            anchorParent: components["schemas"]["Parent"];
+            timezone: string;
+            handoverTime: string;
+            handoverLocation: string;
+            noticeHours: number;
+            callDays: number[];
+            callTime: string;
+            travelNoticeDays: number;
+            interstateItineraryRequired: boolean;
+            overseasConsentRequired: boolean;
+            noChildMessenger: boolean;
+            informationNoticeDays: number;
+            overrides: components["schemas"]["CareOverride"][];
+        };
+        DocumentInput: {
+            kind: components["schemas"]["DocumentKind"];
+            title: string;
+            signedDate: string;
+            sourceText: string;
+            rules: components["schemas"]["CareRules"];
+            confirmed: boolean;
+            apply: boolean;
+            expectedRevision: number;
+        };
+        ApplyDocumentInput: {
+            confirmed: boolean;
+            expectedRevision: number;
+        };
+        ParentingDocument: {
+            id: string;
+            kind: components["schemas"]["DocumentKind"];
+            title: string;
+            signedDate: string;
+            sourceText: string;
+            rules: components["schemas"]["CareRules"];
+            version: number;
+            /** Format: date-time */
+            reviewedAt: string;
+            reviewedBy: components["schemas"]["Parent"];
+            /** @enum {string} */
+            status: "reference" | "applied";
+        };
+        DocumentResult: {
+            document: components["schemas"]["ParentingDocument"];
+            revision: number;
+        };
+        DocumentLibrary: {
+            documents: components["schemas"]["ParentingDocument"][];
+            appliedDocumentId: string;
+            revision: number;
+        };
+        CareDay: {
+            date: string;
+            /** @description Empty until a reviewed document is applied; otherwise alex or jordan. */
+            overnightParent: string;
+        };
+        Handover: {
+            /** Format: date-time */
+            at: string;
+            from: components["schemas"]["Parent"];
+            to: components["schemas"]["Parent"];
+            location: string;
+            /** @description Normal pattern or reviewed override. */
+            source: string;
+        };
+        CareCall: {
+            /** Format: date-time */
+            at: string;
+            parent: components["schemas"]["Parent"];
+        };
+        CareMonth: {
+            month: string;
+            timezone: string;
+            documentId: string;
+            days: components["schemas"]["CareDay"][];
+            handovers: components["schemas"]["Handover"][];
+            calls: components["schemas"]["CareCall"][];
+            alexNights: number;
+            jordanNights: number;
+        };
     };
     responses: {
         /** @description Invalid, blank, ambiguous or unknown input */
@@ -115,7 +274,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Request body exceeds 40,000 bytes */
+        /** @description Request body exceeds the endpoint limit: 40,000 bytes for messages, 200,000 bytes for reviewed documents. */
         TooLarge: {
             headers: {
                 [name: string]: unknown;
@@ -232,7 +391,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
-            /** @description Confirmation required or command identity conflicts */
+            /** @description Confirmation required, stale applied document preview, or command identity conflict. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -260,6 +419,163 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+        };
+    };
+    listDocuments: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Synthetic local actor; not authentication. */
+                "X-Local-Parent": components["schemas"]["Parent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reviewed documents and the one applied reference. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentLibrary"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+        };
+    };
+    saveReviewedDocument: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Synthetic local actor; not authentication. */
+                "X-Local-Parent": components["schemas"]["Parent"];
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentInput"];
+            };
+        };
+        responses: {
+            /** @description Reviewed version saved; original result returned on command replay. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResult"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            /** @description Stale family revision, missing review confirmation, or reused command key with different input. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            413: components["responses"]["TooLarge"];
+            /** @description Local persistence unavailable; retry the same command. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    applyReviewedDocument: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Synthetic local actor; not authentication. */
+                "X-Local-Parent": components["schemas"]["Parent"];
+                "Idempotency-Key": string;
+            };
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyDocumentInput"];
+            };
+        };
+        responses: {
+            /** @description Applied reviewed version; original result returned on replay. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResult"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            /** @description Document unavailable in this family. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Stale family revision, missing review confirmation, or reused command key with different input. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            413: components["responses"]["TooLarge"];
+            /** @description Local persistence unavailable; retry the same command. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getCareCalendar: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header: {
+                /** @description Synthetic local actor; not authentication. */
+                "X-Local-Parent": components["schemas"]["Parent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Care projection, or dated days without invented ownership when no plan is applied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareMonth"];
+                };
+            };
+            400: components["responses"]["Invalid"];
         };
     };
 }

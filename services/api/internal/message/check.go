@@ -9,7 +9,12 @@ import (
 
 // CareRules contains only reviewed rules from the applied document.
 type CareRules struct {
-	NoticeHours int `json:"noticeHours"`
+	TravelNoticeDays            int
+	InterstateItineraryRequired bool
+	OverseasConsentRequired     bool
+	NoChildMessenger            bool
+	DocumentID                  string
+	NoticeHours                 int `json:"noticeHours"`
 }
 
 // Issue explains a concern without making a legal determination.
@@ -42,14 +47,7 @@ var concerns = []concern{
 
 // Check applies the same local rules to both parents.
 func Check(subject, body string, rules *CareRules) CheckResult {
-	result := classify(subject + " " + body)
-	if rules != nil && rules.NoticeHours > 0 && change.MatchString(subject+" "+body) && soon.MatchString(subject+" "+body) {
-		result.Issues = append(result.Issues, Issue{Code: "notice", Category: "Your plan", Reason: fmt.Sprintf("Your applied document requires %d hours’ notice. You may ask, but changes need written agreement.", rules.NoticeHours)})
-		if result.Level == "calm" {
-			result.Level = "plan_legal"
-		}
-		result.ConfirmationRequired = !result.Blocked
-	}
+	result := evaluate(subject+" "+body, rules)
 	if len(result.Issues) > 0 {
 		kept := []string{}
 		for _, sentence := range sentences.FindAllString(body, -1) {
@@ -57,15 +55,59 @@ func Check(subject, body string, rules *CareRules) CheckResult {
 			if sentence == "" {
 				continue
 			}
-			if len(classify(sentence).Issues) > 0 {
+			if len(evaluate(sentence, rules).Issues) > 0 {
 				result.LeftOut = append(result.LeftOut, sentence)
 			} else {
 				kept = append(kept, sentence)
 			}
 		}
 		result.Suggestion = strings.Join(kept, " ")
-		if result.Suggestion == "" || (len(result.LeftOut) > 0 && dangling.MatchString(result.Suggestion)) || len(classify(result.Suggestion).Issues) > 0 {
+		if result.Suggestion == "" || (len(result.LeftOut) > 0 && dangling.MatchString(result.Suggestion)) || len(evaluate(result.Suggestion, rules).Issues) > 0 {
 			result.Suggestion = "Could we discuss the arrangements and find a way forward for our child?"
+		}
+	}
+	return result
+}
+
+func evaluate(text string, rules *CareRules) CheckResult {
+	result := classify(text)
+	if rules != nil {
+		result.DocumentID = rules.DocumentID
+	}
+	if rules != nil && rules.NoticeHours > 0 && change.MatchString(text) && soon.MatchString(text) {
+		result.Issues = append(result.Issues, Issue{Code: "notice", Category: "Your plan", Reason: fmt.Sprintf("Your applied document requires %d hours’ notice. You may ask, but changes need written agreement.", rules.NoticeHours)})
+		if result.Level == "calm" {
+			result.Level = "plan_legal"
+		}
+		result.ConfirmationRequired = !result.Blocked
+	}
+
+	if rules != nil {
+		for i := range result.Issues {
+			if result.Issues[i].Code == "child_messenger" && rules.NoChildMessenger {
+				result.Issues[i].Category = "Your plan"
+				result.Issues[i].Reason = "Your reviewed document says adult messages must not be passed through the child."
+			}
+		}
+		reasons := []string{}
+		lower := strings.ToLower(text)
+		if strings.Contains(lower, "interstate") {
+			if rules.TravelNoticeDays > 0 {
+				reasons = append(reasons, fmt.Sprintf("Your reviewed document requires %d days’ written notice for interstate travel.", rules.TravelNoticeDays))
+			}
+			if rules.InterstateItineraryRequired {
+				reasons = append(reasons, "Include the itinerary required by your reviewed document.")
+			}
+		}
+		if strings.Contains(lower, "overseas") && rules.OverseasConsentRequired {
+			reasons = append(reasons, "Your reviewed document requires the other parent's written consent for overseas travel.")
+		}
+		if len(reasons) > 0 {
+			result.Issues = append(result.Issues, Issue{Code: "travel", Category: "Your plan", Reason: strings.Join(reasons, " ")})
+			if result.Level == "calm" {
+				result.Level = "plan_legal"
+			}
+			result.ConfirmationRequired = !result.Blocked
 		}
 	}
 	return result

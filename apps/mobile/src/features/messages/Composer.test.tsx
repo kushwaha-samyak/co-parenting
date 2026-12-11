@@ -160,13 +160,11 @@ test("retains input and offers retry when message checks are unavailable", async
 });
 
 test("clears a definitive server rejection when the parent revises the draft", async () => {
-  const send = jest
-    .fn()
-    .mockRejectedValue(
-      Object.assign(new Error("The server rejected this wording."), {
-        status: 422,
-      }),
-    );
+  const send = jest.fn().mockRejectedValue(
+    Object.assign(new Error("The server rejected this wording."), {
+      status: 422,
+    }),
+  );
   render(
     <Composer
       check={async () => calm}
@@ -185,4 +183,83 @@ test("clears a definitive server rejection when the parent revises the draft", a
   expect(screen.queryByText("The server rejected this wording.")).toBeNull();
   expect(screen.getByRole("button", { name: "Send message" })).toBeDisabled();
   await screen.findByText("Calm and clear");
+});
+
+test("rechecks a changed applied plan and requires a fresh confirmation", async () => {
+  const oldCheck: Check = {
+    ...calm,
+    documentId: "old-plan",
+    level: "plan_legal",
+    confirmationRequired: true,
+    issues: [
+      { code: "notice", category: "Your plan", reason: "48 hours notice" },
+    ],
+  };
+  const newCheck: Check = {
+    ...oldCheck,
+    documentId: "new-plan",
+    issues: [
+      { code: "notice", category: "Your plan", reason: "72 hours notice" },
+    ],
+  };
+  const check = jest
+    .fn()
+    .mockResolvedValueOnce(oldCheck)
+    .mockResolvedValue(newCheck);
+  const send = jest
+    .fn()
+    .mockRejectedValueOnce(
+      Object.assign(new Error("The applied document changed."), {
+        status: 409,
+        code: "stale_plan",
+      }),
+    )
+    .mockResolvedValue(undefined);
+  const makeCommandId = jest
+    .fn()
+    .mockReturnValueOnce("old-command")
+    .mockReturnValueOnce("new-command");
+  render(<Composer check={check} send={send} makeCommandId={makeCommandId} />);
+  fireEvent.changeText(
+    screen.getByLabelText("Message"),
+    "Could we swap tomorrow?",
+  );
+  await screen.findByText("48 hours notice");
+  fireEvent.press(
+    screen.getByRole("checkbox", { name: "I have reviewed the concerns" }),
+  );
+  fireEvent.press(screen.getByRole("button", { name: "Send message" }));
+  await screen.findByText("72 hours notice");
+  expect(screen.getByLabelText("Message")).toHaveDisplayValue(
+    "Could we swap tomorrow?",
+  );
+  expect(
+    screen.getByRole("checkbox", { name: "I have reviewed the concerns" }),
+  ).not.toBeChecked();
+  expect(screen.getByRole("button", { name: "Send message" })).toBeDisabled();
+  expect(send).toHaveBeenNthCalledWith(
+    1,
+    {
+      subject: "",
+      body: "Could we swap tomorrow?",
+      confirmed: true,
+      checkedDocumentId: "old-plan",
+    },
+    "old-command",
+  );
+  fireEvent.press(
+    screen.getByRole("checkbox", { name: "I have reviewed the concerns" }),
+  );
+  fireEvent.press(screen.getByRole("button", { name: "Send message" }));
+  await screen.findByText("Message sent");
+  expect(send).toHaveBeenNthCalledWith(
+    2,
+    {
+      subject: "",
+      body: "Could we swap tomorrow?",
+      confirmed: true,
+      checkedDocumentId: "new-plan",
+    },
+    "new-command",
+  );
 });

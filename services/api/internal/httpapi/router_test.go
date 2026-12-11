@@ -3,6 +3,7 @@ package httpapi
 import (
 	"encoding/json"
 	"github.com/gin-gonic/gin"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/family"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/message"
 	"net/http"
 	"net/http/httptest"
@@ -104,9 +105,13 @@ func TestSendAndListPersistImmutableLocalMessages(t *testing.T) {
 
 func testRouter(t *testing.T) *gin.Engine {
 	t.Helper()
-	store, err := message.Open(filepath.Join(t.TempDir(), "messages.json"))
+	store, err := family.Open(filepath.Join(t.TempDir(), "messages.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return NewRouter(store)
+	router, err := NewRouter(store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return router
 }

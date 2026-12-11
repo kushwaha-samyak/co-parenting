@@ -1,0 +1,25 @@
+{
+  "kind": "plan",
+  "title": "Local reviewed parenting plan",
+  "signedDate": "2026-12-01",
+  "sourceText": "Week about. Changeover Monday at school pickup at 3:15 pm. Changes need 72 hours notice and written agreement. Wednesday and Sunday calls at 6 pm. Interstate travel needs 14 days notice and itinerary; overseas travel needs written consent.",
+  "confirmed": true,
+  "apply": false,
+  "expectedRevision": 0,
+  "rules": {
+    "anchorDate": "2026-12-07",
+    "anchorParent": "alex",
+    "timezone": "Australia/Melbourne",
+    "handoverTime": "15:15",
+    "handoverLocation": "School",
+    "noticeHours": 72,
+    "callDays": [0, 3],
+    "callTime": "18:00",
+    "travelNoticeDays": 14,
+    "interstateItineraryRequired": true,
+    "overseasConsentRequired": true,
+    "noChildMessenger": true,
+    "informationNoticeDays": 7,
+    "overrides": []
+  }
+}

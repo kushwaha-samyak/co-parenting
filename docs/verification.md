@@ -53,3 +53,19 @@ Earlier UI-only passes were rejected when exact API readback found a blank-subje
 Another observed red/green component cycle corrected stale rejection text after draft revision. Current mobile suites: six passing tests across composer and transport. `./scripts/check.sh` passed contract drift, Go format/race/vet/build, mobile typecheck/lint/tests and Expo Doctor 21/21. Additional API-process coverage proves that the executable refuses a non-loopback listener; `go test -race ./e2e` passed after adding it. Markdown links, shell syntax and ignore-path checks passed.
 
 This acceptance covers native messaging and the safety shell. It does not establish the remaining prototype workflows, Android acceptance, full screen-reader/large-text behavior, production identity or external release gates.
+
+## Reviewed rules and care API — 11 December 2026
+
+The family aggregate now atomically owns message records, reviewed document versions, the applied reference, revision and command replay. Existing message-array state remains readable; migration tests preserve original IDs/hashes. Reference-only saves do not change care. Applying a confirmed version is revision-checked and replayable across restart. Checks use applied terms; a new send checked against an old version returns `stale_plan`, preserving the mobile draft for fresh review.
+
+Care projection covers week-about ownership, overnight totals, handovers, calls and reviewed override intervals in the family IANA timezone. DST gaps/repeated times and overlapping overrides are rejected. Document input is parent-reviewed structured text, not OCR or AI extraction. Native document/calendar forms, ordinary events and swaps remain pending.
+
+TDD observed failing coverage for document persistence/apply, calendar boundaries and plan-aware suggestions. A suggestion that still violated notice rules was corrected. A mobile regression proves 48-hour to 72-hour stale-plan recheck and fresh confirmation. Canonical OpenAPI 0.2.0 validates incoming JSON, including nested unknown/duplicate keys, required fields, types and limits. Generated Go/TypeScript contracts and embedded schema are drift-checked.
+
+`./scripts/check.sh` passed after the privacy-cover change: contract drift, Go formatting/race tests/vet/build, mobile typecheck/lint, eight tests across three suites, Expo Doctor 21/21. API-process tests cover document reference/apply, send/restart/calendar/replay against an isolated real store.
+
+Before the visual cover change, `./scripts/test-native-isolated.sh` passed four native flows in 3m03s plus exact four-record API readback: send/restart, warning/abuse replacement, help/exit/return, and an applied 72-hour plan warning with its document ID. Evidence remains in ignored `.local/native-e2e.4R2spp/` and `.local/maestro/`. Working local data was preserved separately; the test plan was not applied to it.
+
+The privacy cover now follows the source Notes/No notes yet/Return layout without app branding. Android and full assistive-technology acceptance remain unverified. The complete prototype remains in development.
+
+After reload, the focused native safety flow passed in 22 seconds: `maestro test --udid DBB452DC-726A-478E-9992-B9B80E774381 --debug-output .local/maestro-cover --format junit --output .local/maestro-cover/results.xml apps/mobile/e2e/safety.yaml` with Xcode/Java17 environment variables. Manual simulator inspection confirmed the new Notes cover and Return to Today with 11 working-store messages. The app was left on Today. The additive [architecture snapshot](architecture-status-2026-12-11.md) reconciles affected atlas domains while preserving concurrent atlas work.

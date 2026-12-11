@@ -9,6 +9,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { AppState, Linking, Modal, Text } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { PrivacyCover } from "@/features/safety/PrivacyCover";
 import { SafetyContext } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
 
@@ -35,14 +36,8 @@ export default function RootLayout() {
       <QueryClientProvider client={client}>
         <StatusBar style="dark" />
         {exited ? (
-          <SafeAreaView className="flex-1 justify-center gap-5 bg-white p-8">
-            <Text className="text-3xl">Notes</Text>
-            <Text className="text-base">Take a moment.</Text>
-            <Button
-              secondary
-              label="Open Common Ground"
-              onPress={() => setExited(false)}
-            />
+          <SafeAreaView className="flex-1 bg-white">
+            <PrivacyCover onReturn={() => setExited(false)} />
           </SafeAreaView>
         ) : (
           <SafetyContext.Provider

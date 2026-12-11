@@ -7,3 +7,6 @@ trap 'rm -rf "$contract_tmp"' EXIT HUP INT TERM
 npx --yes openapi-typescript@7.13.0 api/openapi.yaml -o "$contract_tmp/types.gen.ts"
 cmp "$contract_tmp/go.gen.go" services/api/internal/contract/types.gen.go
 cmp "$contract_tmp/types.gen.ts" apps/mobile/src/api/openapi.gen.ts
+
+(cd services/api && go run ./cmd/specgen ../../api/openapi.yaml) > "$contract_tmp/spec.gen.go"
+cmp "$contract_tmp/spec.gen.go" services/api/internal/contract/spec.gen.go

@@ -1,0 +1,24 @@
+[
+  {
+    "family": "local-synthetic-family",
+    "key": "alex:e2ece886-f0dc-4697-b0a2-09f2fb75fffc",
+    "payloadHash": "9f3faf4b2bd657241ef013e3569984d8736014e76d59a5cbb18c50508f9d759d",
+    "message": {
+      "body": "Could you pack the school hat please?",
+      "check": {
+        "blocked": false,
+        "confirmationRequired": false,
+        "issues": [],
+        "leftOut": [],
+        "level": "calm",
+        "suggestion": ""
+      },
+      "hash": "d459b54dad4c7f3e04382112bfca10c7d9243c8cfb7c9f56498ca1d2d6ebf0d2",
+      "id": "fe9fbbd91e7e429d0d82769f7aaa298a",
+      "previousHash": "",
+      "sender": "alex",
+      "sentAt": "2026-12-11T00:14:36.074604Z",
+      "subject": "Local simulator check"
+    }
+  }
+]
