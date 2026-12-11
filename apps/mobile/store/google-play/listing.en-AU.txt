@@ -1,0 +1,17 @@
+Name: Co-Parenting
+
+Short description:
+A calmer place to coordinate parenting across two homes.
+
+Full description:
+Keep everyday parenting organised across two homes.
+
+Co-Parenting brings messages, shared plans and family documents into one straightforward place.
+
+• Sign in with your Google account.
+• Keep parenting messages and documents together.
+• View care plans, events and handovers.
+• Share files with people in your group.
+• Personalise your profile with a photo.
+
+This early-access version is available to invited testers. It connects to our development service. Please use synthetic test content and share feedback while we improve the experience.
