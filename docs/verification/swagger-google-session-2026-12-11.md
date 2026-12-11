@@ -69,3 +69,9 @@ Live form acceptance on release `4c3df8f`:
   foundation CI runs passed. The failed deployment job was restarted after apply.
 - Local release deployment succeeded, verified all three artifact hashes,
   rechecked the migration ledger and confirmed the anonymous HTTP 401 boundary.
+
+Final automated release: the restarted development deployment succeeded at
+https://github.com/kushwaha-samyak/co-parenting/actions/runs/48713441348.
+It passed the full check, PostgreSQL integration tests, ARM64 builds, AWS OIDC
+assumption and the migration/artifact/authentication deployment verification.
+The live request form and HTTP 200 response were also observed in Chrome.
