@@ -1,5 +1,13 @@
 # Local architecture
 
+Reading note, 12 December 2026: this page retains local-first design history.
+The AWS development pilot section below and its linked current code/evidence
+supersede the earlier Azure/database proposals for development. The new
+[repository layout decision](architecture/repository-layout.md) records the
+modular single-image API target; that source move and container runtime are not
+implemented by the agent setup. Use [product context](product-context.md) for
+orientation and dated verification for acceptance.
+
 Expo Router/TypeScript native application in `apps/mobile`; Go/Gin API in `services/api`. Organize mobile features by business journey, reusable UI by actual repeated patterns, and API domains under `internal/`. Canonical API schemas generate mobile wire types; never duplicate business decisions in screen code.
 
 Start with one API process and one local durable store. No microservices, queues or cloud dependencies are needed for local iteration. A serialized transaction owns message append and idempotency records. Store credentials in iOS Keychain through SecureStore; never plaintext query caches. Sensitive drafts/caches need an explicit encryption and retention decision before persistence.

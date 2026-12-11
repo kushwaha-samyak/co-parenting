@@ -28,7 +28,16 @@ Run API tests with `cd services/api && go test -race ./...`. Run mobile tests wi
 - Assistant/voice/import: microphone denial/cancel/interruption, actual transcription, draft-only intent, explicit confirmation, ambiguous dates, files/size/type limits, immutable imports, consent/retention and unavailable AI.
 - Safety: protected policy denial enforced on API and navigation; no monitoring features; Quick exit, keyboard, screen reader, enlarged text and narrow-device navigation.
 
-No production security, regulatory compliance, clinical validity, model fairness or extraction accuracy is claimed by these local tests. No authentication is currently requested. When it is added, include unauthorized, foreign-family, expiry/revocation and entitlement tests before exposing real data.
+No production security, regulatory compliance, clinical validity, model fairness
+or extraction accuracy is claimed by these local tests. Auth-off remains only
+the loopback synthetic mode. Hosted development now has separate identity and
+workspace boundaries; its acceptance requires unauthorized, foreign-family,
+expiry/revocation and entitlement tests against that actual implementation.
+See [mobile identity](architecture/google-mobile-auth.md) and dated evidence.
+
+For agent task selection and current commands, use [the harness guide](agent-harness.md)
+and the repository's `risk-based-testing` skill. Every mobile story needs separate
+iOS and Android acceptance; existing iOS-oriented scripts do not prove Android.
 
 ## Reviewed-rules coverage added 11 December 2026
 
