@@ -1,0 +1,31 @@
+{
+  "cli": {
+    "version": ">= 28.2.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "play-testing": {
+      "distribution": "store",
+      "environment": "preview",
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_AUTH_MODE": "on",
+        "EXPO_PUBLIC_API_URL": "https://co-parenting-dev.tesserix.app",
+        "EXPO_PUBLIC_COGNITO_CLIENT_ID": "1j9v5gp3c2s1lurvgodf25quu9",
+        "EXPO_PUBLIC_COGNITO_DOMAIN": "https://auth.co-parenting-dev.tesserix.app",
+        "EXPO_PUBLIC_COGNITO_ISSUER": "https://cognito-idp.ap-south-1.amazonaws.com/ap-south-1_Sde6bD5PO"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "track": "production",
+        "releaseStatus": "draft"
+      }
+    }
+  }
+}
