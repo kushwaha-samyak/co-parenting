@@ -1,0 +1,86 @@
+[
+  {
+    "file": "00-domain-map.png",
+    "sha256": "a5f25207a7bab7d889907c03aa1bd904c317ca84d189556419a06288a177fa81",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "01-user-journeys.png",
+    "sha256": "d7cb9b7b3561ce2a54008801e7a4f8a5ad7ea5272c402861415011765cde273f",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "02-end-to-end-architecture.png",
+    "sha256": "c7e40883d64268013056c17ab97018fafc204f1949124ce21bd309273b977664",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "03-family-identity-safety.png",
+    "sha256": "36aaac66b449f0fde14f6232f34209f5a5574e91e9de0b58ce916469af51f3ca",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "04-communication-message-records.png",
+    "sha256": "8c4cf4d3c66fc60ac108fb3ccfcc294495b0a62fde1db0dcb49a8ab571cd9509",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "05-documents-parenting-rules.png",
+    "sha256": "cd9b5b7eeec830aa52002044e921b661bd65e1cc7ad8819d9212a8f7192b9ad2",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "06-calendar-handovers-swaps.png",
+    "sha256": "244879ff161add6129b8b93c64e6674ecb6d824bd9853ce07c9bbd2e87959d22",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "07-school-inbox-reminders.png",
+    "sha256": "d4d128a1a2e6f2d956de46aea8f3d38cff3ff9835195c66514d12170660bb8f0",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "08-moments-sharing-consent.png",
+    "sha256": "3fbe20f9d6c6e77c76f7647a39f2a0688c289a5370357de01261e99c0f74ad22",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "09-health-medication-records.png",
+    "sha256": "767d88df0f84f2a47585d37b6854016b6a6a7189ea4a1c614dc0cb4ae0883619",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "10-assistant-voice-insights.png",
+    "sha256": "f10de55ed0c8109f9d0caba419d1d41cfe17007611a6df0416624c5f8910d9fd",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "11-support-progress-subscriptions.png",
+    "sha256": "72409c7f75cb84803ebe2c5636ff620c3e02a9d5b48b3fe3b5bd850c4ef4236a",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "12-api-integration-contracts.png",
+    "sha256": "a5a586699d16d3d338386012d92b4668cf77a6f2a6b001cd522b777362e1c668",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  },
+  {
+    "file": "13-tools-operations-delivery.png",
+    "sha256": "4eb8ef010b2604e01a1f8e86dedeabcd6aa638adaada285ad17e962fcc14db25",
+    "origin": "User-supplied tldraw screenshot",
+    "captured": "2026-12-11"
+  }
+]

@@ -1,0 +1,35 @@
+# Architecture reference
+
+Start here when implementing or reviewing a task. The architecture connects user journeys to domain ownership, API contracts, integrations, tools, business rules and recovery paths. The project [AGENTS.md](../../AGENTS.md) requires consulting the relevant references and completing the requested journey end to end.
+
+The [complete fourteen-page atlas](../architecture-atlas/index.html) includes all domains. Its [editable content](../architecture-atlas/atlas.json), [SVG/PNG diagrams](../architecture-atlas/rendered/) and [native tldraw operations](../architecture-atlas/tldraw-ops.json) are retained for maintenance. The [live tldraw board](https://www.tldraw.com/f/w91WH_iNZfN8fC_qBXb5u) is the shared visual workspace; [publication status](../architecture-atlas/publication.json) records verified board coverage.
+
+## Original supplied diagrams
+
+These fourteen images are exact copies of the user's screenshots supplied on 11 December 2026. They preserve the original tldraw diagrams, independently of the generated atlas renderings. Their checksums are in [the snapshot manifest](snapshots/manifest.json).
+
+| Page | Reference | Consult for |
+| --- | --- | --- |
+| 00 | [Domain map](snapshots/00-domain-map.png) | Product areas, boundaries and dependencies |
+| 01 | [User journeys](snapshots/01-user-journeys.png) | Onboarding, everyday tasks and interrupted journeys |
+| 02 | [End-to-end architecture](snapshots/02-end-to-end-architecture.png) | Local runtime, hosted blueprint, data and integrations |
+| 03 | [Family, identity and safety](snapshots/03-family-identity-safety.png) | Accounts, family authority and protected contact |
+| 04 | [Communication and message records](snapshots/04-communication-message-records.png) | Checks, confirmation, immutable send and retry |
+| 05 | [Documents and parenting rules](snapshots/05-documents-parenting-rules.png) | Extraction, review, applied version and care generation |
+| 06 | [Calendar, handovers and swaps](snapshots/06-calendar-handovers-swaps.png) | Care rules, events and other-parent agreement |
+| 07 | [School inbox and reminders](snapshots/07-school-inbox-reminders.png) | Ingestion, candidates, acceptance, deduplication and undo |
+| 08 | [Moments and sharing consent](snapshots/08-moments-sharing-consent.png) | Two-parent consent, private media and release controls |
+| 09 | [Health and medication records](snapshots/09-health-medication-records.png) | Entitlements, shared doses, immutable history and corrections |
+| 10 | [Assistant, voice and insights](snapshots/10-assistant-voice-insights.png) | Reviewable drafts, lawful imports, consent and explicit confirmation |
+| 11 | [Support, progress and subscriptions](snapshots/11-support-progress-subscriptions.png) | Regional guidance, personal tiers, trials and verified billing |
+| 12 | [API and integration contracts](snapshots/12-api-integration-contracts.png) | Canonical contracts, ownership, authorization and command recovery |
+| 13 | [Tools, operations and delivery](snapshots/13-tools-operations-delivery.png) | Tooling, delivery sequence, operational requirements and acceptance |
+
+## How to use the reference
+
+1. Identify the domain and user outcome, then read its journey, rules, owner, API and integration handoffs.
+2. Check current [business rules](../business-rules.md), [architecture](../architecture.md), [OpenAPI](../../api/openapi.yaml) and implementation. The diagrams are dated: **current** means observed source at the snapshot, **planned** means a requirement, and **proposed** means a candidate design.
+3. Complete the requested screen-to-persisted-outcome slice and relevant failure/recovery paths. Verify actual outcomes with appropriate local checks and runtime evidence; do not infer delivery from diagrams, types or example data.
+4. Update the affected editable atlas and contracts when behavior or boundaries change, and record acceptance evidence in [the verification log](../verification.md). Preserve these original snapshots; keep future evidence clearly dated.
+
+This documentation describes the product and design. It does not itself certify production readiness, legal or clinical suitability, deployed integrations or native acceptance.
