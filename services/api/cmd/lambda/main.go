@@ -1,0 +1,59 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"github.com/aws/aws-lambda-go/lambda"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
+	"github.com/awslabs/aws-lambda-go-api-proxy/httpadapter"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/database"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/family"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/hosted"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/httpapi"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/identity"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/storage"
+	"golang.org/x/oauth2"
+	"log/slog"
+	"net/http"
+	"os"
+	"time"
+)
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	cfg, err := config.LoadDefaultConfig(ctx)
+	if err != nil {
+		fail("initialize AWS identity")
+	}
+	pool, err := database.OpenSecretPool(ctx, secretsmanager.NewFromConfig(cfg), os.Getenv("DATABASE_SECRET_ARN"))
+	if err != nil {
+		fail("initialize database pool")
+	}
+	defer pool.Close()
+	users := identity.New(pool)
+	files := storage.New(pool, storage.NewS3(cfg, os.Getenv("FILES_BUCKET")))
+	router, err := httpapi.NewRouter(family.NewPostgres(pool))
+	if err != nil {
+		fail("initialize routes")
+	}
+	if err := httpapi.AddCloudRoutes(router, users, files); err != nil {
+		fail("initialize cloud routes")
+	}
+	docs, err := hosted.WithDocs(os.Getenv("BASE_URL"), router)
+	if err != nil {
+		fail("initialize documentation")
+	}
+	subjects := map[string]string{}
+	if json.Unmarshal([]byte(os.Getenv("DOCS_SUBJECT_EMAILS")), &subjects) != nil {
+		fail("invalid subject bindings")
+	}
+	// The JWKS cache outlives initialization; each request retains its own deadline.
+	handler, err := hosted.New(context.WithValue(context.Background(), oauth2.HTTPClient, &http.Client{Timeout: 5 * time.Second}), hosted.Config{Issuer: os.Getenv("COGNITO_ISSUER"), ClientID: os.Getenv("COGNITO_CLIENT_ID"), AppClientID: os.Getenv("APP_COGNITO_CLIENT_ID"), Users: users, Domain: os.Getenv("COGNITO_DOMAIN"), BaseURL: os.Getenv("BASE_URL"), Subjects: subjects}, docs)
+	if err != nil {
+		fail("initialize identity boundary")
+	}
+	lambda.Start(httpadapter.NewV2(handler).ProxyWithContext)
+}
+func fail(message string) { slog.Error(message); os.Exit(1) }

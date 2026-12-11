@@ -1,0 +1,41 @@
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location('deploy', Path(__file__).with_name('deploy-development.py'))
+deploy = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(deploy)
+
+
+class DeploymentTests(unittest.TestCase):
+    def test_migration_failure_never_releases_api(self):
+        def aws(*args):
+            if args[0] == 'sts':
+                return {'Account': '737498657979'}
+            Path(args[-1]).write_text(json.dumps({'errorMessage': 'private error'}))
+            return {'FunctionError': 'Unhandled'}
+        with patch.object(deploy, 'aws', side_effect=aws), patch.object(deploy, 'update') as update:
+            with self.assertRaisesRegex(SystemExit, 'API artifact was not released'):
+                deploy.main()
+            self.assertEqual([call.args[0] for call in update.call_args_list], ['co-parenting-development-google-signup', 'co-parenting-development-migrate'])
+
+    def test_wrong_account_never_updates_a_function(self):
+        with patch.object(deploy, 'aws', return_value={'Account': '999999999999'}), patch.object(deploy, 'update') as update:
+            with self.assertRaisesRegex(SystemExit, 'outside the AWS development account'):
+                deploy.main()
+            update.assert_not_called()
+
+    def test_mismatched_deployed_artifact_hash_stops_release(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / 'api.zip'
+            artifact.write_bytes(b'synthetic artifact')
+            with patch.object(deploy, 'aws', return_value={'CodeSha256': 'wrong', 'LastUpdateStatus': 'Successful'}):
+                with self.assertRaisesRegex(SystemExit, 'artifact verification failed'):
+                    deploy.update('co-parenting-development-api', artifact)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -11,3 +11,6 @@ cmp "$contract_tmp/types.gen.ts" apps/mobile/src/api/openapi.gen.ts
 
 (cd services/api && go run ./cmd/specgen ../../api/openapi.yaml) > "$contract_tmp/spec.gen.go"
 cmp "$contract_tmp/spec.gen.go" services/api/internal/contract/spec.gen.go
+
+(cd services/api && go run ./cmd/hostedspec) > "$contract_tmp/openapi.dev.json"
+cmp "$contract_tmp/openapi.dev.json" api/openapi.dev.json

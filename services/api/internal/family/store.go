@@ -40,11 +40,11 @@ type state struct {
 // Store owns atomic local family commits, including messages and applied documents.
 // One API process owns this file; it is not a multi-process datastore.
 type Store struct {
-	persistState func(state) error
-	clock        func() time.Time
 	mu           sync.Mutex
 	path         string
 	data         state
+	persistState func(state) error
+	clock        func() time.Time
 }
 
 // Open loads the local synthetic message store.

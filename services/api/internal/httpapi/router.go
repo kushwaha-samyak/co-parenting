@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"github.com/getkin/kin-openapi/openapi3"
@@ -10,13 +11,24 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/family"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/identity"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/message"
 )
 
 const localFamily = "local-synthetic-family"
 
 // NewRouter serves only synthetic local data. Local actor headers are not authentication.
-func NewRouter(store *family.Store) (*gin.Engine, error) {
+type Backend interface {
+	ReadMessages(context.Context, string) ([]message.Message, error)
+	ReadDocuments(context.Context, string) (contract.DocumentLibrary, error)
+	Preview(context.Context, string, string, string) (message.CheckResult, error)
+	ReadCareMonth(context.Context, string, string) (contract.CareMonth, error)
+	Send(context.Context, string, string, string, message.Draft) (message.Message, error)
+	SaveDocument(context.Context, string, string, string, contract.DocumentInput) (contract.DocumentResult, error)
+	ApplyDocument(context.Context, string, string, string, string, contract.ApplyDocumentInput) (contract.DocumentResult, error)
+}
+
+func NewRouter(store Backend) (*gin.Engine, error) {
 	specification, err := openapi3.NewLoader().LoadFromData([]byte(contract.Specification))
 	if err != nil {
 		return nil, fmt.Errorf("load API contract: %w", err)
@@ -26,6 +38,13 @@ func NewRouter(store *family.Store) (*gin.Engine, error) {
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.New()
 	router.Use(gin.Recovery())
+	router.GET("/api/v1/session", localActor, func(c *gin.Context) {
+		if p, ok := identity.FromContext(c.Request.Context()); ok {
+			c.JSON(http.StatusOK, contract.Session{Parent: contract.Alex, User: &p.User, Group: &p.Group})
+			return
+		}
+		c.JSON(http.StatusOK, contract.Session{Parent: contract.Parent(c.GetString("localParent"))})
+	})
 	registerCalendar(router, store, schemas)
 	router.GET("/healthz", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"status": "ok"}) })
 	router.POST("/api/v1/message-checks", func(c *gin.Context) {
@@ -34,17 +53,29 @@ func NewRouter(store *family.Store) (*gin.Engine, error) {
 			respondErr(c, err)
 			return
 		}
-		c.JSON(http.StatusOK, store.Check(localFamily, input.Subject, input.Body))
+		result, err := store.Preview(c.Request.Context(), requestFamily(c), input.Subject, input.Body)
+		if err != nil {
+			respondErr(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, result)
 	})
 	messages := router.Group("/api/v1/messages", localActor)
-	messages.GET("", func(c *gin.Context) { c.JSON(http.StatusOK, store.List(localFamily)) })
+	messages.GET("", func(c *gin.Context) {
+		result, err := store.ReadMessages(c.Request.Context(), requestFamily(c))
+		if err != nil {
+			respondErr(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, result)
+	})
 	messages.POST("", func(c *gin.Context) {
 		var input message.Draft
 		if err := decodeJSON(c, &input, schemas["Draft"].Value, 40000); err != nil {
 			respondErr(c, err)
 			return
 		}
-		sent, err := store.Send(c.Request.Context(), localFamily, c.GetString("localParent"), c.GetHeader("Idempotency-Key"), input)
+		sent, err := store.Send(c.Request.Context(), requestFamily(c), c.GetString("localParent"), c.GetHeader("Idempotency-Key"), input)
 		if err != nil {
 			respondErr(c, err)
 			return
@@ -52,14 +83,21 @@ func NewRouter(store *family.Store) (*gin.Engine, error) {
 		c.JSON(http.StatusCreated, sent)
 	})
 	documents := router.Group("/api/v1/documents", localActor)
-	documents.GET("", func(c *gin.Context) { c.JSON(http.StatusOK, store.Documents(localFamily)) })
+	documents.GET("", func(c *gin.Context) {
+		result, err := store.ReadDocuments(c.Request.Context(), requestFamily(c))
+		if err != nil {
+			respondErr(c, err)
+			return
+		}
+		c.JSON(http.StatusOK, result)
+	})
 	documents.POST("", func(c *gin.Context) {
 		var input contract.DocumentInput
 		if err := decodeJSON(c, &input, schemas["DocumentInput"].Value, 200000); err != nil {
 			respondErr(c, err)
 			return
 		}
-		saved, err := store.SaveDocument(c.Request.Context(), localFamily, c.GetString("localParent"), c.GetHeader("Idempotency-Key"), input)
+		saved, err := store.SaveDocument(c.Request.Context(), requestFamily(c), c.GetString("localParent"), c.GetHeader("Idempotency-Key"), input)
 		if err != nil {
 			respondErr(c, err)
 			return
@@ -72,7 +110,7 @@ func NewRouter(store *family.Store) (*gin.Engine, error) {
 			respondErr(c, err)
 			return
 		}
-		saved, err := store.ApplyDocument(c.Request.Context(), localFamily, c.GetString("localParent"), c.GetHeader("Idempotency-Key"), c.Param("id"), input)
+		saved, err := store.ApplyDocument(c.Request.Context(), requestFamily(c), c.GetString("localParent"), c.GetHeader("Idempotency-Key"), c.Param("id"), input)
 		if err != nil {
 			respondErr(c, err)
 			return
@@ -85,7 +123,7 @@ func NewRouter(store *family.Store) (*gin.Engine, error) {
 			respondErr(c, care.ErrInvalid)
 			return
 		}
-		month, err := store.CareMonth(localFamily, months[0])
+		month, err := store.ReadCareMonth(c.Request.Context(), requestFamily(c), months[0])
 		if err != nil {
 			respondErr(c, err)
 			return
@@ -96,6 +134,11 @@ func NewRouter(store *family.Store) (*gin.Engine, error) {
 }
 
 func localActor(c *gin.Context) {
+	if p, ok := identity.FromContext(c.Request.Context()); ok {
+		c.Set("localParent", p.User.Id)
+		c.Next()
+		return
+	}
 	actor := c.GetHeader("X-Local-Parent")
 	if actor != "alex" && actor != "jordan" {
 		c.AbortWithStatusJSON(http.StatusBadRequest, contract.Error{Code: "invalid_local_actor", Message: "Choose Alex or Jordan for local synthetic testing."})
@@ -133,6 +176,8 @@ func respondErr(c *gin.Context, err error) {
 		status, code, description = 409, "library_changed", "The document library changed. Refresh and review the current version before applying."
 	case errors.Is(err, family.ErrStalePlan):
 		status, code, description = 409, "stale_plan", "The applied document changed. Refresh and review the current rules before continuing."
+	case errors.Is(err, identity.ErrNotFound):
+		status, code, description = 404, "group_unavailable", "This group is unavailable. Return to your own workspace or ask its owner for an invitation."
 	case errors.Is(err, family.ErrNotFound):
 		status, code, description = 404, "document_unavailable", "This document is unavailable. Refresh the library."
 	case errors.Is(err, message.ErrBlocked):
@@ -143,4 +188,11 @@ func respondErr(c *gin.Context, err error) {
 		status, code, description = 409, "command_conflict", "This command identity was already used for different content. Refresh before trying again."
 	}
 	c.JSON(status, contract.Error{Code: code, Message: description})
+}
+
+func requestFamily(c *gin.Context) string {
+	if p, ok := identity.FromContext(c.Request.Context()); ok {
+		return p.Group.ID
+	}
+	return localFamily
 }

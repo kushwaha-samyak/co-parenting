@@ -9,10 +9,26 @@ info:
     Checks are deterministic prototype rules, not validated semantic moderation.
 servers:
   - url: http://127.0.0.1:8080
+tags:
+  - name: Session
+    description: The signed-in user and active workspace.
+  - name: Messages
+    description: Check drafts and retain immutable message records.
+  - name: Documents
+    description: Review parenting documents and apply agreed care rules.
+  - name: Calendar
+    description: View care arrangements, events and care requests.
+  - name: Groups
+    description: Manage workspaces, memberships and explicit sharing invitations.
+  - name: Files
+    description: Upload and download private workspace files.
+  - name: Health
+    description: Check service availability.
 paths:
   /api/v1/swap-checks:
     post:
       operationId: previewSwap
+      tags: [Calendar]
       parameters:
         - $ref: '#/components/parameters/LocalParent'
       requestBody:
@@ -57,6 +73,7 @@ paths:
   /api/v1/swaps:
     get:
       operationId: listSwaps
+      tags: [Calendar]
       parameters:
         - $ref: '#/components/parameters/LocalParent'
         - name: month
@@ -80,6 +97,7 @@ paths:
           $ref: '#/components/responses/Unavailable'
     post:
       operationId: requestSwap
+      tags: [Calendar]
       parameters:
         - $ref: '#/components/parameters/LocalParent'
         - $ref: '#/components/parameters/CommandKey'
@@ -131,6 +149,7 @@ paths:
           type: string
     post:
       operationId: decideSwap
+      tags: [Calendar]
       parameters:
         - $ref: '#/components/parameters/LocalParent'
         - $ref: '#/components/parameters/CommandKey'
@@ -176,6 +195,7 @@ paths:
   /api/v1/event-checks:
     post:
       operationId: previewEvent
+      tags: [Calendar]
       parameters:
         - $ref: '#/components/parameters/LocalParent'
       requestBody:
@@ -200,6 +220,7 @@ paths:
   /api/v1/events:
     get:
       operationId: listEvents
+      tags: [Calendar]
       parameters:
         - $ref: '#/components/parameters/LocalParent'
         - name: month
@@ -223,6 +244,7 @@ paths:
           $ref: '#/components/responses/Unavailable'
     post:
       operationId: createEvent
+      tags: [Calendar]
       parameters:
         - $ref: '#/components/parameters/LocalParent'
         - $ref: '#/components/parameters/CommandKey'
@@ -247,11 +269,32 @@ paths:
           $ref: '#/components/responses/TooLarge'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /api/v1/session:
+    get:
+      operationId: currentSession
+      tags: [Session]
+      description: Returns the acting parent. Hosted identity replaces the local actor header.
+      parameters:
+        - name: X-Local-Parent
+          in: header
+          required: true
+          schema:
+            $ref: "#/components/schemas/Parent"
+      responses:
+        "200":
+          description: Current acting parent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/Invalid"
   /healthz:
     get:
       operationId: health
+      tags: [Health]
       responses:
-        '200':
+        "200":
           description: API is running
           content:
             application/json:
@@ -267,24 +310,25 @@ paths:
   /api/v1/message-checks:
     post:
       operationId: checkMessage
+      tags: [Messages]
       description: Preview checks. The server rechecks again when sending.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CheckInput'
+              $ref: "#/components/schemas/CheckInput"
       responses:
-        '200':
+        "200":
           description: Check result
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CheckResult'
-        '400':
-          $ref: '#/components/responses/Invalid'
-        '413':
-          $ref: '#/components/responses/TooLarge'
+                $ref: "#/components/schemas/CheckResult"
+        "400":
+          $ref: "#/components/responses/Invalid"
+        "413":
+          $ref: "#/components/responses/TooLarge"
   /api/v1/messages:
     parameters:
       - name: X-Local-Parent
@@ -298,19 +342,21 @@ paths:
             - jordan
     get:
       operationId: listMessages
+      tags: [Messages]
       responses:
-        '200':
+        "200":
           description: Immutable messages for the synthetic local family, in send order
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Message'
-        '400':
-          $ref: '#/components/responses/Invalid'
+                  $ref: "#/components/schemas/Message"
+        "400":
+          $ref: "#/components/responses/Invalid"
     post:
       operationId: sendMessage
+      tags: [Messages]
       description: |
         Rechecks subject and body, blocks abuse and requires confirmed=true for
         warnings. Sent records cannot be edited or deleted. Same actor/key/body
@@ -329,61 +375,60 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Draft'
+              $ref: "#/components/schemas/Draft"
       responses:
-        '201':
+        "201":
           description: Original committed message (also returned on replay)
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Message'
-        '400':
-          $ref: '#/components/responses/Invalid'
-        '409':
+                $ref: "#/components/schemas/Message"
+        "400":
+          $ref: "#/components/responses/Invalid"
+        "409":
           description: Confirmation required, stale applied document preview, or command identity conflict.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
-        '413':
-          $ref: '#/components/responses/TooLarge'
-        '422':
+                $ref: "#/components/schemas/Error"
+        "413":
+          $ref: "#/components/responses/TooLarge"
+        "422":
           description: Abusive message cannot be sent
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
-        '503':
+                $ref: "#/components/schemas/Error"
+        "503":
           description: Persistence unavailable; retry with the same command identity
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
+                $ref: "#/components/schemas/Error"
   /api/v1/documents:
     parameters:
       - name: X-Local-Parent
         in: header
         required: true
         schema:
-          $ref: '#/components/schemas/Parent'
+          $ref: "#/components/schemas/Parent"
         description: Synthetic local actor; not authentication.
     get:
       operationId: listDocuments
+      tags: [Documents]
       responses:
-        '200':
+        "200":
           description: Reviewed documents and the one applied reference.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DocumentLibrary'
-        '400':
-          $ref: '#/components/responses/Invalid'
+                $ref: "#/components/schemas/DocumentLibrary"
+        "400":
+          $ref: "#/components/responses/Invalid"
     post:
       operationId: saveReviewedDocument
-      description: >-
-        Save explicitly reviewed terms as an immutable version. Source text is supplied by the parent; this
-        endpoint does not claim AI extraction. Apply only when apply=true and confirmed=true. No unreviewed
-        document drives care.
+      tags: [Documents]
+      description: Save explicitly reviewed terms as an immutable version. Source text is supplied by the parent; this endpoint does not claim AI extraction. Apply only when apply=true and confirmed=true. No unreviewed document drives care.
       parameters:
         - name: Idempotency-Key
           in: header
@@ -397,37 +442,37 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DocumentInput'
+              $ref: "#/components/schemas/DocumentInput"
       responses:
-        '201':
+        "201":
           description: Reviewed version saved; original result returned on command replay.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DocumentResult'
-        '400':
-          $ref: '#/components/responses/Invalid'
-        '409':
+                $ref: "#/components/schemas/DocumentResult"
+        "400":
+          $ref: "#/components/responses/Invalid"
+        "409":
           description: Stale family revision, missing review confirmation, or reused command key with different input.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
-        '413':
-          $ref: '#/components/responses/TooLarge'
-        '503':
+                $ref: "#/components/schemas/Error"
+        "413":
+          $ref: "#/components/responses/TooLarge"
+        "503":
           description: Local persistence unavailable; retry the same command.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
+                $ref: "#/components/schemas/Error"
   /api/v1/documents/{documentId}/apply:
     parameters:
       - name: X-Local-Parent
         in: header
         required: true
         schema:
-          $ref: '#/components/schemas/Parent'
+          $ref: "#/components/schemas/Parent"
         description: Synthetic local actor; not authentication.
       - name: documentId
         in: path
@@ -436,9 +481,8 @@ paths:
           type: string
     post:
       operationId: applyReviewedDocument
-      description: >-
-        Atomically replace the applied reference while retaining all versions. Requires current library
-        revision and explicit confirmation.
+      tags: [Documents]
+      description: Atomically replace the applied reference while retaining all versions. Requires current library revision and explicit confirmation.
       parameters:
         - name: Idempotency-Key
           in: header
@@ -452,50 +496,48 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ApplyDocumentInput'
+              $ref: "#/components/schemas/ApplyDocumentInput"
       responses:
-        '200':
+        "200":
           description: Applied reviewed version; original result returned on replay.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DocumentResult'
-        '400':
-          $ref: '#/components/responses/Invalid'
-        '404':
+                $ref: "#/components/schemas/DocumentResult"
+        "400":
+          $ref: "#/components/responses/Invalid"
+        "404":
           description: Document unavailable in this family.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
-        '409':
+                $ref: "#/components/schemas/Error"
+        "409":
           description: Stale family revision, missing review confirmation, or reused command key with different input.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
-        '413':
-          $ref: '#/components/responses/TooLarge'
-        '503':
+                $ref: "#/components/schemas/Error"
+        "413":
+          $ref: "#/components/responses/TooLarge"
+        "503":
           description: Local persistence unavailable; retry the same command.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
+                $ref: "#/components/schemas/Error"
   /api/v1/care-calendar:
     parameters:
       - name: X-Local-Parent
         in: header
         required: true
         schema:
-          $ref: '#/components/schemas/Parent'
+          $ref: "#/components/schemas/Parent"
         description: Synthetic local actor; not authentication.
     get:
       operationId: getCareCalendar
-      description: >-
-        Week-about care from the reviewed anchor, family timezone and explicit override intervals. Overnight
-        owner is evaluated at the end of the local calendar day. Handovers and calls are derived, never
-        supplied as ordinary events.
+      tags: [Calendar]
+      description: Week-about care from the reviewed anchor, family timezone and explicit override intervals. Overnight owner is evaluated at the end of the local calendar day. Handovers and calls are derived, never supplied as ordinary events.
       parameters:
         - name: month
           in: query
@@ -504,14 +546,799 @@ paths:
             type: string
             pattern: ^\d{4}-\d{2}$
       responses:
-        '200':
+        "200":
           description: Care projection, or dated days without invented ownership when no plan is applied.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CareMonth'
-        '400':
-          $ref: '#/components/responses/Invalid'
+                $ref: "#/components/schemas/CareMonth"
+        "400":
+          $ref: "#/components/responses/Invalid"
+  /api/v1/groups:
+    get:
+      operationId: listGroups
+      tags: [Groups]
+      x-hosted-only: true
+      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      parameters: []
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Group"
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      operationId: createGroup
+      tags: [Groups]
+      x-hosted-only: true
+      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GroupInput"
+      responses:
+        "201":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/groups/{groupId}/members:
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    get:
+      operationId: listGroupMembers
+      tags: [Groups]
+      x-hosted-only: true
+      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      parameters: []
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/groups/{groupId}/members/{userId}:
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    delete:
+      operationId: removeGroupMember
+      tags: [Groups]
+      x-hosted-only: true
+      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      parameters: []
+      responses:
+        "204":
+          description: Successful operation
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/groups/{groupId}/invitations:
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    post:
+      operationId: inviteGroupMember
+      tags: [Groups]
+      x-hosted-only: true
+      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitationInput"
+      responses:
+        "201":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invitation"
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/invitations:
+    get:
+      operationId: listInvitations
+      tags: [Groups]
+      x-hosted-only: true
+      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      parameters: []
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invitation"
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/invitations/{invitationId}/accept:
+    parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    post:
+      operationId: acceptInvitation
+      tags: [Groups]
+      x-hosted-only: true
+      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinInput"
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/files:
+    get:
+      operationId: listFiles
+      tags: [Files]
+      x-hosted-only: true
+      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FilePage"
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/files/uploads:
+    post:
+      operationId: prepareFileUpload
+      tags: [Files]
+      x-hosted-only: true
+      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FileInput"
+      responses:
+        "201":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileUpload"
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/files/{fileId}/complete:
+    parameters:
+      - name: fileId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    post:
+      operationId: completeFileUpload
+      tags: [Files]
+      x-hosted-only: true
+      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      parameters: []
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileRecord"
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/files/{fileId}/download:
+    parameters:
+      - name: fileId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+    post:
+      operationId: getFileDownload
+      tags: [Files]
+      x-hosted-only: true
+      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      parameters: []
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileLink"
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v1/files/{fileId}/retry:
+    parameters:
+      - name: fileId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: retryFileUpload
+      tags: [Files]
+      x-hosted-only: true
+      description: The original uploader can renew a still-pending upload ticket. Completed files are immutable.
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileUpload"
+        "400":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Request rejected; use the stable error code to recover.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 components:
   parameters:
     LocalParent:
@@ -546,16 +1373,25 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: "#/components/schemas/Error"
     TooLarge:
-      description: >-
-        Request body exceeds the endpoint limit: 40,000 bytes for messages, 200,000 bytes for reviewed
-        documents.
+      description: "Request body exceeds the endpoint limit: 40,000 bytes for messages, 200,000 bytes for reviewed documents."
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: "#/components/schemas/Error"
   schemas:
+    Session:
+      type: object
+      required:
+        - parent
+      properties:
+        parent:
+          $ref: "#/components/schemas/Parent"
+        user:
+          $ref: "#/components/schemas/User"
+        group:
+          $ref: "#/components/schemas/Group"
     CheckInput:
       type: object
       additionalProperties: false
@@ -591,9 +1427,7 @@ components:
           type: string
           x-go-name: CheckedDocumentID
           x-go-type-skip-optional-pointer: true
-          description: >-
-            Must match the currently applied reviewed document. Omit only when no document is applied. A stale
-            value returns stale_plan and requires a new preview and confirmation.
+          description: Must match the currently applied reviewed document. Omit only when no document is applied. A stale value returns stale_plan and requires a new preview and confirmation.
     Issue:
       type: object
       additionalProperties: false
@@ -621,7 +1455,7 @@ components:
       properties:
         level:
           type: string
-          description: 'One of: calm, plan_legal, harsh, provocative, abusive'
+          description: "One of: calm, plan_legal, harsh, provocative, abusive"
         blocked:
           type: boolean
         confirmationRequired:
@@ -629,7 +1463,7 @@ components:
         issues:
           type: array
           items:
-            $ref: '#/components/schemas/Issue'
+            $ref: "#/components/schemas/Issue"
         suggestion:
           type: string
         leftOut:
@@ -658,6 +1492,9 @@ components:
           x-go-name: ID
         sender:
           type: string
+          minLength: 1
+          maxLength: 128
+          description: Verified user subject when hosted; alex/jordan only in local synthetic mode.
         subject:
           type: string
         body:
@@ -671,7 +1508,7 @@ components:
         hash:
           type: string
         check:
-          $ref: '#/components/schemas/CheckResult'
+          $ref: "#/components/schemas/CheckResult"
     Error:
       type: object
       additionalProperties: false
@@ -717,7 +1554,7 @@ components:
           format: date-time
           x-go-type: string
         parent:
-          $ref: '#/components/schemas/Parent'
+          $ref: "#/components/schemas/Parent"
     CareRules:
       type: object
       additionalProperties: false
@@ -741,7 +1578,7 @@ components:
           type: string
           pattern: ^\d{4}-\d{2}-\d{2}$
         anchorParent:
-          $ref: '#/components/schemas/Parent'
+          $ref: "#/components/schemas/Parent"
         timezone:
           type: string
           minLength: 1
@@ -785,7 +1622,7 @@ components:
         overrides:
           type: array
           items:
-            $ref: '#/components/schemas/CareOverride'
+            $ref: "#/components/schemas/CareOverride"
           maxItems: 100
     DocumentInput:
       type: object
@@ -801,7 +1638,7 @@ components:
         - expectedRevision
       properties:
         kind:
-          $ref: '#/components/schemas/DocumentKind'
+          $ref: "#/components/schemas/DocumentKind"
         title:
           type: string
           minLength: 1
@@ -814,7 +1651,7 @@ components:
           minLength: 1
           maxLength: 32000
         rules:
-          $ref: '#/components/schemas/CareRules'
+          $ref: "#/components/schemas/CareRules"
         confirmed:
           type: boolean
         apply:
@@ -855,7 +1692,7 @@ components:
           type: string
           x-go-name: ID
         kind:
-          $ref: '#/components/schemas/DocumentKind'
+          $ref: "#/components/schemas/DocumentKind"
         title:
           type: string
         signedDate:
@@ -863,7 +1700,7 @@ components:
         sourceText:
           type: string
         rules:
-          $ref: '#/components/schemas/CareRules'
+          $ref: "#/components/schemas/CareRules"
         version:
           type: integer
           minimum: 1
@@ -873,7 +1710,10 @@ components:
           format: date-time
           x-go-type: string
         reviewedBy:
-          $ref: '#/components/schemas/Parent'
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Verified user subject when hosted; local actor otherwise.
         status:
           type: string
           enum:
@@ -887,7 +1727,7 @@ components:
         - revision
       properties:
         document:
-          $ref: '#/components/schemas/ParentingDocument'
+          $ref: "#/components/schemas/ParentingDocument"
         revision:
           type: integer
           minimum: 0
@@ -903,7 +1743,7 @@ components:
         documents:
           type: array
           items:
-            $ref: '#/components/schemas/ParentingDocument'
+            $ref: "#/components/schemas/ParentingDocument"
         appliedDocumentId:
           type: string
           x-go-name: AppliedDocumentID
@@ -938,9 +1778,9 @@ components:
           format: date-time
           x-go-type: string
         from:
-          $ref: '#/components/schemas/Parent'
+          $ref: "#/components/schemas/Parent"
         to:
-          $ref: '#/components/schemas/Parent'
+          $ref: "#/components/schemas/Parent"
         location:
           type: string
         source:
@@ -958,7 +1798,7 @@ components:
           format: date-time
           x-go-type: string
         parent:
-          $ref: '#/components/schemas/Parent'
+          $ref: "#/components/schemas/Parent"
     CareMonth:
       type: object
       additionalProperties: false
@@ -982,15 +1822,15 @@ components:
         days:
           type: array
           items:
-            $ref: '#/components/schemas/CareDay'
+            $ref: "#/components/schemas/CareDay"
         handovers:
           type: array
           items:
-            $ref: '#/components/schemas/Handover'
+            $ref: "#/components/schemas/Handover"
         calls:
           type: array
           items:
-            $ref: '#/components/schemas/CareCall'
+            $ref: "#/components/schemas/CareCall"
         alexNights:
           type: integer
           minimum: 0
@@ -999,6 +1839,210 @@ components:
           type: integer
           minimum: 0
           maximum: 31
+    User:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - email
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        email:
+          type: string
+          format: email
+          x-go-type: string
+    Group:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - ownerId
+      properties:
+        id:
+          type: string
+          x-go-name: ID
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        ownerId:
+          type: string
+          x-go-name: OwnerID
+    GroupInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+    InvitationInput:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          x-go-type: string
+    Invitation:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - groupId
+        - groupName
+        - email
+        - expiresAt
+        - status
+      properties:
+        id:
+          type: string
+          x-go-name: ID
+        groupId:
+          type: string
+          x-go-name: GroupID
+        groupName:
+          type: string
+        email:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+          x-go-type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - accepted
+    JoinInput:
+      type: object
+      additionalProperties: false
+      required:
+        - confirmed
+      properties:
+        confirmed:
+          type: boolean
+    FileInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - contentType
+        - size
+        - checksum
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        contentType:
+          type: string
+          enum:
+            - application/pdf
+            - image/jpeg
+            - image/png
+            - text/plain
+        size:
+          type: integer
+          minimum: 1
+          maximum: 10485760
+          x-go-type: int64
+        checksum:
+          type: string
+          minLength: 44
+          maxLength: 44
+    FileRecord:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - groupId
+        - ownerId
+        - name
+        - contentType
+        - size
+        - checksum
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          x-go-name: ID
+        groupId:
+          type: string
+          x-go-name: GroupID
+        ownerId:
+          type: string
+          x-go-name: OwnerID
+        name:
+          type: string
+        contentType:
+          type: string
+        size:
+          type: integer
+          x-go-type: int64
+        checksum:
+          type: string
+        status:
+          type: string
+          enum:
+            - pending
+            - ready
+        createdAt:
+          type: string
+          format: date-time
+          x-go-type: string
+    FileUpload:
+      type: object
+      additionalProperties: false
+      required:
+        - file
+        - uploadUrl
+        - headers
+      properties:
+        file:
+          $ref: "#/components/schemas/FileRecord"
+        uploadUrl:
+          type: string
+          x-go-name: UploadURL
+        headers:
+          type: object
+          additionalProperties:
+            type: string
+    FileLink:
+      type: object
+      additionalProperties: false
+      required:
+        - url
+        - expiresIn
+      properties:
+        url:
+          type: string
+          x-go-name: URL
+        expiresIn:
+          type: integer
+    FilePage:
+      type: object
+      additionalProperties: false
+      required:
+        - files
+        - nextCursor
+      properties:
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/FileRecord"
+        nextCursor:
+          type: string
 
     EventKind:
       type: string

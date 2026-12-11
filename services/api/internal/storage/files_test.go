@@ -1,0 +1,101 @@
+//go:build integration
+
+package storage
+
+import (
+	"context"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/database"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/identity"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/testdb"
+	"strings"
+	"testing"
+)
+
+type testObjects struct {
+	object Object
+	keys   []string
+}
+
+func (o *testObjects) Upload(ctx context.Context, key, contentType string, size int64, checksum string) (Ticket, error) {
+	o.keys = append(o.keys, key)
+	return Ticket{URL: "https://private.example.test/upload", Headers: map[string]string{}}, nil
+}
+func (o *testObjects) Head(context.Context, string) (Object, error) { return o.object, nil }
+func (o *testObjects) Download(context.Context, string) (string, error) {
+	return "https://private.example.test/read", nil
+}
+
+func TestFilesRequireMembershipAndVerifiedUploadBeforeSharedDownload(t *testing.T) {
+	pool := testdb.New(t)
+	conn, err := pool.Acquire(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = database.Migrate(t.Context(), conn.Conn())
+	conn.Release()
+	if err != nil {
+		t.Fatal(err)
+	}
+	users := identity.New(pool)
+	alice, err := users.Resolve(t.Context(), "files-alice", "alice@example.test", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bob, err := users.Resolve(t.Context(), "files-bob", "bob@example.test", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	objects := &testObjects{}
+	files := New(pool, objects)
+	input := contract.FileInput{Name: "synthetic.txt", ContentType: "text/plain", Size: 4, Checksum: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+	upload, err := files.Prepare(t.Context(), alice, input, "upload-one")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(objects.keys[0], "groups/"+alice.Group.ID+"/files/") {
+		t.Fatal("object escaped its group prefix")
+	}
+	if _, err := files.Link(t.Context(), bob, upload.File.ID); err != identity.ErrNotFound {
+		t.Fatal("foreign file disclosed")
+	}
+	if _, err := files.Link(t.Context(), alice, upload.File.ID); err != ErrPending {
+		t.Fatal("unverified object exposed")
+	}
+	objects.object = Object{Encrypted: true, DetectedType: "text/plain", Size: 5, ContentType: "text/plain", Checksum: input.Checksum}
+	if _, err := files.Complete(t.Context(), alice, upload.File.ID); err != ErrMismatch {
+		t.Fatal("wrong object accepted")
+	}
+	objects.object.Size = 4
+	objects.object.DetectedType = "application/x-msdownload"
+	if _, err := files.Complete(t.Context(), alice, upload.File.ID); err != ErrMismatch {
+		t.Fatal("declared MIME bypassed byte sniffing")
+	}
+	objects.object.DetectedType = "text/plain"
+	if _, err := files.Complete(t.Context(), alice, upload.File.ID); err != nil {
+		t.Fatal(err)
+	}
+	invite, err := users.Invite(t.Context(), alice.User.Id, alice.Group.ID, bob.User.Email, "share")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := users.Accept(t.Context(), bob.User.Id, invite.ID); err != nil {
+		t.Fatal(err)
+	}
+	shared, err := users.Resolve(t.Context(), bob.User.Id, bob.User.Email, alice.Group.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := files.Link(t.Context(), shared, upload.File.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := files.Retry(t.Context(), shared, upload.File.ID); err != identity.ErrNotFound {
+		t.Fatal("another member overwrote a file")
+	}
+	if err := users.Remove(t.Context(), alice.User.Id, alice.Group.ID, bob.User.Id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := files.Link(t.Context(), shared, upload.File.ID); err != identity.ErrNotFound {
+		t.Fatal("revoked member obtained a new access link")
+	}
+}
