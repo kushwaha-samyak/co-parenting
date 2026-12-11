@@ -1,0 +1,100 @@
+{
+  "board": "https://www.tldraw.com/f/w91WH_iNZfN8fC_qBXb5u",
+  "snapshot": "2026-12-11",
+  "localRenderedPages": 14,
+  "imagePlacement": "Not used; all pages published as editable native shapes.",
+  "nativeEditing": "Complete: pages 00\u201313 populated and verified through tldraw. Pages 08\u201313 each contain 21 editable shapes, inserted through the native canvas clipboard.",
+  "pages": [
+    {
+      "index": 0,
+      "id": "page:page",
+      "name": "00 Start here \u2014 domain map",
+      "nativeContentVerified": true
+    },
+    {
+      "index": 1,
+      "id": "page:dDmuT62BjqeMFvgav0vOH",
+      "name": "01 User journeys \u2014 first day to daily use",
+      "nativeContentVerified": true
+    },
+    {
+      "index": 2,
+      "id": "page:Tnl8lCSxPy6JbLppN46fP",
+      "name": "02 Architecture \u2014 local & hosted blueprint",
+      "nativeContentVerified": true
+    },
+    {
+      "index": 3,
+      "id": "page:xLiJTTIbY0hzHPIaH4kir",
+      "name": "03 Family, identity & safety",
+      "nativeContentVerified": true
+    },
+    {
+      "index": 4,
+      "id": "page:7D8eFZB4QnoJBMj_W2T9J",
+      "name": "04 Calm communication & message records",
+      "nativeContentVerified": true
+    },
+    {
+      "index": 5,
+      "id": "page:VZLV7c5XBxg305MQcT58l",
+      "name": "05 Documents & applied parenting rules",
+      "nativeContentVerified": true
+    },
+    {
+      "index": 6,
+      "id": "page:xwCFsJoP57Gh49B0VrbyZ",
+      "name": "06 Care calendar, handovers & swaps",
+      "nativeContentVerified": true
+    },
+    {
+      "index": 7,
+      "id": "page:WngFXEopU1bKYpOOXDJit",
+      "name": "07 School inbox & reminders",
+      "nativeContentVerified": true
+    },
+    {
+      "index": 8,
+      "id": "page:BhIdNDQmBPmdbXB35P-uS",
+      "name": "08 Moments & sharing consent",
+      "nativeContentVerified": true,
+      "verifiedShapeCount": 21
+    },
+    {
+      "index": 9,
+      "id": "page:0ADHOBxCuwWrUTPhkcd7E",
+      "name": "09 Health & shared medication records",
+      "nativeContentVerified": true,
+      "verifiedShapeCount": 21
+    },
+    {
+      "index": 10,
+      "id": "page:_8AjIyMmUTYcqva-jR_Tn",
+      "name": "10 Assistant, voice & conversation insights",
+      "nativeContentVerified": true,
+      "verifiedShapeCount": 21
+    },
+    {
+      "index": 11,
+      "id": "page:92e86OQmQmZe_A6NHLj7t",
+      "name": "11 Support, progress & subscriptions",
+      "nativeContentVerified": true,
+      "verifiedShapeCount": 21
+    },
+    {
+      "index": 12,
+      "id": "page:7LSkPehF65wYGLNx5jkwE",
+      "name": "12 API catalogue & integration contracts",
+      "nativeContentVerified": true,
+      "verifiedShapeCount": 21
+    },
+    {
+      "index": 13,
+      "id": "page:A2s5cRBaJack0Vb7lw-yO",
+      "name": "13 Tools, operations & delivery",
+      "nativeContentVerified": true,
+      "verifiedShapeCount": 21
+    }
+  ],
+  "publicationVerified": "2026-12-11"
+}
