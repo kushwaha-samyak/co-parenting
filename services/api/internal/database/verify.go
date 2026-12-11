@@ -21,7 +21,7 @@ type Report struct {
 // Verify proves the canonical migration ledger, required tables and runtime grants.
 // It is read-only and runs through the migration role, not the application role.
 func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
-	report := Report{Schemas: []string{"calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
+	report := Report{Schemas: []string{"activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"reliability.outbox", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
 	if err := conn.QueryRow(ctx, `SELECT current_database(),current_user`).Scan(&report.Database, &report.Role); err != nil {
 		return report, fmt.Errorf("read database identity")
 	}
@@ -85,6 +85,16 @@ func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
  NOT has_table_privilege('co_parenting_app','communication.messages','UPDATE') AND
  NOT has_table_privilege('co_parenting_app','parenting.documents','UPDATE')`).Scan(&permissions); err != nil || !permissions {
 		return report, fmt.Errorf("runtime schema privileges not verified")
+	}
+	var delivery bool
+	if err := conn.QueryRow(ctx, `SELECT
+     has_table_privilege('co_parenting_app','activity.events','SELECT') AND NOT has_table_privilege('co_parenting_app','activity.events','INSERT') AND
+     NOT has_table_privilege('co_parenting_app','reliability.outbox','UPDATE') AND NOT has_table_privilege('co_parenting_app','reliability.outbox','INSERT') AND
+     has_table_privilege('co_parenting_worker','reliability.outbox','SELECT') AND has_table_privilege('co_parenting_worker','activity.events','INSERT') AND
+     NOT has_table_privilege('co_parenting_worker','activity.events','UPDATE') AND NOT has_column_privilege('co_parenting_worker','reliability.outbox','actor_id','UPDATE') AND
+     NOT has_table_privilege('co_parenting_worker','communication.messages','SELECT') AND NOT has_schema_privilege('co_parenting_worker','reliability','CREATE') AND
+     (SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgname=ANY(ARRAY['message_delivery','document_delivery','applied_delivery','event_delivery','swap_delivery','membership_delivery','invitation_delivery','file_delivery']))=8`).Scan(&delivery); err != nil || !delivery {
+		return report, fmt.Errorf("durable delivery grants or triggers not verified")
 	}
 	report.RuntimePermissionsVerified = true
 	return report, nil

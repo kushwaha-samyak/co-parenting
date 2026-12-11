@@ -8,6 +8,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 	"github.com/awslabs/aws-lambda-go-api-proxy/httpadapter"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/database"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/delivery"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/family"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/hosted"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/httpapi"
@@ -41,6 +42,7 @@ func main() {
 	if err := httpapi.AddCloudRoutes(router, users, files); err != nil {
 		fail("initialize cloud routes")
 	}
+	httpapi.AddActivityRoutes(router, delivery.New(pool))
 	docs, err := hosted.WithDocs(os.Getenv("BASE_URL"), router)
 	if err != nil {
 		fail("initialize documentation")

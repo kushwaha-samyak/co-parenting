@@ -55,6 +55,60 @@
       }
     },
     "schemas": {
+      "ActivityEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "actorId": {
+            "type": "string",
+            "x-go-name": "ActorID"
+          },
+          "entityId": {
+            "type": "string",
+            "x-go-name": "EntityID"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "x-go-name": "ID"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "eventType",
+          "entityType",
+          "entityId",
+          "actorId",
+          "occurredAt"
+        ],
+        "type": "object"
+      },
+      "ActivityPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityEvent"
+            },
+            "type": "array"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "ApplyDocumentInput": {
         "additionalProperties": false,
         "properties": {
@@ -1347,6 +1401,100 @@
   },
   "openapi": "3.0.3",
   "paths": {
+    "/api/v1/activity": {
+      "get": {
+        "description": "Hosted-only workspace activity. Committed changes appear after durable background delivery; current membership is required.",
+        "operationId": "listWorkspaceActivity",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "pattern": "^[1-9][0-9]*$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityPage"
+                }
+              }
+            },
+            "description": "Delivered workspace activity, newest first; at most 50 events."
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "description": "Workspace unavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Activity"
+        ]
+      }
+    },
     "/api/v1/care-calendar": {
       "get": {
         "description": "Week-about care from the reviewed anchor, family timezone and explicit override intervals. Overnight owner is evaluated at the end of the local calendar day. Handovers and calls are derived, never supplied as ordinary events.",
@@ -4724,6 +4872,10 @@
     }
   ],
   "tags": [
+    {
+      "description": "Durable workspace change events delivered through the background workflow.",
+      "name": "Activity"
+    },
     {
       "description": "The signed-in user and active workspace.",
       "name": "Session"

@@ -20,7 +20,7 @@ func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
 				t.Fatal(err)
 			}
 			report, err := Verify(t.Context(), conn.Conn())
-			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 4 || len(report.Schemas) != 7 || !report.RuntimePermissionsVerified {
+			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 5 || len(report.Schemas) != 9 || !report.RuntimePermissionsVerified {
 				t.Fatalf("%+v %v", report, err)
 			}
 			sql := `DROP TABLE calendar.commands`

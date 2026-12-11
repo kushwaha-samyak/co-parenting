@@ -10,6 +10,8 @@ info:
 servers:
   - url: http://127.0.0.1:8080
 tags:
+  - name: Activity
+    description: Durable workspace change events delivered through the background workflow.
   - name: Session
     description: The signed-in user and active workspace.
   - name: Messages
@@ -25,6 +27,30 @@ tags:
   - name: Health
     description: Check service availability.
 paths:
+  /api/v1/activity:
+    get:
+      tags: [Activity]
+      operationId: listWorkspaceActivity
+      description: Hosted-only workspace activity. Committed changes appear after durable background delivery; current membership is required.
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+            pattern: '^[1-9][0-9]*$'
+      responses:
+        '200':
+          description: Delivered workspace activity, newest first; at most 50 events.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityPage'
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '404':
+          description: Workspace unavailable
+        '503':
+          $ref: '#/components/responses/Unavailable'
   /api/v1/swap-checks:
     post:
       operationId: previewSwap
@@ -1381,6 +1407,38 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    ActivityEvent:
+      type: object
+      additionalProperties: false
+      required: [id, eventType, entityType, entityId, actorId, occurredAt]
+      properties:
+        id:
+          type: string
+          x-go-name: ID
+        eventType:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: string
+          x-go-name: EntityID
+        actorId:
+          type: string
+          x-go-name: ActorID
+        occurredAt:
+          type: string
+          format: date-time
+    ActivityPage:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityEvent'
+        nextCursor:
+          type: string
     Session:
       type: object
       required:

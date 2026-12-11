@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/database"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/delivery"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/family"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/identity"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/testdb"
@@ -39,6 +40,7 @@ func TestCloudSessionAndMessageActorComeFromVerifiedContextAndMembership(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
+	AddActivityRoutes(router, delivery.New(pool))
 	call := func(p identity.Principal, method, path, body string) *httptest.ResponseRecorder {
 		request := httptest.NewRequest(method, path, strings.NewReader(body))
 		request = request.WithContext(identity.WithPrincipal(request.Context(), p))
@@ -49,6 +51,17 @@ func TestCloudSessionAndMessageActorComeFromVerifiedContextAndMembership(t *test
 		response := httptest.NewRecorder()
 		router.ServeHTTP(response, request)
 		return response
+	}
+	if result := call(alice, "GET", "/api/v1/activity", ""); result.Code != 200 || !strings.Contains(result.Body.String(), `"items":[]`) {
+		t.Fatalf("activity: %d %s", result.Code, result.Body.String())
+	}
+	forged := bob
+	forged.Group = alice.Group
+	if result := call(forged, "GET", "/api/v1/activity", ""); result.Code != 404 {
+		t.Fatal("activity accepted forged membership")
+	}
+	if result := call(alice, "GET", "/api/v1/activity?cursor=bad", ""); result.Code != 400 {
+		t.Fatal("invalid cursor accepted")
 	}
 	session := call(alice, "GET", "/api/v1/session", "")
 	var current contract.Session

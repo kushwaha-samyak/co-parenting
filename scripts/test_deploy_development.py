@@ -22,6 +22,15 @@ class DeploymentTests(unittest.TestCase):
                 deploy.main()
             self.assertEqual([call.args[0] for call in update.call_args_list], ['co-parenting-development-google-signup', 'co-parenting-development-migrate'])
 
+    def test_workers_release_only_after_migration_then_api(self):
+        def aws(*args):
+            if args[0] == 'sts': return {'Account': '737498657979'}
+            Path(args[-1]).write_text(json.dumps('migrations applied'))
+            return {}
+        with patch.object(deploy,'aws',side_effect=aws), patch.object(deploy,'update') as update, patch.object(deploy,'verify_boundary'):
+            deploy.main()
+            self.assertEqual([call.args[0] for call in update.call_args_list], ['co-parenting-development-google-signup','co-parenting-development-migrate','co-parenting-development-delivery','co-parenting-development-workflow-start','co-parenting-development-api'])
+
     def test_wrong_account_never_updates_a_function(self):
         with patch.object(deploy, 'aws', return_value={'Account': '999999999999'}), patch.object(deploy, 'update') as update:
             with self.assertRaisesRegex(SystemExit, 'outside the AWS development account'):

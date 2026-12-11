@@ -28,7 +28,7 @@ func OpenSecretPool(ctx context.Context, client *secretsmanager.Client, arn stri
 		return nil, fmt.Errorf("read database credentials")
 	}
 	var c Credentials
-	if value.SecretString == nil || json.Unmarshal([]byte(*value.SecretString), &c) != nil || c.Host == "" || c.Port != "5432" || c.Password == "" || c.Database != "co_parenting" || (c.Username != "co_parenting_app" && c.Username != "co_parenting_migrator") {
+	if value.SecretString == nil || json.Unmarshal([]byte(*value.SecretString), &c) != nil || c.Host == "" || c.Port != "5432" || c.Password == "" || c.Database != "co_parenting" || (c.Username != "co_parenting_app" && c.Username != "co_parenting_migrator" && c.Username != "co_parenting_worker") {
 		return nil, fmt.Errorf("invalid database credentials")
 	}
 	u := url.URL{Scheme: "postgres", Host: net.JoinHostPort(c.Host, c.Port), User: url.UserPassword(c.Username, c.Password), Path: "/" + c.Database}
@@ -44,6 +44,9 @@ func OpenSecretPool(ctx context.Context, client *secretsmanager.Client, arn stri
 	config.ConnConfig.Fallbacks = nil
 	config.ConnConfig.ConnectTimeout = 5 * time.Second
 	config.MaxConns = 2
+	if c.Username == "co_parenting_worker" {
+		config.MaxConns = 1
+	}
 	config.MinConns = 0
 	config.MaxConnLifetime = 5 * time.Minute
 	config.MaxConnIdleTime = time.Minute
