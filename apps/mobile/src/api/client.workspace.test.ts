@@ -1,0 +1,88 @@
+import { sendMessage } from "./client";
+import {
+  clearSession,
+  saveSession,
+  selectGroup,
+} from "@/features/auth/session";
+import * as AuthSession from "expo-auth-session";
+
+jest.mock("@/features/auth/runtime", () => ({
+  connection: { baseURL: "https://api.example.test", authRequired: true },
+}));
+jest.mock("expo-secure-store", () => ({
+  getItemAsync: jest.fn(),
+  setItemAsync: jest.fn(),
+  deleteItemAsync: jest.fn(),
+}));
+jest.mock("expo-auth-session", () => ({ refreshAsync: jest.fn() }));
+
+afterEach(async () => {
+  jest.restoreAllMocks();
+  await clearSession();
+  selectGroup("");
+});
+
+test("never posts an approved message when its workspace changes during token refresh", async () => {
+  await saveSession({
+    accessToken: "expired",
+    refreshToken: "refresh",
+    expiresAt: 0,
+  });
+  selectGroup("original-workspace");
+  let complete!: (token: AuthSession.TokenResponse) => void;
+  jest.mocked(AuthSession.refreshAsync).mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        complete = resolve;
+      }),
+  );
+  const fetch = jest
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({}),
+    } as Response);
+  const pending = sendMessage(
+    "alex",
+    { subject: "School", body: "Please pack the hat.", confirmed: false },
+    "approved-command",
+  );
+  const rejected = expect(pending).rejects.toThrow();
+  selectGroup("replacement-workspace");
+  complete({
+    accessToken: "renewed",
+    issuedAt: Date.now() / 1000,
+    expiresIn: 300,
+  } as AuthSession.TokenResponse);
+  await rejected;
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test("sends with the authenticated account and active workspace without a synthetic actor header", async () => {
+  await saveSession({
+    accessToken: "parent-session",
+    refreshToken: "parent-refresh",
+    expiresAt: Date.now() + 300000,
+  });
+  selectGroup("shared-family");
+  const fetch = jest
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue({
+      ok: true,
+      status: 201,
+      json: async () => ({ id: "saved-message" }),
+    } as Response);
+  const draft = {
+    subject: "School",
+    body: "Please pack the hat.",
+    confirmed: false,
+  };
+  await sendMessage("jordan", draft, "stable-command");
+  const headers = new Headers(fetch.mock.calls[0][1]?.headers);
+  expect(headers.get("Authorization")).toBe("Bearer parent-session");
+  expect(headers.get("X-Group-ID")).toBe("shared-family");
+  expect(headers.has("X-Local-Parent")).toBe(false);
+  expect(headers.get("Idempotency-Key")).toBe("stable-command");
+  expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).toEqual(draft);
+});

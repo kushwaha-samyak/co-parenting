@@ -65,3 +65,9 @@ envelopes: validate and publish only the reference body. Pause via Terraform
 `enable_workflows=false`; API writes still commit pending events. Fix forward.
 
 Migration 0006 also captures document application in the combined review/apply command, with the same replay identity as explicit application. Neither migration backfills historical records.
+
+## Lambda database connection lifetime
+
+Development acceptance on 11 December 2026 found PostgreSQL SQLSTATE 53300 while two mobile clients and live verification competed for the application role's four connection slots. Lambda freezes the process between invocations, so pool background idle timers cannot reliably release connections. The API and delivery handlers now synchronously close their idle connections before returning, including error, cancellation and panic paths, while retaining pooling throughout each invocation. Cleanup uses an independent bounded context; handler responses and errors are preserved. The role limits, SQL schemas, contracts and credentials are unchanged. This prevents frozen runtimes retaining idle slots; it does not increase the database's active concurrency capacity.
+
+A real PostgreSQL regression test runs two independent pools against a login role limited to one connection. Each runtime must complete successive successful, failed, cancelled and panicking invocations without retaining a connection. See the [dated verification record](../verification/lambda-connections-2026-12-11.md).

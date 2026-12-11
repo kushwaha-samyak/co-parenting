@@ -1,10 +1,12 @@
 # Go toolchain
 
+- Load the repository's `go-services` skill at `.agents/skills/go-services/SKILL.md` (paths here are relative to the repository root), plus root-routed skills relevant to the task. Follow the modular-monolith target in `docs/architecture/repository-layout.md`; the working module remains here until a coordinated move updates imports, scripts, contracts, CI and delivery. Do not add a server/container per domain or split an atomic family command across independent commits.
+
 - Use Go 1.27.5 for development, tests, contract generation, CI and builds. Automation must derive the exact toolchain from this module's `go.mod`; do not downgrade it while tidying dependencies.
 
 # SQL and hosted delivery
 
-- Load `~/.agents/skills/postgres-data/SKILL.md` for schemas, SQL, indexes, pgx transactions or migrations; also apply `go-services`, `distributed-systems`, `security-engineering` and `risk-based-testing`. Load `cloud-engineering` for hosted delivery. Consult the relevant domain atlas and canonical OpenAPI first.
+- Load `.agents/skills/postgres-data/SKILL.md` from the repository root for schemas, SQL, indexes, pgx transactions or migrations; also apply `go-services`, `distributed-systems`, `security-engineering` and `risk-based-testing`. Load `cloud-engineering` for hosted delivery. Consult the relevant domain atlas and canonical OpenAPI first.
 - A local JSON implementation is not hosted persistence. Every released database-backed journey must load, authorize and commit its real PostgreSQL records, with scoped membership, stable replay and failure atomicity verified using the restricted application role.
 - Add forward-only, numbered SQL to `internal/database/migrations`; never edit an applied migration. Keep tables in their owning domain schema in the dedicated `co_parenting` database. Use native constraints, family-scoped references, query indexes and least-privilege grants. Document the roll-forward/recovery path.
 - TDD includes a scratch PostgreSQL database, migration replay/checksum/rollback tests, runtime-role grants/denials, cross-workspace isolation, concurrent commands and reopened persisted state. Never run integration fixtures against a live shared database.
