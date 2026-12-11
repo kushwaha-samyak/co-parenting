@@ -17,3 +17,11 @@ API AGENTS.md now references PostgreSQL, Go, distributed-systems, security, test
 OIDC acceptance: retry 2 of workflow 48713441348 completed successfully, including role assumption and development deployment. A failing workflow regression also exposed path filters that skipped some main pushes. The release removes that filter: every main push automatically runs checks, integration tests, build, scoped OIDC authentication, migration and API update. Two workflow contract tests cover trigger completeness, step ordering, non-cancellation, main/development boundaries and absence of static AWS keys.
 
 The isolated release passed full checks with 52 mobile tests/16 suites (excluding unrelated unfinished native-auth work), real PostgreSQL integration tests across all packages, two workflow-contract tests, actionlint and atlas regression/rendering. A failing SQL constraint regression accepted a timed Travel event before the native all-day Travel constraint was fixed; it then passed.
+
+## Observed hosted acceptance
+
+Release `882e995` completed [Verify](https://github.com/kushwaha-samyak/co-parenting/actions/runs/48716324271) and [Deploy development](https://github.com/kushwaha-samyak/co-parenting/actions/runs/48716324282) successfully after an automatic main push. The original failed OIDC run 48713441348 also passed on retry 2. No static AWS credentials or wildcard trust were added.
+
+A read-only, certificate-verified SSM connection through the existing development NAT host checked the actual `co_parenting` database as both `co_parenting_app` and `co_parenting_migrator`. Canonical migrations 0001–0004, fourteen required tables, native calendar constraints, immutable record/DDL/ledger denials and expected grants all passed. Verified schemas: calendar, communication, family, identity, migration, parenting and storage. Existing records were not used as fixtures or replaced. The owned tunnel was closed after inspection.
+
+API, migration and signup Lambda configurations report Successful, and all three CodeSha256 values exactly match the locally tested ARM64 ZIP artifacts. Anonymous HTTPS GET /api/v1/session returns 401. [Sanitized live schema evidence](sql-live-2026-12-11.json) retains only deployment/schema metadata and canonical checksums. No credential, session token or application payload is retained.
