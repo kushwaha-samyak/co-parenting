@@ -1,0 +1,53 @@
+name: Deploy development
+on:
+  push:
+    branches: [main]
+    paths: ['services/api/**', 'api/**', 'scripts/**', '.github/workflows/development.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: co-parenting-development-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: development
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    services:
+      postgres:
+        image: postgres:17.7-alpine@sha256:bb377b7239d2774ac8cc76f481596ce96c5a6b5e9d141f6d0a0ee371a6e7c0f2
+        env:
+          POSTGRES_PASSWORD: synthetic-ci-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:synthetic-ci-only@127.0.0.1:5432/postgres?sslmode=disable
+      AWS_REGION: ap-south-1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: services/api/go.mod
+          cache-dependency-path: services/api/go.sum
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci
+        working-directory: apps/mobile
+      - run: ./scripts/check.sh
+      - run: go test -race -tags=integration ./...
+        working-directory: services/api
+      - run: ./scripts/build-lambda.sh
+      - uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
+        with:
+          role-to-assume: arn:aws:iam::737498657979:role/co-parenting-development-deploy
+          aws-region: ap-south-1
+          allowed-account-ids: '737498657979'
+      - run: python3 scripts/deploy-development.py
