@@ -1,10 +1,11 @@
 """Create the reviewed plan fixture in an otherwise empty, isolated API store."""
 import json
+import os
 from pathlib import Path
 import urllib.request
 import uuid
 
-BASE = "http://127.0.0.1:8080"
+BASE = "http://127.0.0.1:" + os.environ.get("CG_E2E_API_PORT", "8080")
 headers = {"Content-Type": "application/json", "X-Local-Parent": "alex"}
 request = urllib.request.Request(BASE + "/api/v1/documents", headers=headers)
 with urllib.request.urlopen(request, timeout=10) as response:

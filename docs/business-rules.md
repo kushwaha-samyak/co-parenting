@@ -15,3 +15,11 @@ Family is the relationship boundary; each parent has a separate account and tier
 11. AU-first, country/state-aware information, minimum child data, Australian residency for future hosted sensitive processing. Local fixtures must be synthetic. No cloud integrations or real billing are implied by local development.
 
 All consequential writes use stable command identity and persist the result with the effect. Same command/same body returns the original result; same command/different body conflicts. Lost response does not authorize a new command. Family scope, input bounds, allowed state transition and current entitlement are rechecked on the server.
+
+## Local calendar delivery — 11 December 2026
+
+Ordinary events retain all seven prototype kinds and reviewed travel fields. Dates use the explicit family timezone; a blank time means all-day. Travel end dates are inclusive. Event records never change care, including user-entered Handover notes. Applied travel notice/itinerary/consent requirements produce review concerns, not permission to travel. A save binds to the reviewed applied document ID.
+
+A care swap explicitly covers 17:00 on the selected day until 17:00 the following day in the family timezone, changing that overnight owner to the other parent. The other parent of the requester is the sole decision recipient. Requests and decisions each commit an immutable written message and command result atomically with their state. Pending/declined requests preserve care. Agreement requires the expected version, unchanged applied plan and a future interval. Overlapping pending/agreed requests are rejected. Final agreed intervals take priority over reviewed overrides and survive subsequent plan replacement. The care projection produces only actual ownership transitions; source rules are retained.
+
+The local JSON backend implements these commands. A backend without calendar persistence returns explicit `503 calendar_unavailable`; no write is simulated. The hosted Postgres calendar adapter remains an acceptance gap. Local auth off selects synthetic actors and cannot disable server authentication on a hosted API.

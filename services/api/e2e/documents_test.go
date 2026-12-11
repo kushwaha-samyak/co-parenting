@@ -82,7 +82,7 @@ func decodeResponse[T any](t *testing.T, content []byte, result *T) {
 	}
 }
 
-func apiRequest(t *testing.T, url, method, path, body, key string, status int) []byte {
+func apiRequest(t *testing.T, url, method, path, body, key string, status int, actor ...string) []byte {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
@@ -91,7 +91,11 @@ func apiRequest(t *testing.T, url, method, path, body, key string, status int) [
 		t.Fatal(err)
 	}
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("X-Local-Parent", "alex")
+	parent := "alex"
+	if len(actor) > 0 {
+		parent = actor[0]
+	}
+	request.Header.Set("X-Local-Parent", parent)
 	request.Header.Set("Idempotency-Key", key)
 	response, err := http.DefaultClient.Do(request)
 	if err != nil {

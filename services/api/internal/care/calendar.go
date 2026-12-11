@@ -21,6 +21,7 @@ type interval struct {
 }
 
 type schedule struct {
+	changes      []interval
 	overrides    []interval
 	rules        contract.CareRules
 	anchor       time.Time
@@ -134,6 +135,11 @@ func ordinal(date time.Time) int64 {
 }
 
 func (s schedule) owner(instant time.Time) contract.Parent {
+	for _, change := range s.changes {
+		if !instant.Before(change.start) && instant.Before(change.end) {
+			return change.parent
+		}
+	}
 	for _, override := range s.overrides {
 		if !instant.Before(override.start) && instant.Before(override.end) {
 			return override.parent
@@ -155,8 +161,12 @@ func (s schedule) owner(instant time.Time) contract.Parent {
 }
 
 // OwnerAt reports actual care at an instant rather than the night's owner.
-func OwnerAt(rules contract.CareRules, instant time.Time) (contract.Parent, error) {
+func OwnerAt(rules contract.CareRules, instant time.Time, changes ...Change) (contract.Parent, error) {
 	schedule, err := newSchedule(rules)
+	if err != nil {
+		return "", err
+	}
+	schedule, err = schedule.withChanges(changes)
 	if err != nil {
 		return "", err
 	}
@@ -164,15 +174,22 @@ func OwnerAt(rules contract.CareRules, instant time.Time) (contract.Parent, erro
 }
 
 // Month projects reviewed care without changing stored rules.
-func Month(month string, document *contract.ParentingDocument) (contract.CareMonth, error) {
+func Month(month string, document *contract.ParentingDocument, changes ...Change) (contract.CareMonth, error) {
 	first, err := time.Parse("2006-01", month)
 	if err != nil || first.Year() < 1900 || first.Year() > 2200 {
 		return contract.CareMonth{}, ErrInvalid
 	}
 	result := contract.CareMonth{Month: month, Days: []contract.CareDay{}, Handovers: []contract.Handover{}, Calls: []contract.CareCall{}}
+	if document == nil && len(changes) > 0 {
+		return contract.CareMonth{}, ErrInvalid
+	}
 	var pattern schedule
 	if document != nil {
 		pattern, err = newSchedule(document.Rules)
+		if err != nil {
+			return contract.CareMonth{}, err
+		}
+		pattern, err = pattern.withChanges(changes)
 		if err != nil {
 			return contract.CareMonth{}, err
 		}
@@ -216,7 +233,7 @@ func Month(month string, document *contract.ParentingDocument) (contract.CareMon
 				candidates = append(candidates, at)
 			}
 		}
-		for _, override := range pattern.overrides {
+		for _, override := range append(append([]interval{}, pattern.overrides...), pattern.changes...) {
 			for _, at := range []time.Time{override.start, override.end} {
 				if !at.Before(first) && at.Before(end) {
 					candidates = append(candidates, at)
@@ -239,6 +256,11 @@ func Month(month string, document *contract.ParentingDocument) (contract.CareMon
 				if at.Equal(override.start) || at.Equal(override.end) {
 					source = "Reviewed override · " + override.title
 					break
+				}
+			}
+			for _, change := range pattern.changes {
+				if at.Equal(change.start) || at.Equal(change.end) {
+					source = "Agreed swap · " + change.title
 				}
 			}
 			result.Handovers = append(result.Handovers, contract.Handover{At: at.In(pattern.location).Format(time.RFC3339), From: from, To: to, Location: document.Rules.HandoverLocation, Source: source})

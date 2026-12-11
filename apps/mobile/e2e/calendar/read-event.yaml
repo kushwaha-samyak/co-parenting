@@ -1,0 +1,32 @@
+appId: au.commonground.local
+name: Shared event remains visible after native restart
+---
+- stopApp
+- launchApp:
+    arguments:
+      RCT_jsLocation: ${METRO_ADDRESS}
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible:
+      id: tab-calendar
+    timeout: 60000
+- tapOn:
+    id: tab-calendar
+- scrollUntilVisible:
+    element: Next month
+    direction: UP
+- runFlow:
+    when:
+      notVisible: ${CARE_MONTH_LABEL}
+    commands:
+      - tapOn: Next month
+- scrollUntilVisible:
+    element: '${CARE_DAY_LABEL}, .*'
+    direction: DOWN
+- tapOn: '${CARE_DAY_LABEL}, .*'
+- scrollUntilVisible:
+    element: ${EVENT_TITLE}
+    direction: DOWN
+- assertVisible: School · shared event
+- assertVisible: ${EVENT_TITLE}

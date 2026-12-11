@@ -3,7 +3,6 @@ package family
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -27,20 +26,25 @@ type entry struct {
 }
 
 type state struct {
-	Version   int               `json:"version"`
-	Entries   []entry           `json:"entries"`
-	Documents []storedDocument  `json:"documents"`
-	Applied   map[string]string `json:"applied"`
-	Revisions map[string]int    `json:"revisions"`
-	Commands  []documentCommand `json:"commands"`
+	Swaps            []storedSwap      `json:"swaps,omitempty"`
+	Events           []storedEvent     `json:"events,omitempty"`
+	CalendarCommands []calendarCommand `json:"calendarCommands,omitempty"`
+	Version          int               `json:"version"`
+	Entries          []entry           `json:"entries"`
+	Documents        []storedDocument  `json:"documents"`
+	Applied          map[string]string `json:"applied"`
+	Revisions        map[string]int    `json:"revisions"`
+	Commands         []documentCommand `json:"commands"`
 }
 
 // Store owns atomic local family commits, including messages and applied documents.
 // One API process owns this file; it is not a multi-process datastore.
 type Store struct {
-	mu   sync.Mutex
-	path string
-	data state
+	persistState func(state) error
+	clock        func() time.Time
+	mu           sync.Mutex
+	path         string
+	data         state
 }
 
 // Open loads the local synthetic message store.
@@ -121,6 +125,9 @@ func (s *Store) Send(ctx context.Context, family, sender, key string, draft mess
 	}
 	payloadHash := sha256.Sum256(payload)
 
+	if s.calendarKeyUsed(family, sender, key) {
+		return message.Message{}, message.ErrConflict
+	}
 	for _, command := range s.data.Commands {
 		if command.Family == family && command.Actor == sender && command.Key == key {
 			return message.Message{}, message.ErrConflict
@@ -144,26 +151,10 @@ func (s *Store) Send(ctx context.Context, family, sender, key string, draft mess
 	if check.ConfirmationRequired && !draft.Confirmed {
 		return message.Message{}, message.ErrConfirmation
 	}
-	id := make([]byte, 16)
-	if _, err := rand.Read(id); err != nil {
-		return message.Message{}, fmt.Errorf("generate message identity: %w", err)
-	}
-	previous := ""
-	for _, entry := range s.data.Entries {
-		if entry.Family == family {
-			previous = entry.Message.Hash
-		}
-	}
-	record := message.Message{ID: hex.EncodeToString(id), Sender: sender, Subject: draft.Subject, Body: draft.Body, SentAt: time.Now().UTC().Format(time.RFC3339Nano), PreviousHash: previous, Check: check}
-	candidate := entry{Family: family, Key: sender + ":" + key, PayloadHash: hex.EncodeToString(payloadHash[:]), Message: record}
-	hash, err := hashEntry(candidate)
+	next, record, err := appendMessage(s.data, family, sender, key, hex.EncodeToString(payloadHash[:]), draft, check, time.Now())
 	if err != nil {
 		return message.Message{}, err
 	}
-	candidate.Message.Hash = hash
-	record = candidate.Message
-	next := s.data
-	next.Entries = append(append([]entry{}, s.data.Entries...), candidate)
 	if err := s.persist(next); err != nil {
 		return message.Message{}, err
 	}
@@ -172,6 +163,9 @@ func (s *Store) Send(ctx context.Context, family, sender, key string, draft mess
 }
 
 func (s *Store) persist(next state) error {
+	if s.persistState != nil {
+		return s.persistState(next)
+	}
 	if err := os.MkdirAll(filepath.Dir(s.path), 0700); err != nil {
 		return fmt.Errorf("create message directory: %w", err)
 	}

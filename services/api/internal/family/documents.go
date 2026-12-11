@@ -36,6 +36,9 @@ type documentCommand struct {
 }
 
 func (s *Store) replayDocument(family, actor, key, operation string, payload []byte) (*contract.DocumentResult, string, error) {
+	if s.calendarKeyUsed(family, actor, key) {
+		return nil, "", message.ErrConflict
+	}
 	digest := sha256.Sum256(payload)
 	hash := hex.EncodeToString(digest[:])
 	for _, entry := range s.data.Entries {
@@ -179,8 +182,12 @@ func (s *Store) Check(family, subject, body string) message.CheckResult {
 func (s *Store) CareMonth(family, month string) (contract.CareMonth, error) {
 	s.mu.Lock()
 	document := s.appliedDocument(family)
+	changes, err := s.agreedChanges(family)
 	s.mu.Unlock()
-	return care.Month(month, document)
+	if err != nil {
+		return contract.CareMonth{}, err
+	}
+	return care.Month(month, document, changes...)
 }
 
 // ApplyDocument replaces the applied reference only after explicit review of current state.

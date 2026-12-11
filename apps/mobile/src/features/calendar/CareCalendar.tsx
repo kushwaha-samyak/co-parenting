@@ -22,10 +22,12 @@ export function CareCalendar({
   month,
   selectedDate,
   onSelect,
+  events = [],
 }: {
   month: Month;
   selectedDate: string;
   onSelect: (date: string) => void;
+  events?: components["schemas"]["CalendarEvent"][];
 }) {
   const offset = (new Date(`${month.month}-01T12:00:00Z`).getUTCDay() + 6) % 7;
   const cells = [...Array.from({ length: offset }, () => null), ...month.days];
@@ -90,6 +92,11 @@ export function CareCalendar({
               const hasCall = month.calls.some(
                 (item) => item.at.slice(0, 10) === day.date,
               );
+              const eventCount = events.filter(
+                (event) =>
+                  event.details.date <= day.date &&
+                  event.details.endDate >= day.date,
+              ).length;
               const name = day.overnightParent
                 ? `${parentName(day.overnightParent)} overnight`
                 : "care not set";
@@ -97,7 +104,7 @@ export function CareCalendar({
                 <Pressable
                   key={day.date}
                   accessibilityRole="button"
-                  accessibilityLabel={`${dateLabel(day.date)}, ${name}${hasHandover ? ", handover" : ""}${hasCall ? ", call" : ""}`}
+                  accessibilityLabel={`${dateLabel(day.date)}, ${name}${hasHandover ? ", handover" : ""}${hasCall ? ", call" : ""}${eventCount ? `, ${eventCount} ${eventCount === 1 ? "event" : "events"}` : ""}`}
                   accessibilityState={{ selected: day.date === selectedDate }}
                   onPress={() => onSelect(day.date)}
                   className={`min-h-20 flex-1 items-center justify-center rounded-xl border ${day.date === selectedDate ? "border-forest" : "border-transparent"} ${day.overnightParent === "alex" ? "bg-green-50" : day.overnightParent === "jordan" ? "bg-orange-50" : "bg-paper"}`}
@@ -114,6 +121,7 @@ export function CareCalendar({
                   <Text accessible={false} className="text-xs text-forest">
                     {hasHandover ? "↔" : ""}
                     {hasCall ? " •" : ""}
+                    {eventCount ? " •" : ""}
                   </Text>
                 </Pressable>
               );

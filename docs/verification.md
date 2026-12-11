@@ -86,10 +86,6 @@ Final native regression: `./scripts/test-mobile-e2e.sh` passed 3/3 flows in 2m34
 
 The exact proposed mobile commit was exported from a separate Git index to ignored .local/verify-mobile-increment.7y2iw4qg, excluding concurrent authentication/database changes. Running ./scripts/check.sh in that export passed contract drift, Go format/race tests/vet/build, mobile typecheck/lint, 25 tests across nine suites and Expo Doctor 21/21. Dependency installation and generated route types were reused through symlinks; source and committed dependency manifests came from the isolated proposed tree. This validates the mobile increment against the committed API, without claiming acceptance of concurrent unfinished changes.
 
-## Go 1.27.5 and current dependency releases — 11 December 2026
+## Native shared events and recipient-agreed care — 11 December 2026
 
-The user confirmed Go 1.27.5 as the target. The module directive and .go-version agree; development, contract generation, test and build scripts select the exact module toolchain. The shared check rejects version-file drift. Use ./scripts/dev-api.sh for local startup, or GOTOOLCHAIN=go1.27.5 for manual Go commands.
-
-Gin 1.12.0, kin-openapi 0.154.0 and their current imported dependency releases were resolved and tested. ./scripts/check.sh passed in an isolated export of this release increment: exact go1.27.5, contract drift, Go format/race tests/vet/build, mobile typecheck/lint, 25 tests across nine suites and Expo Doctor 21/21. GOTOOLCHAIN=go1.27.5 go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./... reported No vulnerabilities found for that API snapshot.
-
-Separately, the concurrent workspace's current Go packages passed race tests, vet and build with Go 1.27.5 after its dependency upgrades. Its unfinished hosted/authentication changes are preserved outside this release increment. Calendar event/swap development continues in the isolated calendar checkout and has not yet reached native acceptance.
+See [the dated acceptance record](verification/calendar-2026-12-11.md) for canonical contracts, local persistence, process restart/replay, storage failure and four passing native flows with strict other-parent API readback. Calendar source is integrated; hosted persistence and the remaining full-prototype journeys are open.

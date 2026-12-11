@@ -131,3 +131,97 @@ export function getCareMonth(
     },
   );
 }
+
+export function listEvents(
+  parent: LocalParent,
+  month: string,
+  signal: AbortSignal,
+) {
+  return request<Schemas["CalendarEvent"][]>(
+    `/api/v1/events?month=${encodeURIComponent(month)}`,
+    { headers: { "X-Local-Parent": parent }, signal },
+  );
+}
+export function checkEvent(
+  parent: LocalParent,
+  input: Schemas["EventInput"],
+  signal: AbortSignal,
+) {
+  return request<Schemas["EventReview"]>("/api/v1/event-checks", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Local-Parent": parent },
+    body: JSON.stringify(input),
+    signal,
+  });
+}
+export function saveEvent(
+  parent: LocalParent,
+  input: Schemas["EventInput"],
+  key: string,
+) {
+  return request<Schemas["CalendarEvent"]>("/api/v1/events", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Local-Parent": parent,
+      "Idempotency-Key": key,
+    },
+    body: JSON.stringify(input),
+  });
+}
+export function listSwaps(
+  parent: LocalParent,
+  month: string,
+  signal: AbortSignal,
+) {
+  return request<Schemas["CareSwap"][]>(
+    `/api/v1/swaps?month=${encodeURIComponent(month)}`,
+    { headers: { "X-Local-Parent": parent }, signal },
+  );
+}
+export function checkSwap(
+  parent: LocalParent,
+  input: Schemas["SwapInput"],
+  signal: AbortSignal,
+) {
+  return request<Schemas["SwapPreview"]>("/api/v1/swap-checks", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Local-Parent": parent },
+    body: JSON.stringify(input),
+    signal,
+  });
+}
+export function requestSwap(
+  parent: LocalParent,
+  input: Schemas["SwapInput"],
+  key: string,
+) {
+  return request<Schemas["CareSwap"]>("/api/v1/swaps", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Local-Parent": parent,
+      "Idempotency-Key": key,
+    },
+    body: JSON.stringify(input),
+  });
+}
+export function decideSwap(
+  parent: LocalParent,
+  id: string,
+  input: Schemas["SwapDecisionInput"],
+  key: string,
+) {
+  return request<Schemas["CareSwap"]>(
+    `/api/v1/swaps/${encodeURIComponent(id)}/decision`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Local-Parent": parent,
+        "Idempotency-Key": key,
+      },
+      body: JSON.stringify(input),
+    },
+  );
+}

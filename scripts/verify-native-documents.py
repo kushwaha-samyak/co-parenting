@@ -6,7 +6,7 @@ import urllib.request
 
 
 def get(path):
-    request = urllib.request.Request("http://127.0.0.1:8080/api/v1/" + path,
+    request = urllib.request.Request("http://127.0.0.1:" + os.environ.get("CG_E2E_API_PORT", "8080") + "/api/v1/" + path,
                                      headers={"X-Local-Parent": "jordan"})
     with urllib.request.urlopen(request, timeout=5) as response:
         return json.load(response)

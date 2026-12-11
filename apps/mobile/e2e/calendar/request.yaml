@@ -1,0 +1,39 @@
+appId: au.commonground.local
+---
+- stopApp
+- launchApp:
+    arguments:
+      RCT_jsLocation: ${METRO_ADDRESS}
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible:
+      id: tab-calendar
+    timeout: 60000
+- tapOn:
+    id: tab-calendar
+    retryTapIfNoChange: true
+- tapOn: Care requests
+- tapOn: New care request
+- tapOn:
+    id: input-Care request date
+- eraseText
+- inputText: ${CARE_DATE}
+- tapOn: Done editing
+- tapOn:
+    id: input-Reason for the care request
+- inputText: ${REQUEST_REASON}
+- tapOn: Done editing
+- scrollUntilVisible:
+    element: Review care request
+    direction: DOWN
+- tapOn: Review care request
+- assertVisible: 'Care stays unchanged until Jordan agrees in writing.'
+- scrollUntilVisible:
+    element: Send care request
+    direction: DOWN
+- tapOn: Send care request
+- scrollUntilVisible:
+    element: Waiting for Jordan
+    direction: DOWN
+- assertVisible: ${REQUEST_REASON}
