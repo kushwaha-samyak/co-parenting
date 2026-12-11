@@ -11,3 +11,5 @@ TEST_DATABASE_URL=postgres://postgres@127.0.0.1:55451/postgres?sslmode=disable G
 ```
 
 Before cleanup: failed with `success invocation retained 1 database slots`. After cleanup: passed, including two pools sharing a single permitted login connection and success/error/cancellation/panic outcomes. Broader checks and post-deployment native acceptance will be recorded in the release PR. Two-account invitations and message delivery remain owner acceptance work; no real invitations or messages were sent.
+
+CI initially rejected the new fixture because its temporary LOGIN role had no password, while the runner requires SCRAM. Deployment stopped before changing live functions. The same failure was reproduced locally by requiring SCRAM for the isolated test roles. The fixture now uses a generated temporary password and server-side PostgreSQL identifier/literal quoting; passwords are neither committed nor printed. The complete real-PostgreSQL integration suite then passed with SCRAM enabled.
