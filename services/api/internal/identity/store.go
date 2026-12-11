@@ -64,11 +64,20 @@ func transaction(ctx context.Context, pool *pgxpool.Pool, run func(pgx.Tx) error
 
 // LockMembership keeps revocation from racing an authorized database commit.
 func LockMembership(ctx context.Context, tx pgx.Tx, user, group string) error {
+	return membership(ctx, tx, user, group, " FOR SHARE")
+}
+
+// CheckMembership verifies current membership inside a read-only snapshot, where row locks are unavailable.
+func CheckMembership(ctx context.Context, tx pgx.Tx, user, group string) error {
+	return membership(ctx, tx, user, group, "")
+}
+
+func membership(ctx context.Context, tx pgx.Tx, user, group, lock string) error {
 	if _, err := uuid.Parse(group); err != nil {
 		return ErrNotFound
 	}
 	var found string
-	err := tx.QueryRow(ctx, `SELECT user_id FROM identity.memberships WHERE group_id=$1::uuid AND user_id=$2 FOR SHARE`, group, user).Scan(&found)
+	err := tx.QueryRow(ctx, `SELECT user_id FROM identity.memberships WHERE group_id=$1::uuid AND user_id=$2`+lock, group, user).Scan(&found)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrNotFound
 	}
@@ -81,16 +90,15 @@ func groupFor(ctx context.Context, tx pgx.Tx, user, id string) (g contract.Group
 	err = tx.QueryRow(ctx, `SELECT id::text,name,owner_id FROM identity.groups WHERE id=$1::uuid`, id).Scan(&g.ID, &g.Name, &g.OwnerID)
 	return
 }
-func groupOwner(ctx context.Context, tx pgx.Tx, user, id string) error {
+func groupOwner(ctx context.Context, tx pgx.Tx, user, id string) (name string, err error) {
 	if _, err := uuid.Parse(id); err != nil {
-		return ErrNotFound
+		return "", ErrNotFound
 	}
-	var found string
-	err := tx.QueryRow(ctx, `SELECT id::text FROM identity.groups WHERE id=$1::uuid AND owner_id=$2 FOR UPDATE`, id, user).Scan(&found)
+	err = tx.QueryRow(ctx, `SELECT name FROM identity.groups WHERE id=$1::uuid AND owner_id=$2 FOR UPDATE`, id, user).Scan(&name)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return ErrNotFound
+		return "", ErrNotFound
 	}
-	return err
+	return name, err
 }
 func addMember(ctx context.Context, tx pgx.Tx, group, actor, user string) error {
 	inserted, err := tx.Exec(ctx, `INSERT INTO identity.memberships(group_id,user_id) VALUES($1::uuid,$2) ON CONFLICT DO NOTHING`, group, user)
@@ -103,12 +111,48 @@ func addMember(ctx context.Context, tx pgx.Tx, group, actor, user string) error 
 	return err
 }
 
+var errNeedsRegistration = errors.New("user requires registration")
+
 // Resolve registers a new user privately and checks the requested group on every request.
-func (s *Store) Resolve(ctx context.Context, subject, email, requested string) (p Principal, err error) {
-	email, err = emailAddress(email)
+func (s *Store) Resolve(ctx context.Context, subject, email, requested string) (Principal, error) {
+	email, err := emailAddress(email)
 	if err != nil || subject == "" || len(subject) > 128 {
-		return p, ErrInvalid
+		return Principal{}, ErrInvalid
 	}
+	if requested != "" {
+		if _, err := uuid.Parse(requested); err != nil {
+			return Principal{}, ErrNotFound
+		}
+	}
+	p, err := s.lookup(ctx, subject, email, requested)
+	if errors.Is(err, errNeedsRegistration) {
+		return s.register(ctx, subject, email, requested)
+	}
+	return p, err
+}
+
+// lookup is the read-only path for the common case of an already registered user.
+func (s *Store) lookup(ctx context.Context, subject, email, requested string) (p Principal, err error) {
+	var storedEmail string
+	var groupID, groupName, ownerID *string
+	var member bool
+	err = s.pool.QueryRow(ctx, `SELECT u.id,u.email,g.id::text,g.name,g.owner_id,m.user_id IS NOT NULL FROM identity.users u LEFT JOIN identity.groups g ON g.id=COALESCE(NULLIF($2,'')::uuid,u.default_group_id) LEFT JOIN identity.memberships m ON m.group_id=g.id AND m.user_id=u.id WHERE u.id=$1`, subject, requested).Scan(&p.User.Id, &storedEmail, &groupID, &groupName, &ownerID, &member)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		return p, errNeedsRegistration
+	case err != nil:
+		return p, err
+	case storedEmail != email || (groupID == nil && requested == ""):
+		return p, errNeedsRegistration
+	case groupID == nil || !member:
+		return p, ErrNotFound
+	}
+	p.User.Email = storedEmail
+	p.Group = contract.Group{ID: *groupID, Name: *groupName, OwnerID: *ownerID}
+	return p, nil
+}
+
+func (s *Store) register(ctx context.Context, subject, email, requested string) (p Principal, err error) {
 	err = transaction(ctx, s.pool, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, `INSERT INTO identity.users(id,email) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET email=EXCLUDED.email,updated_at=now()`, subject, email); err != nil {
 			return err
@@ -218,12 +262,13 @@ func (s *Store) Invite(ctx context.Context, user, group, email, key string) (inv
 		return invite, ErrInvalid
 	}
 	err = transaction(ctx, s.pool, func(tx pgx.Tx) error {
-		if err := groupOwner(ctx, tx, user, group); err != nil {
+		groupName, err := groupOwner(ctx, tx, user, group)
+		if err != nil {
 			return err
 		}
 		var expiry time.Time
 		var accepted *string
-		err := tx.QueryRow(ctx, `SELECT i.id::text,g.id::text,g.name,i.email,i.expires_at,i.accepted_by FROM identity.invitations i JOIN identity.groups g ON g.id=i.group_id WHERE i.group_id=$1::uuid AND i.invited_by=$2 AND i.command_key=$3`, group, user, key).Scan(&invite.ID, &invite.GroupID, &invite.GroupName, &invite.Email, &expiry, &accepted)
+		err = tx.QueryRow(ctx, `SELECT i.id::text,g.id::text,g.name,i.email,i.expires_at,i.accepted_by FROM identity.invitations i JOIN identity.groups g ON g.id=i.group_id WHERE i.group_id=$1::uuid AND i.invited_by=$2 AND i.command_key=$3`, group, user, key).Scan(&invite.ID, &invite.GroupID, &invite.GroupName, &invite.Email, &expiry, &accepted)
 		if err == nil {
 			if invite.Email != email {
 				return ErrConflict
@@ -256,9 +301,7 @@ func (s *Store) Invite(ctx context.Context, user, group, email, key string) (inv
 		if err != nil {
 			return err
 		}
-		if err := tx.QueryRow(ctx, `SELECT name FROM identity.groups WHERE id=$1::uuid`, group).Scan(&invite.GroupName); err != nil {
-			return err
-		}
+		invite.GroupName = groupName
 		invite.GroupID = group
 		invite.Email = email
 		invite.ExpiresAt = expiry.UTC().Format(time.RFC3339)
@@ -337,7 +380,7 @@ func (s *Store) Accept(ctx context.Context, user, id string) (g contract.Group, 
 // Remove lets the owner revoke another member and retains an immutable audit event.
 func (s *Store) Remove(ctx context.Context, user, group, target string) error {
 	return transaction(ctx, s.pool, func(tx pgx.Tx) error {
-		if err := groupOwner(ctx, tx, user, group); err != nil {
+		if _, err := groupOwner(ctx, tx, user, group); err != nil {
 			return err
 		}
 		if user == target {
