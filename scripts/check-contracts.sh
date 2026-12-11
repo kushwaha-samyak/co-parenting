@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+export GOTOOLCHAIN="go$(awk '$1 == "go" { print $2 }' services/api/go.mod)"
 contract_tmp=$(mktemp -d)
 trap 'rm -rf "$contract_tmp"' EXIT HUP INT TERM
 (cd services/api && go run github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@v2.5.1 -generate types -package contract ../../api/openapi.yaml) > "$contract_tmp/go.gen.go"

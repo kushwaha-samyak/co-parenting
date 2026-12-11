@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+export GOTOOLCHAIN="go$(awk '$1 == "go" { print $2 }' services/api/go.mod)"
 mkdir -p .local
 native_run=$(mktemp -d "$PWD/.local/native-e2e.XXXXXX")
 (cd services/api && go build -o "$native_run/api" ./cmd/api)
