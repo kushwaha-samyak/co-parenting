@@ -31,6 +31,11 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         checkout = job['steps'][0]
         self.assertFalse(checkout['with']['persist-credentials'])
         self.assertEqual(checkout['with']['ref'], '${{ github.sha }}')
+        android = next(s for s in job['steps'] if s.get('uses', '').startswith('android-actions/setup-android@'))
+        packages = android['with']['packages'].split()
+        self.assertNotIn('tools', packages)
+        self.assertIn('build-tools;36.0.0', packages)
+        self.assertIn('platforms;android-36', packages)
 
     def test_checked_runner_build_is_verified_before_artifact_upload(self):
         steps = self.workflow()['jobs']['build']['steps']
