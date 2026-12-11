@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Common Ground local API
-  version: 0.3.0
+  version: 0.3.1
   description: |
     Local synthetic-data API. No authentication, by explicit development request.
     Bind to 127.0.0.1 only. X-Local-Parent selects a synthetic actor and is not
@@ -2109,7 +2109,7 @@ components:
           format: date-time
           x-go-type: string
         createdBy:
-          $ref: '#/components/schemas/Parent'
+          $ref: '#/components/schemas/CalendarActor'
         review:
           $ref: '#/components/schemas/EventReview'
     EventReview:
@@ -2175,7 +2175,7 @@ components:
         to:
           $ref: '#/components/schemas/Parent'
         recipient:
-          $ref: '#/components/schemas/Parent'
+          $ref: '#/components/schemas/CalendarActor'
         check:
           $ref: '#/components/schemas/CheckResult'
         noticeHours:
@@ -2186,7 +2186,7 @@ components:
       required: [by, at, messageId]
       properties:
         by:
-          $ref: '#/components/schemas/Parent'
+          $ref: '#/components/schemas/CalendarActor'
         at:
           type: string
           format: date-time
@@ -2207,9 +2207,9 @@ components:
         reason:
           type: string
         requester:
-          $ref: '#/components/schemas/Parent'
+          $ref: '#/components/schemas/CalendarActor'
         recipient:
-          $ref: '#/components/schemas/Parent'
+          $ref: '#/components/schemas/CalendarActor'
         start:
           type: string
           format: date-time
@@ -2244,3 +2244,9 @@ components:
           x-go-name: RequestMessageID
         decision:
           $ref: '#/components/schemas/SwapDecision'
+
+    CalendarActor:
+      type: string
+      minLength: 1
+      maxLength: 128
+      description: Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.

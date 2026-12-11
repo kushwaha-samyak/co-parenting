@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/message"
 	"os"
 	"path/filepath"
@@ -40,6 +41,7 @@ type state struct {
 // Store owns atomic local family commits, including messages and applied documents.
 // One API process owns this file; it is not a multi-process datastore.
 type Store struct {
+	parentActors map[contract.Parent]string
 	mu           sync.Mutex
 	path         string
 	data         state

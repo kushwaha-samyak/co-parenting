@@ -88,13 +88,18 @@ type ApplyDocumentInput struct {
 	ExpectedRevision int  `json:"expectedRevision"`
 }
 
+// CalendarActor Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.
+type CalendarActor = string
+
 // CalendarEvent defines model for CalendarEvent.
 type CalendarEvent struct {
-	CreatedAt string      `json:"createdAt"`
-	CreatedBy Parent      `json:"createdBy"`
-	Details   EventInput  `json:"details"`
-	ID        string      `json:"id"`
-	Review    EventReview `json:"review"`
+	CreatedAt string `json:"createdAt"`
+
+	// CreatedBy Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.
+	CreatedBy CalendarActor `json:"createdBy"`
+	Details   EventInput    `json:"details"`
+	ID        string        `json:"id"`
+	Review    EventReview   `json:"review"`
 }
 
 // CareCall defines model for CareCall.
@@ -151,22 +156,26 @@ type CareRules struct {
 
 // CareSwap defines model for CareSwap.
 type CareSwap struct {
-	CreatedAt        string         `json:"createdAt"`
-	Date             string         `json:"date"`
-	Decision         *SwapDecision  `json:"decision,omitempty"`
-	DocumentID       string         `json:"documentId"`
-	End              string         `json:"end"`
-	From             Parent         `json:"from"`
-	ID               string         `json:"id"`
-	NoticeHours      int            `json:"noticeHours"`
-	Reason           string         `json:"reason"`
-	Recipient        Parent         `json:"recipient"`
-	RequestMessageID string         `json:"requestMessageId"`
-	Requester        Parent         `json:"requester"`
-	Start            string         `json:"start"`
-	Status           CareSwapStatus `json:"status"`
-	To               Parent         `json:"to"`
-	Version          int            `json:"version"`
+	CreatedAt   string        `json:"createdAt"`
+	Date        string        `json:"date"`
+	Decision    *SwapDecision `json:"decision,omitempty"`
+	DocumentID  string        `json:"documentId"`
+	End         string        `json:"end"`
+	From        Parent        `json:"from"`
+	ID          string        `json:"id"`
+	NoticeHours int           `json:"noticeHours"`
+	Reason      string        `json:"reason"`
+
+	// Recipient Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.
+	Recipient        CalendarActor `json:"recipient"`
+	RequestMessageID string        `json:"requestMessageId"`
+
+	// Requester Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.
+	Requester CalendarActor  `json:"requester"`
+	Start     string         `json:"start"`
+	Status    CareSwapStatus `json:"status"`
+	To        Parent         `json:"to"`
+	Version   int            `json:"version"`
 }
 
 // CareSwapStatus defines model for CareSwap.Status.
@@ -415,9 +424,11 @@ type Session struct {
 
 // SwapDecision defines model for SwapDecision.
 type SwapDecision struct {
-	At        string `json:"at"`
-	By        Parent `json:"by"`
-	MessageID string `json:"messageId"`
+	At string `json:"at"`
+
+	// By Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.
+	By        CalendarActor `json:"by"`
+	MessageID string        `json:"messageId"`
 }
 
 // SwapDecisionInput defines model for SwapDecisionInput.
@@ -443,9 +454,11 @@ type SwapPreview struct {
 	End         string      `json:"end"`
 	From        Parent      `json:"from"`
 	NoticeHours int         `json:"noticeHours"`
-	Recipient   Parent      `json:"recipient"`
-	Start       string      `json:"start"`
-	To          Parent      `json:"to"`
+
+	// Recipient Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.
+	Recipient CalendarActor `json:"recipient"`
+	Start     string        `json:"start"`
+	To        Parent        `json:"to"`
 }
 
 // User defines model for User.

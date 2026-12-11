@@ -1,7 +1,7 @@
+import { calendarActorLabel } from "./labels";
 import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { participants } from "./EventEditor";
-import { parentNames } from "./labels";
 export function EventCard({
   event,
 }: {
@@ -40,7 +40,7 @@ export function EventCard({
         </Text>
       ))}
       <Text className="text-xs text-muted">
-        Added by {parentNames[event.createdBy]}
+        Added by {calendarActorLabel(event.createdBy)}
       </Text>
     </View>
   );

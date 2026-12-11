@@ -37,7 +37,7 @@ editors load after a normal refresh. The derived `api/openapi.dev.json` removes
 synthetic actor headers and documents browser-session/bearer authentication.
 The browser UI omits manual authorization controls because testing uses its
 existing session. External API tooling may still use the documented bearer scheme.
-Calendar event/swap mutations retain their existing explicit unavailable response on the hosted PostgreSQL backend.
+Calendar event/swap operations use the hosted PostgreSQL adapter and its verified workspace/subject boundary. The explicit unavailable response remains for other adapters without that capability.
 
 ## Persistence and sharing
 
@@ -45,7 +45,7 @@ The dedicated `co_parenting` database resides on the existing shared development
 RDS. Migration Lambda applies embedded forward-only SQL with an advisory lock,
 checksums and an atomic ledger before API deployment. Migration 0001 owns core
 records; 0002 adds users, groups, explicit email-bound invitations, membership
-audit records and file metadata. Migration 0003 grants column-scoped UPDATE
+audit records and file metadata. Migration 0003 grants the narrow privileges needed for row locks. Migration 0004 owns calendar event/swap/command tables and verified-subject references. See [database ownership](../database.md). Migration 0003 grants column-scoped UPDATE
 permission needed for membership/group row locks; membership keys, group ownership
 and audit records remain protected from updates. The API role cannot perform DDL or alter the
 migration ledger. Existing applied SQL must never be edited.

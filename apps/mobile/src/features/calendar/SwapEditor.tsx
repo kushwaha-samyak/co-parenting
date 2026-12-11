@@ -6,7 +6,7 @@ import { Checkbox } from "@/ui/Checkbox";
 import { FormField } from "@/ui/FormField";
 import { FormScroll } from "@/ui/FormScroll";
 import { reviewedTime } from "./careTime";
-import { careInstantLabel, parentNames } from "./labels";
+import { calendarActorLabel, careInstantLabel, parentNames } from "./labels";
 type Input = components["schemas"]["SwapInput"];
 type Preview = components["schemas"]["SwapPreview"];
 type Props = {
@@ -196,7 +196,7 @@ export function SwapEditor({
                 <Text className="leading-6 text-ink">{reason}</Text>
               </View>
               <Text className="leading-6 font-semibold text-forest">
-                Care stays unchanged until {parentNames[preview.recipient]}{" "}
+                Care stays unchanged until {calendarActorLabel(preview.recipient)}{" "}
                 agrees in writing.
               </Text>
               {preview.check.issues.map((issue) => (

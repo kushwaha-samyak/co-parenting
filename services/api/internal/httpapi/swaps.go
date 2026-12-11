@@ -14,7 +14,7 @@ func registerSwaps(router *gin.Engine, store swapBackend, schemas openapi3.Schem
 			respondErr(c, err)
 			return
 		}
-		result, err := store.ReviewSwap(c.Request.Context(), localFamily, c.GetString("localParent"), input)
+		result, err := store.ReviewSwap(c.Request.Context(), requestFamily(c), c.GetString("localParent"), input)
 		if err != nil {
 			respondErr(c, err)
 			return
@@ -23,7 +23,7 @@ func registerSwaps(router *gin.Engine, store swapBackend, schemas openapi3.Schem
 	})
 	swaps := router.Group("/api/v1/swaps", localActor)
 	swaps.GET("", func(c *gin.Context) {
-		result, err := store.ReadSwaps(c.Request.Context(), localFamily, c.Query("month"))
+		result, err := store.ReadSwaps(c.Request.Context(), requestFamily(c), c.Query("month"))
 		if err != nil {
 			respondErr(c, err)
 			return
@@ -36,7 +36,7 @@ func registerSwaps(router *gin.Engine, store swapBackend, schemas openapi3.Schem
 			respondErr(c, err)
 			return
 		}
-		result, err := store.RequestSwap(c.Request.Context(), localFamily, c.GetString("localParent"), c.GetHeader("Idempotency-Key"), input)
+		result, err := store.RequestSwap(c.Request.Context(), requestFamily(c), c.GetString("localParent"), c.GetHeader("Idempotency-Key"), input)
 		if err != nil {
 			respondErr(c, err)
 			return
@@ -49,7 +49,7 @@ func registerSwaps(router *gin.Engine, store swapBackend, schemas openapi3.Schem
 			respondErr(c, err)
 			return
 		}
-		result, err := store.DecideSwap(c.Request.Context(), localFamily, c.GetString("localParent"), c.GetHeader("Idempotency-Key"), c.Param("id"), input)
+		result, err := store.DecideSwap(c.Request.Context(), requestFamily(c), c.GetString("localParent"), c.GetHeader("Idempotency-Key"), c.Param("id"), input)
 		if err != nil {
 			respondErr(c, err)
 			return

@@ -18,6 +18,10 @@ func NewPostgres(pool *pgxpool.Pool) *Postgres { return &Postgres{pool: pool} }
 
 func runPostgres[T any](ctx context.Context, p *Postgres, family string, operation func(*Store) (T, error)) (result T, err error) {
 	err = pgx.BeginFunc(ctx, p.pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='8s'`); err != nil {
+			return err
+		}
+
 		if principal, ok := identity.FromContext(ctx); ok {
 			if principal.Group.ID != family {
 				return identity.ErrNotFound
@@ -25,9 +29,6 @@ func runPostgres[T any](ctx context.Context, p *Postgres, family string, operati
 			if err := identity.LockMembership(ctx, tx, principal.User.Id, family); err != nil {
 				return err
 			}
-		}
-		if _, err := tx.Exec(ctx, `SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='8s'`); err != nil {
-			return err
 		}
 		if _, err := tx.Exec(ctx, "INSERT INTO family.households(id) VALUES($1) ON CONFLICT DO NOTHING", family); err != nil {
 			return err
@@ -89,7 +90,14 @@ func runPostgres[T any](ctx context.Context, p *Postgres, family string, operati
 			return err
 		}
 		data.Commands = commands
-		store := &Store{data: data, persistState: func(state) error { return nil }}
+		if err := loadCalendar(ctx, tx, family, &data); err != nil {
+			return err
+		}
+		actors, err := calendarParents(ctx, tx)
+		if err != nil {
+			return err
+		}
+		store := &Store{data: data, parentActors: actors, persistState: func(state) error { return nil }}
 		result, err = operation(store)
 		if err != nil {
 			return err
@@ -110,6 +118,9 @@ func runPostgres[T any](ctx context.Context, p *Postgres, family string, operati
 			if _, err := tx.Exec(ctx, `INSERT INTO family.document_commands(family_id,actor,command_key,operation,payload_hash,result) VALUES($1,$2,$3,$4,$5,$6)`, family, c.Actor, c.Key, c.Operation, c.PayloadHash, c.Result); err != nil {
 				return err
 			}
+		}
+		if err := persistCalendar(ctx, tx, family, data, store.data); err != nil {
+			return err
 		}
 		if store.data.Revisions[family] != revision || store.data.Applied[family] != data.Applied[family] {
 			var applied any

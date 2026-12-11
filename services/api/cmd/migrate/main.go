@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"github.com/aws/aws-lambda-go/lambda"
 	"github.com/aws/aws-sdk-go-v2/config"
@@ -35,8 +36,25 @@ func run(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("connect migration database")
 	}
 	defer conn.Release()
+	if os.Getenv("AWS_LAMBDA_RUNTIME_API") != "" {
+		var name, user string
+		if err := conn.QueryRow(ctx, "SELECT current_database(),current_user").Scan(&name, &user); err != nil || name != "co_parenting" || user != "co_parenting_migrator" {
+			return "", fmt.Errorf("refusing migration outside the dedicated development database and migrator role")
+		}
+	}
 	if err := database.Migrate(ctx, conn.Conn()); err != nil {
 		return "", err
+	}
+	report, err := database.Verify(ctx, conn.Conn())
+	if err != nil {
+		return "", err
+	}
+	if os.Getenv("AWS_LAMBDA_RUNTIME_API") != "" {
+		output, err := json.Marshal(report)
+		if err != nil {
+			return "", fmt.Errorf("encode schema verification report")
+		}
+		fmt.Println(string(output))
 	}
 	return "migrations applied", nil
 }

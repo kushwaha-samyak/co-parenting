@@ -135,9 +135,14 @@
         "LOCAL CONNECTION MODE · IMPLEMENTED SOURCE",
         "scripts/dev-mobile.sh exports loopback API + auth off. Shared connection resolver rejects off for remote URLs. Auto distinguishes emulator targets; on marks authenticated integration required. Hosted sign-in delivery remains separate. Keep local env settings consistent and reload after mode changes. One original iPhone 17 Pro Max, sequential native suites.",
         "green"
+      ],
+      [
+        "POSTGRESQL DELIVERY · IMPLEMENTED",
+        "Dedicated co_parenting DB: family, communication, parenting, identity, storage, calendar and migration schemas. Migration 0004 adds calendar records and immutable verified-user references. Real runtime-role tests cover rollback/replay, recipient identity and workspace isolation. Migration verifies canonical tables, checksums and grants before API release. Live acceptance is dated separately.",
+        "green"
       ]
     ],
-    "proof": "CURRENT FILES · services/api/cmd/api/main.go · internal/httpapi/router.go · internal/message/{check,store}.go · api/openapi.yaml.\nHOSTED ACCEPTANCE · identity/region/provider capability, privacy, durable jobs, restore and measured moderation/extraction must be proved.\nDO NOT INFER · Local source presence is not deployment, validated AI, real account security or full native acceptance."
+    "proof": "CURRENT FILES · services/api/cmd/api/main.go · internal/httpapi/router.go · internal/message/{check,store}.go · api/openapi.yaml.\nHOSTED ACCEPTANCE · identity/region/provider capability, privacy, durable jobs, restore and measured moderation/extraction must be proved.\nDO NOT INFER · Local source presence is not deployment, validated AI, real account security or full native acceptance.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md."
   },
   {
     "n": 3,
@@ -325,9 +330,14 @@
         "LOCAL CALENDAR · IMPLEMENTED",
         "OpenAPI 0.3.0: event list/review/save and swap list/review/request/decision. Family JSON aggregate owns commands + immutable written swap messages. Request leaves care unchanged; recipient-only agreement changes one 17:00–17:00 overnight. Care projects final ownership transitions. Unsupported backends return 503; hosted calendar persistence remains open.",
         "green"
+      ],
+      [
+        "POSTGRESQL DELIVERY · IMPLEMENTED",
+        "Dedicated co_parenting DB: family, communication, parenting, identity, storage, calendar and migration schemas. Migration 0004 adds calendar records and immutable verified-user references. Real runtime-role tests cover rollback/replay, recipient identity and workspace isolation. Migration verifies canonical tables, checksums and grants before API release. Live acceptance is dated separately.",
+        "green"
       ]
     ],
-    "proof": "BUILD SLICE · Applied plan → real calendar → request swap → second parent agrees → care and handovers update once.\nOPEN · Reviewed holiday/year patterns, travel-consent evidence and production plan-conflict policy.\nDEPENDENTS · Today overview, reminders, messaging context and assistant drafts.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md."
+    "proof": "BUILD SLICE · Applied plan → real calendar → request swap → second parent agrees → care and handovers update once.\nOPEN · Reviewed holiday/year patterns, travel-consent evidence and production plan-conflict policy.\nDEPENDENTS · Today overview, reminders, messaging context and assistant drafts.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md."
   },
   {
     "n": 7,
@@ -600,9 +610,14 @@
         "LOCAL CALENDAR · IMPLEMENTED",
         "OpenAPI 0.3.0: event list/review/save and swap list/review/request/decision. Family JSON aggregate owns commands + immutable written swap messages. Request leaves care unchanged; recipient-only agreement changes one 17:00–17:00 overnight. Care projects final ownership transitions. Unsupported backends return 503; hosted calendar persistence remains open.",
         "green"
+      ],
+      [
+        "POSTGRESQL DELIVERY · IMPLEMENTED",
+        "Dedicated co_parenting DB: family, communication, parenting, identity, storage, calendar and migration schemas. Migration 0004 adds calendar records and immutable verified-user references. Real runtime-role tests cover rollback/replay, recipient identity and workspace isolation. Migration verifies canonical tables, checksums and grants before API release. Live acceptance is dated separately.",
+        "green"
       ]
     ],
-    "proof": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md."
+    "proof": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md."
   },
   {
     "n": 13,

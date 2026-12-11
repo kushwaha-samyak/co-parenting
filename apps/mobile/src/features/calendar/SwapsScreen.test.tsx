@@ -11,9 +11,10 @@ jest.mock("@/api/client", () => ({
 }));
 test("an unavailable calendar cannot start a new request even when a plan is loaded", async () => {
  const client = new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0}}});
- render(<QueryClientProvider client={client}><SwapsScreen /></QueryClientProvider>);
+ const view = render(<QueryClientProvider client={client}><SwapsScreen /></QueryClientProvider>);
  await screen.findByText("Applied rules: Reviewed plan · version 1");
  await screen.findByText(/Care requests or rules could not be loaded/);
  expect(screen.getByRole("button", {name:"New care request"})).toBeDisabled();
+ view.unmount();
  client.clear();
 });
