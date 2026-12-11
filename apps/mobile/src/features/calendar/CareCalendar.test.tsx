@@ -1,0 +1,74 @@
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { CareCalendar } from "./CareCalendar";
+import type { components } from "@/api/openapi.gen";
+const month: components["schemas"]["CareMonth"] = {
+  month: "2026-12",
+  timezone: "Australia/Melbourne",
+  documentId: "reviewed-one",
+  alexNights: 16,
+  jordanNights: 15,
+  days: Array.from({ length: 31 }, (_, i) => ({
+    date: `2026-12-${String(i + 1).padStart(2, "0")}`,
+    overnightParent: i < 7 ? "alex" : "jordan",
+  })),
+  handovers: [
+    {
+      at: "2026-12-07T15:15:00+11:00",
+      from: "jordan",
+      to: "alex",
+      location: "School",
+      source: "Normal pattern",
+    },
+  ],
+  calls: [{ at: "2026-12-07T18:00:00+11:00", parent: "jordan" }],
+};
+test("shows reviewed care and the selected day handover and call in family time", () => {
+  const onSelect = jest.fn();
+  const { rerender } = render(
+    <CareCalendar
+      month={month}
+      selectedDate="2026-12-01"
+      onSelect={onSelect}
+    />,
+  );
+  fireEvent.press(
+    screen.getByRole("button", {
+      name: "7 December 2026, Alex overnight, handover, call",
+    }),
+  );
+  expect(onSelect).toHaveBeenCalledWith("2026-12-07");
+  rerender(
+    <CareCalendar
+      month={month}
+      selectedDate="2026-12-07"
+      onSelect={onSelect}
+    />,
+  );
+  expect(screen.getByText("Alex · 16 nights")).toBeTruthy();
+  expect(screen.getByText("15:15 · Jordan → Alex")).toBeTruthy();
+  expect(screen.getByText("18:00 · Call with Jordan")).toBeTruthy();
+  expect(screen.getByText("School · Normal pattern")).toBeTruthy();
+});
+test("does not invent care or totals before a reviewed document is applied", () => {
+  render(
+    <CareCalendar
+      month={{
+        ...month,
+        documentId: "",
+        timezone: "",
+        alexNights: 0,
+        jordanNights: 0,
+        days: month.days.map((day) => ({ ...day, overnightParent: "" })),
+        handovers: [],
+        calls: [],
+      }}
+      selectedDate="2026-12-01"
+      onSelect={jest.fn()}
+    />,
+  );
+  expect(screen.getByText("No applied care rules yet")).toBeTruthy();
+  expect(screen.queryByText("Alex · 0 nights")).toBeNull();
+  expect(
+    screen.getByRole("button", { name: "1 December 2026, care not set" }),
+  ).toBeTruthy();
+});

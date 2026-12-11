@@ -1,0 +1,25 @@
+appId: au.commonground.local
+name: Applied care appears on Today and month navigation stays usable
+---
+- stopApp
+- launchApp:
+    permissions:
+      all: deny
+- tapOn:
+    id: tab-index
+    retryTapIfNoChange: true
+- scrollUntilVisible:
+    element: With (Alex|Jordan) now
+    direction: DOWN
+- scrollUntilVisible:
+    element: View care calendar
+    direction: DOWN
+- tapOn: View care calendar
+- assertVisible: Reviewed care.*Australia/Melbourne
+- tapOn: Next month
+- assertNotVisible: ${CURRENT_MONTH_LABEL}
+- tapOn: Go to today
+- assertVisible: ${CURRENT_MONTH_LABEL}
+- tapOn:
+    id: tab-index
+    retryTapIfNoChange: true

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { listMessages } from "@/api/client";
+import { TodayCareCard } from "@/features/today/TodayCareCard";
 import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
 
@@ -23,18 +24,7 @@ export default function Today() {
             before you reply.
           </Text>
         </View>
-        <View className="gap-3 rounded-3xl bg-white p-5">
-          <Text
-            accessibilityRole="header"
-            className="text-xl font-semibold text-ink"
-          >
-            This week
-          </Text>
-          <Text className="text-base leading-6 text-muted">
-            No parenting document has been reviewed and applied yet. Care days
-            and handovers will appear once the reviewed rules are available.
-          </Text>
-        </View>
+        <TodayCareCard />
         <Button
           label="Write a message"
           onPress={() => router.push("/messages")}
@@ -70,9 +60,9 @@ export default function Today() {
           )}
         </View>
         <Text className="text-sm leading-5 text-muted">
-          This build currently verifies the messaging foundation. The full
-          calendar, family, assistant and support journeys remain in
-          development.
+          Messaging, reviewed documents and care calendars are connected
+          locally. Events, care swaps and the remaining family and support
+          workflows are still in development.
         </Text>
       </ScrollView>
     </Screen>

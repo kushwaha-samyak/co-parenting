@@ -1,4 +1,6 @@
 import { ScrollView, Text, View } from "react-native";
+import { router } from "expo-router";
+import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
 
 export default function Family() {
@@ -8,7 +10,7 @@ export default function Family() {
         {[
           [
             "Documents",
-            "Upload, review and apply one parenting plan, court order or mediation agreement. Document workflows are in development.",
+            "Keep reviewed parenting plans, court orders and mediation agreements together. Apply one version to care and message checks.",
           ],
           [
             "School",
@@ -31,6 +33,12 @@ export default function Family() {
               {title}
             </Text>
             <Text className="text-base leading-6 text-muted">{body}</Text>
+            {title === "Documents" ? (
+              <Button
+                label="Open documents"
+                onPress={() => router.push("/documents")}
+              />
+            ) : null}
           </View>
         ))}
       </ScrollView>

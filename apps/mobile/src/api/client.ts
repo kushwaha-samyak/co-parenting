@@ -77,3 +77,57 @@ export async function sendMessage(
     throw new Error("Connection interrupted. Retry the same message.");
   }
 }
+
+export function listDocuments(parent: LocalParent, signal: AbortSignal) {
+  return request<Schemas["DocumentLibrary"]>("/api/v1/documents", {
+    headers: { "X-Local-Parent": parent },
+    signal,
+  });
+}
+export function saveDocument(
+  parent: LocalParent,
+  input: Schemas["DocumentInput"],
+  commandId: string,
+) {
+  return request<Schemas["DocumentResult"]>("/api/v1/documents", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Local-Parent": parent,
+      "Idempotency-Key": commandId,
+    },
+    body: JSON.stringify(input),
+  });
+}
+export function applyDocument(
+  parent: LocalParent,
+  id: string,
+  input: Schemas["ApplyDocumentInput"],
+  commandId: string,
+) {
+  return request<Schemas["DocumentResult"]>(
+    `/api/v1/documents/${encodeURIComponent(id)}/apply`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Local-Parent": parent,
+        "Idempotency-Key": commandId,
+      },
+      body: JSON.stringify(input),
+    },
+  );
+}
+export function getCareMonth(
+  parent: LocalParent,
+  month: string,
+  signal: AbortSignal,
+) {
+  return request<Schemas["CareMonth"]>(
+    `/api/v1/care-calendar?month=${encodeURIComponent(month)}`,
+    {
+      headers: { "X-Local-Parent": parent },
+      signal,
+    },
+  );
+}

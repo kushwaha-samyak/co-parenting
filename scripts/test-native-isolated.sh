@@ -39,7 +39,11 @@ while time.monotonic() < deadline:
 else:
     raise SystemExit("Isolated API readiness timed out.")
 PY
-CG_E2E_PLAN_ID=$(python3 scripts/prepare-native-plan.py)
-export CG_E2E_PLAN_ID
-./scripts/test-mobile-e2e.sh
+if [ "${1:-messages}" = documents ]; then
+  ./scripts/test-mobile-documents.sh
+else
+  CG_E2E_PLAN_ID=$(python3 scripts/prepare-native-plan.py)
+  export CG_E2E_PLAN_ID
+  ./scripts/test-mobile-e2e.sh
+fi
 printf 'Isolated native test evidence: %s\n' "$native_run"

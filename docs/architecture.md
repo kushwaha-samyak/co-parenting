@@ -21,3 +21,9 @@ The user explicitly requested no authentication on 11 December 2026. The current
 `internal/family` owns one atomic version-2 JSON aggregate: messages, document versions, applied reference, revision and command replay. It reads legacy message arrays without rewriting history. `internal/care` projects the reviewed rules into a month; `internal/message` evaluates text against those rules. HTTP handlers validate bodies against embedded canonical OpenAPI before dispatching. A checked document ID binds each new send to the current applied version; an already committed command replays its original result.
 
 Document routes expose list, reviewed-text creation and explicit apply. Care calendar is a read projection. These APIs are implemented; uploads, extraction, native document/calendar editing, ordinary events and swaps are planned. The neutral privacy cover unmounts family content and clears query state; Return remounts the app.
+
+## Native reviewed-rule journey
+
+The `/documents` route owns the source/rule editor, version library and explicit apply review. Shared `FormField` and `Checkbox` controls support labelled input and review; the editor exposes a keyboard Done control and confirms draft discard. Care display lives under `features/calendar`; Today consumes the same care projection and uses the family timezone. The family page and calendar link to the document library.
+
+A checked review is tied to the loaded library revision. New revisions clear that confirmation. Unknown writes retain their original payload/key until resolved; reload errors preserve the review. In-progress state is currently held in memory: device termination can lose an unsaved draft or pending command identity, so durable encrypted draft/command recovery remains an acceptance gap. Quick exit deliberately unmounts private content. No production document-conflict authority is inferred.

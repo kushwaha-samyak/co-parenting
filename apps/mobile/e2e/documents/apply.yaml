@@ -1,0 +1,51 @@
+appId: au.commonground.local
+name: Apply the reviewed reference and reopen persisted care
+---
+- stopApp
+- launchApp:
+    permissions:
+      all: deny
+- tapOn:
+    id: tab-family
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Open documents
+    timeout: 15000
+- tapOn: Open documents
+- tapOn: Review ${DOCUMENT_TITLE}, version 1
+- scrollUntilVisible:
+    element: Apply reviewed rules
+    direction: DOWN
+- assertVisible:
+    text: Apply reviewed rules
+    enabled: false
+- scrollUntilVisible:
+    element: I reviewed this version and want to replace the applied rules
+    direction: UP
+- tapOn: I reviewed this version and want to replace the applied rules
+- scrollUntilVisible:
+    element: Apply reviewed rules
+    direction: DOWN
+- tapOn:
+    text: Apply reviewed rules
+    enabled: true
+    retryTapIfNoChange: true
+- assertVisible: APPLIED TO CARE
+- tapOn: Back to Family
+- tapOn:
+    id: tab-calendar
+    retryTapIfNoChange: true
+- assertVisible: Reviewed care.*Australia/Melbourne
+- stopApp
+- launchApp:
+    permissions:
+      all: deny
+- tapOn:
+    id: tab-calendar
+    retryTapIfNoChange: true
+- assertVisible: Reviewed care.*Australia/Melbourne
+- scrollUntilVisible:
+    element: Review parenting documents
+    direction: DOWN
+- tapOn: Review parenting documents
+- assertVisible: APPLIED TO CARE

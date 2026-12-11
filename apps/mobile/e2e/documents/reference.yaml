@@ -1,0 +1,129 @@
+appId: au.commonground.local
+name: Save a reviewed reference without changing care
+---
+- stopApp
+- launchApp:
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: Open
+    commands:
+      - tapOn: Cancel
+- extendedWaitUntil:
+    visible:
+      id: tab-family
+    timeout: 30000
+- tapOn:
+    id: tab-family
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: Open documents
+    timeout: 15000
+- tapOn: Open documents
+- tapOn: Add reviewed document
+- scrollUntilVisible:
+    element:
+      id: input-Document title
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: input-Document title
+- inputText: ${DOCUMENT_TITLE}
+- tapOn: Done editing
+- scrollUntilVisible:
+    element:
+      id: input-Signed date
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: input-Signed date
+- inputText: '2026-12-01'
+- tapOn: Done editing
+- scrollUntilVisible:
+    element:
+      id: input-Source text
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: input-Source text
+- inputText: Week about. Monday handover at school at 15:15. Changes need 72 hours notice. Travel needs 14 days notice. Information within 7 days.
+- tapOn: Done editing
+- scrollUntilVisible:
+    element: Continue to care pattern
+    direction: DOWN
+- tapOn: Continue to care pattern
+- tapOn:
+    id: input-Care start date
+- inputText: '2026-12-07'
+- tapOn: Done editing
+- scrollUntilVisible:
+    element:
+      id: input-Handover time
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: input-Handover time
+- inputText: '15:15'
+- tapOn: Done editing
+- scrollUntilVisible:
+    element:
+      id: input-Handover location
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: input-Handover location
+- inputText: School
+- tapOn: Done editing
+- scrollUntilVisible:
+    element: Continue to other terms
+    direction: DOWN
+- tapOn: Continue to other terms
+- tapOn:
+    id: 'input-Change notice \(hours\)'
+- inputText: '72'
+- tapOn: Done editing
+- tapOn:
+    id: 'input-Travel notice \(days\)'
+- inputText: '14'
+- tapOn: Done editing
+- scrollUntilVisible:
+    element:
+      id: 'input-Information notice \(days\)'
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: 'input-Information notice \(days\)'
+- inputText: '7'
+- tapOn: Done editing
+- scrollUntilVisible:
+    element: Review document
+    direction: DOWN
+- tapOn: Review document
+- scrollUntilVisible:
+    element: 72 hours before changes
+    direction: DOWN
+- scrollUntilVisible:
+    element: Save reference document
+    direction: DOWN
+- assertVisible:
+    text: Save reference document
+    enabled: false
+- scrollUntilVisible:
+    element: I checked these rules against the source
+    direction: UP
+- tapOn: I checked these rules against the source
+- scrollUntilVisible:
+    element: Save reference document
+    direction: DOWN
+- tapOn:
+    text: Save reference document
+    enabled: true
+    retryTapIfNoChange: true
+- assertVisible: REFERENCE ONLY
+- assertVisible: ${DOCUMENT_TITLE}
+- tapOn: Back to Family
+- tapOn:
+    id: tab-calendar
+    retryTapIfNoChange: true
+- assertVisible: No applied care rules yet

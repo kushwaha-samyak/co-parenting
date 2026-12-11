@@ -1,0 +1,227 @@
+[
+  {
+    "n": 3,
+    "title": "Family, identity & safety",
+    "intro": "Separate parent accounts, one family boundary, and reachable safety actions.",
+    "scope": "PLANNED DOMAIN · Essentials · Parent A and Parent B have equal rules; children have no login.\nCURRENT LOCAL LIMIT: Alex/Jordan headers choose synthetic actors; they are not authentication.",
+    "steps": [
+      "1  Set up safely\nParent signs in, chooses country/state and reviews privacy.\nScreen: welcome + safety setup.\nOwner: identity / family.\nProof: personal account, no shared credentials.",
+      "2  Create or join a family\nCreate relationship; invite the other parent; accept into the intended family.\nScreen: family setup / invite.\nProof: correct membership; pending invite grants no access.",
+      "3  Choose contact settings\nReview protected-mode restrictions and minimum child details.\nScreen: safety + family settings.\nProof: restrictions checked by the API, not only hidden controls.",
+      "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nProof: account switch clears prior private content."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "Family / Parent / Child / Membership / SafetyPolicy.\nFamily owns relationship scope; identity owns verified sessions.\nTier belongs to each parent, not the whole family.\nNo monitoring, location tracking or parent rankings.",
+        "blue"
+      ],
+      [
+        "API SURFACE · PROPOSED",
+        "GET /me\nPOST /families\nPOST /families/{id}/invites\nPOST /family-invites/{token}/accept\nGET/PATCH /families/{id}/safety-policy\nNo family routes exist in the current local API.",
+        "violet"
+      ],
+      [
+        "INTEGRATIONS · PLANNED",
+        "Entra External ID: sign-in / MFA / Apple / Google.\nSecureStore: device credentials.\nEvery domain consumes current membership and contact policy.\nInvitation delivery provider remains undecided.",
+        "green"
+      ],
+      [
+        "RULES AT EVERY BOUNDARY",
+        "Session supplies acting identity. Query within family scope; invisible objects → 404.\nFail closed if membership or restrictions cannot be checked.\nA checkbox does not establish lawful contact permission.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Expired or replayed invite: show safe next action, no membership grant.\nExpired session: reauthenticate and restore safe input.\nUnknown invitation outcome: recover original command.\nQuick exit cannot erase OS/app history.\nCurrent native privacy cover: Notes / No notes yet / Return; family content unmounted and query cache cleared.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Two distinct parents; foreign-family reads and writes denied; invite replay and revoked sessions.\nProtected-mode bypass denied through direct API.\nHelp/exit reachable with keyboard and large text.\nContact policy and safety review remain open.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · Personal sessions + family membership before real data or internet exposure.\nOPEN POLICY · protected-contact rules, lawful authority, invitation abuse limits, retention and privacy/family-violence review.\nDEPENDENTS · every domain on pages 04–11 rechecks this authority."
+  },
+  {
+    "n": 4,
+    "title": "Calm communication & message records",
+    "intro": "Help parents express a child-focused request while preserving the exact message they choose to send.",
+    "scope": "CURRENT SOURCE · deterministic message checks + synthetic local list/send + file persistence.\nPLANNED · full inbox/threads, attachments, voice notes, read-only imports and human mistaken-flag review.",
+    "steps": [
+      "1  Start a conversation\nMessages → subject inbox → compose/reply.\nSearch, unread/category filters, subject suggestion and quick starters are planned.\nInput: subject + body.",
+      "2  Check and improve\nPOST message-checks previews both fields.\nCalm / plan-legal / harsh / provocative / abusive.\nReview suggestion and Left out text.\nRecheck suggested wording.",
+      "3  Choose deliberately\nCalm may send.\nWarnings need explicit confirmation.\nAbuse/threats block; edit required.\nSend rechecks server-side; preview is not permission.",
+      "4  Save a reliable record\nPOST messages with stable command key.\nRecord sender/time/hash/previous hash/check.\nGET messages and reload same record.\nSent records cannot be edited."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "message owns text checks; family aggregate owns atomic append and command replay.\nCurrent: Draft, CheckResult, Issue, Message + retained command result.\nPlanned: Thread, Attachment, Import provenance, mistaken-flag review.\nNo parent read surveillance.",
+        "green"
+      ],
+      [
+        "API SURFACE · CURRENT",
+        "POST /api/v1/message-checks\nGET /api/v1/messages\nPOST /api/v1/messages\nSynthetic actor: X-Local-Parent.\nSend: Idempotency-Key + subject/body/confirmed.\nNo real sessions or family selection yet.",
+        "blue"
+      ],
+      [
+        "TOOLS + HANDOFFS",
+        "Current: Go rules + local JSON file.\nPlanned: Content Safety/OpenAI; bounded private file processing; Speech; lawful history imports.\nHTTP checks load exact applied rules. New sends require checkedDocumentId; stale_plan preserves the draft for renewed review.",
+        "violet"
+      ],
+      [
+        "NON-NEGOTIABLE RULES",
+        "Only abuse/threats block. Other concerns explain reasons and allow confirmation.\nDrop negative sentences; no invented facts or dangling rewrite references.\nNo plan means no claimed notice rule.\nHash chain detects change; not court admissibility.",
+        "red"
+      ],
+      [
+        "ERRORS + REPLAY",
+        "400 invalid, 413 oversized, 422 blocked.\n409 confirmation_required or command_conflict; branch on error code.\n503 store unavailable: retain safe draft/key.\nSame actor/key/body returns original; changed body conflicts, including after restart.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Both parent roles; abuse in subject and body; warnings; rechecked fallback; exact notice and absent plan.\nDuplicate/concurrent send, restart, lost response, corrupted store and failed persistence.\nUI sending/sent/unknown states and draft recovery.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · Wire actual mobile composer → preview → confirmation → durable send → reopen conversation.\nOPEN · Semantic moderation validation, escalation staffing, private attachment retention and import authority.\nDEPENDENCIES · 03 scope/safety · 05 applied rules · 10 voice/import tooling · 12 canonical contract."
+  },
+  {
+    "n": 5,
+    "title": "Documents & applied parenting rules",
+    "intro": "Turn reviewed plan evidence into the single authoritative rule set for this family.",
+    "scope": "CURRENT LOCAL · Family → Documents: reviewed source text, version library, reference save, explicit apply.\nPLANNED · PDF/photo upload, real extraction and richer recurring care patterns. No sample is represented as extraction.",
+    "steps": [
+      "1  Retain the source\nChoose document type, title and signed date; paste synthetic source text.\nNative step 1 of 4.\nUpload/extraction remain planned.",
+      "2  Enter reviewed rules\nWeek-about anchor, parent, family timezone and handover.\nThen notice, calls, travel and special care periods.\nLocal dates reject DST gaps/folds.",
+      "3  Review deliberately\nRead source and full rule summary.\nChoose reference-only or apply.\nConfirm checked source; saved court orders trigger a conflict reminder.",
+      "4  Save or apply\nStable command + expected revision.\nRefresh library and care after commit.\nPrior versions remain visible.\nUnknown result retries original command."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "family aggregate owns versions, applied reference, revision and command results.\ncare projects reviewed rules; message consumes the applied terms.\nNative forms use generated wire types.",
+        "green"
+      ],
+      [
+        "API SURFACE · CURRENT",
+        "GET/POST /api/v1/documents\nPOST /api/v1/documents/{documentId}/apply\nSynthetic X-Local-Parent; stable Idempotency-Key.\nUploads and extraction endpoints remain planned.",
+        "blue"
+      ],
+      [
+        "CURRENT + PLANNED HANDOFFS",
+        "Current: parent-reviewed text → local family store → care/read checks.\nPlanned: private file → extraction → review.\nNo external AI or file provider is connected.",
+        "violet"
+      ],
+      [
+        "RULES + AUTHORITY",
+        "Only one reviewed document is applied.\nApply and care regeneration succeed together.\nReference-only files do not alter care.\nServer loads rules, never trusts client hours.\nWho may replace a plan and conflict resolution need policy.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Extraction unavailable: keep file/candidate pending; allow authorized review path.\nStale review/application: conflict and reload.\nInvalid schedule or failed commit: old plan remains applied.\nNever populate sample rules as real extraction.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Native reference save → exact API rules readback → no invented care.\nNative apply → library + calendar → app restart + same applied version.\nComponent tests cover failed/unknown save, stale confirmation and reload recovery.\nReal upload/extraction acceptance remains pending.",
+        "green"
+      ]
+    ],
+    "proof": "VERIFIED SLICE · Native reviewed-text entry → reference → explicit apply → persisted rules and care.\nOPEN · File upload, extraction accuracy, broader care patterns and qualified conflict policy.\nBOUNDARY · Local synthetic parents are not verified identity; no legal authority is inferred."
+  },
+  {
+    "n": 6,
+    "title": "Care calendar, handovers & swaps",
+    "intro": "Make the agreed schedule understandable; preserve a written decision whenever parents change it.",
+    "scope": "CURRENT LOCAL · Calendar month/day care, handovers, calls and monthly night totals; Today reflects current care.\nPLANNED · Ordinary events, filters, swaps, year overview and travel workflows.",
+    "steps": [
+      "1  Understand the day\nMonth grid identifies overnight parent by colour and text.\nSelect a day for timed handovers and calls.\nToday keeps actual care separate from overnight care.",
+      "2  Add ordinary events · planned\nReview event date/time/type and participants.\nTravel must show applied notice/itinerary/consent requirements.\nNo ordinary event editing is delivered yet.",
+      "3  Request care swap · planned\nRequest does not change care.\nOnly the other parent may agree or decline.\nNo swap endpoint is delivered yet.",
+      "4  Read committed care\nApplied document → read-only month projection.\nNative apply invalidates library, care and message queries.\nMonth navigation and restart readback verified."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "Care: effective pattern and handovers.\nCalendar: Event and call occurrences.\nSwapRequest: requester, affected dates, version, state, written record.\nToday reads upcoming events and attention.\nNo shared direct table writes by other domains.",
+        "green"
+      ],
+      [
+        "API · CURRENT / PLANNED",
+        "Current: GET /api/v1/care-calendar?month=YYYY-MM\nReturns applied ID, timezone, days, handovers, calls and night totals.\nPlanned: events, swaps and year totals.",
+        "blue"
+      ],
+      [
+        "TOOLS + HANDOFFS · PLANNED",
+        "05 applied-plan rules → care generator.\n07 school candidate acceptance → event/reminder command.\n10 assistant → draft only.\n04 immutable written swap record.\nPush is a notification, never consent.",
+        "violet"
+      ],
+      [
+        "STATE TRANSITIONS",
+        "Swap requested → agreed OR declined.\nRequester cannot self-agree; only current other-parent authority.\nAgreement transaction owns care, handovers and decision record.\nGenerated handovers are not ordinary editable events.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Stale swap or changed plan: reload and reassess.\nDuplicate decision: recover original result.\nNotification failure: decision remains committed.\nConflict/unavailable calendar: preserve form and explain pending outcome.\nDST uses family timezone rules.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Native reference/apply/restart and month navigation verified.\nUnit tests protect actual care before/after afternoon handover, no-plan states and selected-day calls.\nServer tests cover DST, overrides and projections.\nSwap agreement and ordinary events remain unimplemented.",
+        "green"
+      ]
+    ],
+    "proof": "VERIFIED SLICE · Applied reviewed rules → native month/day calendar and Today summary.\nOPEN · Events, swaps, year totals and real-device accessibility/Android acceptance.\nDEPENDENCIES · Documents own the reviewed rule version; generated handovers cannot be edited as ordinary events."
+  },
+  {
+    "n": 12,
+    "title": "API catalogue & integration contracts",
+    "intro": "Use one canonical HTTP contract and route each consequential command to its business owner.",
+    "scope": "CURRENT CONTRACT · api/openapi.yaml → generated Go types + mobile wire types.\nPROPOSED CATALOGUE · paths below are design candidates, not claims of implemented endpoints. Prefix /api/v1 unless shown otherwise.",
+    "steps": [
+      "1  Mobile request\nCanonical generated types.\nPreview/local validation for usability.\nStable command key for a write.\nDo not submit trusted identity, entitlement or applied-rule authority.",
+      "2  HTTP boundary\nVerify session/provider identity when hosted.\nBound JSON/files/timeouts.\nAuthorize family + object + transition.\nCurrent synthetic headers are a local exception.",
+      "3  Owner commit\nRecheck current business state.\nEffect + command result in one transaction.\nProposed async work: outbox + idempotent consumer.\nDo not call external services while holding DB locks.",
+      "4  Client outcome\nCommitted / pending / failed / unknown.\nBranch on stable code.\nRecover lost response using same key/body.\nRefresh authoritative views; no fabricated success."
+    ],
+    "cards": [
+      [
+        "CURRENT · MESSAGING + HEALTH CHECK",
+        "GET /healthz\nPOST /api/v1/message-checks\nGET/POST /api/v1/messages\nSend: X-Local-Parent alex/jordan + Idempotency-Key + Draft.\n200 preview/read; 201 original/replayed send.\nNo real authentication in current local contract.\nGET/POST documents; POST documents/{documentId}/apply; GET care-calendar?month=YYYY-MM. All under /api/v1.",
+        "green"
+      ],
+      [
+        "PROPOSED · FOUNDATION + CORE",
+        "03 /me, /families, /invites, /safety-policy\n04 /threads, /attachments, /history-imports\n05 Private uploads/extraction/reviews; reviewed-text list/create/apply now implemented\n06 Ordinary events/swaps/decision; monthly care projection now implemented\nDomain pages specify candidates and owners.",
+        "blue"
+      ],
+      [
+        "PROPOSED · ADMIN + ASSISTANCE",
+        "07 /school/ingestions, /items, /undo, /reminders\n08 /moments, /agreements, /media\n09 /health/records, /corrections, /medications, /doses\n10 /assistant/drafts, /voice/transcriptions, /conversation-analyses\n11 /support, /progress, /me/entitlements",
+        "violet"
+      ],
+      [
+        "PUBLIC/PROVIDER TRUST BOUNDARY",
+        "Planned email and billing webhooks need verified signatures, replay protection and scoped mapping.\nFiles stay private; authorize exact released bytes.\nPush deep-links identify a resource, then app fetch reauthorizes.\nUntrusted content never grants authority.",
+        "red"
+      ],
+      [
+        "ERROR + COMMAND CONTRACT",
+        "Current: 400 input, 413 size, 404 unavailable document, 409 confirmation/command/library/stale-plan conflict, 422 blocked, 503 store.\nMessage body limit 40,000 bytes; reviewed documents 200,000 bytes.\nStrict OpenAPI request validation rejects duplicate/nested unknown keys, wrong types and missing fields.",
+        "orange"
+      ],
+      [
+        "SCHEMAS + COMPATIBILITY",
+        "OpenAPI 0.2.0 generates Go/TS contracts and embedded YAML.\nNative forms consume generated schemas.\nRuntime request/response contract tests and drift checks are separate from native persisted-state acceptance.",
+        "green"
+      ]
+    ],
+    "proof": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization."
+  }
+]
