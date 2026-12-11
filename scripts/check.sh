@@ -13,4 +13,4 @@ go version
 
 python3 -m unittest discover -s scripts -p 'test_deploy_development.py'
 
-node --test services/api/internal/hosted/tests/init.test.cjs
+node --test services/api/internal/hosted/tests/*.test.cjs

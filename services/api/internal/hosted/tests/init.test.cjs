@@ -9,7 +9,7 @@ async function load(status) {
   let configuration;
   const requests = [];
   const context = {
-    window: {}, document: { getElementById: id => elements[id] }, AbortSignal,
+    window: { CommonGroundForms: () => ({}) }, document: { getElementById: id => elements[id] }, AbortSignal,
     fetch: async (url, options) => { requests.push({ url, options }); return { status, ok: status === 200 }; },
     SwaggerUIBundle: options => { configuration = options; return {}; },
   };

@@ -1,8 +1,10 @@
 package hosted
 
 import (
+	"crypto/sha256"
 	"embed"
 	"encoding/json"
+	"fmt"
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
 	"io/fs"
@@ -68,6 +70,19 @@ func WithDocs(baseURL string, api http.Handler) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
+	index, err := fs.ReadFile(static, "index.html")
+	if err != nil {
+		return nil, err
+	}
+	html := string(index)
+	for _, name := range []string{"swagger-ui.css", "swagger-ui-bundle.js", "forms.js", "init.js"} {
+		data, err := fs.ReadFile(static, name)
+		if err != nil {
+			return nil, err
+		}
+		digest := sha256.Sum256(data)
+		html = strings.ReplaceAll(html, "/assets/"+name, fmt.Sprintf("/assets/%s?v=%x", name, digest[:6]))
+	}
 	mux := http.NewServeMux()
 	for _, page := range []string{"about", "privacy"} {
 		name := page
@@ -80,6 +95,9 @@ func WithDocs(baseURL string, api http.Handler) (http.Handler, error) {
 		w.Write(spec)
 	})
 	mux.Handle("/assets/", http.StripPrefix("/assets/", http.FileServerFS(static)))
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, static, "index.html") })
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Write([]byte(html))
+	})
 	return mux, nil
 }
