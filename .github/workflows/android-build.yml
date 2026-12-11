@@ -1,0 +1,96 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - 'api/openapi.yaml'
+      - '.github/workflows/android-build.yml'
+      - 'scripts/test_android_build_workflow.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: co-parenting-android-build
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    environment: google-play
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: apps/mobile/package-lock.json
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+      - name: Install mobile dependencies
+        working-directory: apps/mobile
+        run: npm ci
+      - name: Check mobile app and build safeguards
+        working-directory: apps/mobile
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+          npx expo-doctor
+          python3 -m unittest discover -s ../../scripts -p 'test_*workflow.py'
+          python3 -m unittest discover -s ../../scripts -p 'test_mobile_store_config.py'
+      - name: Install pinned EAS CLI
+        run: npm install --global eas-cli@28.2.0
+      - name: Build signed APK on the GitHub runner
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN" || { echo '::error::Configure EXPO_TOKEN in the google-play environment'; exit 1; }
+          mkdir -p "$RUNNER_TEMP/android-artifact"
+          eas build --platform android --profile team-testing --local --non-interactive \
+            --output "$RUNNER_TEMP/android-artifact/co-parenting-dev.apk"
+      - name: Verify signature and Android package
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          apk="$RUNNER_TEMP/android-artifact/co-parenting-dev.apk"
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/android-badging.txt"
+          grep -q "^package: name='app.tesserix.coparenting'" "$RUNNER_TEMP/android-badging.txt"
+          if grep -q 'application-debuggable' "$RUNNER_TEMP/android-badging.txt"; then
+            echo '::error::Refusing a debuggable APK'; exit 1
+          fi
+          head -n 1 "$RUNNER_TEMP/android-badging.txt" > "$RUNNER_TEMP/android-artifact/package.txt"
+          printf 'commit=%s\nrun=%s/%s/actions/runs/%s\n' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" \
+            > "$RUNNER_TEMP/android-artifact/build.txt"
+          cd "$RUNNER_TEMP/android-artifact"
+          sha256sum co-parenting-dev.apk > co-parenting-dev.apk.sha256
+      - name: Upload installable APK and build evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: co-parenting-android-${{ github.sha }}
+          path: ${{ runner.temp }}/android-artifact/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Installation instructions
+        run: |
+          {
+            echo '### Signed Co-Parenting development APK'
+            echo 'Download the artifact below, unzip it, and install co-parenting-dev.apk on Android 7.0 or newer.'
+            echo 'Allow installation from your browser or file manager when prompted. Uses the development API and Google sign-in.'
+            echo 'This workflow does not submit to Google Play. Use Publish Android internal test for a store release.'
+            cat "$RUNNER_TEMP/android-artifact/package.txt"
+            cat "$RUNNER_TEMP/android-artifact/build.txt"
+            cat "$RUNNER_TEMP/android-artifact/co-parenting-dev.apk.sha256"
+          } >> "$GITHUB_STEP_SUMMARY"
