@@ -35,7 +35,7 @@ func main() {
 	defer pool.Close()
 	store := delivery.New(pool)
 	publisher := delivery.SNS{Client: sns.NewFromConfig(cfg), TopicARN: os.Getenv("TOPIC_ARN")}
-	lambda.Start(func(ctx context.Context, input json.RawMessage) (delivery.Outcome, error) {
+	lambda.Start(database.WithInvocationPool(pool, func(ctx context.Context, input json.RawMessage) (delivery.Outcome, error) {
 		outcome, err := store.Handle(ctx, input, publisher)
 		var command delivery.Command
 		if json.Unmarshal(input, &command) == nil && command.Action == "dispatch" {
@@ -48,5 +48,5 @@ func main() {
 			}
 		}
 		return outcome, err
-	})
+	}))
 }
