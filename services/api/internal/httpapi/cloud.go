@@ -22,6 +22,29 @@ func AddCloudRoutes(router *gin.Engine, users *identity.Store, files *storage.Se
 			c.AbortWithStatusJSON(401, contract.Error{Code: "session_required", Message: "Sign in with Google to continue."})
 		}
 	})
+	cloud.GET("/profile", func(c *gin.Context) {
+		p, _ := identity.FromContext(c.Request.Context())
+		result, err := users.Profile(c.Request.Context(), p)
+		if err != nil {
+			cloudError(c, err)
+			return
+		}
+		c.JSON(200, result)
+	})
+	cloud.PUT("/profile", func(c *gin.Context) {
+		p, _ := identity.FromContext(c.Request.Context())
+		var input contract.ProfilePhotoInput
+		if err := decodeJSON(c, &input, schemas["ProfilePhotoInput"].Value, 710000); err != nil {
+			cloudError(c, identity.ErrInvalid)
+			return
+		}
+		result, err := users.SetPhoto(c.Request.Context(), p, input)
+		if err != nil {
+			cloudError(c, err)
+			return
+		}
+		c.JSON(200, result)
+	})
 	cloud.GET("/groups", func(c *gin.Context) {
 		p, _ := identity.FromContext(c.Request.Context())
 		result, err := users.Groups(c.Request.Context(), p.User.Id)

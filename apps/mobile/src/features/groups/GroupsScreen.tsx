@@ -1,0 +1,338 @@
+import { useRef, useState } from "react";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import * as Crypto from "expo-crypto";
+import {
+  acceptInvitation,
+  createGroup,
+  inviteMember,
+  listGroupMembers,
+  listGroups,
+  listInvitations,
+  removeMember,
+} from "@/api/client";
+import { useAccount } from "@/features/auth/HostedGate";
+import { Screen } from "@/ui/Screen";
+import { Button } from "@/ui/Button";
+import { FormField } from "@/ui/FormField";
+import { Files } from "./Files";
+
+export function GroupsScreen() {
+  const account = useAccount();
+  if (!account)
+    return (
+      <Screen title="Workspaces">
+        <Text className="p-6">
+          Sign in with Google in a cloud-configured development build to share
+          workspaces and files.
+        </Text>
+      </Screen>
+    );
+  return <Workspace />;
+}
+function Workspace() {
+  const account = useAccount()!;
+  const client = useQueryClient();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [switchTo, setSwitchTo] = useState("");
+  const [join, setJoin] = useState("");
+  const [remove, setRemove] = useState("");
+  const createKey = useRef(Crypto.randomUUID());
+  const inviteKey = useRef(Crypto.randomUUID());
+  const groups = useQuery({
+    queryKey: ["groups"],
+    queryFn: ({ signal }) => listGroups(signal),
+  });
+  const invites = useQuery({
+    queryKey: ["invitations"],
+    queryFn: ({ signal }) => listInvitations(signal),
+  });
+  const members = useQuery({
+    queryKey: ["group-members", account.group.id],
+    queryFn: ({ signal }) => listGroupMembers(account.group.id, signal),
+  });
+  const owner = account.group.ownerId === account.user.id;
+  async function run(operation: () => Promise<void>) {
+    setBusy(true);
+    setNotice("");
+    try {
+      await operation();
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "This operation could not be confirmed. Retry the same action.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Screen title="Workspaces and files">
+      <ScrollView
+        contentContainerStyle={{ padding: 20, gap: 20 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text className="text-base">
+          Signed in as {account.user.email}. Your account starts separately from
+          every other user. Sharing requires an invitation and acceptance.
+        </Text>
+        {notice ? (
+          <Text accessibilityRole="alert" className="text-base">
+            {notice}
+          </Text>
+        ) : null}
+        <Text accessibilityRole="header" className="text-2xl font-semibold">
+          Your workspaces
+        </Text>
+        {groups.isPending ? (
+          <ActivityIndicator accessibilityLabel="Loading workspaces" />
+        ) : null}
+        {groups.isError ? (
+          <>
+            <Text>Workspaces could not be loaded.</Text>
+            <Button
+              secondary
+              label="Retry workspaces"
+              onPress={() => {
+                void groups.refetch();
+              }}
+            />
+          </>
+        ) : null}
+        {groups.data?.map((group) => (
+          <View key={group.id} className="gap-2 rounded-2xl bg-white p-4">
+            <Text className="text-lg font-semibold">
+              {group.name}
+              {group.id === account.group.id ? " · active" : ""}
+            </Text>
+            {group.id !== account.group.id ? (
+              <Button
+                secondary
+                disabled={busy}
+                label={`Use ${group.name}`}
+                onPress={() => setSwitchTo(group.id)}
+              />
+            ) : null}
+          </View>
+        ))}
+        {switchTo ? (
+          <View className="gap-3 rounded-2xl bg-white p-4">
+            <Text>
+              Switch workspace? This clears cached content and unsent changes in
+              open screens. Each workspace keeps its records separate.
+            </Text>
+            <Button
+              label="Switch workspace"
+              onPress={() => account.selectGroup(switchTo)}
+            />
+            <Button
+              secondary
+              label="Keep current workspace"
+              onPress={() => setSwitchTo("")}
+            />
+          </View>
+        ) : null}
+        <FormField
+          label="New workspace name"
+          value={name}
+          editable={!busy}
+          onChangeText={(value) => {
+            setName(value);
+            createKey.current = Crypto.randomUUID();
+          }}
+          maxLength={120}
+        />
+        <Button
+          label="Create workspace"
+          disabled={busy || !name.trim()}
+          onPress={() => {
+            void run(async () => {
+              await createGroup(name, createKey.current);
+              setName("");
+              createKey.current = Crypto.randomUUID();
+              await client.invalidateQueries({ queryKey: ["groups"] });
+              setNotice(
+                "Workspace created. Select it above when you are ready to switch.",
+              );
+            });
+          }}
+        />
+        <Text accessibilityRole="header" className="text-2xl font-semibold">
+          Invitations for you
+        </Text>
+        {invites.isPending ? (
+          <ActivityIndicator accessibilityLabel="Loading invitations" />
+        ) : null}
+        {invites.isError ? (
+          <>
+            <Text>Invitations could not be loaded.</Text>
+            <Button
+              secondary
+              label="Retry invitations"
+              onPress={() => {
+                void invites.refetch();
+              }}
+            />
+          </>
+        ) : null}
+        {invites.data?.length === 0 ? (
+          <Text>No pending invitations.</Text>
+        ) : null}
+        {invites.data?.map((invite) => (
+          <View className="gap-2 rounded-2xl bg-white p-4" key={invite.id}>
+            <Text>
+              {invite.groupName} · expires{" "}
+              {new Date(invite.expiresAt).toLocaleDateString()}
+            </Text>
+            <Button
+              secondary
+              disabled={busy}
+              label={`Review invitation to ${invite.groupName}`}
+              onPress={() => setJoin(invite.id)}
+            />
+          </View>
+        ))}
+        {join ? (
+          <View className="gap-3 rounded-2xl bg-white p-4">
+            <Text>
+              Joining shares your email with the workspace’s members and lets
+              you read and write its records and files. It does not share
+              records from your other workspaces.
+            </Text>
+            <Button
+              disabled={busy}
+              label="Accept invitation and join"
+              onPress={() => {
+                void run(async () => {
+                  await acceptInvitation(join);
+                  setJoin("");
+                  await Promise.all([
+                    client.invalidateQueries({ queryKey: ["groups"] }),
+                    client.invalidateQueries({ queryKey: ["invitations"] }),
+                  ]);
+                  setNotice(
+                    "You joined the workspace. Select it above to view its shared records.",
+                  );
+                });
+              }}
+            />
+            <Button
+              secondary
+              label="Cancel joining"
+              onPress={() => setJoin("")}
+            />
+          </View>
+        ) : null}
+        <Text accessibilityRole="header" className="text-2xl font-semibold">
+          {account.group.name} members
+        </Text>
+        {members.isPending ? (
+          <ActivityIndicator accessibilityLabel="Loading members" />
+        ) : null}
+        {members.isError ? (
+          <>
+            <Text>Members could not be loaded.</Text>
+            <Button
+              secondary
+              label="Retry members"
+              onPress={() => {
+                void members.refetch();
+              }}
+            />
+          </>
+        ) : null}
+        {members.data?.map((member) => (
+          <View key={member.id} className="gap-2 rounded-2xl bg-white p-4">
+            <Text>
+              {member.email}
+              {member.id === account.group.ownerId ? " · owner" : ""}
+            </Text>
+            {owner && member.id !== account.user.id ? (
+              <Button
+                secondary
+                disabled={busy}
+                label={`Remove ${member.email}`}
+                onPress={() => setRemove(member.id)}
+              />
+            ) : null}
+          </View>
+        ))}
+        {remove ? (
+          <View className="gap-3 rounded-2xl bg-white p-4">
+            <Text>
+              Remove this member? New access is denied immediately; an existing
+              file download link can remain valid for up to one minute. A new
+              invitation is needed to rejoin.
+            </Text>
+            <Button
+              disabled={busy}
+              label="Confirm removal"
+              onPress={() => {
+                void run(async () => {
+                  await removeMember(account.group.id, remove);
+                  setRemove("");
+                  await client.invalidateQueries({
+                    queryKey: ["group-members", account.group.id],
+                  });
+                  setNotice("Member removed.");
+                });
+              }}
+            />
+            <Button
+              secondary
+              label="Cancel removal"
+              onPress={() => setRemove("")}
+            />
+          </View>
+        ) : null}
+        {owner ? (
+          <>
+            <FormField
+              label="Invite Google email"
+              hint="Use the recipient's exact Google email. No email message is sent; the invitation appears after they sign in."
+              autoCapitalize="none"
+              keyboardType="email-address"
+              autoComplete="email"
+              value={email}
+              editable={!busy}
+              onChangeText={(value) => {
+                setEmail(value);
+                inviteKey.current = Crypto.randomUUID();
+              }}
+            />
+            <Button
+              label="Create invitation"
+              disabled={busy || !email.trim()}
+              onPress={() => {
+                void run(async () => {
+                  await inviteMember(
+                    account.group.id,
+                    email,
+                    inviteKey.current,
+                  );
+                  setEmail("");
+                  inviteKey.current = Crypto.randomUUID();
+                  setNotice(
+                    "Invitation saved for seven days. The recipient can review it after Google sign-in. No access is granted until they accept.",
+                  );
+                });
+              }}
+            />
+          </>
+        ) : (
+          <Text>Only the workspace owner can invite or remove members.</Text>
+        )}
+        <Files />
+        <Text className="text-sm">
+          Development limits: 100 workspaces per user, 100 members per
+          workspace, 100 stored files per uploader, and 10 MiB per file. Use
+          synthetic content.
+        </Text>
+      </ScrollView>
+    </Screen>
+  );
+}

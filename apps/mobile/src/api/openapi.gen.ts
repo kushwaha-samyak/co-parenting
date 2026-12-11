@@ -21,6 +21,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read my profile and selected photo */
+        get: operations["currentProfile"];
+        /** Choose my Google photo, upload a photo, or remove my photo */
+        put: operations["updateProfilePhoto"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/swap-checks": {
         parameters: {
             query?: never;
@@ -602,6 +620,21 @@ export interface components {
             alexNights: number;
             jordanNights: number;
         };
+        Profile: {
+            email: string;
+            name: string;
+            /** @enum {string} */
+            photoSource: "google" | "upload" | "none";
+            /** @description Validated Google HTTPS photo or authenticated inline JPEG. Empty when unavailable. */
+            photoUrl: string;
+            googlePhotoAvailable: boolean;
+        };
+        ProfilePhotoInput: {
+            /** @enum {string} */
+            source: "google" | "upload" | "none";
+            /** @description Required only for upload. JPEG or PNG; server decodes and reencodes to remove metadata. */
+            imageBase64?: string;
+        };
         User: {
             id: string;
             /** Format: email */
@@ -831,6 +864,59 @@ export interface operations {
                 content?: never;
             };
             503: components["responses"]["Unavailable"];
+        };
+    };
+    currentProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private profile for the verified user only. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    updateProfilePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfilePhotoInput"];
+            };
+        };
+        responses: {
+            /** @description Persisted photo choice. Repeating the same choice is safe. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Invalid photo. Upload JPEG or PNG up to 512 KiB and 2048 pixels per side. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     previewSwap: {

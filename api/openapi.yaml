@@ -51,6 +51,41 @@ paths:
           description: Workspace unavailable
         '503':
           $ref: '#/components/responses/Unavailable'
+  /api/v1/profile:
+    get:
+      operationId: currentProfile
+      tags: [Session]
+      summary: Read my profile and selected photo
+      responses:
+        "200":
+          description: Private profile for the verified user only.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    put:
+      operationId: updateProfilePhoto
+      tags: [Session]
+      summary: Choose my Google photo, upload a photo, or remove my photo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfilePhotoInput"
+      responses:
+        "200":
+          description: Persisted photo choice. Repeating the same choice is safe.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "400":
+          description: Invalid photo. Upload JPEG or PNG up to 512 KiB and 2048 pixels per side.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/v1/swap-checks:
     post:
       operationId: previewSwap
@@ -1897,6 +1932,35 @@ components:
           type: integer
           minimum: 0
           maximum: 31
+    Profile:
+      type: object
+      additionalProperties: false
+      required: [email, name, photoSource, photoUrl, googlePhotoAvailable]
+      properties:
+        email:
+          type: string
+        name:
+          type: string
+        photoSource:
+          type: string
+          enum: [google, upload, none]
+        photoUrl:
+          type: string
+          description: Validated Google HTTPS photo or authenticated inline JPEG. Empty when unavailable.
+        googlePhotoAvailable:
+          type: boolean
+    ProfilePhotoInput:
+      type: object
+      additionalProperties: false
+      required: [source]
+      properties:
+        source:
+          type: string
+          enum: [google, upload, none]
+        imageBase64:
+          type: string
+          maxLength: 699052
+          description: Required only for upload. JPEG or PNG; server decodes and reencodes to remove metadata.
     User:
       type: object
       additionalProperties: false

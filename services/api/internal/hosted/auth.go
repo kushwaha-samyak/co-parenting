@@ -153,9 +153,12 @@ func (b *boundary) authenticate(r *http.Request) (identity.Principal, int) {
 		}
 	}
 	email := strings.ToLower(strings.TrimSpace(claims.Email))
+	var name, picture string
 	if bearer {
 		var info struct {
 			Subject  string          `json:"sub"`
+			Name     string          `json:"name"`
+			Picture  string          `json:"picture"`
 			Email    string          `json:"email"`
 			Verified json.RawMessage `json:"email_verified"`
 		}
@@ -191,6 +194,7 @@ func (b *boundary) authenticate(r *http.Request) (identity.Principal, int) {
 			return deny(401)
 		}
 		email = strings.ToLower(strings.TrimSpace(info.Email))
+		name, picture = info.Name, info.Picture
 	}
 	if !api {
 		if email != strings.ToLower(b.config.Subjects[token.Subject]) {
@@ -199,7 +203,7 @@ func (b *boundary) authenticate(r *http.Request) (identity.Principal, int) {
 		return identity.Principal{}, 0
 	}
 	group := ""
-	if !strings.HasPrefix(r.URL.Path, "/api/v1/groups") && !strings.HasPrefix(r.URL.Path, "/api/v1/invitations") {
+	if !strings.HasPrefix(r.URL.Path, "/api/v1/groups") && !strings.HasPrefix(r.URL.Path, "/api/v1/invitations") && r.URL.Path != "/api/v1/profile" {
 		values := r.Header.Values("X-Group-ID")
 		if len(values) > 1 {
 			return deny(400)
@@ -213,6 +217,7 @@ func (b *boundary) authenticate(r *http.Request) (identity.Principal, int) {
 		}
 		return deny(503)
 	}
+	principal.Name, principal.Picture = name, picture
 	return principal, 0
 }
 

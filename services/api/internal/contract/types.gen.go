@@ -80,6 +80,20 @@ const (
 	Reference ParentingDocumentStatus = "reference"
 )
 
+// Defines values for ProfilePhotoSource.
+const (
+	ProfilePhotoSourceGoogle ProfilePhotoSource = "google"
+	ProfilePhotoSourceNone   ProfilePhotoSource = "none"
+	ProfilePhotoSourceUpload ProfilePhotoSource = "upload"
+)
+
+// Defines values for ProfilePhotoInputSource.
+const (
+	ProfilePhotoInputSourceGoogle ProfilePhotoInputSource = "google"
+	ProfilePhotoInputSourceNone   ProfilePhotoInputSource = "none"
+	ProfilePhotoInputSourceUpload ProfilePhotoInputSource = "upload"
+)
+
 // Defines values for SwapDecisionInputDecision.
 const (
 	DecisionAgree   SwapDecisionInputDecision = "agreed"
@@ -435,6 +449,30 @@ type ParentingDocument struct {
 // ParentingDocumentStatus defines model for ParentingDocument.Status.
 type ParentingDocumentStatus string
 
+// Profile defines model for Profile.
+type Profile struct {
+	Email                string             `json:"email"`
+	GooglePhotoAvailable bool               `json:"googlePhotoAvailable"`
+	Name                 string             `json:"name"`
+	PhotoSource          ProfilePhotoSource `json:"photoSource"`
+
+	// PhotoUrl Validated Google HTTPS photo or authenticated inline JPEG. Empty when unavailable.
+	PhotoUrl string `json:"photoUrl"`
+}
+
+// ProfilePhotoSource defines model for Profile.PhotoSource.
+type ProfilePhotoSource string
+
+// ProfilePhotoInput defines model for ProfilePhotoInput.
+type ProfilePhotoInput struct {
+	// ImageBase64 Required only for upload. JPEG or PNG; server decodes and reencodes to remove metadata.
+	ImageBase64 *string                 `json:"imageBase64,omitempty"`
+	Source      ProfilePhotoInputSource `json:"source"`
+}
+
+// ProfilePhotoInputSource defines model for ProfilePhotoInput.Source.
+type ProfilePhotoInputSource string
+
 // Session defines model for Session.
 type Session struct {
 	Group  *Group `json:"group,omitempty"`
@@ -648,6 +686,9 @@ type CheckMessageJSONRequestBody = CheckInput
 
 // SendMessageJSONRequestBody defines body for SendMessage for application/json ContentType.
 type SendMessageJSONRequestBody = Draft
+
+// UpdateProfilePhotoJSONRequestBody defines body for UpdateProfilePhoto for application/json ContentType.
+type UpdateProfilePhotoJSONRequestBody = ProfilePhotoInput
 
 // PreviewSwapJSONRequestBody defines body for PreviewSwap for application/json ContentType.
 type PreviewSwapJSONRequestBody = SwapInput

@@ -1,6 +1,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { hosted } from "@/features/auth/session";
 import { Button } from "./Button";
 
 export const SafetyContext = createContext({ exit: () => {}, help: () => {} });
@@ -34,7 +35,7 @@ export function Screen({
           {title}
         </Text>
         <Text className="text-xs text-muted">
-          Local prototype · synthetic family · no authentication
+          {hosted ? "Development · private workspace" : "Local prototype · synthetic family · no authentication"}
         </Text>
       </View>
       <KeyboardAvoidingView

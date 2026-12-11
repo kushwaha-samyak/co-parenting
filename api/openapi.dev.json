@@ -1226,6 +1226,62 @@
         ],
         "type": "object"
       },
+      "Profile": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "googlePhotoAvailable": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photoSource": {
+            "enum": [
+              "google",
+              "upload",
+              "none"
+            ],
+            "type": "string"
+          },
+          "photoUrl": {
+            "description": "Validated Google HTTPS photo or authenticated inline JPEG. Empty when unavailable.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "photoSource",
+          "photoUrl",
+          "googlePhotoAvailable"
+        ],
+        "type": "object"
+      },
+      "ProfilePhotoInput": {
+        "additionalProperties": false,
+        "properties": {
+          "imageBase64": {
+            "description": "Required only for upload. JPEG or PNG; server decodes and reencodes to remove metadata.",
+            "maxLength": 699052,
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "google",
+              "upload",
+              "none"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "type": "object"
+      },
       "Session": {
         "properties": {
           "group": {
@@ -4225,6 +4281,178 @@
         },
         "tags": [
           "Messages"
+        ]
+      }
+    },
+    "/api/v1/profile": {
+      "get": {
+        "operationId": "currentProfile",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "Private profile for the verified user only."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          }
+        },
+        "summary": "Read my profile and selected photo",
+        "tags": [
+          "Session"
+        ]
+      },
+      "put": {
+        "operationId": "updateProfilePhoto",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilePhotoInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "Persisted photo choice. Repeating the same choice is safe."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid photo. Upload JPEG or PNG up to 512 KiB and 2048 pixels per side."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          }
+        },
+        "summary": "Choose my Google photo, upload a photo, or remove my photo",
+        "tags": [
+          "Session"
         ]
       }
     },

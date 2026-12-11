@@ -39,3 +39,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Hosted Google identity
+
+Consult `docs/architecture/google-mobile-auth.md` for the dedicated mobile OAuth client and current session/photo journey. Keep credentials in SecureStore, refresh single-flight, preserve sessions during temporary outages, and prevent old-account responses from replaying under a replacement account. Adding a photo picker requires a native rebuild. Do not report real-provider E2E acceptance from mocked OAuth tests.

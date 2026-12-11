@@ -1,3 +1,10 @@
+import {
+  getAccessToken,
+  getActiveGroup,
+  getAccountVersion,
+  hosted,
+  invalidateAccessToken,
+} from "@/features/auth/session";
 import { connection } from "@/features/auth/runtime";
 import type { components } from "./openapi.gen";
 
@@ -16,20 +23,50 @@ export class APIError extends Error {
 }
 
 async function request<T>(path: string, init: RequestInit): Promise<T> {
+  const requestAccount = getAccountVersion();
   const controller = new AbortController();
   const abort = () => controller.abort();
   if (init.signal?.aborted) controller.abort();
   init.signal?.addEventListener("abort", abort);
   const timer = setTimeout(abort, 10000);
   try {
-    const response = await fetch(baseURL + path, {
+    const headers = new Headers(init.headers);
+    let accessToken: string | undefined;
+    if (hosted) {
+      const group = getActiveGroup();
+      if (group && !headers.has("X-Group-ID")) headers.set("X-Group-ID", group);
+      headers.delete("X-Local-Parent");
+      accessToken = await getAccessToken();
+      if (getAccountVersion() !== requestAccount)
+        throw new Error("Account changed. Retry from your current account.");
+      headers.set("Authorization", `Bearer ${accessToken}`);
+    }
+    let response = await fetch(baseURL + path, {
       ...init,
+      headers,
       signal: controller.signal,
     });
+    if (hosted && getAccountVersion() !== requestAccount)
+      throw new Error("Account changed. Retry from your current account.");
+    if (accessToken && response.status === 401) {
+      const renewed = await getAccessToken(accessToken);
+      if (getAccountVersion() !== requestAccount)
+        throw new Error("Account changed. Retry from your current account.");
+      headers.set("Authorization", `Bearer ${renewed}`);
+      response = await fetch(baseURL + path, {
+        ...init,
+        headers,
+        signal: controller.signal,
+      });
+      if (response.status === 401) await invalidateAccessToken(renewed);
+    }
+    if (hosted && getAccountVersion() !== requestAccount)
+      throw new Error("Account changed. Retry from your current account.");
     if (!response.ok) {
       const error = (await response.json()) as Schemas["Error"];
       throw new APIError(error.message, response.status, error.code);
     }
+    if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
   } finally {
     clearTimeout(timer);
@@ -128,6 +165,112 @@ export function getCareMonth(
   );
 }
 
+export function currentSession(signal: AbortSignal) {
+  return request<Schemas["Session"]>("/api/v1/session", {
+    headers: { "X-Local-Parent": "alex" },
+    signal,
+  });
+}
+
+export function listGroups(signal?: AbortSignal) {
+  return request<Schemas["Group"][]>("/api/v1/groups", { signal });
+}
+export function createGroup(name: string, commandId: string) {
+  return request<Schemas["Group"]>("/api/v1/groups", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": commandId,
+    },
+    body: JSON.stringify({ name }),
+  });
+}
+export function listGroupMembers(groupId: string, signal?: AbortSignal) {
+  return request<Schemas["User"][]>(
+    `/api/v1/groups/${encodeURIComponent(groupId)}/members`,
+    { signal },
+  );
+}
+export function inviteMember(
+  groupId: string,
+  email: string,
+  commandId: string,
+) {
+  return request<Schemas["Invitation"]>(
+    `/api/v1/groups/${encodeURIComponent(groupId)}/invitations`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": commandId,
+      },
+      body: JSON.stringify({ email }),
+    },
+  );
+}
+export function listInvitations(signal?: AbortSignal) {
+  return request<Schemas["Invitation"][]>("/api/v1/invitations", { signal });
+}
+export function acceptInvitation(id: string) {
+  return request<Schemas["Group"]>(
+    `/api/v1/invitations/${encodeURIComponent(id)}/accept`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmed: true }),
+    },
+  );
+}
+export function removeMember(groupId: string, userId: string) {
+  return request<void>(
+    `/api/v1/groups/${encodeURIComponent(groupId)}/members/${encodeURIComponent(userId)}`,
+    { method: "DELETE" },
+  );
+}
+export function listFiles(
+  groupId: string,
+  cursor: string,
+  signal?: AbortSignal,
+) {
+  return request<Schemas["FilePage"]>(
+    `/api/v1/files?cursor=${encodeURIComponent(cursor)}`,
+    { headers: { "X-Group-ID": groupId }, signal },
+  );
+}
+export function prepareUpload(
+  groupId: string,
+  input: Schemas["FileInput"],
+  commandId: string,
+) {
+  return request<Schemas["FileUpload"]>("/api/v1/files/uploads", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Group-ID": groupId,
+      "Idempotency-Key": commandId,
+    },
+    body: JSON.stringify(input),
+  });
+}
+export function retryUpload(groupId: string, id: string) {
+  return request<Schemas["FileUpload"]>(
+    `/api/v1/files/${encodeURIComponent(id)}/retry`,
+    { method: "POST", headers: { "X-Group-ID": groupId } },
+  );
+}
+export function completeUpload(groupId: string, id: string) {
+  return request<Schemas["FileRecord"]>(
+    `/api/v1/files/${encodeURIComponent(id)}/complete`,
+    { method: "POST", headers: { "X-Group-ID": groupId } },
+  );
+}
+export function fileDownload(groupId: string, id: string) {
+  return request<Schemas["FileLink"]>(
+    `/api/v1/files/${encodeURIComponent(id)}/download`,
+    { method: "POST", headers: { "X-Group-ID": groupId } },
+  );
+}
+
 export function listEvents(
   parent: LocalParent,
   month: string,
@@ -220,4 +363,15 @@ export function decideSwap(
       body: JSON.stringify(input),
     },
   );
+}
+
+export function currentProfile(signal?: AbortSignal) {
+  return request<Schemas["Profile"]>("/api/v1/profile", { signal });
+}
+export function updateProfilePhoto(input: Schemas["ProfilePhotoInput"]) {
+  return request<Schemas["Profile"]>("/api/v1/profile", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
 }

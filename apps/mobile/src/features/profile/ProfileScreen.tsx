@@ -1,0 +1,144 @@
+import { useState } from "react";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import * as ImagePicker from "expo-image-picker";
+import { router } from "expo-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { currentProfile, updateProfilePhoto } from "@/api/client";
+import type { components } from "@/api/openapi.gen";
+import { Button } from "@/ui/Button";
+import { Screen } from "@/ui/Screen";
+
+export function ProfileScreen() {
+  const client = useQueryClient();
+  const profile = useQuery({
+    queryKey: ["my-profile"],
+    queryFn: ({ signal }) => currentProfile(signal),
+    retry: false,
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function save(input: components["schemas"]["ProfilePhotoInput"]) {
+    const result = await updateProfilePhoto(input);
+    client.setQueryData(["my-profile"], result);
+  }
+  async function choose(
+    source: components["schemas"]["ProfilePhotoInput"]["source"],
+  ) {
+    setBusy(true);
+    setError("");
+    try {
+      if (source === "upload") {
+        const selected = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ["images"],
+          allowsEditing: true,
+          aspect: [1, 1],
+          quality: 1,
+        });
+        if (selected.canceled) return;
+        const asset = selected.assets[0];
+        const context = ImageManipulator.manipulate(asset.uri);
+        context.resize({ width: 512 });
+        const image = await context.renderAsync();
+        try {
+          const result = await image.saveAsync({
+            format: SaveFormat.JPEG,
+            compress: 0.8,
+            base64: true,
+          });
+          if (!result.base64 || result.base64.length > 699052)
+            throw new Error("Choose a smaller photo.");
+          await save({ source, imageBase64: result.base64 });
+        } finally {
+          image.release();
+          context.release();
+        }
+      } else await save({ source });
+    } catch {
+      setError(
+        "Your photo could not be saved. Check your connection and try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Screen title="Your profile">
+      <ScrollView contentContainerClassName="gap-5 p-5 pb-12">
+        <Button secondary label="Back" onPress={() => router.back()} />
+        {profile.isPending ? (
+          <ActivityIndicator accessibilityLabel="Loading profile" />
+        ) : profile.isError ? (
+          <>
+            <Text accessibilityRole="alert">
+              Your profile could not be loaded. Check your connection and retry.
+            </Text>
+            <Button
+              label="Retry profile"
+              onPress={() => {
+                void profile.refetch();
+              }}
+            />
+          </>
+        ) : profile.data ? (
+          <>
+            <Text className="text-2xl font-semibold text-ink">
+              {profile.data.name || "Your Google account"}
+            </Text>
+            <Text className="text-base text-muted">{profile.data.email}</Text>
+            <View className="items-center p-4">
+              {profile.data.photoUrl ? (
+                <Image
+                  source={{ uri: profile.data.photoUrl }}
+                  accessibilityLabel="Your profile photo"
+                  style={{ width: 128, height: 128, borderRadius: 64 }}
+                  contentFit="cover"
+                />
+              ) : (
+                <Text>No profile photo selected</Text>
+              )}
+            </View>
+            <Text className="text-base text-muted">
+              Your photo is private to your account. Uploading a photo does not
+              change your Google account photo.
+            </Text>
+            {error ? <Text accessibilityRole="alert">{error}</Text> : null}
+            <Button
+              label={busy ? "Saving photo…" : "Upload a photo"}
+              disabled={busy}
+              onPress={() => {
+                void choose("upload");
+              }}
+            />
+            {profile.data.googlePhotoAvailable ? (
+              <Button
+                secondary
+                label="Use Google photo"
+                disabled={busy}
+                onPress={() => {
+                  void choose("google");
+                }}
+              />
+            ) : (
+              <Text>
+                Your Google account has no available profile photo. You can
+                upload your own.
+              </Text>
+            )}
+            {profile.data.photoUrl ? (
+              <Button
+                secondary
+                label="Remove photo"
+                disabled={busy}
+                onPress={() => {
+                  void choose("none");
+                }}
+              />
+            ) : null}
+          </>
+        ) : null}
+      </ScrollView>
+    </Screen>
+  );
+}

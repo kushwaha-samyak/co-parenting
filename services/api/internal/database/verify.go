@@ -21,7 +21,7 @@ type Report struct {
 // Verify proves the canonical migration ledger, required tables and runtime grants.
 // It is read-only and runs through the migration role, not the application role.
 func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
-	report := Report{Schemas: []string{"activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"reliability.outbox", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
+	report := Report{Schemas: []string{"activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"reliability.outbox", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.profile_photos", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
 	if err := conn.QueryRow(ctx, `SELECT current_database(),current_user`).Scan(&report.Database, &report.Role); err != nil {
 		return report, fmt.Errorf("read database identity")
 	}
@@ -71,6 +71,11 @@ func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
 	}
 	var permissions bool
 	if err := conn.QueryRow(ctx, `SELECT
+ has_table_privilege('co_parenting_app','identity.profile_photos','SELECT') AND
+ has_table_privilege('co_parenting_app','identity.profile_photos','INSERT') AND
+ has_column_privilege('co_parenting_app','identity.profile_photos','image_data','UPDATE') AND
+ NOT has_column_privilege('co_parenting_app','identity.profile_photos','user_id','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','identity.profile_photos','DELETE') AND
  has_table_privilege('co_parenting_app','calendar.events','SELECT') AND has_table_privilege('co_parenting_app','calendar.events','INSERT') AND
  NOT has_table_privilege('co_parenting_app','calendar.events','UPDATE') AND
  NOT has_table_privilege('co_parenting_app','calendar.events','DELETE') AND
