@@ -173,6 +173,23 @@ func OwnerAt(rules contract.CareRules, instant time.Time, changes ...Change) (co
 	return schedule.owner(instant), nil
 }
 
+// OvernightOn reports the parent with care overnight on one date, matching Month's per-day projection.
+func OvernightOn(document *contract.ParentingDocument, date string, changes ...Change) (contract.Parent, error) {
+	day, err := time.Parse(time.DateOnly, date)
+	if err != nil || day.Year() < 1900 || day.Year() > 2200 || document == nil {
+		return "", ErrInvalid
+	}
+	pattern, err := newSchedule(document.Rules)
+	if err != nil {
+		return "", err
+	}
+	if pattern, err = pattern.withChanges(changes); err != nil {
+		return "", err
+	}
+	midnight := time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, pattern.location)
+	return pattern.owner(midnight.AddDate(0, 0, 1).Add(-time.Nanosecond)), nil
+}
+
 // Month projects reviewed care without changing stored rules.
 func Month(month string, document *contract.ParentingDocument, changes ...Change) (contract.CareMonth, error) {
 	first, err := time.Parse("2006-01", month)

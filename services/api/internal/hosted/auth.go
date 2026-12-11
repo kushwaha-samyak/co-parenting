@@ -32,6 +32,7 @@ type boundary struct {
 	id, access *oidc.IDTokenVerifier
 	oauth      oauth2.Config
 	next       http.Handler
+	userInfo   userInfoCache
 }
 
 // New wraps every hosted route, including documentation, with verified identity.
@@ -49,7 +50,7 @@ func New(ctx context.Context, c Config, next http.Handler) (http.Handler, error)
 	if custom, ok := ctx.Value(oauth2.HTTPClient).(*http.Client); ok {
 		client = custom
 	}
-	return &boundary{client: client, config: c, next: next, id: oidc.NewVerifier(c.Issuer, keys, &oidc.Config{ClientID: c.ClientID, SupportedSigningAlgs: []string{"RS256"}}), access: oidc.NewVerifier(c.Issuer, keys, &oidc.Config{SkipClientIDCheck: true, SupportedSigningAlgs: []string{"RS256"}}), oauth: oauth2.Config{ClientID: c.ClientID, RedirectURL: c.BaseURL + "/callback", Scopes: []string{"openid", "email"}, Endpoint: oauth2.Endpoint{AuthURL: c.Domain + "/oauth2/authorize", TokenURL: c.Domain + "/oauth2/token", AuthStyle: oauth2.AuthStyleInParams}}}, nil
+	return &boundary{client: client, config: c, next: next, userInfo: newUserInfoCache(), id: oidc.NewVerifier(c.Issuer, keys, &oidc.Config{ClientID: c.ClientID, SupportedSigningAlgs: []string{"RS256"}}), access: oidc.NewVerifier(c.Issuer, keys, &oidc.Config{SkipClientIDCheck: true, SupportedSigningAlgs: []string{"RS256"}}), oauth: oauth2.Config{ClientID: c.ClientID, RedirectURL: c.BaseURL + "/callback", Scopes: []string{"openid", "email"}, Endpoint: oauth2.Endpoint{AuthURL: c.Domain + "/oauth2/authorize", TokenURL: c.Domain + "/oauth2/token", AuthStyle: oauth2.AuthStyleInParams}}}, nil
 }
 
 func (b *boundary) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -155,46 +156,11 @@ func (b *boundary) authenticate(r *http.Request) (identity.Principal, int) {
 	email := strings.ToLower(strings.TrimSpace(claims.Email))
 	var name, picture string
 	if bearer {
-		var info struct {
-			Subject  string          `json:"sub"`
-			Name     string          `json:"name"`
-			Picture  string          `json:"picture"`
-			Email    string          `json:"email"`
-			Verified json.RawMessage `json:"email_verified"`
+		info, status := b.profile(r.Context(), authorization, token)
+		if status != 0 {
+			return deny(status)
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
-		defer cancel()
-		req, e := http.NewRequestWithContext(ctx, "GET", b.config.Domain+"/oauth2/userInfo", nil)
-		if e != nil {
-			return deny(503)
-		}
-		req.Header.Set("Authorization", authorization)
-		client := &http.Client{Timeout: 5 * time.Second}
-		if configured, ok := r.Context().Value(oauth2.HTTPClient).(*http.Client); ok {
-			client = configured
-		}
-		// The initialization context carries the configured trusted client for JWKS; runtime uses ordinary verified TLS.
-		client = b.client
-		response, e := client.Do(req)
-		if e != nil {
-			return deny(503)
-		}
-		defer response.Body.Close()
-		if response.StatusCode == 401 {
-			return deny(401)
-		}
-		if response.StatusCode != 200 {
-			return deny(503)
-		}
-		if json.NewDecoder(io.LimitReader(response.Body, 65536)).Decode(&info) != nil || info.Subject != token.Subject {
-			return deny(401)
-		}
-		verified := string(info.Verified) == "true" || string(info.Verified) == `"true"`
-		if !verified || info.Email == "" {
-			return deny(401)
-		}
-		email = strings.ToLower(strings.TrimSpace(info.Email))
-		name, picture = info.Name, info.Picture
+		email, name, picture = info.Email, info.Name, info.Picture
 	}
 	if !api {
 		if email != strings.ToLower(b.config.Subjects[token.Subject]) {
@@ -219,6 +185,47 @@ func (b *boundary) authenticate(r *http.Request) (identity.Principal, int) {
 	}
 	principal.Name, principal.Picture = name, picture
 	return principal, 0
+}
+
+// profile returns the verified Cognito profile for an access token, reusing a recent lookup for the same token.
+func (b *boundary) profile(ctx context.Context, authorization string, token *oidc.IDToken) (userInfo, int) {
+	if cached, ok := b.userInfo.get(authorization); ok {
+		return cached, 0
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	request, err := http.NewRequestWithContext(ctx, "GET", b.config.Domain+"/oauth2/userInfo", nil)
+	if err != nil {
+		return userInfo{}, 503
+	}
+	request.Header.Set("Authorization", authorization)
+	response, err := b.client.Do(request)
+	if err != nil {
+		return userInfo{}, 503
+	}
+	defer response.Body.Close()
+	if response.StatusCode == 401 {
+		return userInfo{}, 401
+	}
+	if response.StatusCode != 200 {
+		return userInfo{}, 503
+	}
+	var raw struct {
+		Subject  string          `json:"sub"`
+		Name     string          `json:"name"`
+		Picture  string          `json:"picture"`
+		Email    string          `json:"email"`
+		Verified json.RawMessage `json:"email_verified"`
+	}
+	if json.NewDecoder(io.LimitReader(response.Body, 65536)).Decode(&raw) != nil || raw.Subject != token.Subject {
+		return userInfo{}, 401
+	}
+	if verified := string(raw.Verified) == "true" || string(raw.Verified) == `"true"`; !verified || raw.Email == "" {
+		return userInfo{}, 401
+	}
+	info := userInfo{Name: raw.Name, Picture: raw.Picture, Email: strings.ToLower(strings.TrimSpace(raw.Email))}
+	b.userInfo.put(authorization, info, token.Expiry)
+	return info, 0
 }
 
 func cookie(w http.ResponseWriter, name, value string, maxAge int) {

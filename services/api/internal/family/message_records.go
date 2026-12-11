@@ -14,9 +14,10 @@ func appendMessage(data state, family, sender, key, payloadHash string, draft me
 		return state{}, message.Message{}, fmt.Errorf("generate message identity: %w", err)
 	}
 	previous := ""
-	for _, record := range data.Entries {
-		if record.Family == family {
-			previous = record.Message.Hash
+	for i := len(data.Entries) - 1; i >= 0; i-- {
+		if data.Entries[i].Family == family {
+			previous = data.Entries[i].Message.Hash
+			break
 		}
 	}
 	record := message.Message{ID: hex.EncodeToString(id), Sender: sender, Subject: draft.Subject, Body: draft.Body, SentAt: at.UTC().Format(time.RFC3339Nano), PreviousHash: previous, Check: check}

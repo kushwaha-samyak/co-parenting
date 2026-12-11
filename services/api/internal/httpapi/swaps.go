@@ -1,59 +1,27 @@
 package httpapi
 
 import (
-	"github.com/getkin/kin-openapi/openapi3"
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
-	"net/http"
 )
 
-func registerSwaps(router *gin.Engine, store swapBackend, schemas openapi3.Schemas) {
-	router.POST("/api/v1/swap-checks", localActor, func(c *gin.Context) {
-		var input contract.SwapInput
-		if err := decodeJSON(c, &input, schemas["SwapInput"].Value, 40000); err != nil {
-			respondErr(c, err)
-			return
-		}
-		result, err := store.ReviewSwap(c.Request.Context(), requestFamily(c), c.GetString("localParent"), input)
-		if err != nil {
-			respondErr(c, err)
-			return
-		}
-		c.JSON(http.StatusOK, result)
-	})
-	swaps := router.Group("/api/v1/swaps", localActor)
-	swaps.GET("", func(c *gin.Context) {
-		result, err := store.ReadSwaps(c.Request.Context(), requestFamily(c), c.Query("month"))
-		if err != nil {
-			respondErr(c, err)
-			return
-		}
-		c.JSON(http.StatusOK, result)
-	})
-	swaps.POST("", func(c *gin.Context) {
-		var input contract.SwapInput
-		if err := decodeJSON(c, &input, schemas["SwapInput"].Value, 40000); err != nil {
-			respondErr(c, err)
-			return
-		}
-		result, err := store.RequestSwap(c.Request.Context(), requestFamily(c), c.GetString("localParent"), c.GetHeader("Idempotency-Key"), input)
-		if err != nil {
-			respondErr(c, err)
-			return
-		}
-		c.JSON(http.StatusCreated, result)
-	})
-	swaps.POST("/:id/decision", func(c *gin.Context) {
-		var input contract.SwapDecisionInput
-		if err := decodeJSON(c, &input, schemas["SwapDecisionInput"].Value, 40000); err != nil {
-			respondErr(c, err)
-			return
-		}
-		result, err := store.DecideSwap(c.Request.Context(), requestFamily(c), c.GetString("localParent"), c.GetHeader("Idempotency-Key"), c.Param("id"), input)
-		if err != nil {
-			respondErr(c, err)
-			return
-		}
-		c.JSON(http.StatusOK, result)
-	})
+func (s *server) registerSwaps(router *gin.Engine, actor gin.HandlerFunc) {
+	router.POST("/api/v1/swap-checks", actor, replyToBody(s.endpoint, "SwapInput", 40000, http.StatusOK, func(c *gin.Context, in contract.SwapInput) (contract.SwapPreview, error) {
+		who := requesterOf(c)
+		return s.store.ReviewSwap(c.Request.Context(), who.Family, who.Actor, in)
+	}))
+	swaps := router.Group("/api/v1/swaps", actor)
+	swaps.GET("", reply(s.endpoint, http.StatusOK, func(c *gin.Context) ([]contract.CareSwap, error) {
+		return s.store.ReadSwaps(c.Request.Context(), requesterOf(c).Family, c.Query("month"))
+	}))
+	swaps.POST("", replyToBody(s.endpoint, "SwapInput", 40000, http.StatusCreated, func(c *gin.Context, in contract.SwapInput) (contract.CareSwap, error) {
+		who := requesterOf(c)
+		return s.store.RequestSwap(c.Request.Context(), who.Family, who.Actor, c.GetHeader("Idempotency-Key"), in)
+	}))
+	swaps.POST("/:id/decision", replyToBody(s.endpoint, "SwapDecisionInput", 40000, http.StatusOK, func(c *gin.Context, in contract.SwapDecisionInput) (contract.CareSwap, error) {
+		who := requesterOf(c)
+		return s.store.DecideSwap(c.Request.Context(), who.Family, who.Actor, c.GetHeader("Idempotency-Key"), c.Param("id"), in)
+	}))
 }
