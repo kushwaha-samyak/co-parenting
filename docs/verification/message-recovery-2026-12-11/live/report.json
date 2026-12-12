@@ -1,0 +1,14 @@
+{
+  "result": "passed",
+  "platforms": [
+    "ios",
+    "android"
+  ],
+  "ios_device": "618D1B74-5E2F-4BD7-863F-E22C86FBA02B",
+  "android_device": "emulator-5566",
+  "api": "http://127.0.0.1:8082",
+  "metro": "http://127.0.0.1:8084",
+  "records": 1,
+  "both_role_readback_unchanged": true,
+  "android_developer_host_verified": true
+}

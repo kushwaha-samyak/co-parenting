@@ -11,6 +11,12 @@ generated wire contracts belong in `src/api`; domain policy remains server-owned
 Do not persist sensitive caches/drafts in plaintext or add an offline write queue
 without an approved scoped retention/replay contract.
 
+## Cross-platform delivery
+
+Implement every mobile story for both iOS and Android. Run the applicable native
+journey on both platforms and record separate acceptance evidence; a pass on only
+one platform does not complete the story.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5566" tests="1" failures="0" time="22.18" timestamp="2026-12-11T23:56:18">
+    <testcase id="Resolved recovery stays cleared on another app restart" name="Resolved recovery stays cleared on another app restart" classname="Resolved recovery stays cleared on another app restart" file="apps/mobile/e2e/message-recovery/reopen.yaml" time="22.153" timestamp="2026-12-11T23:56:18" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

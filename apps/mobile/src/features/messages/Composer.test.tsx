@@ -300,7 +300,11 @@ test("rechecks a changed applied plan and requires a fresh confirmation", async 
     .fn()
     .mockReturnValueOnce("old-command")
     .mockReturnValueOnce("new-command");
-  render(<Composer check={check} send={send} makeCommandId={makeCommandId} />);
+  const save = jest.fn().mockResolvedValue(undefined);
+  const clear = jest.fn().mockResolvedValue(undefined);
+  const recovery: MessageRecovery = { load: async () => null, save, clear };
+  await renderAsync(<Composer check={check} send={send} makeCommandId={makeCommandId} recovery={recovery} />);
+  await screen.findByLabelText("Message");
   fireEvent.changeText(
     screen.getByLabelText("Message"),
     "Could we swap tomorrow?",
@@ -343,4 +347,6 @@ test("rechecks a changed applied plan and requires a fresh confirmation", async 
     },
     "new-command",
   );
+  expect(save.mock.calls.map(([command]) => command.id)).toEqual(["old-command", "new-command"]);
+  expect(clear).toHaveBeenCalledTimes(2);
 });

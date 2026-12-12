@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <testsuites>
-  <testsuite name="Test Suite" device="iPhone 17 Pro Max - iOS 26.5 - DBB452DC-726A-478E-9992-B9B80E774381" tests="1" failures="0" time="20.461" timestamp="2026-12-11T23:35:12">
-    <testcase id="Resolve the original command after both app and API restart" name="Resolve the original command after both app and API restart" classname="Resolve the original command after both app and API restart" file="apps/mobile/e2e/message-recovery/resolve.yaml" time="20.449" timestamp="2026-12-11T23:35:12" status="SUCCESS"/>
+  <testsuite name="Test Suite" device="CG Recovery E03-03 - iOS 26.5 - 618D1B74-5E2F-4BD7-863F-E22C86FBA02B" tests="1" failures="0" time="19.45" timestamp="2026-12-12T00:16:50">
+    <testcase id="Resolve the original command after both app and API restart" name="Resolve the original command after both app and API restart" classname="Resolve the original command after both app and API restart" file="apps/mobile/e2e/message-recovery/resolve.yaml" time="19.439" timestamp="2026-12-12T00:16:50" status="SUCCESS"/>
   </testsuite>
 </testsuites>

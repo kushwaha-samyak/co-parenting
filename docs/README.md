@@ -20,3 +20,5 @@ Start with [research](research/prototype-analysis.md), [business rules](business
 Status orientation: see [product context](product-context.md), [AWS architecture](architecture/aws-development.md) and dated [verification](verification.md) for current implementation and acceptance. Local synthetic mode and hosted development are distinct; older prototype/hosting proposals do not establish release status.
 
 [PostgreSQL schema ownership and migration workflow](database.md) describes the implemented database boundaries.
+
+The earlier [agentic roadmap](architecture/agentic-roadmap-2026-12-11.md) and [messaging integration diagram](architecture/messaging-integration-design/README.md) retain dated planning evidence. Historical [AWS development](verification/aws-development-2026-12-11.md), [local auth](verification/local-auth-mode-2026-12-11.md), [Swagger persistence](verification/swagger-database-2026-12-11.md) and [native message recovery](verification/message-recovery-2026-12-11.md) reports describe their recorded environments rather than current release acceptance.
