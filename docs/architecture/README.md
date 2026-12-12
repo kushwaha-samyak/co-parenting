@@ -1,5 +1,8 @@
 The [private-file sharing contract](private-file-sharing.md) defines owner-private uploads, explicit view-only workspace grants, invitation revocation and ten-minute signed download leases.
 
+The [assistant and private voice architecture review](assistant/README.md) evaluates the supplied 12 December plan against current domain authority, provider residency, consent, command recovery and voice hosting. The [reviewed interactive map](assistant/connection-map.html) is a proposal; original sources are preserved and no AI endpoint or production approval is implied.
+
+
 # Architecture reference
 
 The [prepared workspace/invitation and private-file access increment](workspace-file-access.md) records verified ownership, explicit grants, revocation, replay and the pending named migration gate. It is not a deployed increment.

@@ -1,5 +1,8 @@
 # Common Ground engineering notebook
 
+- [Assistant and private voice review](architecture/assistant/README.md) — reviewed proposal, [interactive map](architecture/assistant/connection-map.html), original source documents and unresolved provider/privacy gates.
+
+
 - [Authenticated Today overview](architecture/today-overview.md) — live home data, first-use setup, and [verification](verification/today-overview-2026-12-12.md).
 
 - [Product context](product-context.md) — users, domain map, design sources and current versus planned behavior.

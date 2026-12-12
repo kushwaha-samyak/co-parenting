@@ -1,5 +1,10 @@
 # Common Ground domain atlas
 
+## Assistant review update — 12 December 2026
+
+Page 10 remains a historical snapshot, including its Azure provider labels. Use the [reviewed assistant architecture](../architecture/assistant/README.md) and [interactive connection map](../architecture/assistant/connection-map.html) for the current proposal and explicit processor/residency gates. The source plan and review do not establish implementation or change domain authority. Original rendered pages and published board content are preserved; no board update was performed in this review.
+
+
 Architecture snapshot dated 11 December 2026, grounded in the retained v31 blueprint, business rules, source analysis, current Go HTTP/router/store code and OpenAPI. Current means observed source, not tested product acceptance. Planned means a product requirement; proposed means a candidate design or API. Another agent is developing the application concurrently, so check current code before implementation.
 
 The [tldraw board](https://www.tldraw.com/f/w91WH_iNZfN8fC_qBXb5u) contains all fourteen completed pages as editable native shapes. Pages 08–13 were inserted through the native canvas clipboard to avoid the connector’s selected-page limitation. The board metadata confirms content on every page; each of the six final pages contains 21 shapes. See `publication.json` for verified publication status. The original user-supplied screenshots and task workflow are indexed in [the architecture reference](../architecture/README.md).

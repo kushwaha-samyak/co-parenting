@@ -1,0 +1,16 @@
+{
+  "received": "2026-12-12",
+  "status": "Original user-supplied proposals; not accepted implementation, legal or processor approval. See ../../architecture/assistant/README.md.",
+  "files": [
+    {
+      "file": "Assistant connection map.html",
+      "bytes": 25114,
+      "sha256": "84fd9f67cb943f13aed3932225f3391ea53823f5785164ce367ca833bf7e2f1a"
+    },
+    {
+      "file": "Personal AI Assistant and Voice Companion Super Plan.pdf",
+      "bytes": 303275,
+      "sha256": "ef5bb4b8f9732a58deb95af02421b95ecc210b8ed0ce75fe3d7d5ba6cdc433db"
+    }
+  ]
+}
