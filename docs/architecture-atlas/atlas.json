@@ -212,14 +212,14 @@
         "green"
       ],
       [
-        "INVITATIONS + FILE ACCESS · AWS DEVELOPMENT",
-        "Four API additions and 0007/0008 deployed under owner approval. 35 operations pass 105 strict auth/health probes. iOS/Android preserve accounts and verify invitations, including distinct accounts joining one workspace. Native S3 flow remains incomplete after observed throttling; bounded mobile admission is prepared. Files remain private until explicit sharing; no legal-parent authority is inferred.",
+        "INVITATIONS + FILE ACCESS · VERIFIED AWS DEVELOPMENT",
+        "0007/0008 and approved 0010 are deployed; 0009 directory/email increment retained. Five exact Lambda hashes, eleven migration checksums/permissions and 111 probes across 37 operations verified. Distinct real accounts accepted one workspace. Native picker → real S3/private verification → view-only share → other platform opens actual bytes → revoke → fresh recipient full-list absence passed in both directions. Final Android recipient used hosted signed v18. Existing links expire within ten minutes; bytes remain. No legal-parent authority inferred. See profile-name-aws-2026-12-12.md.",
         "green"
       ],
       [
-        "PROFILE NAME + USER ID · PREPARED",
-        "Existing Cognito signup allocates the persistent unique user key. Profile candidate exposes read-only userId and adds a private name editor/PATCH operation. 0010 adds a private preferred_name column and narrow grant; separate live migration approval is pending. Name/email edits do not replace identity. SQL/HTTP/component checks pass; new native runtime acceptance follows deployment. The 0009 directory increment keeps its Google-refreshed display_name; custom profile edits remain private.",
-        "orange"
+        "PROFILE NAME + USER ID · VERIFIED AWS DEVELOPMENT",
+        "0010 preferred_name and private PATCH profile are deployed under owner approval. Cognito allocates the persistent user ID automatically at signup; profile exposes it read-only. iOS and Android separately passed keyboard-open save, cold reopen and real Google relogin with stable IDs; original names restored. All eleven live migration checksums, five Lambda hashes and 111 probes over 37 operations verified at b2b16f2. 0009 provider directory names remain separate. See profile-name-aws-2026-12-12.md; full MVP acceptance remains open.",
+        "green"
       ],
       [
         "PARENT DIRECTORY + EMAIL · 12 DEC SOURCE",

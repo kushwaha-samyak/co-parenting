@@ -1,0 +1,896 @@
+{
+  "commit": "8716f43a50916c0713d399c085370d32c56fab8d",
+  "redirectsAllowed": false,
+  "passed": 111,
+  "operations": 37,
+  "checks": [
+    {
+      "path": "/api/v1/activity",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/activity",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/activity",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/care-calendar",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/care-calendar",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/care-calendar",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/documents",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/documents",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/documents",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/documents",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/documents",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/documents",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/documents/{documentId}/apply",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/documents/{documentId}/apply",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/documents/{documentId}/apply",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/event-checks",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/event-checks",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/event-checks",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/events",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/events",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/events",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/events",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/events",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/events",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/uploads",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/uploads",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/uploads",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/complete",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/complete",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/complete",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/download",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/download",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/download",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/manage",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/manage",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/manage",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/retry",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/retry",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/retry",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/shares",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/shares",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/files/{fileId}/shares",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/members",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/members",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/members",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/members/{userId}",
+      "method": "DELETE",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/members/{userId}",
+      "method": "DELETE",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/groups/{groupId}/members/{userId}",
+      "method": "DELETE",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/invitations",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/invitations",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/invitations",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/invitations/{invitationId}",
+      "method": "DELETE",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/invitations/{invitationId}",
+      "method": "DELETE",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/invitations/{invitationId}",
+      "method": "DELETE",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/invitations/{invitationId}/accept",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/invitations/{invitationId}/accept",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/invitations/{invitationId}/accept",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/message-checks",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/message-checks",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/message-checks",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/messages",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/messages",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/messages",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/messages",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/messages",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/messages",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/parents",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/parents",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/parents",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "method": "PATCH",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "method": "PATCH",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "method": "PATCH",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "method": "PUT",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "method": "PUT",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "method": "PUT",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/session",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/session",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/session",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swap-checks",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swap-checks",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swap-checks",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swaps",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swaps",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swaps",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swaps",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swaps",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swaps",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swaps/{swapId}/decision",
+      "method": "POST",
+      "probe": "anonymous",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swaps/{swapId}/decision",
+      "method": "POST",
+      "probe": "forged-actor",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/swaps/{swapId}/decision",
+      "method": "POST",
+      "probe": "invalid-bearer",
+      "status": 401,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/healthz",
+      "method": "GET",
+      "probe": "anonymous",
+      "status": 200,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/healthz",
+      "method": "GET",
+      "probe": "forged-actor",
+      "status": 200,
+      "contentType": "application/json",
+      "passed": true
+    },
+    {
+      "path": "/healthz",
+      "method": "GET",
+      "probe": "invalid-bearer",
+      "status": 200,
+      "contentType": "application/json",
+      "passed": true
+    }
+  ]
+}

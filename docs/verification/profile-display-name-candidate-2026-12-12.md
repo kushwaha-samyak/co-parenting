@@ -1,5 +1,7 @@
 # Profile display name candidate — 12 December 2026
 
+Later disposition: deployed with 0009 reconciliation and native keyboard correction as `b2b16f2`. See [release evidence](profile-name-aws-2026-12-12.md) for verified AWS and separate iOS/Android outcomes. This file retains the earlier candidate snapshot.
+
 Prepared on deployed API/mobile source `7b5fee146208632f343b549d4af3186606930c6d`. Not applied to AWS or installed in native apps.
 
 The owner requested editable names and an automatically allocated persistent unique user/customer ID. The existing signup identity already supplies the persistent user key. The candidate makes it visible as read-only `userId`, and adds a name-only authenticated PATCH profile operation. Both mobile platforms use the same profile editor. Server and SQL validation bound names, reject control characters and preserve identity ownership. The custom name is independent of Google/photo changes.

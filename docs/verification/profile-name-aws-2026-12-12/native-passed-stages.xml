@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="profile-and-real-native-sharing" tests="19" failures="0" errors="0">
+  <testcase name="android-keyboard-open-name-save" classname="native.acceptance" time="17.566" />
+  <testcase name="android-name-id-cold-reopen" classname="native.acceptance" time="1.798" />
+  <testcase name="android-name-id-google-relogin" classname="native.acceptance" time="1.383" />
+  <testcase name="ios-keyboard-open-name-save" classname="native.acceptance" time="12.249" />
+  <testcase name="ios-name-id-cold-reopen" classname="native.acceptance" time="2.456" />
+  <testcase name="ios-signedout-cold-reopen" classname="native.acceptance" time="3.537" />
+  <testcase name="ios-real-google-relogin" classname="native.acceptance" time="24.356" />
+  <testcase name="ios-stable-name-id-and-original-restoration" classname="native.acceptance" time="18.32" />
+  <testcase name="hosted-android-profile-and-id-preserved" classname="native.acceptance" time="4.65" />
+  <testcase name="android-private-picker-s3-upload" classname="native.acceptance" time="26.2" />
+  <testcase name="android-explicit-view-only-share" classname="native.acceptance" time="14.045" />
+  <testcase name="ios-opens-android-real-s3-content" classname="native.acceptance" time="12.897" />
+  <testcase name="android-revokes-share" classname="native.acceptance" time="20.871" />
+  <testcase name="ios-full-list-scan-after-revocation" classname="native.acceptance" time="15.373" />
+  <testcase name="ios-private-picker-s3-upload" classname="native.acceptance" time="19.577" />
+  <testcase name="ios-explicit-view-only-share" classname="native.acceptance" time="19.314" />
+  <testcase name="hosted-android-opens-ios-real-s3-content" classname="native.acceptance" time="11.998" />
+  <testcase name="ios-revokes-share" classname="native.acceptance" time="14.976" />
+  <testcase name="hosted-android-full-list-scan-after-revocation" classname="native.acceptance" time="16.103" />
+</testsuite>
