@@ -1,13 +1,23 @@
 import { ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
+import { useAccount } from "@/features/auth/HostedGate";
 import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
 
 export default function Family() {
+  const signedIn = !!useAccount();
   return (
     <Screen title="Family">
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         {[
+          ...(signedIn
+            ? [
+                [
+                  "Gallery",
+                  "Every photo and document in one place. Sort, search and choose what to share.",
+                ],
+              ]
+            : []),
           [
             "Documents",
             "Keep reviewed parenting plans, court orders and mediation agreements together. Apply one version to care and message checks.",
@@ -33,6 +43,12 @@ export default function Family() {
               {title}
             </Text>
             <Text className="text-base leading-6 text-muted">{body}</Text>
+            {title === "Gallery" ? (
+              <Button
+                label="Open gallery"
+                onPress={() => router.push("/gallery")}
+              />
+            ) : null}
             {title === "Documents" ? (
               <Button
                 label="Open documents"

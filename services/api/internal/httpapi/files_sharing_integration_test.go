@@ -119,4 +119,22 @@ func TestFileSharingHTTPUsesVerifiedOwnerAndStrictCommandContract(t *testing.T) 
 	if r = call(&a, "GET", path+"/shares", "", ""); r.Code != 200 || !strings.Contains(r.Body.String(), a.Group.ID) {
 		t.Fatalf("grants: %d %s", r.Code, r.Body.String())
 	}
+	gallery := "/api/v1/files?sort=name&order=asc&kind=document&q=PRIV"
+	if r = call(&b, "GET", gallery, "", ""); r.Code != 200 || !strings.Contains(r.Body.String(), "private.txt") {
+		t.Fatalf("shared file missing from gallery: %d %s", r.Code, r.Body.String())
+	}
+	if r = call(&b, "GET", "/api/v1/files?kind=image", "", ""); r.Code != 200 || strings.Contains(r.Body.String(), "private.txt") {
+		t.Fatalf("image filter leaked a document: %d %s", r.Code, r.Body.String())
+	}
+	if r = call(&b, "GET", "/api/v1/files?sort=owner", "", ""); r.Code != 400 {
+		t.Fatalf("invalid sort: %d", r.Code)
+	}
+	if r = call(&a, "POST", path+"/manage", `{"action":"remove","expectedRevision":2}`, "remove"); r.Code != 200 {
+		t.Fatalf("remove from gallery: %d %s", r.Code, r.Body.String())
+	}
+	for _, p := range []*identity.Principal{&a, &b} {
+		if r = call(p, "GET", gallery, "", ""); r.Code != 200 || strings.Contains(r.Body.String(), "private.txt") {
+			t.Fatalf("removed file still in gallery: %d %s", r.Code, r.Body.String())
+		}
+	}
 }

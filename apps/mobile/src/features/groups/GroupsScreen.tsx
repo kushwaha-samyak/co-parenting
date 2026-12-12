@@ -18,7 +18,6 @@ import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
 import { InviteParent } from "./InviteParent";
 import { FormField } from "@/ui/FormField";
-import { Files } from "./Files";
 
 export function GroupsScreen() {
   const account = useAccount();
@@ -386,10 +385,9 @@ function Workspace() {
         ) : (
           <Text>Only the workspace owner can invite or remove members.</Text>
         )}
-        <Files />
         <Text className="text-sm">
           Development limits: 100 workspaces per user, 100 members per
-          workspace, 100 stored files per uploader, and 10 MiB per file. Use
+          workspace, 100 stored files per uploader (see Gallery), and 10 MiB per file. Use
           synthetic content.
         </Text>
       </ScrollView>

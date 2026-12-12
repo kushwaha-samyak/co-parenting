@@ -23,9 +23,9 @@ const visible = ` f.removed_at IS NULL AND (f.owner_id=$3 OR (f.status='ready' A
 const accessColumns = `f.id::text,f.group_id::text,f.owner_id,f.name,f.content_type,f.size,f.checksum,f.status,f.created_at,f.revision,
  (f.owner_id=$3 OR coalesce(s.can_edit,false)),(f.owner_id=$3 OR coalesce(s.can_delete,false))`
 
-func scanAccess(row pgx.Row) (f contract.FileRecord, err error) {
+func scanAccess(row pgx.Row, extra ...any) (f contract.FileRecord, err error) {
 	var created time.Time
-	err = row.Scan(&f.ID, &f.GroupID, &f.OwnerID, &f.Name, &f.ContentType, &f.Size, &f.Checksum, &f.Status, &created, &f.Revision, &f.CanEdit, &f.CanDelete)
+	err = row.Scan(append([]any{&f.ID, &f.GroupID, &f.OwnerID, &f.Name, &f.ContentType, &f.Size, &f.Checksum, &f.Status, &created, &f.Revision, &f.CanEdit, &f.CanDelete}, extra...)...)
 	f.CreatedAt = created.UTC().Format(time.RFC3339Nano)
 	return
 

@@ -420,7 +420,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Google-authenticated cloud operation. Group membership is checked by the server. */
+        /** @description Gallery of the caller's own uploads and files explicitly shared with them in the active workspace. Sorting, filtering and search are applied by the server; the cursor is opaque and valid only with the sort and order that produced it. */
         get: operations["listFiles"];
         put?: never;
         post?: never;
@@ -2360,6 +2360,14 @@ export interface operations {
         parameters: {
             query?: {
                 cursor?: string;
+                /** @description Sort key. Defaults to date. */
+                sort?: "date" | "name" | "size" | "kind";
+                /** @description Defaults to desc. */
+                order?: "asc" | "desc";
+                /** @description Restrict to images or documents (PDF and text). Defaults to all. */
+                kind?: "all" | "image" | "document";
+                /** @description Case-insensitive literal match on the file name. */
+                q?: string;
             };
             header?: never;
             path?: never;
