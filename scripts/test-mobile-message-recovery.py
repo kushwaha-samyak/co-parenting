@@ -51,6 +51,27 @@ def source_fingerprint():
     return fingerprint.hexdigest()
 
 
+def configure_android_host():
+    base = [ADB, "-s", DEVICE]
+    subprocess.run([*base, "shell", "am", "force-stop", APP_ID], check=True, timeout=15)
+    preferences = f"shared_prefs/{APP_ID}_preferences.xml"
+    prior = subprocess.run([*base, "shell", "-T", "run-as", APP_ID, "cat", preferences], capture_output=True, timeout=15)
+    if prior.returncode == 0:
+        root = ET.fromstring(prior.stdout)
+    elif b"No such file" in prior.stderr or b"No such file" in prior.stdout:
+        root = ET.Element("map")
+    else:
+        raise RuntimeError("Install the native debug APK before running recovery acceptance")
+    for element in list(root):
+        if element.get("name") == "debug_http_host":
+            root.remove(element)
+    ET.SubElement(root, "string", name="debug_http_host").text = f"127.0.0.1:{METRO_PORT}"
+    subprocess.run([*base, "shell", "run-as", APP_ID, "mkdir", "-p", "shared_prefs"], check=True, timeout=15)
+    subprocess.run([*base, "shell", "-T", "run-as", APP_ID, "tee", preferences],
+                   input=ET.tostring(root, encoding="utf-8", xml_declaration=True),
+                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True, timeout=15)
+
+
 def main():
     ROOT.joinpath(".local").mkdir(exist_ok=True)
     resume = os.environ.get("CG_RECOVERY_RESUME_RUN")
@@ -124,8 +145,9 @@ def main():
                 probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
                 probe.bind(("127.0.0.1", port))
         if PLATFORM == "android":
-            for port in (METRO_PORT, PROXY_PORT):
-                subprocess.run([ADB, "-s", DEVICE, "reverse", f"tcp:{port}", f"tcp:{port}"], check=True)
+            configure_android_host()
+            for device_port, host_port in sorted({(8081, METRO_PORT), (METRO_PORT, METRO_PORT), (PROXY_PORT, PROXY_PORT)}):
+                subprocess.run([ADB, "-s", DEVICE, "reverse", f"tcp:{device_port}", f"tcp:{host_port}"], check=True)
         subprocess.run(["go", "build", "-o", str(run / "api"), "./cmd/api"], cwd=ROOT / "services/api", env=ENV, check=True)
         api = start_api()
         proxy = http.server.ThreadingHTTPServer(("127.0.0.1", PROXY_PORT), Proxy)
