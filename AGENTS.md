@@ -28,6 +28,8 @@ than inventing permission, consent or readiness.
 Always load `engineering-standards` and `maintainable-design` before development or
 review, then the stack/domain skills needed for the task. Each name below resolves
 to `.agents/skills/<name>/SKILL.md`; read it before applying it.
+Load `security-guardrails` before every API, worker, mobile data-flow or delivery
+change, including ordinary feature development; privacy is a development gate.
 
 | Task | Additional skills |
 | --- | --- |
@@ -40,6 +42,7 @@ to `.agents/skills/<name>/SKILL.md`; read it before applying it.
 | Domain/module boundaries, shared ownership, architecture evolution | `architecture-design`, `system-design` |
 | External API, OAuth connection, webhook, provider/channel adapter | `integration-engineering`, `distributed-systems`, `security-engineering` |
 | SQL, pgx, schemas, indexes, migrations | `postgres-data`, `distributed-systems` |
+| Every API, worker, mobile data-flow or delivery change | `security-guardrails`, `security-engineering` |
 | Auth, tenancy, input, files, secrets, dependencies, CI permissions | `security-engineering` |
 | Process/datastore/provider/queue boundary | `distributed-systems` |
 | Containers, CI/CD, cloud, IAM, telemetry, backups | `cloud-engineering` |
@@ -102,6 +105,9 @@ success, mocked OAuth/provider calls or old screenshots as runtime acceptance.
   scale-to-zero, live database migration and other hard-to-recover operations need
   explicit named approval. Existing task authorisation remains valid; do not ask
   again. No development instruction grants production access.
+- Development adds no paid services, subscriptions, app-owned backup plans or
+  scheduled snapshots. Use local checks and existing tools. Shared infrastructure
+  backups are owned separately; do not disable or delete them for this app.
 - Never expose credentials, tokens, kubeconfigs, secret values or environment dumps.
 
 ## Git identity when a commit is requested

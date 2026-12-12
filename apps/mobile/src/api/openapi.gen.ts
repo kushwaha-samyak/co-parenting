@@ -906,6 +906,21 @@ export interface components {
         CalendarActor: string;
     };
     responses: {
+        /** @description Unexpected failure; outcome may be unknown. Retry only with the original command identity and payload. */
+        InternalError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "code": "internal_error",
+                 *       "message": "This operation could not be confirmed. Retry with the same command identity."
+                 *     }
+                 */
+                "application/json": components["schemas"]["Error"];
+            };
+        };
         /** @description Review required, stale state or command identity conflict; inspect the stable error code. */
         Conflict: {
             headers: {
@@ -981,6 +996,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
     };
@@ -1005,6 +1021,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
     };
@@ -1026,6 +1043,7 @@ export interface operations {
                     "application/json": components["schemas"]["Profile"];
                 };
             };
+            500: components["responses"]["InternalError"];
         };
     };
     updateProfilePhoto: {
@@ -1059,6 +1077,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
         };
     };
     updateProfileName: {
@@ -1090,6 +1109,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            500: components["responses"]["InternalError"];
         };
     };
     previewSwap: {
@@ -1146,6 +1166,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
     };
@@ -1172,6 +1193,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
     };
@@ -1230,6 +1252,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
     };
@@ -1290,6 +1313,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
     };
@@ -1319,6 +1343,7 @@ export interface operations {
             };
             400: components["responses"]["Invalid"];
             413: components["responses"]["TooLarge"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
     };
@@ -1345,6 +1370,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
     };
@@ -1376,6 +1402,7 @@ export interface operations {
             400: components["responses"]["Invalid"];
             409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
+            500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
     };
@@ -1400,6 +1427,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            500: components["responses"]["InternalError"];
         };
     };
     health: {
@@ -1423,6 +1451,7 @@ export interface operations {
                     };
                 };
             };
+            500: components["responses"]["InternalError"];
         };
     };
     checkMessage: {
@@ -1449,6 +1478,7 @@ export interface operations {
             };
             400: components["responses"]["Invalid"];
             413: components["responses"]["TooLarge"];
+            500: components["responses"]["InternalError"];
         };
     };
     listMessages: {
@@ -1473,6 +1503,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            500: components["responses"]["InternalError"];
         };
     };
     sendMessage: {
@@ -1521,6 +1552,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Persistence unavailable; retry with the same command identity */
             503: {
                 headers: {
@@ -1554,6 +1586,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            500: components["responses"]["InternalError"];
         };
     };
     saveReviewedDocument: {
@@ -1593,6 +1626,7 @@ export interface operations {
                 };
             };
             413: components["responses"]["TooLarge"];
+            500: components["responses"]["InternalError"];
             /** @description Local persistence unavailable; retry the same command. */
             503: {
                 headers: {
@@ -1652,6 +1686,7 @@ export interface operations {
                 };
             };
             413: components["responses"]["TooLarge"];
+            500: components["responses"]["InternalError"];
             /** @description Local persistence unavailable; retry the same command. */
             503: {
                 headers: {
@@ -1687,6 +1722,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            500: components["responses"]["InternalError"];
         };
     };
     listGroups: {
@@ -1761,6 +1797,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {
@@ -1850,6 +1887,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {
@@ -1935,6 +1973,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {
@@ -2019,6 +2058,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {
@@ -2057,6 +2097,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            500: components["responses"]["InternalError"];
         };
     };
     inviteGroupMember: {
@@ -2139,6 +2180,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {
@@ -2222,6 +2264,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {
@@ -2265,6 +2308,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            500: components["responses"]["InternalError"];
         };
     };
     acceptInvitation: {
@@ -2345,6 +2389,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {
@@ -2438,6 +2483,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {
@@ -2503,6 +2549,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            500: components["responses"]["InternalError"];
             /** @description File persistence unavailable. */
             503: {
                 headers: {
@@ -2546,6 +2593,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            500: components["responses"]["InternalError"];
         };
     };
     prepareFileUpload: {
@@ -2626,6 +2674,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {
@@ -2711,6 +2760,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {
@@ -2799,6 +2849,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {
@@ -2884,6 +2935,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
             503: {
                 headers: {

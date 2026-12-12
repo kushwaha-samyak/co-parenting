@@ -620,6 +620,9 @@ type LocalParent = Parent
 // Conflict defines model for Conflict.
 type Conflict = Error
 
+// InternalError defines model for InternalError.
+type InternalError = Error
+
 // Invalid defines model for Invalid.
 type Invalid = Error
 

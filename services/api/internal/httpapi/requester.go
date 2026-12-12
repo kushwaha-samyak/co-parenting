@@ -67,7 +67,25 @@ func requestLog() gin.HandlerFunc {
 		c.Set(requestIDKey, id)
 		c.Header(requestHeader, id)
 		c.Next()
-		slog.InfoContext(c.Request.Context(), "request", "method", c.Request.Method, "route", c.FullPath(), "status", c.Writer.Status(), "duration_ms", time.Since(started).Milliseconds(), "request_id", id)
+		method := c.Request.Method
+		switch method {
+		case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodOptions, http.MethodConnect, http.MethodTrace:
+		default:
+			method = "OTHER"
+		}
+		slog.InfoContext(c.Request.Context(), "request", "method", method, "route", c.FullPath(), "status", c.Writer.Status(), "duration_ms", time.Since(started).Milliseconds(), "request_id", id)
+	}
+}
+
+func recoverRequest() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		defer func() {
+			if recover() != nil {
+				slog.ErrorContext(c.Request.Context(), "request panic", "route", c.FullPath(), "request_id", c.GetString(requestIDKey))
+				c.AbortWithStatusJSON(http.StatusInternalServerError, contract.Error{Code: "internal_error", Message: "This operation could not be confirmed. Retry with the same command identity."})
+			}
+		}()
+		c.Next()
 	}
 }
 

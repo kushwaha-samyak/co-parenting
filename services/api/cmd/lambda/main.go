@@ -15,6 +15,7 @@ import (
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/hosted"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/httpapi"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/identity"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/observability"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/storage"
 	"golang.org/x/oauth2"
 	"log/slog"
@@ -63,7 +64,7 @@ func main() {
 	if err != nil {
 		fail("initialize identity boundary")
 	}
-	lambda.Start(database.WithInvocationPool(pool, httpadapter.NewV2(handler).ProxyWithContext))
+	lambda.Start(observability.SafeLambda("api", database.WithInvocationPool(pool, httpadapter.NewV2(handler).ProxyWithContext)))
 }
 func fail(message string) { slog.Error(message); os.Exit(1) }
 

@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import { Image } from "expo-image";
+import { PrivateImage } from "@/ui/PrivateImage";
 import { useQuery } from "@tanstack/react-query";
 import type { components } from "@/api/openapi.gen";
 import { fileDownload } from "@/api/client";
@@ -14,7 +14,7 @@ export function Thumbnail({ record }: { record: FileRecord }) {
   const isImage =
     record.status === "ready" && record.contentType.startsWith("image/");
   const link = useQuery({
-    queryKey: ["file-link", account.group.id, record.id],
+    queryKey: ["file-link", account.group.id, account.user.id, record.id],
     queryFn: () => fileDownload(account.group.id, record.id, "inline"),
     enabled: isImage,
     staleTime: LEASE_SAFE_MS,
@@ -23,10 +23,8 @@ export function Thumbnail({ record }: { record: FileRecord }) {
   });
   if (isImage && link.data)
     return (
-      <Image
-        // Uploaded bytes are immutable, so the device can keep them across link leases.
-        source={{ uri: link.data.url, cacheKey: `${record.id}-${record.checksum}` }}
-        cachePolicy="disk"
+      <PrivateImage
+        source={{ uri: link.data.url }}
         contentFit="cover"
         accessibilityLabel={`Preview of ${record.name}`}
         style={{ width: "100%", height: "100%" }}

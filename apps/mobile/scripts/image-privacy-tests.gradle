@@ -1,0 +1,9 @@
+allprojects { candidate ->
+  candidate.plugins.withId('com.android.library') {
+    if (candidate.name == 'expo-image') {
+      candidate.android.sourceSets.test.java.srcDir(
+        new File(rootProject.projectDir.parentFile, 'native-tests/image-privacy')
+      )
+    }
+  }
+}

@@ -1,0 +1,58 @@
+diff --git a/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageAppGlideModule.kt b/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageAppGlideModule.kt
+index 86a0d4d..1e8691f 100644
+--- a/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageAppGlideModule.kt
++++ b/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageAppGlideModule.kt
+@@ -20,12 +20,6 @@ class ExpoImageAppGlideModule : AppGlideModule() {
+       ExpoImageDiskCache.Factory(InternalCacheDiskCacheFactory(context))
+     )
+ 
+-    builder.setLogLevel(
+-      if (BuildConfig.ALLOW_GLIDE_LOGS) {
+-        Log.VERBOSE
+-      } else {
+-        Log.ERROR
+-      }
+-    )
++    builder.setLogLevel(Log.ERROR)
+   }
+ }
+diff --git a/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageModule.kt b/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageModule.kt
+index 2adb8be..7867809 100644
+--- a/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageModule.kt
++++ b/node_modules/expo-image/android/src/main/java/expo/modules/image/ExpoImageModule.kt
+@@ -298,7 +298,7 @@ class ExpoImageModule : Module() {
+           // `onlyRetrieveFromCache` makes Glide fail the request when the image isn't cached, which
+           // is the expected miss path. A decode failure of a corrupt or partial cached entry surfaces
+           // here too, so log it to keep that case diagnosable rather than indistinguishable from a miss.
+-          Log.d("ExpoImage", "readFromCacheAsync failed for key \"$cacheKey\"", exception)
++          Log.d("ExpoImage", "{\"event\":\"image_cache_read_failed\"}")
+           return@withContext null
+         }
+       }
+diff --git a/node_modules/expo-image/android/src/main/java/expo/modules/image/events/GlideRequestListener.kt b/node_modules/expo-image/android/src/main/java/expo/modules/image/events/GlideRequestListener.kt
+index f453e4a..72558a6 100644
+--- a/node_modules/expo-image/android/src/main/java/expo/modules/image/events/GlideRequestListener.kt
++++ b/node_modules/expo-image/android/src/main/java/expo/modules/image/events/GlideRequestListener.kt
+@@ -28,20 +28,14 @@ class GlideRequestListener(
+     target: Target<Drawable>,
+     isFirstResource: Boolean
+   ): Boolean {
+-    val errorMessage = e
+-      ?.message
+-      // Glide always append that line to the end of the message.
+-      // It's not possible to call `logRootCauses` from the JS, so we decided to remove it.
+-      ?.removeSuffix("\n call GlideException#logRootCauses(String) for more detail")
+-      ?: "Unknown error"
++    val errorMessage = "Image could not be loaded."
+ 
+     expoImageViewWrapper
+       .get()
+       ?.onError
+       ?.invoke(ImageErrorEvent(errorMessage))
+ 
+-    Log.e("ExpoImage", errorMessage)
+-    e?.logRootCauses("ExpoImage")
++    Log.e("ExpoImage", "{\"event\":\"image_load_failed\"}")
+     return false
+   }
+ 

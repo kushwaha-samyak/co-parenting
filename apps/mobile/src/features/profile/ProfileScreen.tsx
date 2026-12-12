@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
-import { Image } from "expo-image";
+import { PrivateImage } from "@/ui/PrivateImage";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
@@ -119,7 +119,7 @@ export function ProfileScreen() {
             )}
             <View className="items-center p-4">
               {profile.data.photoUrl ? (
-                <Image
+                <PrivateImage
                   source={{ uri: profile.data.photoUrl }}
                   accessibilityLabel="Your profile photo"
                   style={{ width: 128, height: 128, borderRadius: 64 }}
