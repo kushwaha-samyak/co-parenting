@@ -70,3 +70,54 @@ func TestGoogleUsersArePrivateUntilInvitationAcceptedAndRevocationTakesEffect(t 
 		t.Fatal("revoked membership still authorized")
 	}
 }
+
+func TestRevokedAndExpiredInvitationsCannotGrantMembership(t *testing.T) {
+	admin := testdb.New(t)
+	conn, err := admin.Acquire(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = database.Migrate(t.Context(), conn.Conn())
+	conn.Release()
+	if err != nil {
+		t.Fatal(err)
+	}
+	store := New(testdb.App(t, admin))
+	a, err := store.Resolve(t.Context(), "invite-a", "a@example.test", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := store.Resolve(t.Context(), "invite-b", "b@example.test", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	invite, err := store.Invite(t.Context(), a.User.Id, a.Group.ID, b.User.Email, "revoke")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = store.RevokeInvitation(t.Context(), b.User.Id, invite.ID); err != ErrNotFound {
+		t.Fatalf("recipient revoked owner invitation: %v", err)
+	}
+	if err = store.RevokeInvitation(t.Context(), a.User.Id, invite.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = store.Accept(t.Context(), b.User.Id, invite.ID); err != ErrNotFound {
+		t.Fatalf("revoked invitation accepted: %v", err)
+	}
+	if _, err = store.Invite(t.Context(), a.User.Id, a.Group.ID, b.User.Email, "revoke"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = store.Accept(t.Context(), b.User.Id, invite.ID); err != ErrNotFound {
+		t.Fatalf("invitation retry revived revoked access: %v", err)
+	}
+	expired, err := store.Invite(t.Context(), a.User.Id, a.Group.ID, b.User.Email, "expire")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = admin.Exec(t.Context(), `UPDATE identity.invitations SET expires_at=now()-interval '1 second' WHERE id=$1::uuid`, expired.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = store.Accept(t.Context(), b.User.Id, expired.ID); err != ErrNotFound {
+		t.Fatalf("expired invitation accepted: %v", err)
+	}
+}

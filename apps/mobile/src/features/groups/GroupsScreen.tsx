@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
+import { router } from "expo-router";
 import {
   acceptInvitation,
   createGroup,
@@ -10,6 +11,8 @@ import {
   listGroups,
   listInvitations,
   removeMember,
+  listSentInvitations,
+  revokeInvitation,
 } from "@/api/client";
 import { useAccount } from "@/features/auth/HostedGate";
 import { Screen } from "@/ui/Screen";
@@ -21,14 +24,14 @@ export function GroupsScreen() {
   const account = useAccount();
   if (!account)
     return (
-      <Screen title="Workspaces">
+      <Screen title="Workspaces" onBack={() => router.back()}>
         <Text className="p-6">
           Sign in with Google in a cloud-configured development build to share
           workspaces and files.
         </Text>
       </Screen>
     );
-  return <Workspace />;
+  return <Workspace key={`${account.user.id}:${account.group.id}`} />;
 }
 function Workspace() {
   const account = useAccount()!;
@@ -55,6 +58,12 @@ function Workspace() {
     queryFn: ({ signal }) => listGroupMembers(account.group.id, signal),
   });
   const owner = account.group.ownerId === account.user.id;
+  const [revoke, setRevoke] = useState("");
+  const sent = useQuery({
+    queryKey: ["sent-invitations", account.group.id],
+    queryFn: ({signal}) => listSentInvitations(account.group.id,signal),
+    enabled: owner,
+  });
   async function run(operation: () => Promise<void>) {
     setBusy(true);
     setNotice("");
@@ -71,7 +80,7 @@ function Workspace() {
     }
   }
   return (
-    <Screen title="Workspaces and files">
+    <Screen title="Workspaces and files" onBack={() => router.back()}>
       <ScrollView
         contentContainerStyle={{ padding: 20, gap: 20 }}
         keyboardShouldPersistTaps="handled"
@@ -202,7 +211,8 @@ function Workspace() {
           <View className="gap-3 rounded-2xl bg-white p-4">
             <Text>
               Joining shares your email with the workspace’s members and lets
-              you read and write its records and files. It does not share
+              you access its shared records. Files remain private until their owners
+              explicitly share them; shared files are view only by default. It does not share
               records from your other workspaces.
             </Text>
             <Button
@@ -267,7 +277,7 @@ function Workspace() {
           <View className="gap-3 rounded-2xl bg-white p-4">
             <Text>
               Remove this member? New access is denied immediately; an existing
-              file download link can remain valid for up to one minute. A new
+              file download link can remain valid for up to 10 minutes. A new
               invitation is needed to rejoin.
             </Text>
             <Button
@@ -293,6 +303,19 @@ function Workspace() {
         ) : null}
         {owner ? (
           <>
+            <Text accessibilityRole="header" className="text-2xl font-semibold">Invitations you sent</Text>
+            {sent.isPending ? <ActivityIndicator accessibilityLabel="Loading sent invitations" /> : null}
+            {sent.isError ? <><Text>Sent invitations could not be loaded.</Text><Button secondary label="Retry sent invitations" onPress={() => {void sent.refetch();}} /></> : null}
+            {sent.data?.length === 0 ? <Text>No pending sent invitations.</Text> : null}
+            {sent.data?.map(invite => <View className="gap-2" key={invite.id}>
+              <Text>{invite.email} · expires {new Date(invite.expiresAt).toLocaleDateString()}</Text>
+              <Button secondary label={`Revoke invitation to ${invite.email}`} disabled={busy} onPress={() => setRevoke(invite.id)} />
+            </View>)}
+            {revoke ? <View className="gap-3">
+              <Text>Revoke this pending invitation? It will no longer allow joining. If it has already been accepted, review membership instead.</Text>
+              <Button label="Confirm invitation revocation" disabled={busy} onPress={() => {void run(async()=>{await revokeInvitation(revoke);setRevoke("");await sent.refetch();setNotice("Invitation revoked.");});}} />
+              <Button secondary label="Keep invitation" disabled={busy} onPress={() => setRevoke("")} />
+            </View> : null}
             <FormField
               label="Co-parent’s Google email"
               hint="Use the recipient's exact Google email. No email message is sent; the invitation appears after they sign in."
@@ -316,6 +339,7 @@ function Workspace() {
                     email,
                     inviteKey.current,
                   );
+                  await sent.refetch();
                   setEmail("");
                   inviteKey.current = Crypto.randomUUID();
                   setNotice(

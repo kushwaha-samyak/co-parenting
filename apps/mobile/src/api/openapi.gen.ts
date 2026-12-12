@@ -329,7 +329,8 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /** @description Current workspace owner can list pending outgoing invitations. */
+        get: operations["sentInvitations"];
         put?: never;
         /** @description Google-authenticated cloud operation. Group membership is checked by the server. */
         post: operations["inviteGroupMember"];
@@ -351,6 +352,25 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invitations/{invitationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invitationId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Only the current workspace owner can revoke a pending invitation. Repeated revocation is safe; an accepted invitation cannot remove membership. */
+        delete: operations["revokeInvitation"];
         options?: never;
         head?: never;
         patch?: never;
@@ -384,6 +404,44 @@ export interface paths {
         };
         /** @description Google-authenticated cloud operation. Group membership is checked by the server. */
         get: operations["listFiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{fileId}/manage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Owner-controlled sharing, permission changes, renaming and removal. New uploads are private. Sharing grants apply to current members only; view is implicit and edit/delete default to false. Removal hides bytes and metadata from app access; it is not certified erasure of retained storage/backups. Bytes cannot be overwritten. */
+        post: operations["manageFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{fileId}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        /** @description Only the file owner can inspect sharing grants. */
+        get: operations["fileShares"];
         put?: never;
         post?: never;
         delete?: never;
@@ -670,6 +728,24 @@ export interface components {
         JoinInput: {
             confirmed: boolean;
         };
+        FileCommand: {
+            /** @enum {string} */
+            action: "share" | "revoke" | "rename" | "remove";
+            expectedRevision: number;
+            groupId?: string;
+            name?: string;
+            canEdit?: boolean;
+            canDelete?: boolean;
+        };
+        FileCommandResult: {
+            revision: number;
+        };
+        FileShare: {
+            groupId: string;
+            groupName: string;
+            canEdit: boolean;
+            canDelete: boolean;
+        };
         FileInput: {
             name: string;
             /** @enum {string} */
@@ -678,6 +754,9 @@ export interface components {
             checksum: string;
         };
         FileRecord: {
+            revision: number;
+            canEdit: boolean;
+            canDelete: boolean;
             id: string;
             groupId: string;
             ownerId: string;
@@ -697,6 +776,7 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** @description A fresh authorised signed URL valid for 600 seconds. Previously issued links survive permission changes until expiry. */
         FileLink: {
             url: string;
             expiresIn: number;
@@ -1862,6 +1942,35 @@ export interface operations {
             };
         };
     };
+    sentInvitations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pending invitations; no access is granted by invitation alone. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invitation"][];
+                };
+            };
+            /** @description Workspace unavailable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     inviteGroupMember: {
         parameters: {
             query?: never;
@@ -2036,6 +2145,40 @@ export interface operations {
             };
         };
     };
+    revokeInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invitationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Invitation revoked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invitation unavailable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invitation already accepted; review membership instead. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     acceptInvitation: {
         parameters: {
             query?: never;
@@ -2207,6 +2350,105 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"];
                 };
+            };
+        };
+    };
+    manageFile: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileCommand"];
+            };
+        };
+        responses: {
+            /** @description Original durable command result, including replay without repeating the effect. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileCommandResult"];
+                };
+            };
+            /** @description Invalid command. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File or permission unavailable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or changed body under the same command key. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File persistence unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    fileShares: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current sharing grants. Membership is rechecked at disclosure. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileShare"][];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description File or permission unavailable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

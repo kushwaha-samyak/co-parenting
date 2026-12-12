@@ -47,11 +47,12 @@ type Service struct {
 // New shares the bounded application pool.
 func New(pool *pgxpool.Pool, objects Objects) *Service { return &Service{pool: pool, objects: objects} }
 
-const columns = `id::text,group_id::text,owner_id,name,content_type,size,checksum,status,created_at`
+const columns = `id::text,group_id::text,owner_id,name,content_type,size,checksum,status,created_at,revision`
 
 func scan(row pgx.Row) (f contract.FileRecord, err error) {
 	var created time.Time
-	err = row.Scan(&f.ID, &f.GroupID, &f.OwnerID, &f.Name, &f.ContentType, &f.Size, &f.Checksum, &f.Status, &created)
+	err = row.Scan(&f.ID, &f.GroupID, &f.OwnerID, &f.Name, &f.ContentType, &f.Size, &f.Checksum, &f.Status, &created, &f.Revision)
+	f.CanEdit, f.CanDelete = true, true
 	f.CreatedAt = created.UTC().Format(time.RFC3339Nano)
 	return
 }
@@ -71,7 +72,7 @@ func lookup(ctx context.Context, tx pgx.Tx, p identity.Principal, id string) (co
 	if _, err := uuid.Parse(id); err != nil {
 		return contract.FileRecord{}, identity.ErrNotFound
 	}
-	f, err := scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM storage.files WHERE id=$1::uuid AND group_id=$2::uuid AND (status='ready' OR owner_id=$3)`, id, p.Group.ID, p.User.Id))
+	f, err := scanAccess(tx.QueryRow(ctx, `SELECT `+accessColumns+` FROM storage.files f `+accessJoin+` WHERE f.id=$1::uuid AND `+visible, id, p.Group.ID, p.User.Id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return f, identity.ErrNotFound
 	}
@@ -107,7 +108,7 @@ func (s *Service) Prepare(ctx context.Context, p identity.Principal, input contr
 			return err
 		}
 		var err error
-		f, err = scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM storage.files WHERE group_id=$1::uuid AND owner_id=$2 AND command_key=$3`, p.Group.ID, p.User.Id, command))
+		f, err = scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM storage.files WHERE group_id=$1::uuid AND owner_id=$2 AND command_key=$3 AND removed_at IS NULL`, p.Group.ID, p.User.Id, command))
 		if errors.Is(err, pgx.ErrNoRows) {
 			var count int
 			if err := tx.QueryRow(ctx, `SELECT count(*) FROM storage.files WHERE owner_id=$1`, p.User.Id).Scan(&count); err != nil {
@@ -159,7 +160,7 @@ func (s *Service) Retry(ctx context.Context, p identity.Principal, id string) (o
 	return s.ticket(ctx, f)
 }
 
-// Complete checks real object size/type/checksum before making it shared and ready.
+// Complete checks real object size/type/checksum before making it ready for explicit sharing.
 func (s *Service) Complete(ctx context.Context, p identity.Principal, id string) (f contract.FileRecord, err error) {
 	err = s.tx(ctx, p, func(tx pgx.Tx) error {
 		var err error
@@ -191,7 +192,7 @@ func (s *Service) Complete(ctx context.Context, p identity.Principal, id string)
 		if f.OwnerID != p.User.Id {
 			return identity.ErrNotFound
 		}
-		_, err = tx.Exec(ctx, `UPDATE storage.files SET status='ready',updated_at=now() WHERE id=$1::uuid AND group_id=$2::uuid`, id, p.Group.ID)
+		_, err = tx.Exec(ctx, `UPDATE storage.files SET status='ready',updated_at=now() WHERE id=$1::uuid AND owner_id=$2 AND removed_at IS NULL`, id, p.User.Id)
 		return err
 	})
 	if err == nil {
@@ -200,7 +201,7 @@ func (s *Service) Complete(ctx context.Context, p identity.Principal, id string)
 	return
 }
 
-// Link rechecks membership and issues a one-minute read lease only for ready bytes.
+// Link rechecks membership and issues a ten-minute read lease only for ready bytes.
 func (s *Service) Link(ctx context.Context, p identity.Principal, id string) (out contract.FileLink, err error) {
 	var f contract.FileRecord
 	err = s.tx(ctx, p, func(tx pgx.Tx) error {
@@ -218,11 +219,11 @@ func (s *Service) Link(ctx context.Context, p identity.Principal, id string) (ou
 		return out, err
 	}
 	out.URL, err = s.objects.Download(ctx, key(f))
-	out.ExpiresIn = 60
+	out.ExpiresIn = 600
 	return
 }
 
-// List pages ready group files and the caller's own pending uploads.
+// List pages the personal library and explicitly shared files in the active workspace.
 func (s *Service) List(ctx context.Context, p identity.Principal, cursor string) (out contract.FilePage, err error) {
 	out.Files = []contract.FileRecord{}
 	if cursor != "" {
@@ -231,11 +232,11 @@ func (s *Service) List(ctx context.Context, p identity.Principal, cursor string)
 		}
 	}
 	err = s.tx(ctx, p, func(tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT `+columns+` FROM storage.files WHERE group_id=$1::uuid AND (status='ready' OR owner_id=$2) AND id>coalesce(nullif($3,'')::uuid,'00000000-0000-0000-0000-000000000000'::uuid) ORDER BY id LIMIT 101`, p.Group.ID, p.User.Id, cursor)
+		rows, err := tx.Query(ctx, `SELECT `+accessColumns+` FROM storage.files f `+accessJoin+` WHERE `+visible+` AND f.id>coalesce(nullif($1,'')::uuid,'00000000-0000-0000-0000-000000000000'::uuid) ORDER BY f.id LIMIT 101`, cursor, p.Group.ID, p.User.Id)
 		if err != nil {
 			return err
 		}
-		out.Files, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (contract.FileRecord, error) { return scan(row) })
+		out.Files, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (contract.FileRecord, error) { return scanAccess(row) })
 		if err != nil {
 			return err
 		}
