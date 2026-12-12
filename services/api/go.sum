@@ -8,6 +8,8 @@ github.com/aws/aws-sdk-go-v2/config v1.33.30 h1:7a/WHrM6V1o+0VtuIfbXk7CxynbEfCwi
 github.com/aws/aws-sdk-go-v2/config v1.33.30/go.mod h1:tPc4zAI3Ob6xjP07+v5ceEvmrGc2MjiwgKd4+nffCYY=
 github.com/aws/aws-sdk-go-v2/credentials v1.21.11 h1:6PVxEESxe+tiu7WKPApZsdzAN0L4zxI3ik5ov3hLioU=
 github.com/aws/aws-sdk-go-v2/credentials v1.21.11/go.mod h1:y96XK/rfcswpjY+HLr8WEjZWdd+fc4AKGF3mgDwlTP8=
+github.com/aws/aws-sdk-go-v2/feature/cloudfront/sign v1.12.16 h1:1KRRv47gWQddaLhttE5vBTPC+S5JGOx+/pmT/4JdF3I=
+github.com/aws/aws-sdk-go-v2/feature/cloudfront/sign v1.12.16/go.mod h1:4I+7hye7a2UgeUaTgld+Uhl8FvXavSSkr1n3W2IFHAQ=
 github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.13 h1:LQawd3XRGWaTFOjLa4V49LmrYHD0so0NrFli2hSblT0=
 github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.13/go.mod h1:RIauMxbmTxOCbcecuKdNbiu06+PVnhBBLDEclsYaeIg=
 github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.16 h1:PotmxOWqi57VcxKXe/+zHcoZWwswCp4ejDmcmWJouMs=
