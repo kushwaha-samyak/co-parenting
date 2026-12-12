@@ -33,6 +33,9 @@ func (c *cloud) registerProfile(group *gin.RouterGroup) {
 	group.GET("/parents", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) ([]contract.ParentMatch, error) {
 		return c.users.SearchParents(ctx.Request.Context(), principalOf(ctx).User.Id, ctx.Query("q"))
 	}))
+	group.PATCH("/profile", replyToBody(c.endpoint, "ProfileNameInput", 4096, http.StatusOK, func(ctx *gin.Context, in contract.ProfileNameInput) (contract.Profile, error) {
+		return c.users.SetName(ctx.Request.Context(), principalOf(ctx), in.Name)
+	}))
 	group.GET("/profile", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) (contract.Profile, error) {
 		return c.users.Profile(ctx.Request.Context(), principalOf(ctx))
 	}))

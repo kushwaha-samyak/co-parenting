@@ -27,6 +27,7 @@ const account = {
   signOut: jest.fn(),
 };
 const profile = {
+  userId: account.user.id,
   email: account.user.email,
   name: "Parent",
   photoSource: "google" as const,

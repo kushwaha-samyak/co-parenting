@@ -1,0 +1,23 @@
+[
+  {
+    "conclusion": "success",
+    "headSha": "7b5fee146208632f343b549d4af3186606930c6d",
+    "status": "completed",
+    "url": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/48918016898",
+    "workflowName": "Verify"
+  },
+  {
+    "conclusion": "success",
+    "headSha": "7b5fee146208632f343b549d4af3186606930c6d",
+    "status": "completed",
+    "url": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/48918016864",
+    "workflowName": "Build Android APK"
+  },
+  {
+    "conclusion": "success",
+    "headSha": "7b5fee146208632f343b549d4af3186606930c6d",
+    "status": "completed",
+    "url": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/48918016708",
+    "workflowName": "Deploy development"
+  }
+]

@@ -1,0 +1,72 @@
+{
+  "base": "7b5fee146208632f343b549d4af3186606930c6d",
+  "target": {
+    "awsAccount": "737498657979",
+    "region": "ap-south-1",
+    "database": "co_parenting",
+    "migrator": "co-parenting-development-migrate",
+    "api": "co-parenting-development-api"
+  },
+  "operations": 36,
+  "sourceFiles": {
+    "api/openapi.dev.json": "a3e7b9ad85d44b1d6e1b86225c299790a8e4eb456513a2b37cfc7e7f4743cba9",
+    "api/openapi.yaml": "1efc242956d60802ad507da161fd077dda787bea83e1b25ae7367974828dda8e",
+    "apps/mobile/src/api/client.hosted.test.ts": "d48545ec033fc42912bb15c415664ec168e5ef97a05bf18bb98a091cc266ba3a",
+    "apps/mobile/src/api/client.ts": "cdb95e5645c6138adb922ee5aa471f54b70a971c32edfb4d564c513796a4715c",
+    "apps/mobile/src/api/client.workspace.test.ts": "0e946fbbe573a202f85f98490f199f2442a2a34edb18054ff34d222dbce8adfb",
+    "apps/mobile/src/api/openapi.gen.ts": "bc3aefd72235cf0dd72853a1a043928c6072bb0fcee9065dc833ad3a229ea419",
+    "apps/mobile/src/features/profile/AccountMenu.test.tsx": "0e7b4db84f104dcb936224d07f8c82cc91e8d08ce8459a525d58d9cdd5d49c6e",
+    "apps/mobile/src/features/profile/ProfileScreen.test.tsx": "8416b9594f3163f9f573dd87a266e450171a4eee893b8d8b6e0d9f71ff9ce445",
+    "apps/mobile/src/features/profile/ProfileScreen.tsx": "d0864f5c90fc1bb8ea335eeeb1c994fab70a70022bc817375ba2a4e4a5f87c3c",
+    "services/api/internal/contract/spec.gen.go": "434c57c68d239d3d4c0581be2def8533fa81816375e0d9417f0128e677c372fe",
+    "services/api/internal/contract/types.gen.go": "88dd8637888259c4e21accc8ed96f80adb53fe5eaf656ce7dc1b301a7ec199bd",
+    "services/api/internal/database/migrate_test.go": "a50db69484f6203fc59b06c57576d14a6998bb446f368326cbc586ca0d5e834d",
+    "services/api/internal/database/verify.go": "fff895cdc18a08c1e2bf553a124648c9fe044000b6189ba5148827c3523904a1",
+    "services/api/internal/database/verify_test.go": "cc78a8d8bb63fff2258d8a9bc6c7c445d1a0970371e75f170c72c674e0fcfb2d",
+    "services/api/internal/httpapi/cloud.go": "5f097cf34661d27ed808a068fbb33f91d7f6195305340fa4c70fa61e659c21ae",
+    "services/api/internal/identity/profile.go": "8bd88f3a281cb85c0b7f4bb5f581b14aac81b20c6e568d19d1ddba65da27a7cc",
+    "apps/mobile/src/api/admission.ts": "eb9592faf1e99dbdb78c352571da09e074b4435d6332103df87d52e71f56ac39",
+    "services/api/internal/database/migrations/0010_profile_display_name.sql": "e54ff72ddcd5f6c692ab3ed4750d638207335230db913fa9345615f652a45c1b",
+    "services/api/internal/httpapi/profile_name_integration_test.go": "29eda26d8136c96452b8c6850f0c669c4fe63686888840c9908a8a989608b381",
+    "services/api/internal/identity/profile_name_integration_test.go": "d258f392ccb779188abbfc7c71a43283ac7c3770a8785fa44995d659c3f31bb3"
+  },
+  "migration": {
+    "file": "0010_profile_display_name.sql",
+    "sha256": "e54ff72ddcd5f6c692ab3ed4750d638207335230db913fa9345615f652a45c1b",
+    "appliedToAWS": false,
+    "column": "identity.users.preferred_name"
+  },
+  "artifacts": {
+    "api.zip": "059f53b2cfca4c3579f3a63eeaec033f58e26840691083435e9e181d5b46a3a1",
+    "signup.zip": "fb3ff0b3cee80ddb4e9ba189b71b3e9a35f2c16531b299e0061e4e0c8ce04ed2",
+    "workflow-start.zip": "2c44c37e93dd7e81593c599b3dc61736ddb1ac4a967fce00b5e5cb97298deeb5",
+    "migrate.zip": "5863e228bc92f284695ea21e83b778c53d8e08f673f08636b171bf697f689140",
+    "delivery.zip": "f65d6f8c72005f51ffb46b9de636a5e485977e13d50ba4070529ed4be1090ac7"
+  },
+  "checks": {
+    "sharedGatePassed": true,
+    "mobileTests": 134,
+    "mobileSuites": 32,
+    "isolatedSQLRaceSuitePassed": true,
+    "profileHTTPIntegrationPassed": true,
+    "lambdaBuildPassed": true,
+    "iosReleaseBuildPassed": true,
+    "androidReleaseBuild": "passed",
+    "providerRefreshCannotOverwritePreference": true,
+    "sharedGatePassedAfter0010": true,
+    "isolatedSQLRaceSuitePassedAfter0010": true
+  },
+  "nativeRuntimeAcceptance": "pending named migration/deployment approval",
+  "publicationApproval": "Owner explicitly approved 0010 development migration and scoped API/mobile publication",
+  "renumbering": "Owner reserved 0009 for parent-directory email; this unapplied candidate uses 0010. No published migration was modified.",
+  "artifactsStatus": "rebuilt successfully after migration renumbering and provider-name overlap correction",
+  "nativeBuildArtifacts": {
+    "iosBundleSha256": "6759363e5be532d4e0d9c3f655788e36ce4b0372a008ab795d0a1da60b9e2b1e",
+    "iosExecutableSha256": "a21e6557c581622e643805136acaa4c7a6034ea7fbaa6fabd59114312dd73966",
+    "androidArtifactSigningStatus": "existing managed certificate verified; credential export removed; not installed",
+    "nativeSourceSha256": "af96b9c98f04f0397522c151fcd95a2cd04ca623e0f3e5e9ff62e89de465ee50",
+    "androidLocalTemplateAPKHash": "7309c0db814cf04f5de164858c9434de63b049224774be125903414fbbf3dfb7",
+    "androidManagedSignedAPKHash": "fd1c844a654eaa5ee97e164486210782732437bd316663c0069394a510b41bcc"
+  },
+  "approvedAt": "2026-12-12T03:13:36.776666+00:00"
+}

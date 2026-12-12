@@ -212,8 +212,13 @@
         "green"
       ],
       [
-        "INVITATIONS + FILE ACCESS · PREPARED SOURCE",
-        "Four API additions cover sent/revoked invitations and owner-controlled file grants/actions. Files are private until explicit sharing; workspace creation grants no override. Membership generation and revision/replay guards protect access. 0007/0008 remain unapplied pending named development approval. See workspace-file-access.md and the candidate verification; not full family-law authority.",
+        "INVITATIONS + FILE ACCESS · AWS DEVELOPMENT",
+        "Four API additions and 0007/0008 deployed under owner approval. 35 operations pass 105 strict auth/health probes. iOS/Android preserve accounts and verify invitations, including distinct accounts joining one workspace. Native S3 flow remains incomplete after observed throttling; bounded mobile admission is prepared. Files remain private until explicit sharing; no legal-parent authority is inferred.",
+        "green"
+      ],
+      [
+        "PROFILE NAME + USER ID · PREPARED",
+        "Existing Cognito signup allocates the persistent unique user key. Profile candidate exposes read-only userId and adds a private name editor/PATCH operation. 0010 adds a private preferred_name column and narrow grant; separate live migration approval is pending. Name/email edits do not replace identity. SQL/HTTP/component checks pass; new native runtime acceptance follows deployment. The 0009 directory increment keeps its Google-refreshed display_name; custom profile edits remain private.",
         "orange"
       ],
       [

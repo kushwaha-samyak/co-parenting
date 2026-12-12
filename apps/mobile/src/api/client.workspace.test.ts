@@ -1,4 +1,4 @@
-import { sendMessage } from "./client";
+import { sendMessage, currentSession } from "./client";
 import {
   clearSession,
   saveSession,
@@ -20,6 +20,22 @@ afterEach(async () => {
   jest.restoreAllMocks();
   await clearSession();
   selectGroup("");
+});
+
+test("never sends a queued command after switching its workspace", async () => {
+  await saveSession({ accessToken: "valid", refreshToken: "refresh", expiresAt: Date.now() + 300000 });
+  selectGroup("original-workspace");
+  const waiting: ((value: Response) => void)[] = [];
+  const fetch = jest.spyOn(globalThis, "fetch").mockImplementation(() => new Promise((resolve) => waiting.push(resolve)));
+  const occupied = [currentSession(new AbortController().signal), currentSession(new AbortController().signal)];
+  const settled = Promise.allSettled(occupied);
+  const rejected = expect(sendMessage("alex", { subject: "School", body: "Please pack the hat.", confirmed: false }, "original-command")).rejects.toThrow();
+  await Promise.resolve(); await Promise.resolve();
+  expect(fetch).toHaveBeenCalledTimes(2);
+  selectGroup("replacement-workspace");
+  for (const finish of waiting) finish({ ok: true, status: 200, json: async () => ({ parent: "alex" }) } as Response);
+  await Promise.all([settled, rejected]);
+  expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 test("never posts an approved message when its workspace changes during token refresh", async () => {
