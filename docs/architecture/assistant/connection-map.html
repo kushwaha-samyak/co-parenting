@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviewed Common Ground assistant connection map</title>
+<meta name="claude:search" content="An interactive system architecture map for an AI assistant and voice companion inside a co-parenting app. Pick a journey such as setting a reminder, a voice session or a model failover and follow it step by step through the components, or filter by rollout phase.">
+<style>
+/* layout: header, journey tabs, live step caption, wide map, steps + part detail, rules */
+:root{--bg:#f3f5f7;--card:#fff;--ink:#15232d;--mute:#566774;--line:#c5d0d8;--accent:#0b7285;--tint:#e0f1f4;--warn:#9a5b00;--warnbg:#fff3dc;--crit:#b3261e;--critbg:#fdeceb;--sans:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171d;--card:#17222a;--ink:#e6eef3;--mute:#9db0bd;--line:#3a4e5c;--accent:#4fc3d6;--tint:#12343c;--warn:#f0b35a;--warnbg:#35270f;--crit:#ff8a80;--critbg:#3a1b1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171d;--card:#17222a;--ink:#e6eef3;--mute:#9db0bd;--line:#3a4e5c;--accent:#4fc3d6;--tint:#12343c;--warn:#f0b35a;--warnbg:#35270f;--crit:#ff8a80;--critbg:#3a1b1a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);padding:24px 16px 48px}
+main{max-width:1220px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font-size:26px;line-height:1.2;margin:0;text-wrap:balance}h2{font-size:16px;margin:0 0 8px}p{margin:0}a{color:var(--accent)}
+button{font:500 13.5px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+button:focus-visible,.n:focus-visible rect{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Common Ground assistant: reviewed proposal</h1>
+  <p style="color:var(--mute);max-width:70ch">Review: 12 December 2026. Proposed responsibilities, not deployed behavior. Trace a journey or select a component. <a href="README.md">Read the architecture review and unresolved gates</a>.</p>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .lab{color:var(--mute);font-size:13px;min-width:62px}
+.cap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--tint);border-radius:8px;padding:10px 14px;min-height:56px}
+.cap .txt{flex:1 1 320px}
+.map{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+svg{display:block;width:100%;min-width:940px;height:auto;font-family:var(--sans)}
+.zone{fill:none;stroke:var(--line);stroke-dasharray:2 4}
+.zl{font-size:12px;font-weight:600;fill:var(--mute)}
+.n{cursor:pointer;transition:opacity .2s}
+.n rect{fill:var(--card);stroke:var(--line);stroke-width:1.4}
+.n text{fill:var(--ink);font-size:13.5px;font-weight:600}
+.n text.s{fill:var(--mute);font-size:11.5px;font-weight:400}
+.n text.m{font:400 11.5px var(--mono)}
+.n text.w{fill:var(--warn)}
+.n.gate rect{stroke:var(--warn);fill:var(--warnbg)}
+.n.exit rect{stroke:var(--crit);fill:var(--critbg)}
+.n.opt rect{stroke-dasharray:5 4}
+.n.on rect{stroke:var(--accent);stroke-width:2.6;fill:var(--tint)}
+.n.on.gate rect{stroke:var(--warn);fill:var(--warnbg)}
+.n.on.exit rect{stroke:var(--crit);fill:var(--critbg)}
+.n:hover rect{stroke:var(--accent)}
+.e{fill:none;stroke:var(--line);stroke-width:1.6;marker-end:url(#a);transition:opacity .2s}
+.e.two{marker-start:url(#a)}
+.e.exit{stroke:var(--crit);marker-end:url(#ac)}
+.e.on{stroke:var(--accent);stroke-width:2.8;stroke-dasharray:8 5;marker-end:url(#ao);animation:flow .7s linear infinite}
+.e.two.on{marker-start:url(#ao)}
+.e.exit.on{stroke:var(--crit);marker-end:url(#ac)}
+@keyframes flow{to{stroke-dashoffset:-13}}
+.focus .n:not(.on){opacity:.3}.focus .e:not(.on){opacity:.2}
+.n.later,.e.later{opacity:.1!important}
+.el{font-size:11px;fill:var(--mute)}
+</style>
+
+<div class="bar" id="flows" role="group" aria-label="Journeys"><span class="lab">Journey</span></div>
+<div class="cap" aria-live="polite">
+  <button id="prev" type="button">Previous</button>
+  <button id="next" type="button">Next step</button>
+  <p class="txt" id="caption">One app-owned assistant, exact account/resource authority, domain-owned commands and one approved-route gateway. Voice transport is undecided.</p>
+</div>
+
+<p class="src">On smaller screens, scroll the diagram horizontally. Every component also supports keyboard selection.</p>
+<div class="map" tabindex="0" role="region" aria-label="Scrollable system diagram">
+<svg id="svg" viewBox="0 0 1180 700" role="group" aria-label="System map: phone app, AWS services, Claude models and outside channels">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker>
+  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--accent)"/></marker>
+  <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--crit)"/></marker>
+</defs>
+<rect class="zone" x="12" y="16" width="188" height="668" rx="10"/><text class="zl" x="26" y="36">Phone · Expo app</text>
+<rect class="zone" x="228" y="16" width="636" height="668" rx="10"/><text class="zl" x="248" y="32">AWS · Australian region (proposed)</text>
+<rect class="zone" x="892" y="16" width="276" height="362" rx="10"/><text class="zl" x="916" y="36">Claude models</text>
+<rect class="zone" x="892" y="396" width="276" height="288" rx="10"/><text class="zl" x="916" y="416">Channels</text>
+
+<g id="edges">
+  <path class="e" data-id="vauth" data-a="voice" data-b="cognito" d="M248 84H236V286H248"/>
+  <path class="e two" data-id="ptt" data-a="voiceui" data-b="voice" d="M184 84H248"/>
+  <path class="e two" data-id="chat" data-a="chat" data-b="api" d="M184 204H248"/>
+  <path class="e" data-id="signin" data-a="chat" data-b="cognito" d="M106 232V286H248"/>
+  <path class="e" data-id="verify" data-a="cognito" data-b="api" d="M330 262V232"/>
+  <path class="e" data-id="stt" data-a="voice" data-b="stt" d="M412 72H434V60H456"/>
+  <path class="e" data-id="tts" data-a="tts" data-b="voice" d="M456 112H434V96H412"/>
+  <path class="e" data-id="vsafe" data-a="voice" data-b="safety" d="M330 112V150H440V190H456"/>
+  <path class="e two" data-id="asafe" data-a="api" data-b="safety" d="M412 204H456"/>
+  <path class="e two" data-id="direct" data-a="api" data-b="agent" d="M412 220H434V294H456"/>
+  <path class="e exit" data-id="exit" data-a="safety" data-b="exit" d="M636 204H680"/>
+  <path class="e two" data-id="core" data-a="safety" data-b="agent" d="M546 232V262"/>
+  <path class="e two" data-id="gw" data-a="agent" data-b="gateway" d="M636 294H680"/>
+  <path class="e two" data-id="vertex" data-a="gateway" data-b="vertex" d="M844 282H872V222H916"/>
+  <path class="e two" data-id="bedrock" data-a="gateway" data-b="bedrock" d="M844 306H872V322H916"/>
+  <path class="e two" data-id="tools" data-a="agent" data-b="skills" d="M546 326V348"/>
+  <path class="e two" data-id="memory" data-a="agent" data-b="memory" d="M636 314H658V376H680"/>
+  <path class="e" data-id="propose" data-a="skills" data-b="confirm" d="M456 376H412"/>
+  <path class="e two" data-id="card" data-a="confirm" data-b="card" d="M248 376H184"/>
+  <path class="e" data-id="write" data-a="confirm" data-b="data" d="M330 404V466"/>
+  <path class="e two" data-id="read" data-a="skills" data-b="data" d="M456 494H412"/>
+  <path class="e" data-id="audit" data-a="skills" data-b="audit" d="M636 494H680"/>
+  <path class="e two" data-id="conn" data-a="skills" data-b="connectors" d="M546 548V580"/>
+  <path class="e two" data-id="token" data-a="connectors" data-b="secrets" d="M456 608H412"/>
+  <path class="e" data-id="consent" data-a="consent" data-b="secrets" d="M184 608H248"/>
+  <path class="e two" data-id="gcal" data-a="connectors" data-b="gcal" d="M636 608H876V448H916"/>
+  <path class="e two" data-id="gmail" data-a="connectors" data-b="gmail" d="M636 608H876V498H916"/>
+  <path class="e two" data-id="sms" data-a="connectors" data-b="sms" d="M636 608H876V548H916"/>
+  <path class="e" data-id="share" data-a="share" data-b="connectors" d="M916 598H876V608H636"/>
+  <path class="e two" data-id="wa" data-a="connectors" data-b="wa" d="M636 608H876V648H916"/>
+</g>
+<text class="el" x="338" y="440">after the tap</text>
+
+<g class="n" data-id="voiceui"><rect x="28" y="56" width="156" height="56" rx="8"/><text x="40" y="80">Push-to-talk</text><text class="s" x="40" y="98">private voice session</text></g>
+<g class="n" data-id="chat"><rect x="28" y="176" width="156" height="56" rx="8"/><text x="40" y="200">Chat</text><text class="s" x="40" y="218">and Help me reply</text></g>
+<g class="n gate" data-id="card"><rect x="28" y="348" width="156" height="56" rx="8"/><text x="40" y="372">Confirm card</text><text class="s" x="40" y="390">the user taps</text></g>
+<g class="n" data-id="consent"><rect x="28" y="580" width="156" height="56" rx="8"/><text x="40" y="604">Consent screen</text><text class="s" x="40" y="622">separate grants</text></g>
+
+<g class="n" data-id="voice"><rect x="248" y="56" width="164" height="56" rx="8"/><text x="260" y="80">Voice service</text><text class="s" x="260" y="98">transport undecided</text></g>
+<g class="n" data-id="api"><rect x="248" y="176" width="164" height="56" rx="8"/><text x="260" y="200">Assistant API</text><text class="s m" x="260" y="218">/api/v1/assistant</text></g>
+<g class="n" data-id="cognito"><rect x="248" y="262" width="164" height="48" rx="8"/><text x="260" y="291">Cognito sign-in</text></g>
+<g class="n gate" data-id="confirm"><rect x="248" y="348" width="164" height="56" rx="8"/><text x="260" y="372">Confirmation gate</text><text class="s" x="260" y="390">idempotency key</text></g>
+<g class="n" data-id="data"><rect x="248" y="466" width="164" height="56" rx="8"/><text x="260" y="490">Domain owners</text><text class="s" x="260" y="508">owner transactions</text></g>
+<g class="n" data-id="secrets"><rect x="248" y="580" width="164" height="56" rx="8"/><text x="260" y="604">OpenBao</text><text class="s" x="260" y="622">OAuth tokens</text></g>
+
+<g class="n" data-id="stt"><rect x="456" y="40" width="180" height="40" rx="8"/><text x="468" y="65">Transcribe · speech in</text></g>
+<g class="n" data-id="tts"><rect x="456" y="92" width="180" height="40" rx="8"/><text x="468" y="117">Polly · speech out</text></g>
+<g class="n" data-id="safety"><rect x="456" y="176" width="180" height="56" rx="8"/><text x="468" y="200">Safety check</text><text class="s" x="468" y="218">before any coaching</text></g>
+<g class="n exit" data-id="exit"><rect x="680" y="176" width="164" height="56" rx="8"/><text x="692" y="200">Safety exit</text><text class="s" x="692" y="218">000 · 1800RESPECT</text></g>
+<g class="n" data-id="agent"><rect x="456" y="262" width="180" height="64" rx="8"/><text x="468" y="290">Agent core</text><text class="s" x="468" y="309">tool-use loop</text></g>
+<g class="n" data-id="skills"><rect x="456" y="348" width="180" height="200" rx="8"/><text x="468" y="372">Skills</text>
+  <text class="m" x="468" y="398">messages.summarize</text><text class="m" x="468" y="421">schedule.find</text><text class="m" x="468" y="444">calendar.list</text>
+  <text class="m w" x="468" y="472">reminder.create</text><text class="m w" x="468" y="495">calendar.create_event</text><text class="m w" x="468" y="518">message.draft_reply</text>
+  <text class="s" x="468" y="538">amber = needs the user</text></g>
+<g class="n" data-id="connectors"><rect x="456" y="580" width="180" height="56" rx="8"/><text x="468" y="604">Connectors</text><text class="s" x="468" y="622">one adapter per channel</text></g>
+
+<g class="n" data-id="gateway"><rect x="680" y="262" width="164" height="64" rx="8"/><text x="692" y="290">LLM gateway</text><text class="s" x="692" y="309">failover + breaker</text></g>
+<g class="n" data-id="memory"><rect x="680" y="348" width="164" height="56" rx="8"/><text x="692" y="372">Assistant memory</text><text class="s" x="692" y="390">private · optional</text></g>
+<g class="n" data-id="audit"><rect x="680" y="466" width="164" height="56" rx="8"/><text x="692" y="490">Audit log</text><text class="s" x="692" y="508">metadata only</text></g>
+
+<g class="n" data-id="vertex"><rect x="916" y="190" width="228" height="64" rx="8"/><text x="928" y="218">Vertex AI · gated</text><text class="s" x="928" y="237">Claude AU / adapter gaps</text></g>
+<g class="n" data-id="bedrock"><rect x="916" y="290" width="228" height="64" rx="8"/><text x="928" y="318">Bedrock · AU candidate</text><text class="s" x="928" y="337">Sydney + Melbourne review</text></g>
+
+<g class="n" data-id="gcal"><rect x="916" y="428" width="228" height="40" rx="8"/><text x="928" y="453">Google Calendar</text></g>
+<g class="n" data-id="gmail"><rect x="916" y="478" width="228" height="40" rx="8"/><text x="928" y="503">Gmail</text></g>
+<g class="n" data-id="sms"><rect x="916" y="528" width="228" height="40" rx="8"/><text x="928" y="553">SMS to a Twilio number</text></g>
+<g class="n" data-id="share"><rect x="916" y="578" width="228" height="40" rx="8"/><text x="928" y="603">Share-to-app, chat export</text></g>
+<g class="n opt" data-id="wa"><rect x="916" y="628" width="228" height="40" rx="8"/><text x="928" y="653">WhatsApp, if terms allow</text></g>
+</svg>
+</div>
+
+<div class="bar" id="phases" role="group" aria-label="Rollout phase"><span class="lab">Built by</span></div>
+
+<style>
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:s}
+ol.steps button{width:100%;text-align:left;font-weight:400;display:flex;gap:10px}
+ol.steps button b{font:500 13px var(--mono);min-width:16px}
+dl{margin:8px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:4px 14px}dt{color:var(--mute)}dd{margin:0}
+.call{background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;padding:12px 16px}
+.rules{margin:0;padding-left:18px}
+.src{font-size:13px;color:var(--mute)}
+</style>
+
+<div class="two-col">
+  <section class="panel"><h2 id="stepsTitle">Journey steps</h2><ol class="steps" id="steps"></ol><p id="stepsEmpty" style="color:var(--mute)">Choose a journey above to see its steps.</p></section>
+  <section class="panel" aria-live="polite"><h2 id="dName">Part details</h2><p id="dText" style="color:var(--mute)">Click a box on the map.</p><dl id="dMeta"></dl></section>
+</div>
+
+<div class="call"><strong>Recommendation, awaiting approval.</strong> Evaluate an exact Bedrock AU model/API first. Vertex Claude stays disabled until its regional, adapter and processing gates pass. A shared Sydney gateway alone does not establish model residency. No eligible route means AI unavailable; core coordination remains usable.</div>
+
+<section class="panel">
+  <h2>Rules that hold on every path</h2>
+  <ul class="rules">
+    <li>Nothing is sent to the other parent unless the user presses send.</li>
+    <li>Every command binds an exact reviewed proposal and rechecks current authority; its owner persists the effect and replay result atomically.</li>
+    <li>Text from messages, emails and calendars is untrusted data. It never grants tool authority or confirmation.</li>
+    <li>The assistant never records or transcribes the other parent.</li>
+    <li>Coaching and memory remain account-private. A model cannot apply plans, change care or approve the other parent’s decisions.</li>
+  </ul>
+</section>
+
+<p class="src">Sources: <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html">AWS model card for Claude Sonnet 5.5</a> · <a href="https://docs.cloud.google.com/gemini/platform/resources/locations">Google Cloud endpoint locations</a> · checked 12 December 2026.</p>
+</main>
+
+<script>
+const NODES={
+  "voiceui": [
+    "Private push-to-talk",
+    "User-initiated only. Separate microphone, processing and transcript/memory permissions; stop, interrupt and text fallback.",
+    4
+  ],
+  "chat": [
+    "Chat and Help me reply",
+    "Existing Expo app. Selected sources, current scope and purpose-specific analysis consent are checked before model disclosure.",
+    0
+  ],
+  "card": [
+    "Exact proposal review",
+    "Shows body, destination/resource, current source versions, expiry and command identity. An edit invalidates confirmation.",
+    2
+  ],
+  "consent": [
+    "Separate grants",
+    "Connecting a source, analyzing selected content and releasing an exact result to an audience are separate grants. Revocation stops queued work.",
+    0
+  ],
+  "voice": [
+    "Optional voice transport",
+    "Benchmark API Gateway plus short Lambda handlers for turn-based voice against a continuous Fargate worker. No hosting split is approved yet. Reauthenticate and recheck account scope.",
+    4
+  ],
+  "api": [
+    "Assistant API proposal",
+    "Thin transport in the existing Go API. No assistant endpoint is implemented by this documentation. The app-owned core stays in process.",
+    0
+  ],
+  "cognito": [
+    "App identity and current authority",
+    "Cognito authenticates the parent. Resource authority, protected contact and consent are checked server-side; group membership is not other-parent authority.",
+    0
+  ],
+  "confirm": [
+    "Owner command gate",
+    "Revalidate exact proposal, actor, source/plan versions, entitlement, recipients, expiry and idempotency key. An unknown result is reconciled, not retried with a new key.",
+    2
+  ],
+  "data": [
+    "Domain owners and scoped projections",
+    "Message, care/calendar and family owners keep their rules and atomic transactions. Assistant reads authorized projections and invokes owner commands; it never writes their tables directly.",
+    0
+  ],
+  "secrets": [
+    "OpenBao personal grants",
+    "Parent policy defaults product/user secrets to OpenBao, scoped to account and environment. Readiness and recovery must be verified; Secrets Manager would need an approved exception.",
+    1
+  ],
+  "stt": [
+    "Candidate speech-to-text",
+    "Verify exact AU region/language, permissions and provider retention. Bound in-memory audio; no audio persistence by default. Deletion must be demonstrated.",
+    4
+  ],
+  "tts": [
+    "Candidate speech output",
+    "Verify Polly voice/region/data terms. Measure end-of-speech to first audio, interruption and cold-start behavior separately from text token latency.",
+    4
+  ],
+  "safety": [
+    "Continuous safety support",
+    "Re-evaluate each turn and final reply. Unknown or unavailable screening is not safe clearance. Qualified safety review gates pilot exposure.",
+    3
+  ],
+  "exit": [
+    "Always-reachable help and quick exit",
+    "Risk-sensitive help remains accessible during model failure. Never pressure the parent to remain engaged or automatically contact another person/service.",
+    3
+  ],
+  "agent": [
+    "Bounded assistant core",
+    "Typed allowlisted tools, bounded context/calls/tokens/deadlines and account budgets. Model output never supplies authority. No generic agent framework is required.",
+    0
+  ],
+  "skills": [
+    "Reads, drafts and confirmed commands",
+    "Reads still require current authority and processing consent. Drafts are private. Confirmed effects go through existing domain owners, with durable external reconciliation.",
+    1
+  ],
+  "connectors": [
+    "Typed external adapters",
+    "Calendar events, imported messages, attachments and receipts keep distinct types and provenance. Verify installations/webhooks and deduplicate; no universal app Message event.",
+    1
+  ],
+  "gateway": [
+    "Shared approved-route gateway",
+    "Backend machine identity is distinct from mobile Cognito. One retry/failover owner; only eligible transient failures before output or tool effects. Never bypass consent, safety or geographic denial.",
+    0
+  ],
+  "memory": [
+    "Account-private optional memory",
+    "Only explicitly approved facts/preferences. No shared family retrieval. Retention, deletion and backup expiry require an approved lifecycle; no vector store is needed initially.",
+    0
+  ],
+  "audit": [
+    "Minimal metadata audit",
+    "Actor, operation, safe resource references, outcome, model/route/version and trace identity. No prompts, emails, coaching transcripts, tokens or audio payloads.",
+    0
+  ],
+  "vertex": [
+    "Vertex Claude: disabled until eligible",
+    "Current gateway adapter supports google/ models on an OpenAI-compatible endpoint, not Claude. Current Claude location rows leave Sydney unsupported. Regional API, residency, IAM and parity evaluation gate enablement.",
+    0
+  ],
+  "bedrock": [
+    "Bedrock AU evaluation candidate",
+    "Official Sonnet/Haiku 5.5 AU profiles list Sydney and Melbourne. Verify exact API/target compatibility, account access, quotas and destination IAM/SCP. This is not a deployed route or an approved provider switch.",
+    0
+  ],
+  "gcal": [
+    "Calendar first",
+    "Start with read-only scopes; create scope is separate. Confirmed external commands use durable identity, outbox and provider reconciliation after unknown outcomes.",
+    1
+  ],
+  "gmail": [
+    "Gmail later",
+    "Scope-specific verification and security assessment as applicable. Connecting an inbox does not permit whole-inbox AI analysis or sending.",
+    5
+  ],
+  "sms": [
+    "Business SMS number",
+    "Only messages to that number, with verified consent and account binding. No access to historical personal SMS threads; delivery is not interpersonal read surveillance.",
+    5
+  ],
+  "share": [
+    "Lawful share/import",
+    "Provenance, bounded files, participant authority and analysis consent. Imports are labeled read-only and never become app-origin immutable messages.",
+    5
+  ],
+  "wa": [
+    "Optional business WhatsApp",
+    "No arbitrary personal-chat access. Verify current official terms/onboarding and installation scope; do not make it a first-release dependency.",
+    5
+  ]
+};
+
+const FLOWS=[
+  [
+    "Summarize selected messages",
+    [
+      [
+        "Select purpose and sources; check identity, current resource scope and AI-processing consent.",
+        "chat api cognito consent",
+        "chat signin verify"
+      ],
+      [
+        "Retrieve authorized versioned projections. A read is not permission to reveal private coaching.",
+        "api agent skills data",
+        "direct tools read"
+      ],
+      [
+        "Use only the approved model route. Return source-linked facts and uncertainty; never invent agreement.",
+        "agent gateway bedrock api chat",
+        "gw bedrock chat"
+      ],
+      [
+        "Record minimal audit metadata. The summary is private; sharing would need a separate exact release approval.",
+        "skills audit memory",
+        "audit"
+      ]
+    ]
+  ],
+  [
+    "Set a reminder",
+    [
+      [
+        "Read the request under current account/resource authority and purpose consent.",
+        "chat api cognito agent",
+        "chat signin verify direct"
+      ],
+      [
+        "An eligible model proposes a typed reminder; the server validates it without writing.",
+        "agent gateway bedrock skills",
+        "gw bedrock tools"
+      ],
+      [
+        "Show exact content, destination, versions and expiry on a confirmation card.",
+        "skills confirm card",
+        "propose card"
+      ],
+      [
+        "After the tap, the domain owner reauthorizes and atomically persists effect plus replay result. Unknown outcomes keep the same command key.",
+        "card confirm data audit",
+        "card write audit"
+      ]
+    ]
+  ],
+  [
+    "Help me reply",
+    [
+      [
+        "Authorize the selected message and private analysis purpose. No data from another private account is retrieved.",
+        "chat api cognito consent",
+        "chat signin verify"
+      ],
+      [
+        "Evaluate risk each turn; help and quick exit stay reachable if screening is unavailable or uncertain.",
+        "api safety exit",
+        "asafe exit"
+      ],
+      [
+        "Only eligible, low-risk coaching proceeds through the approved route to a private factual draft.",
+        "safety agent gateway bedrock skills",
+        "core gw bedrock tools"
+      ],
+      [
+        "User reviews or edits the draft. Sending uses normal message checks and exact owner confirmation; nothing is sent here.",
+        "api chat card confirm data",
+        "chat card write"
+      ]
+    ]
+  ],
+  [
+    "Private voice",
+    [
+      [
+        "Parent opts into microphone and processing; authenticate the session with account-private scope.",
+        "voiceui voice api cognito consent",
+        "ptt vauth verify"
+      ],
+      [
+        "A candidate Transcribe stream produces text with bounded buffers and no durable audio by default.",
+        "voice stt",
+        "stt"
+      ],
+      [
+        "Safety support is continuous and remains reachable during outages.",
+        "voice safety exit",
+        "vsafe exit"
+      ],
+      [
+        "The same bounded core uses one eligible route; private session content never enters family records.",
+        "safety agent gateway bedrock memory",
+        "core gw bedrock"
+      ],
+      [
+        "Candidate Polly output supports interrupt/stop and text fallback; deployment and latency acceptance remain pending.",
+        "tts voice voiceui",
+        "tts ptt"
+      ]
+    ]
+  ],
+  [
+    "Provider unavailable",
+    [
+      [
+        "The approved primary route encounters a retryable transient error before output and any accepted tool effect.",
+        "gateway bedrock",
+        "bedrock"
+      ],
+      [
+        "Fail over only if a second route is separately approved for the same data/capabilities. Vertex Claude is currently gated.",
+        "gateway vertex",
+        "vertex"
+      ],
+      [
+        "Without another eligible route, return AI-unavailable. Core coordination remains usable; no safety, auth or geographic denial is bypassed.",
+        "gateway api chat",
+        "chat"
+      ]
+    ]
+  ],
+  [
+    "Connect Calendar",
+    [
+      [
+        "Explain minimal source scopes; connecting, AI analysis and external writes are separate grants.",
+        "consent api cognito",
+        "signin verify"
+      ],
+      [
+        "Store personal OAuth grants in approved account-scoped OpenBao paths. No static cloud keys.",
+        "consent secrets",
+        "consent"
+      ],
+      [
+        "Calendar adapter returns typed source events with account binding and provenance.",
+        "secrets connectors gcal",
+        "token gcal"
+      ],
+      [
+        "Read skills reauthorize. Disconnect revokes access, stops queued work and invalidates derived disclosure under approved retention rules.",
+        "connectors skills data",
+        "conn read"
+      ]
+    ]
+  ]
+];
+
+const PHASES=[['All',9],['0 Foundations',0],['1 Read',1],['2 Write',2],['3 De-escalation',3],['4 Voice',4],['5 Channels',5]];
+const $=s=>document.getElementById(s), svg=$('svg'), nodes=[...document.querySelectorAll('.n')], edges=[...document.querySelectorAll('.e')];
+let flow=-1, step=-1;
+
+function paint(ns,es){
+  svg.classList.toggle('focus',!!ns);
+  nodes.forEach(n=>n.classList.toggle('on',!!ns&&ns.includes(n.dataset.id)));
+  edges.forEach(e=>e.classList.toggle('on',!!es&&es.includes(e.dataset.id)));
+}
+function show(){
+  [...$('flows').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===flow+1));
+  [...$('steps').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===step));
+  $('stepsEmpty').hidden=flow>=0;
+  if(flow<0){paint();$('caption').textContent='One app-owned assistant, exact account/resource authority, domain-owned commands and one approved-route gateway. Voice transport is undecided.';return}
+  const [name,list]=FLOWS[flow];
+  const cur=step<0?list:[list[step]];
+  paint(cur.flatMap(s=>s[1].split(' ')),cur.flatMap(s=>s[2].split(' ')));
+  $('caption').textContent=step<0?`${name}: the full path, ${list.length} steps. Press Next step to walk it.`:`Step ${step+1} of ${list.length}. ${list[step][0]}`;
+}
+function pick(i){
+  flow=i;step=-1;setPhase(0);
+  const ol=$('steps');ol.textContent='';
+  $('stepsTitle').textContent=i<0?'Journey steps':FLOWS[i][0];
+  if(i>=0)FLOWS[i][1].forEach((s,j)=>{
+    const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),t=document.createElement('span');
+    b.type='button';n.textContent=j+1;t.textContent=s[0];b.append(n,t);b.onclick=()=>{step=j;show()};li.append(b);ol.append(li)});
+  show();
+}
+function setPhase(i){
+  const max=PHASES[i][1];
+  nodes.forEach(n=>n.classList.toggle('later',NODES[n.dataset.id][2]>max));
+  edges.forEach(e=>e.classList.toggle('later',NODES[e.dataset.a][2]>max||NODES[e.dataset.b][2]>max));
+  [...$('phases').querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+}
+function button(parent,label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;$(parent).append(b)}
+button('flows','Whole system',()=>pick(-1));
+FLOWS.forEach((f,i)=>button('flows',f[0],()=>pick(i)));
+PHASES.forEach((p,i)=>button('phases',p[0],()=>{if(flow>=0)pick(-1);setPhase(i)}));
+$('next').onclick=()=>{if(flow<0)pick(0);step=(step+1)%FLOWS[flow][1].length;show()};
+$('prev').onclick=()=>{if(flow<0)pick(0);const n=FLOWS[flow][1].length;step=step<=0?n-1:step-1;show()};
+
+function detail(id){
+  const [name,text,phase]=NODES[id];
+  $('dName').textContent=name;$('dText').textContent=text;$('dText').style.color='inherit';
+  const links=edges.filter(e=>e.dataset.a===id||e.dataset.b===id).map(e=>NODES[e.dataset.a===id?e.dataset.b:e.dataset.a][0]);
+  const dl=$('dMeta');dl.textContent='';
+  [['Connects to',[...new Set(links)].join(', ')],['Arrives in','Phase '+phase]].forEach(([k,v])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;dl.append(t,d)});
+}
+nodes.forEach(n=>{
+  n.setAttribute('tabindex','0');n.setAttribute('role','button');n.setAttribute('aria-label',NODES[n.dataset.id][0]);
+  n.onclick=()=>detail(n.dataset.id);
+  n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(n.dataset.id)}};
+});
+setPhase(0);show();
+</script>
+</body>
+</html>

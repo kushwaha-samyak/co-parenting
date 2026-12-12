@@ -1,0 +1,124 @@
+[
+  {
+    "id": "claimed-model",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html",
+    "status": 200,
+    "final_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html",
+    "title": "Claude Sonnet 5.5 - Amazon Bedrock",
+    "reviewed_evidence": {
+      "geo": "AU",
+      "source_regions": [
+        "ap-southeast-2",
+        "ap-southeast-4"
+      ],
+      "destination_regions": [
+        "ap-southeast-2",
+        "ap-southeast-4"
+      ],
+      "account_access_or_gateway_target_verified": false
+    }
+  },
+  {
+    "id": "bedrock-regions",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-regions.html",
+    "status": 200,
+    "final_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-regions.html",
+    "title": "Model support by AWS Region in Amazon Bedrock - Amazon Bedrock"
+  },
+  {
+    "id": "bedrock-cross-region",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html",
+    "status": 200,
+    "final_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html",
+    "title": "Route model inference requests across AWS Regions with cross-Region inference - Amazon Bedrock"
+  },
+  {
+    "id": "vertex-claude",
+    "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/claude",
+    "status": 200,
+    "final_url": "https://docs.cloud.google.com/gemini/platform/models/partner-models/claude",
+    "title": "Anthropic&apos;s Claude on Google Cloud models &nbsp;|&nbsp; Gemini platform &nbsp;|&nbsp; Google Cloud Documentation"
+  },
+  {
+    "id": "vertex-locations",
+    "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/locations",
+    "status": 200,
+    "final_url": "https://docs.cloud.google.com/gemini/platform/resources/locations",
+    "title": "Deployments and endpoints &nbsp;|&nbsp; Gemini platform &nbsp;|&nbsp; Google Cloud Documentation",
+    "reviewed_evidence": {
+      "table": "Anthropic models / Asia Pacific",
+      "columns": [
+        "Mumbai",
+        "Singapore",
+        "Hong Kong",
+        "Taiwan",
+        "Tokyo",
+        "Sydney",
+        "Seoul"
+      ],
+      "models": {
+        "Claude Haiku 5.5": {
+          "Tokyo": "Supported",
+          "Sydney": "empty support cell"
+        },
+        "Claude Sonnet 5.5": {
+          "Tokyo": "Supported",
+          "Sydney": "empty support cell"
+        }
+      },
+      "method": "Inspected HTML th headers and td aria-label Supported; plain text extraction loses the support-cell relationship."
+    }
+  },
+  {
+    "id": "api-gateway-websocket",
+    "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-execution-service-websocket-limits-table.html",
+    "status": 200,
+    "final_url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-execution-service-websocket-limits-table.html",
+    "title": "Quotas for configuring and running a WebSocket in API Gateway - Amazon API Gateway"
+  },
+  {
+    "id": "claimed-child-code",
+    "url": "https://www.oaic.gov.au/news/media-centre/landmark-code-sets-new-standard-for-childrens-online-privacy",
+    "status": 403,
+    "error": "HTTPError"
+  },
+  {
+    "id": "claimed-ai-transparency",
+    "url": "https://www.oaic.gov.au/news/media-centre/new-resources-on-transparency-for-use-of-ai-and-automated-decision-making",
+    "status": 403,
+    "error": "HTTPError"
+  },
+  {
+    "id": "apple-review",
+    "url": "https://developer.apple.com/app-store/review/guidelines/",
+    "status": 200,
+    "final_url": "https://developer.apple.com/app-store/review/guidelines/",
+    "title": "App Review Guidelines - Apple Developer"
+  },
+  {
+    "id": "google-gmail",
+    "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+    "status": 200,
+    "final_url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+    "title": "Restricted scope verification &nbsp;|&nbsp; App verification to use Google Authorization APIs &nbsp;|&nbsp; Google for Developers"
+  },
+  {
+    "id": "bedrock-haiku",
+    "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html",
+    "status": 200,
+    "final_url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html",
+    "title": "Claude Haiku 5.5 - Amazon Bedrock",
+    "reviewed_evidence": {
+      "geo": "AU",
+      "source_regions": [
+        "ap-southeast-2",
+        "ap-southeast-4"
+      ],
+      "destination_regions": [
+        "ap-southeast-2",
+        "ap-southeast-4"
+      ],
+      "account_access_or_gateway_target_verified": false
+    }
+  }
+]
