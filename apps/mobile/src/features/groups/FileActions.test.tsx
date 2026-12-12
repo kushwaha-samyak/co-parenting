@@ -128,3 +128,16 @@ test("asks before removing a file and explains existing download links", async (
     ),
   );
 });
+
+test("keeps the reviewed revision when a background refresh changes the file", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  const tree = (revision: number) => <QueryClientProvider client={client}><FileActions record={{ ...record, revision }} /></QueryClientProvider>;
+  const view = render(tree(1));
+  fireEvent.press(screen.getByRole("button", { name: "Manage plan.pdf" }));
+  fireEvent.press(await screen.findByRole("button", { name: "Share with Our family" }));
+  view.rerender(tree(2));
+  fireEvent.press(screen.getByRole("button", { name: "Confirm sharing" }));
+  await waitFor(() => expect(manageFile).toHaveBeenCalledWith("family", "file", {
+    action: "share", expectedRevision: 1, groupId: "family", canEdit: false, canDelete: false,
+  }, "stable-command"));
+});

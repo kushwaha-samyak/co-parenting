@@ -19,6 +19,7 @@ export function FileActions({ record }: { record: Record }) {
   const [mode, setMode] = useState<Command["action"] | "">("");
   const [target, setTarget] = useState("");
   const [name, setName] = useState(record.name);
+  const [reviewedRevision, setReviewedRevision] = useState(record.revision);
   const [edit, setEdit] = useState(false);
   const [remove, setRemove] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -35,6 +36,10 @@ export function FileActions({ record }: { record: Record }) {
     queryFn: ({ signal }) => listGroups(signal),
     enabled: open && owner,
   });
+  function review(action: Command["action"]) {
+    setReviewedRevision(record.revision);
+    setMode(action);
+  }
   async function submit(input?: Command) {
     if (input && !pending.current)
       pending.current = { input, key: Crypto.randomUUID() };
@@ -147,7 +152,7 @@ export function FileActions({ record }: { record: Record }) {
                     disabled={locked}
                     onPress={() => {
                       setTarget(grant.groupId);
-                      setMode("revoke");
+                      review("revoke");
                     }}
                   />
                 </View>
@@ -162,7 +167,7 @@ export function FileActions({ record }: { record: Record }) {
                     setTarget(group.id);
                     setEdit(false);
                     setRemove(false);
-                    setMode("share");
+                    review("share");
                   }}
                 />
               ))}
@@ -175,7 +180,7 @@ export function FileActions({ record }: { record: Record }) {
               disabled={locked}
               onPress={() => {
                 setName(record.name);
-                setMode("rename");
+                review("rename");
               }}
             />
           ) : null}
@@ -184,7 +189,7 @@ export function FileActions({ record }: { record: Record }) {
               secondary
               label="Remove file"
               disabled={locked}
-              onPress={() => setMode("remove")}
+              onPress={() => review("remove")}
             />
           ) : null}
           {mode === "share" ? (
@@ -213,7 +218,7 @@ export function FileActions({ record }: { record: Record }) {
                 onPress={() => {
                   void submit({
                     action: "share",
-                    expectedRevision: record.revision,
+                    expectedRevision: reviewedRevision,
                     groupId: target,
                     canEdit: edit,
                     canDelete: remove,
@@ -237,7 +242,7 @@ export function FileActions({ record }: { record: Record }) {
                 onPress={() => {
                   void submit({
                     action: "rename",
-                    expectedRevision: record.revision,
+                    expectedRevision: reviewedRevision,
                     name: name.trim(),
                   });
                 }}
@@ -256,7 +261,7 @@ export function FileActions({ record }: { record: Record }) {
                 onPress={() => {
                   void submit({
                     action: "revoke",
-                    expectedRevision: record.revision,
+                    expectedRevision: reviewedRevision,
                     groupId: target,
                   });
                 }}
@@ -276,7 +281,7 @@ export function FileActions({ record }: { record: Record }) {
                 onPress={() => {
                   void submit({
                     action: "remove",
-                    expectedRevision: record.revision,
+                    expectedRevision: reviewedRevision,
                   });
                 }}
               />
