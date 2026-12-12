@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5566" tests="1" failures="0" time="49.749" timestamp="2026-12-11T23:54:51">
+    <testcase id="Preserve an approved send when its committed response is lost" name="Preserve an approved send when its committed response is lost" classname="Preserve an approved send when its committed response is lost" file="apps/mobile/e2e/message-recovery/interrupt.yaml" time="49.729" timestamp="2026-12-11T23:54:51" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

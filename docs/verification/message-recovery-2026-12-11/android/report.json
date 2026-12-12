@@ -1,0 +1,16 @@
+{
+  "story": 34,
+  "platform": "android",
+  "result": "passed",
+  "native_flows": [
+    "interrupt",
+    "resolve",
+    "reopen"
+  ],
+  "same_command_attempts": 2,
+  "persisted_records": 1,
+  "restarted_api_integrity": true,
+  "changed_payload_conflict": true,
+  "unchanged_record": true,
+  "mobile_source_sha256": "e9d2773d2901098d810a345ee6dc55ebfa818d1afa26bebcd91317990b31030e"
+}
