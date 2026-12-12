@@ -145,6 +145,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** @description Public process liveness only; no identity or dependency details are returned. */
         get: operations["health"];
         put?: never;
         post?: never;

@@ -29,6 +29,17 @@ func TestHostedOpenAPIHasNoSyntheticIdentityHeaderAndRequiresCredentials(t *test
 	}
 	for path, item := range spec.Paths.Map() {
 		for method, operation := range item.Operations() {
+			if path == "/healthz" && method == http.MethodGet {
+				if operation.Security == nil || len(*operation.Security) != 0 {
+					t.Fatal("public liveness inherits private API authentication")
+				}
+				for _, parameter := range operation.Parameters {
+					if parameter.Value.Name == "X-Group-ID" {
+						t.Fatal("public liveness requests private workspace selection")
+					}
+				}
+				continue
+			}
 			if operation.Responses.Value("401") == nil || operation.Responses.Value("403") == nil {
 				t.Fatalf("missing auth response: %s %s", method, path)
 			}

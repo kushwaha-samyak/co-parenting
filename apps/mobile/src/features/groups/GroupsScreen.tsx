@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
+import { router } from "expo-router";
 import {
   acceptInvitation,
   createGroup,
@@ -23,7 +24,7 @@ export function GroupsScreen() {
   const account = useAccount();
   if (!account)
     return (
-      <Screen title="Workspaces">
+      <Screen title="Workspaces" onBack={() => router.back()}>
         <Text className="p-6">
           Sign in with Google in a cloud-configured development build to share
           workspaces and files.
@@ -79,7 +80,7 @@ function Workspace() {
     }
   }
   return (
-    <Screen title="Workspaces and files">
+    <Screen title="Workspaces and files" onBack={() => router.back()}>
       <ScrollView
         contentContainerStyle={{ padding: 20, gap: 20 }}
         keyboardShouldPersistTaps="handled"
