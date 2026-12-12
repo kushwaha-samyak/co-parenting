@@ -5000,17 +5000,8 @@
     },
     "/healthz": {
       "get": {
+        "description": "Public process liveness only; no identity or dependency details are returned.",
         "operationId": "health",
-        "parameters": [
-          {
-            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
-            "in": "header",
-            "name": "X-Group-ID",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "content": {
@@ -5032,54 +5023,9 @@
               }
             },
             "description": "API is running"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Sign in with an authorized development account."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Sign in with an authorized development account."
           }
         },
+        "security": [],
         "tags": [
           "Health"
         ]
