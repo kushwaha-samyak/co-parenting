@@ -24,7 +24,7 @@
     "apps/mobile/src/features/notifications/NotificationBell.tsx": "fba6cbbc5ef4bde09ea7def51ec3e6443f2f2f478610bddb67a7110cbe3d6b21",
     "apps/mobile/src/features/profile/AccountMenu.test.tsx": "0e7b4db84f104dcb936224d07f8c82cc91e8d08ce8459a525d58d9cdd5d49c6e",
     "apps/mobile/src/features/profile/ProfileScreen.test.tsx": "8416b9594f3163f9f573dd87a266e450171a4eee893b8d8b6e0d9f71ff9ce445",
-    "apps/mobile/src/features/profile/ProfileScreen.tsx": "d0864f5c90fc1bb8ea335eeeb1c994fab70a70022bc817375ba2a4e4a5f87c3c",
+    "apps/mobile/src/features/profile/ProfileScreen.tsx": "ec3157fa81f27ffcbb51c239697ecbacfa15e3bfb0482f70d6f83b787b3e4cb2",
     "services/api/cmd/delivery/main.go": "9a7d81a672e346ea989b53ade727101465ee5f4dc29fa6c0149fcb3ed0ecc088",
     "services/api/cmd/sharingfixture/main.go": "af9780e479b9d072ef015bbec0e37e70fb7038f6aca88af336e884cc27232957",
     "services/api/go.mod": "04a5e888709b79dc6c7cd17171bac9c0dd831b3f51e1835decc63d6ecaa92c82",
@@ -52,10 +52,10 @@
     "services/api/internal/httpapi/files_sharing_integration_test.go": "abb73dbf9c5d06a06571b157840b364b8bb41b2b7af0e50df495165b4d8f8664",
     "services/api/internal/httpapi/profile_name_integration_test.go": "29eda26d8136c96452b8c6850f0c669c4fe63686888840c9908a8a989608b381",
     "services/api/internal/identity/directory.go": "24b3caa71293ace749ca0dbf8492fda0e340ed0ab75c1b2b7a9fbf2bbda620c7",
-    "services/api/internal/identity/directory_test.go": "171a339a6d71870a0a596fe430cc8c7a2fb478999e6a963d897d271b8ee314bf",
+    "services/api/internal/identity/directory_test.go": "5ee316761342abead4d94dcb4f81b97811f181b302182c0c03088ceee917eddc",
     "services/api/internal/identity/profile.go": "8bd88f3a281cb85c0b7f4bb5f581b14aac81b20c6e568d19d1ddba65da27a7cc",
     "services/api/internal/identity/profile_name_integration_test.go": "d258f392ccb779188abbfc7c71a43283ac7c3770a8785fa44995d659c3f31bb3",
-    "services/api/internal/identity/store.go": "8ccbaf582c5bdf848cab253b88197f5857df77dda6f7a50cb6eb562b2766d007",
+    "services/api/internal/identity/store.go": "50e770f19d805ea5aaec39b6d68835d0c020d1ec2a101dafd52b9bacb7620a9b",
     "services/api/internal/identity/store_test.go": "bb47c1fe605e4d465947ff7c24a6e98ede9d3185b630cd554dba36f10551674b",
     "services/api/internal/storage/files.go": "18aa1694e3435d2392fff0177d9f066b1a1626afe00039c9326f0c35409e329e",
     "services/api/internal/storage/files_test.go": "1a43187e2cda69fceb2f4f3fd9c3af0ee1b4748ebf6281a5f905c5a6729aa590",
@@ -68,15 +68,15 @@
   "migration": {
     "file": "0010_profile_display_name.sql",
     "sha256": "e54ff72ddcd5f6c692ab3ed4750d638207335230db913fa9345615f652a45c1b",
-    "appliedToAWS": false,
+    "appliedToAWS": true,
     "column": "identity.users.preferred_name"
   },
   "artifacts": {
-    "api.zip": "e343193540d5ff42d3e8ab14162a61b24164b4f642907a73b6e3563cbc563859",
+    "api.zip": "55d934d08bf2dff8a4a3d31904794f6bb6117ede2f3e3d370a938578fefefb3e",
     "signup.zip": "fb3ff0b3cee80ddb4e9ba189b71b3e9a35f2c16531b299e0061e4e0c8ce04ed2",
-    "workflow-start.zip": "2fb00841b4df8ab8fe3641780c6532c4044ceefd6949fae1ef85816b5a35c1b9",
+    "workflow-start.zip": "ce70bd394cc9bd758a6c91718d814567fc0bb9b7dc78d44fbe98e511d8850513",
     "migrate.zip": "e90b8c37c2f7aa413cb9d26b145fa3b2f4837f3b0f98b6193edb072d799c047f",
-    "delivery.zip": "3cdb2a6f7e4b2dbf0cd3375c1b50bc23e61c74c302e4d626a3e64d507b684226"
+    "delivery.zip": "3ab9847ea0c8dc7dd1c7622cf998192c3bc2130eec9d0cbb39627745d5c9b729"
   },
   "checks": {
     "sharedGatePassed": true,
@@ -92,23 +92,25 @@
     "isolatedSQLRaceSuitePassedAfter0010": true,
     "sharedIntegratedGatePassed": true,
     "fullIntegratedSQLRaceSuitePassed": true,
-    "registrationRaceRepeatedRuns": 25
+    "registrationRaceRepeatedRuns": 25,
+    "finalSenderBudgetIdentitySQLPassed": true,
+    "keyboardFixMobileTests": 136
   },
   "nativeRuntimeAcceptance": "pending named migration/deployment approval",
   "publicationApproval": "Owner explicitly approved 0010 development migration and scoped API/mobile publication",
   "renumbering": "Owner reserved 0009 for parent-directory email; this unapplied candidate uses 0010. No published migration was modified.",
   "artifactsStatus": "rebuilt successfully after migration renumbering and provider-name overlap correction",
   "nativeBuildArtifacts": {
-    "nativeSourceSha256": "b4d540df8a126a14ad0832dbb6f59b028413ea1ff9118a9e71165f3a9c5bea91",
-    "androidCombinedTemplateAPKHash": "b10b286e4e18f429ce7fc95986378c30425109fa10c58aec87773225c4a72cc0",
-    "androidArtifactSigningStatus": "combined build passed; existing managed-certificate signing and installation pending",
-    "iosCombinedBuildStatus": "in progress"
+    "nativeSourceSha256": "ba26abe56af126fb4b18e099c2b5244d0699be195da84820bde89479094225c0",
+    "keyboardRegression": "First tap dismissed keyboard and did not save; same native command must pass after keyboardShouldPersistTaps=handled",
+    "status": "rebuilding both platforms"
   },
   "approvedAt": "2026-12-12T03:13:36.776666+00:00",
   "integratedSourceBase": "ad6047e",
   "preservedLive0009": {
     "migrationSha256": "5cd2e381f604a8e49f79867dd6b62a93537de244149ed7639373a59cfb99ea9e",
-    "allFiveLiveArtifactsReproducedBeforeIntegration": true
+    "allFiveLiveArtifactsReproducedBeforeIntegration": true,
+    "publishedFinalCommit": "b52ad87"
   },
   "validatedAt": "2026-12-12T03:40:48.512850+00:00"
 }
