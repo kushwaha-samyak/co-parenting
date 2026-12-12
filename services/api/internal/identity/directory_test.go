@@ -65,3 +65,39 @@ func TestDirectoryUsesPersistedVerifiedNamesAndLiteralPrefixes(t *testing.T) {
 	}
 
 }
+
+func TestEmailInvitationBudgetIsPerInviterAndReplayDoesNotSendAgain(t *testing.T) {
+	admin := testdb.New(t)
+	conn, err := admin.Acquire(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = database.Migrate(t.Context(), conn.Conn())
+	conn.Release()
+	if err != nil {
+		t.Fatal(err)
+	}
+	store := New(testdb.App(t, admin))
+	a, err := store.Resolve(t.Context(), "budget-a", "a@example.test", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	to := "first@example.test"
+	send := true
+	in := contract.InvitationInput{Email: &to, SendEmail: &send}
+	first, err := store.InviteParent(t.Context(), a.User.Id, a.Group.ID, in, "first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = admin.Exec(t.Context(), `INSERT INTO identity.invitations(id,group_id,invited_by,email,command_key,expires_at,email_requested) SELECT gen_random_uuid(),$1::uuid,$2,'budget-'||n||'@example.test','budget-'||n,now()+interval '1 day',true FROM generate_series(1,19)n`, a.Group.ID, a.User.Id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again, err := store.InviteParent(t.Context(), a.User.Id, a.Group.ID, in, "first"); err != nil || again.ID != first.ID {
+		t.Fatal("replay consumed budget", err)
+	}
+	to = "another@example.test"
+	if _, err := store.InviteParent(t.Context(), a.User.Id, a.Group.ID, in, "over-budget"); err != ErrLimit {
+		t.Fatalf("email abuse budget bypassed: %v", err)
+	}
+}

@@ -290,6 +290,18 @@ func (s *Store) invite(ctx context.Context, user, group, email, key string, send
 		if !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
+		if send {
+			if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,12122026))`, user); err != nil {
+				return err
+			}
+			var recent int
+			if err := tx.QueryRow(ctx, `SELECT count(*) FROM identity.invitations WHERE invited_by=$1 AND email_requested AND created_at>now()-interval '1 hour'`, user).Scan(&recent); err != nil {
+				return err
+			}
+			if recent >= 20 {
+				return ErrLimit
+			}
+		}
 		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,72412026))`, email); err != nil {
 			return err
 		}
