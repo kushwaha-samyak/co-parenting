@@ -1118,6 +1118,10 @@
           "email": {
             "type": "string"
           },
+          "emailDelivery": {
+            "description": "not_requested, queued, sending, accepted, failed, unknown or cancelled; accepted means provider acknowledgement, not inbox delivery.",
+            "type": "string"
+          },
           "expiresAt": {
             "format": "date-time",
             "type": "string",
@@ -1162,11 +1166,16 @@
             "maxLength": 254,
             "type": "string",
             "x-go-type": "string"
+          },
+          "recipientId": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "sendEmail": {
+            "default": false,
+            "type": "boolean"
           }
         },
-        "required": [
-          "email"
-        ],
         "type": "object"
       },
       "Issue": {
@@ -1257,6 +1266,27 @@
           "Alex",
           "Jordan"
         ]
+      },
+      "ParentMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "emailHint": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "x-go-name": "ID"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "emailHint"
+        ],
+        "type": "object"
       },
       "ParentingDocument": {
         "additionalProperties": false,
@@ -4775,6 +4805,102 @@
         },
         "tags": [
           "Messages"
+        ]
+      }
+    },
+    "/api/v1/parents": {
+      "get": {
+        "operationId": "searchParents",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 3,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ParentMatch"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "At most ten registered parents, excluding the caller"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "summary": "Find registered parents by verified name prefix or exact email",
+        "tags": [
+          "Groups"
         ]
       }
     },

@@ -5,12 +5,13 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { listActivity } from "@/api/client";
+import { listActivity, listInvitations } from "@/api/client";
 import { useAccount } from "@/features/auth/HostedGate";
 import * as SecureStore from "expo-secure-store";
 import { NotificationBell } from "./NotificationBell";
-jest.mock("react-native-safe-area-context", () =>
-  jest.requireActual("react-native-safe-area-context/jest/mock").default,
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
 );
 jest.mock("expo-symbols", () => ({ SymbolView: () => null }));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
@@ -25,7 +26,10 @@ jest.mock("expo-crypto", () => ({
   ),
 }));
 jest.mock("@/features/auth/HostedGate", () => ({ useAccount: jest.fn() }));
-jest.mock("@/api/client", () => ({ listActivity: jest.fn() }));
+jest.mock("@/api/client", () => ({
+  listActivity: jest.fn(),
+  listInvitations: jest.fn(),
+}));
 const account = {
   user: { id: "one", email: "p@example.test" },
   group: { id: "family", name: "Our family", ownerId: "one" },
@@ -42,6 +46,7 @@ const event = {
 };
 beforeEach(() => {
   jest.mocked(useAccount).mockReturnValue(account);
+  jest.mocked(listInvitations).mockResolvedValue([]);
   jest
     .mocked(SecureStore.getItemAsync)
     .mockResolvedValue(JSON.stringify(["9007199254740992"]));
@@ -136,15 +141,40 @@ test("changing workspace removes the old feed and seen state", async () => {
   );
   await screen.findByText("Calendar event added");
   jest.mocked(listActivity).mockImplementation(() => new Promise(() => {}));
-  jest
-    .mocked(useAccount)
-    .mockReturnValue({
-      ...account,
-      group: { ...account.group, id: "another", name: "Another workspace" },
-    });
+  jest.mocked(useAccount).mockReturnValue({
+    ...account,
+    group: { ...account.group, id: "another", name: "Another workspace" },
+  });
   rerender();
   fireEvent.press(screen.getByRole("button", { name: "Notifications" }));
   expect(screen.queryByText("Calendar event added")).toBeNull();
   expect(screen.getByText("Another workspace")).toBeTruthy();
+  dispose();
+});
+
+test("shows an invitation sent to this parent before they join the workspace", async () => {
+  jest.mocked(listActivity).mockResolvedValue({ items: [] });
+  jest
+    .mocked(listInvitations)
+    .mockResolvedValue([
+      {
+        id: "invite",
+        groupId: "not-joined",
+        groupName: "Shared workspace",
+        email: account.user.email,
+        status: "pending",
+        expiresAt: "2026-12-19T00:00:00Z",
+      },
+    ]);
+  const { dispose } = view();
+  fireEvent.press(
+    await screen.findByRole("button", { name: "Notifications, new activity" }),
+  );
+  expect(
+    await screen.findByText("1 pending workspace invitation"),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Review workspace invitations" }),
+  ).toBeTruthy();
   dispose();
 });
