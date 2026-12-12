@@ -76,7 +76,7 @@ func TestOwnerControlsSharingAcrossPrivateAndSharedWorkspaces(t *testing.T) {
 		if err != nil || link.ExpiresIn != 600 {
 			t.Fatalf("shared link: %+v %v", link, err)
 		}
-		page, err := files.List(t.Context(), peer, "")
+		page, err := files.List(t.Context(), peer, Query{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -275,7 +275,7 @@ func TestSharingRequiresFreshConsentAfterMembershipRejoinAndRejectsStaleCommands
 		t.Fatalf("runtime can rewrite ownership/audit: %v", err)
 	}
 	reopened := New(pool, objects)
-	page, err := reopened.List(t.Context(), peer, "")
+	page, err := reopened.List(t.Context(), peer, Query{})
 	if err != nil || len(page.Files) != 1 || page.Files[0].Revision != 3 {
 		t.Fatalf("reopened file state: %+v %v", page, err)
 	}

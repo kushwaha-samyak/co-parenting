@@ -42,12 +42,15 @@ type Objects interface {
 
 // Service binds all objects to current group membership.
 type Service struct {
-	pool    *pgxpool.Pool
-	objects Objects
+	pool     *pgxpool.Pool
+	objects  Objects
+	pageSize int
 }
 
 // New shares the bounded application pool.
-func New(pool *pgxpool.Pool, objects Objects) *Service { return &Service{pool: pool, objects: objects} }
+func New(pool *pgxpool.Pool, objects Objects) *Service {
+	return &Service{pool: pool, objects: objects, pageSize: defaultPageSize}
+}
 
 const columns = `id::text,group_id::text,owner_id,name,content_type,size,checksum,status,created_at,revision`
 
@@ -259,30 +262,41 @@ func (s *Service) Link(ctx context.Context, p identity.Principal, id, dispositio
 }
 
 // List pages the personal library and explicitly shared files in the active workspace.
-func (s *Service) List(ctx context.Context, p identity.Principal, cursor string) (out contract.FilePage, err error) {
+func (s *Service) List(ctx context.Context, p identity.Principal, q Query) (out contract.FilePage, err error) {
 	out.Files = []contract.FileRecord{}
-	if cursor != "" {
-		if _, err := uuid.Parse(cursor); err != nil {
-			return out, identity.ErrInvalid
-		}
+	sql, args, err := listSQL(q, p.Group.ID, p.User.Id, s.pageSize+1)
+	if err != nil {
+		return out, err
 	}
+	var keys []string
 	err = s.tx(ctx, p, func(tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT `+accessColumns+` FROM storage.files f `+accessJoin+` WHERE `+visible+` AND f.id>coalesce(nullif($1,'')::uuid,'00000000-0000-0000-0000-000000000000'::uuid) ORDER BY f.id LIMIT 101`, cursor, p.Group.ID, p.User.Id)
+		keys = keys[:0]
+		rows, err := tx.Query(ctx, sql, args...)
 		if err != nil {
 			return err
 		}
-		out.Files, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (contract.FileRecord, error) { return scanAccess(row) })
-		if err != nil {
-			return err
-		}
-		if len(out.Files) > 100 {
-			out.Files = out.Files[:100]
-			out.NextCursor = out.Files[99].ID
-		}
-		if out.Files == nil {
-			out.Files = []contract.FileRecord{}
-		}
-		return nil
+		out.Files, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (contract.FileRecord, error) {
+			var key string
+			f, err := scanAccess(row, &key)
+			keys = append(keys, key)
+			return f, err
+		})
+		return err
 	})
-	return
+	if err != nil {
+		return out, err
+	}
+	if len(out.Files) > s.pageSize {
+		out.Files = out.Files[:s.pageSize]
+		last := s.pageSize - 1
+		out.NextCursor = cursor{Sort: withDefault(q.Sort, "date"), Order: withDefault(q.Order, "desc"), Value: keys[last], ID: out.Files[last].ID}.encode()
+	}
+	return out, nil
+}
+
+func withDefault(value, fallback string) string {
+	if value == "" {
+		return fallback
+	}
+	return value
 }

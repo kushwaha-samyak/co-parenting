@@ -1,4 +1,4 @@
-import { currentSession } from "./client";
+import { currentSession, listFiles } from "./client";
 import { clearSession, saveSession, hasSession } from "@/features/auth/session";
 import * as AuthSession from "expo-auth-session";
 jest.mock("@/features/auth/runtime", () => ({
@@ -126,4 +126,18 @@ test("a late unauthorized response never retries an old request as a different a
   await expect(pending).rejects.toThrow("Account changed");
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(hasSession()).toBe(true);
+});
+
+test("gallery listing sends only the chosen sort, filter and search to the server", async () => {
+  await saveSession({ accessToken: "valid", refreshToken: "refresh", expiresAt: Date.now() + 300000 });
+  const fetch = jest.spyOn(globalThis, "fetch").mockResolvedValue({
+    ok: true,
+    status: 200,
+    json: async () => ({ files: [], nextCursor: "" }),
+  } as Response);
+  await listFiles("workspace", { sort: "name", order: "asc", kind: "image", q: "beach & sun", cursor: "c1" });
+  const url = new URL(String(fetch.mock.calls[0][0]));
+  expect(Object.fromEntries(url.searchParams)).toEqual({ sort: "name", order: "asc", kind: "image", q: "beach & sun", cursor: "c1" });
+  await listFiles("workspace", {});
+  expect(new URL(String(fetch.mock.calls[1][0])).search).toBe("");
 });
