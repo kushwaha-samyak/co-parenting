@@ -158,3 +158,11 @@ conflicting rendered artifacts were regenerated from that merged source. The
 combined shared gate, isolated SQL/race suite and Lambda builds passed again;
 remote CI is rerun on the merge result. The primary checkout's unrelated work
 was preserved; publication uses the isolated `co-parenting-sharing-113` checkout.
+
+A final mobile regression reproduced a background-refresh race: the file revision
+could advance while a permission/removal review stayed open, causing the eventual
+confirmation to submit a revision the parent had not reviewed. The review now
+captures its starting revision for sharing, revocation, renaming and removal;
+confirmation retains that version so the server rejects stale intent. The new
+rerender regression failed with revision 2 instead of 1, then passed after the
+capture. Existing lost-response retries still retain the original body and key.
