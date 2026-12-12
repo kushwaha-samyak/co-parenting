@@ -1,0 +1,126 @@
+{
+  "checkedAt": "2026-12-12T01:08:48.937263+00:00",
+  "source": "GitHub issue bodies via gh; connected plugin did not have repository access",
+  "stories": [
+    {
+      "number": 43,
+      "title": "[E05-04] Gate and publish MVP 1 on iOS and Android",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Link native end-to-end evidence for two accounts from onboarding through message, plan, event, swap and persisted reload\n- [ ] Verify keyboard, screen reader, large text, permissions, narrow screens, interruption and encrypted command recovery\n- [ ] Complete store declarations, authentic screenshots, support/privacy pages and required reviews before public submission\n- [ ] Record exact tested artifact, backend target, approvals and store publication outcome; unresolved critical defects block release\n\n"
+    },
+    {
+      "number": 42,
+      "title": "[E05-03] Prove durable operations, database recovery and contracts",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Reuse the existing outbox and domain owners with recorded API versions, migration checksums and delivery ownership\n- [ ] Transaction rollback, duplicate jobs, dead-letter exhaustion and authorised redrive preserve domain effects once\n- [ ] Agree core SLOs and RPO/RTO, then record measured load and isolated restore/reconciliation evidence\n- [ ] Content-free metrics and alerts have owners/runbooks and no real credentials or family payloads enter logs or fixtures\n\n"
+    },
+    {
+      "number": 41,
+      "title": "[E05-02] Deliver discreet notifications and user preferences",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Opt-in device registration, quiet hours and per-category preferences are scoped to the current personal account\n- [ ] Push and lock-screen text omit sensitive child, message, health and protected-mode details\n- [ ] Delivery uses durable event identity, bounded retry and per-device outcome with duplicate suppression\n- [ ] Tapping fetches current authorised data; revoked devices, changed family and lost delivery never bypass policy or erase the underlying task\n\n"
+    },
+    {
+      "number": 40,
+      "title": "[E05-01] Build Today from authoritative care, events and attention",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Show current care before/after timed handovers, upcoming call/handover and the next three actual events\n- [ ] Attention reflects real unread threads, pending swaps and reviewed actions with authorised deep links\n- [ ] Six prototype quick actions plus More expose only delivered permitted journeys and appropriate empty states\n- [ ] Stale or failed dependencies are labelled and never rendered as zero attention or fabricated progress\n\n"
+    },
+    {
+      "number": 39,
+      "title": "[E04-04] Request a swap and record only the other parent's decision",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] A request targets an explicit interval and exact current other-parent recipient; requester cannot self-agree\n- [ ] Requested and declined swaps preserve care; agreement atomically changes care, handovers and immutable written records\n- [ ] Overlap, past interval, stale version, changed plan and concurrent decision cases return actionable conflicts\n- [ ] Both parent directions and reopen/restart prove one agreed effect, with notice warnings never treated as consent\n\n"
+    },
+    {
+      "number": 38,
+      "title": "[E04-03] Create and update events with reviewed travel evidence",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] All seven event types support dates, all-day behaviour, bounded details and authorised participants\n- [ ] Travel review shows exact applied notice, itinerary and consent requirements with document version and evidence state\n- [ ] Optimistic version checks prevent overwriting another edit and ordinary events never change care\n- [ ] Save, edit and cancellation retain history; unknown results resolve with the original command and failure preserves safe inputs\n\n"
+    },
+    {
+      "number": 37,
+      "title": "[E04-02] Support recurring care, holidays, calls and year totals",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Reviewed patterns, holidays, exceptions, calls and handovers generate from the applied version and explicit family timezone\n- [ ] Month/day and year totals agree with overnight ownership and actual transition times\n- [ ] DST gaps/overlaps, leap dates and month/year boundaries have documented validation and deterministic results\n- [ ] No applied plan yields an honest setup state; generated handovers cannot be edited as ordinary events\n\n"
+    },
+    {
+      "number": 36,
+      "title": "[E04-01] Review document versions and atomically apply one plan",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Save typed parenting plans, orders and agreements as retained versions with source and review provenance\n- [ ] Reference-only or unreviewed versions do not change care; one reviewed version is applied at a time\n- [ ] Explicit application checks authority and expected revision and commits plan, care effects and command result together\n- [ ] Concurrent/stale apply or persistence failure leaves the prior plan intact and reopening shows the actual applied version\n\n"
+    },
+    {
+      "number": 35,
+      "title": "[E03-04] Send private attachments and voice notes with review",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Support the prototype attachment categories and voice note with bounded validated file types and an explicit send preview\n- [ ] Pending, rejected or unsafe media never becomes downloadable to recipients\n- [ ] Cancelling recording/upload and permission denial preserve the message draft and disclose no attachment\n- [ ] Sent attachment references are immutable, downloads reauthorise membership/contact policy and retry cannot duplicate the send\n\n"
+    },
+    {
+      "number": 34,
+      "title": "[E03-03] Recover immutable sends after network loss or app restart",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Persist the command identity and approved payload in protected local recovery storage with an explicit retention policy\n- [ ] Same identity and body replay the original record; changed body conflicts even after server restart\n- [ ] A lost response shows unknown outcome and resolves the original command before enabling a replacement send\n- [ ] Sender, timestamp, hash and previous hash remain immutable; reopen and integrity checks prove durable history without court-admissibility claims\n\n"
+    },
+    {
+      "number": 33,
+      "title": "[E03-02] Check both subject and body and review a calm rewrite",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Abuse or threats block sending; harsh, provocative and plan/legal concerns explain reasons and permit deliberate confirmation\n- [ ] Subject and body are checked on the server at send time and suggestions are rechecked before presentation\n- [ ] Rewrite omissions are shown, no facts are invented and fallback wording passes the same checks\n- [ ] Exact notice hours come from the current reviewed applied plan; missing or changed plans never produce fabricated rules\n\n"
+    },
+    {
+      "number": 32,
+      "title": "[E03-01] Deliver subject threads, replies and private inbox filters",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Subjects and replies form consistently ordered threads with bounded pagination and search\n- [ ] Unread, category and search filters reflect actual authorised records; no read surveillance is exposed\n- [ ] Empty, loading, unavailable and retry states remain distinct and drafts survive safe navigation\n- [ ] Another family cannot access a guessed thread or search result and switching context clears old results\n\n"
+    },
+    {
+      "number": 31,
+      "title": "[E02-04] Complete privacy and family-violence release review",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Independent qualified privacy and family-violence reviewers assess actual core workflows and notification disclosure\n- [ ] Findings have severity, owner, remediation evidence and explicit release-blocking disposition\n- [ ] Threat scenarios cover coercive access, device sharing, unsafe invitations, account recovery and contact bypass\n- [ ] MVP 1 publish gate stays blocked until critical findings and required policy decisions are resolved and evidence linked\n\n"
+    },
+    {
+      "number": 30,
+      "title": "[E02-03] Publish data consent, retention, export and deletion rules",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Inventory message, document, media, school, AI, voice, export, log and backup data with purpose, access, retention and residency\n- [ ] Explain personal versus shared records and any approved preservation constraints before consent\n- [ ] Export and deletion requests authenticate the requester, report progress and apply documented downstream and backup handling\n- [ ] Consent withdrawal blocks future optional processing and data use without silently deleting shared immutable records\n\n"
+    },
+    {
+      "number": 29,
+      "title": "[E02-02] Keep Quick exit and urgent help accessible",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Quick exit works from each tab, editor and voice surface and unmounts private content and clears relevant cache\n- [ ] A neutral cover reveals no family details and returning requires the documented privacy/session checks\n- [ ] Help uses reviewed AU country/state resources and clearly distinguishes emergencies from product support\n- [ ] Keyboard, screen reader, large text and interrupted-network walkthroughs prove reachability; copy never promises erasing OS history\n\n"
+    },
+    {
+      "number": 28,
+      "title": "[E02-01] Define and enforce protected-contact restrictions",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Qualified review records permitted actions and restrictions; checking a box never establishes legal permission\n- [ ] Direct message, invitation, swap, notification and future integration commands enforce the current policy server-side\n- [ ] Unavailable or ambiguous authority fails closed with a safe explanation\n- [ ] Changes are audited and a stale client or queued job cannot bypass newer restrictions\n\n"
+    },
+    {
+      "number": 27,
+      "title": "[E01-04] Define and verify relationship authority policies",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Record decisions for exactly-two-parent workflows, additional group members, invitation abuse and plan replacement with accountable owners\n- [ ] API policies distinguish generic groups from a co-parenting family and reject unsupported role combinations\n- [ ] Both parents follow equal rules with no parent ranking, surveillance or implicit administrative override\n- [ ] Published policy examples cover separation, disputed invitations and membership changes and link to executable acceptance scenarios\n\n"
+    },
+    {
+      "number": 26,
+      "title": "[E01-03] Manage family context, child details and membership",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Active family and authorised human names appear on screens and consequential confirmations\n- [ ] Child profiles collect only approved minimum fields and never create child logins\n- [ ] Switching families clears previous cached content before requesting new data\n- [ ] Membership removal immediately blocks subsequent reads, downloads and writes; impact on two-parent decisions is explained\n\n"
+    },
+    {
+      "number": 25,
+      "title": "[E01-02] Create a family and accept a scoped invitation",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Creating a family records the verified creator and minimal family details once\n- [ ] Only an intended authenticated recipient can accept a valid invitation; pending invitations grant no data access\n- [ ] Expired, revoked, repeated and wrong-recipient acceptance return safe results without duplicate memberships\n- [ ] Two separate accounts can reopen the same family while a foreign family cannot read its records\n\n"
+    },
+    {
+      "number": 24,
+      "title": "[E01-01] Sign in, refresh and recover a personal session",
+      "state": "OPEN",
+      "acceptance": "## Acceptance criteria\n\n- [ ] Given Google sign-in succeeds, the verified subject resolves one personal account; matching email alone never links accounts\n- [ ] When tokens expire, concurrent requests share one refresh and transient outages preserve recoverable credentials\n- [ ] When sign-out or account switching occurs, late responses cannot restore the previous session or show its data\n- [ ] Given a hosted API, local actor headers cannot bypass authentication; rejected or revoked sessions have a clear recovery path\n\n"
+    }
+  ]
+}

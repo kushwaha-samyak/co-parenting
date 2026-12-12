@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="iPhone 17 Pro Max - iOS 26.5 - DBB452DC-726A-478E-9992-B9B80E774381" tests="1" failures="0" time="4.908" timestamp="2026-12-12T12:07:18">
+    <testcase id="cold-signed-out" name="cold-signed-out" classname="cold-signed-out" file=".local/story24-live-session.9g4xhwkl/cold-signed-out.yaml" time="4.892" timestamp="2026-12-12T12:07:18" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,25 @@
+{
+  "runtimeSourceSha256": "e4fa3d1ec8341d6f3986c1b4f7141a5483b167009a2264c575373da4626e1332",
+  "frozenSource": ".local/story24-hosted.u_iqq7qx",
+  "metroPort": 8085,
+  "ios": {
+    "device": "618D1B74-5E2F-4BD7-863F-E22C86FBA02B",
+    "appId": "au.commonground.local",
+    "result": "Google launch/cancel passed"
+  },
+  "android": {
+    "device": "emulator-5568",
+    "avd": "cg_session_e01_01",
+    "appId": "app.tesserix.coparenting",
+    "apkSha256": "d1cafd0d8268c74d8ee9e37bf35a9cce07aa06db036369de381934814238fa6f",
+    "result": "Google launch/cancel passed"
+  },
+  "scope": "launch and cancellation only; no successful provider login or authenticated account acceptance",
+  "signup": {
+    "artifactSha256": "f047a5ddd4e0f02ccdcef11d818c397c06036fad6c71bde2d87cff2fc3fa0a91",
+    "platform": "linux/arm64",
+    "toolchain": "go1.27.5",
+    "developmentTarget": "co-parenting-development-google-signup",
+    "deployed": false
+  }
+}

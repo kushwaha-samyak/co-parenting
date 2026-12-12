@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5566" tests="1" failures="0" time="5.097" timestamp="2026-12-12T11:23:48">
+    <testcase id="back-only" name="back-only" classname="back-only" file=".local/story24-live-session.rkdg3e6e/back-only.yaml" time="5.089" timestamp="2026-12-12T11:23:48" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,71 @@
+{
+  "checkedAt": "2026-12-11T23:20:17.359545+00:00",
+  "target": "https://co-parenting-dev.tesserix.app",
+  "scope": "unauthenticated and forged-local-actor read protection; no real credentials sent",
+  "cases": [
+    {
+      "path": "/api/v1/session",
+      "variant": "no-credentials",
+      "status": 401,
+      "code": "session_required",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/session",
+      "variant": "forged-local-actor",
+      "status": 401,
+      "code": "session_required",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/session",
+      "variant": "malformed-bearer-with-local-actor",
+      "status": 401,
+      "code": "session_required",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "variant": "no-credentials",
+      "status": 401,
+      "code": "session_required",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "variant": "forged-local-actor",
+      "status": 401,
+      "code": "session_required",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/profile",
+      "variant": "malformed-bearer-with-local-actor",
+      "status": 401,
+      "code": "session_required",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/messages",
+      "variant": "no-credentials",
+      "status": 401,
+      "code": "session_required",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/messages",
+      "variant": "forged-local-actor",
+      "status": 401,
+      "code": "session_required",
+      "passed": true
+    },
+    {
+      "path": "/api/v1/messages",
+      "variant": "malformed-bearer-with-local-actor",
+      "status": 401,
+      "code": "session_required",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

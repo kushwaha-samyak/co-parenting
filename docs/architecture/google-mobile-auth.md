@@ -31,3 +31,7 @@ Each parent signs in separately. Messages shows the verified sending email and t
 ## Header profile photo
 
 The shared account-menu button displays the current account’s saved photo from `GET /api/v1/profile`. It uses the same account-scoped query and cache update as Your profile, so Google/upload/removal changes propagate immediately. The photo remains visible only to the signed-in account, with no group-wide disclosure. Missing/loading/failed images use the existing person icon without blocking the menu. Account changes use separate query keys and reset the image view to prevent a previous account’s photo appearing while the next loads. The API and persisted photo format are unchanged.
+
+## E01-01 and profile navigation — 12 December 2026
+
+Session restoration waits for serialized secure storage and rechecks account generation. Failed deletion or a still-readable credential blocks restoration; the sign-out gate offers an explicit local-removal retry and never invents confirmed remote revocation. Removal requires delete followed by absent-value read-back in the same persistence operation. Signup never links accounts by matching email; pre-created developer accounts require their pinned Google subject. Profile uses a compact, accessible 44-point back icon beside the title. [Session evidence](../verification/session-recovery-2026-12-12.md) and [native navigation evidence](../verification/profile-navigation-2026-12-12.md) distinguish exact artifacts and remaining acceptance.

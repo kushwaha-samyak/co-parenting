@@ -1,0 +1,13 @@
+{
+  "platform": "android",
+  "status": "passed",
+  "sourceSha256": "3ffa5a5a006a77486e212500dfc34a1eccb27f05f2da2ee34955109c2f9fbfb2",
+  "baselineProfileVerified": true,
+  "matchingSigner": true,
+  "updatePreservesApplicationData": true,
+  "sameVerifiedAccountAfterUpdate": true,
+  "installedArtifactSha256": "99eb9a41489167223b83e63492b4fdba0cc19ea496a4da832e17ec93e2e97f5d",
+  "compactBackControlVisible": true,
+  "fullWidthBackLabelAbsent": true,
+  "returnedToToday": true
+}
