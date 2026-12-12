@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="iPhone 17 Pro Max - iOS 26.5 - DBB452DC-726A-478E-9992-B9B80E774381" tests="1" failures="0" time="14.739" timestamp="2026-12-12T11:08:04">
+    <testcase id="Verified session opens its private account profile" name="Verified session opens its private account profile" classname="Verified session opens its private account profile" file=".local/story24-live-session.k5bjf2pf/ios-before-profile-update/capture-profile.yaml" time="14.674" timestamp="2026-12-12T11:08:04" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

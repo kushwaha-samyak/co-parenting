@@ -7,6 +7,7 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { currentProfile, updateProfilePhoto } from "@/api/client";
 import { ProfileScreen } from "./ProfileScreen";
+import { router } from "expo-router";
 jest.mock("@/api/client", () => ({
   currentProfile: jest.fn(),
   updateProfilePhoto: jest.fn(),
@@ -38,6 +39,16 @@ function view() {
   );
   return client;
 }
+test("returns from the profile through an accessible icon without a full-width Back label", async () => {
+  jest.mocked(currentProfile).mockResolvedValue(profile);
+  jest.mocked(router.back).mockClear();
+  const client = view();
+  await screen.findByText("Alice");
+  expect(screen.queryByText("Back")).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Go back" }));
+  expect(router.back).toHaveBeenCalledTimes(1);
+  client.clear();
+});
 test("shows verified profile and persists photo removal", async () => {
   jest.mocked(currentProfile).mockResolvedValue(profile);
   jest

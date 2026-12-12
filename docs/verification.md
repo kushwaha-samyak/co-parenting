@@ -1,5 +1,10 @@
 # Verification log
 
+## MVP 1 AWS audit — 12 December 2026
+
+[Delivery audit](verification/mvp1-aws-delivery-2026-12-12.md) records 31 deployed-contract operations, four additional local operations, 91 passing anonymous auth checks, live schema metadata, the verified AWS signup hardening release and remaining full-goal gaps. Real native sign-out/cold restart/Google relogin passed on iOS and Android; SQL integration and concurrent subject-isolation acceptance passed. This does not mark the full MVP complete.
+
+
 ## Increment 1: source and design
 
 Local Markdown link validation passed. Both source prototype files hashed identically. Blueprint and decoded component behavior inspected. Commit `96fa9d3` pushed to main.

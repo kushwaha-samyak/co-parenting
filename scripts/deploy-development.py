@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Release tested Lambda artifacts, migrating before the API is updated."""
 import base64
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -36,12 +37,18 @@ def verify_boundary():
         raise SystemExit('Hosted authentication smoke check failed')
 
 
-def main():
+def main(component='all'):
+    if component not in ('all', 'signup'):
+        raise SystemExit('Unknown development release component')
     identity = aws('sts', 'get-caller-identity')
     if identity.get('Account') != '737498657979':
         raise SystemExit('Refusing deployment outside the AWS development account')
     root = Path(__file__).resolve().parent.parent
     update('co-parenting-development-google-signup', root / '.local/lambda/signup.zip')
+    if component == 'signup':
+        verify_boundary()
+        print('Google signup deployed and verified; database and API unchanged.')
+        return
     update('co-parenting-development-migrate', root / '.local/lambda/migrate.zip')
     with tempfile.TemporaryDirectory(prefix='co-parenting-migrate-') as directory:
         output = Path(directory) / 'result.json'
@@ -56,4 +63,6 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--component', choices=('all', 'signup'), default='all')
+    main(parser.parse_args().component)

@@ -10,7 +10,7 @@ import {
   loadSession,
 } from "./session";
 jest.mock("expo-secure-store", () => ({
-  getItemAsync: jest.fn(),
+  getItemAsync: jest.fn().mockResolvedValue(null),
   setItemAsync: jest.fn(),
   deleteItemAsync: jest.fn(),
 }));
@@ -20,6 +20,7 @@ jest.mock("expo-auth-session", () => ({
 }));
 
 afterEach(async () => {
+  jest.mocked(SecureStore.getItemAsync).mockReset().mockResolvedValue(null);
   await clearSession();
 });
 test("concurrent expired requests share one refresh and retain rotated credentials securely", async () => {
@@ -178,4 +179,72 @@ test("restores a saved session after app restart and renews it when needed", asy
     );
   await loadSession();
   await expect(getAccessToken()).resolves.toBe("saved");
+});
+
+test("session loading cannot restore credentials while sign-out deletion is pending", async () => {
+  const value = {
+    accessToken: "signed-out-account",
+    refreshToken: "signed-out-refresh",
+    expiresAt: Date.now() + 300000,
+  };
+  await saveSession(value);
+  let stored: string | null = JSON.stringify(value);
+  let finishDeletion!: () => void;
+  jest.mocked(SecureStore.getItemAsync).mockImplementation(async () => stored);
+  jest.mocked(SecureStore.deleteItemAsync).mockImplementationOnce(
+    () => new Promise<void>((resolve) => {
+      finishDeletion = () => {
+        stored = null;
+        resolve();
+      };
+    }),
+  );
+  const clearing = clearSession();
+  const loading = loadSession();
+  try {
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(hasSession()).toBe(false);
+  } finally {
+    finishDeletion();
+    await Promise.all([clearing, loading]);
+  }
+  expect(hasSession()).toBe(false);
+  await expect(getAccessToken()).rejects.toThrow("Sign in again");
+});
+
+test("failed credential deletion blocks restoration until storage recovers", async () => {
+  const value = {
+    accessToken: "old-account",
+    refreshToken: "old-refresh",
+    expiresAt: Date.now() + 300000,
+  };
+  await saveSession(value);
+  jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(value));
+  jest.mocked(SecureStore.deleteItemAsync).mockRejectedValueOnce(
+    new Error("Secure storage unavailable"),
+  );
+  await expect(clearSession()).rejects.toThrow("Secure storage unavailable");
+  expect(hasSession()).toBe(false);
+  await expect(loadSession()).rejects.toThrow("Secure storage unavailable");
+  expect(hasSession()).toBe(false);
+  await saveSession({ ...value, accessToken: "replacement-account" }, true);
+  await expect(getAccessToken()).resolves.toBe("replacement-account");
+});
+
+test("a resolved storage deletion cannot confirm sign-out when credentials remain readable", async () => {
+  const value = {
+    accessToken: "previous-account",
+    refreshToken: "previous-refresh",
+    expiresAt: Date.now() + 300000,
+  };
+  await saveSession(value);
+  jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify(value));
+  await expect(clearSession()).rejects.toThrow("Saved sign-in could not be removed");
+  expect(hasSession()).toBe(false);
+  await expect(loadSession()).rejects.toThrow("Saved sign-in could not be removed");
+  jest.mocked(SecureStore.getItemAsync).mockResolvedValue(null);
+  await expect(clearSession()).resolves.toBeUndefined();
+  await loadSession();
+  expect(hasSession()).toBe(false);
 });

@@ -1,0 +1,11 @@
+{
+  "issue": "normal development-build launch had no script URL",
+  "previousDeveloperHost": "localhost:8093",
+  "verifiedDeveloperHost": "127.0.0.1:8085",
+  "otherPreferencesPreserved": true,
+  "keychainCleared": false,
+  "appDataCleared": false,
+  "normalLaunchWithoutArguments": "passed",
+  "signedInProfileLoaded": "passed",
+  "expiryTest": "first run invalidated by app reopening before the required stopped duration"
+}

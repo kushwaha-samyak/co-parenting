@@ -5,7 +5,7 @@ import { currentSession } from "@/api/client";
 import { HostedGate } from "./HostedGate";
 import { Screen } from "@/ui/Screen";
 import { router } from "expo-router";
-import { signOut } from "./session";
+import { clearSession, hasSession, signOut } from "./session";
 
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 jest.mock("expo-symbols", () => ({ SymbolView: "SymbolView" }));
@@ -16,7 +16,7 @@ jest.mock("./session", () => ({
   authConfigured: true,
   clientId: "pilot",
   discovery: {},
-  hasSession: () => true,
+  hasSession: jest.fn(() => true),
   getAccountVersion: () => 0,
   getActiveGroup: () => "",
   selectGroup: jest.fn(),
@@ -24,8 +24,13 @@ jest.mock("./session", () => ({
   loadSession: jest.fn().mockResolvedValue(undefined),
   saveSession: jest.fn(),
   signOut: jest.fn().mockResolvedValue(undefined),
+  clearSession: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock("@/api/client", () => ({ currentSession: jest.fn() }));
+
+beforeEach(() => {
+  jest.mocked(hasSession).mockReturnValue(true);
+});
 
 function view() {
   const client = new QueryClient({
@@ -89,5 +94,39 @@ test("keeps verified account details behind the menu and preserves account actio
   fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
   fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
   await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1));
+  client.clear();
+});
+
+test("failed sign-out offers saved-credential removal without claiming remote revocation", async () => {
+  jest.mocked(currentSession).mockResolvedValue({
+    parent: "jordan",
+    user: { id: "user-jordan", email: "jordan@example.invalid" },
+    group: { id: "private-jordan", name: "Jordan workspace", ownerId: "user-jordan" },
+  });
+  jest.mocked(signOut).mockImplementationOnce(async () => {
+    jest.mocked(hasSession).mockReturnValue(false);
+    throw new Error("Secure storage unavailable");
+  });
+  const client = view();
+  await screen.findByText("Private family screen");
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
+  await screen.findByText(
+    "Sign-out could not be fully confirmed. Remove saved sign-in to finish on this device.",
+  );
+  expect(screen.queryByText("Private family screen")).toBeNull();
+  jest.mocked(clearSession).mockRejectedValueOnce(new Error("Storage still unavailable"));
+  fireEvent.press(screen.getByRole("button", { name: "Remove saved sign-in" }));
+  await screen.findByText(
+    "Saved sign-in could not be removed. Retry before closing the app.",
+  );
+  expect(screen.queryByText("Private family screen")).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Remove saved sign-in" }));
+  await screen.findByText(
+    "Saved sign-in removed from this device. Remote session revocation was not confirmed.",
+  );
+  expect(clearSession).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole("button", { name: "Remove saved sign-in" })).toBeNull();
+  expect(screen.queryByText("Private family screen")).toBeNull();
   client.clear();
 });

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5566" tests="1" failures="0" time="3.043" timestamp="2026-12-12T12:10:22">
+    <testcase id="cold-signed-out" name="cold-signed-out" classname="cold-signed-out" file=".local/story24-live-session.o9_za0k3/cold-signed-out.yaml" time="3.005" timestamp="2026-12-12T12:10:22" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

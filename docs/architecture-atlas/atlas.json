@@ -163,7 +163,7 @@
       "1  Set up safely\nParent signs in, chooses country/state and reviews privacy.\nScreen: welcome + safety setup.\nOwner: identity / family.\nProof: personal account, no shared credentials.",
       "2  Create or join a family\nCreate relationship; invite the other parent; accept into the intended family.\nScreen: family setup / invite.\nProof: correct membership; pending invite grants no access.",
       "3  Choose contact settings\nReview protected-mode restrictions and minimum child details.\nScreen: safety + family settings.\nProof: restrictions checked by the API, not only hidden controls.",
-      "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nCURRENT UI: top-right saved-photo account menu shows verified email/workspace, profile, workspaces/files and sign out.\nProof: account switch clears prior private content."
+      "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nCURRENT UI: top-right saved-photo account menu shows verified email/workspace, profile, workspaces/files and sign out.\nProof: account switch clears prior private content. Profile uses a compact back icon beside its title, with a 44-point accessible target; the full-width Back row is removed."
     ],
     "cards": [
       [
@@ -204,6 +204,11 @@
       [
         "LOCAL AUTH MODE · IMPLEMENTED SOURCE",
         "scripts/dev-mobile.sh selects auth off + loopback API. Exact emulator addresses only. Shared resolver drives sign-in gate and request credentials; hosted URLs retain authentication. Full reload to switch. One iPhone 17 Pro Max, sequential native suites.",
+        "green"
+      ],
+      [
+        "PERSONAL SESSION · 12 DEC VERIFIED DEVELOPMENT",
+        "E01-01: serialized SecureStore load/delete/read-back; truthful sign-out retry. Signup never links by email. Native Google sign-out, restart, same-account relogin and real expiry passed on iOS and Android. PostgreSQL proves one concurrent subject/account/workspace and denies matching-email takeover. AWS signup artifact and 91 auth-boundary checks verified. Full MVP/store gates remain open. See docs/verification/session-recovery-2026-12-12.md.",
         "green"
       ]
     ],

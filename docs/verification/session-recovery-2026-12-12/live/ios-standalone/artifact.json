@@ -1,0 +1,22 @@
+{
+  "runtimeSourceSha256": "f81e5700659176671f46e088612b1cea466c70da4bfb0a8ab3eb6b79608969d2",
+  "nativeBinarySha256": "317f0bbeaa335b48346a110e1da182762b8aefd7c3be64901dfa41d4818eac59",
+  "embeddedBundleSha256": "2755ea56753630bf33937ae8bde4add83d68c0ba19f8ce11abdc6afbb10636f8",
+  "bundleId": "au.commonground.local",
+  "version": "1.0.0",
+  "build": "1",
+  "configuration": "Release",
+  "architecture": "arm64-simulator",
+  "embeddedJs": true,
+  "installed": true,
+  "hostedAuthConfigurationVerified": true,
+  "signingIdentifier": "au.commonground.local",
+  "signingType": "Xcode-adhoc-simulator",
+  "signatureVerified": true,
+  "originalEntitlementsMatched": true,
+  "sameAccountAfterInstall": true,
+  "applicationSupportMarkerPreserved": true,
+  "existingPreferencesPreserved": true,
+  "dataContainerPathChanged": true,
+  "standaloneLaunchWithoutMetro": true
+}

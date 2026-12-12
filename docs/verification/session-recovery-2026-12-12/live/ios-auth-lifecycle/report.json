@@ -1,0 +1,10 @@
+{
+  "platform": "ios",
+  "scope": "native sign-out, cold restart and same-account Google relogin",
+  "status": "passed",
+  "baselinePrivateProfileVerified": true,
+  "privateControlsRemoved": true,
+  "savedSessionAbsentAfterColdRestart": true,
+  "sameVerifiedAccountAfterGoogleRelogin": true,
+  "installedArtifactSha256": "e05ee89e197cb46f1cd521d56c55ef6d5d5cbe27638498b29695a9d47399da02"
+}

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5566" tests="1" failures="0" time="14.314" timestamp="2026-12-12T12:10:35">
+    <testcase id="google-relogin-private" name="google-relogin-private" classname="google-relogin-private" file=".local/story24-live-session.o9_za0k3/google-relogin-private.yaml" time="14.301" timestamp="2026-12-12T12:10:35" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
