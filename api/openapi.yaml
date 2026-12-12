@@ -354,6 +354,8 @@ paths:
     get:
       operationId: health
       tags: [Health]
+      description: Public process liveness only; no identity or dependency details are returned.
+      security: []
       responses:
         "200":
           description: API is running

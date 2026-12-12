@@ -70,3 +70,7 @@ app database role caps aggregate connections at four; the migrator has two.
 Private subnet, identity, secret and file configuration stays in Terraform.
 Logs omit credentials and application payloads. See the dated verification record
 for actual acceptance evidence and remaining Google audience/native acceptance.
+
+## Public liveness — 12 December 2026
+
+Only exact `GET /healthz` bypasses sign-in and returns the API process liveness JSON `{"status":"ok"}`. It discloses no identity or dependency details and does not establish database/provider readiness. Private API and documentation routes retain their existing authorization. The canonical health operation explicitly has empty security requirements; derived hosted documentation adds no workspace selector or inherited auth to that operation. Deployment verification rejects redirects, non-JSON content and any other result, so a Google sign-in page cannot satisfy liveness.

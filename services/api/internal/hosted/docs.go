@@ -38,6 +38,9 @@ func Specification(baseURL string) ([]byte, error) {
 		}
 		path.Parameters = filtered
 		for _, operation := range path.Operations() {
+			if operation.Security != nil && len(*operation.Security) == 0 {
+				continue
+			}
 			operation.Parameters = append(operation.Parameters, &openapi3.ParameterRef{Value: &openapi3.Parameter{Name: "X-Group-ID", In: "header", Description: "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.", Schema: &openapi3.SchemaRef{Value: openapi3.NewStringSchema()}}})
 			filtered := openapi3.Parameters{}
 			for _, p := range operation.Parameters {

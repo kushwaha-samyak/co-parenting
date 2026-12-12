@@ -2,6 +2,9 @@ The [private-file sharing contract](private-file-sharing.md) defines owner-priva
 
 # Architecture reference
 
+The [prepared workspace/invitation and private-file access increment](workspace-file-access.md) records verified ownership, explicit grants, revocation, replay and the pending named migration gate. It is not a deployed increment.
+
+
 The [notification bell](notifications.md) connects the mobile header to the SNS-backed workspace activity feed.
 
 The [Today overview](today-overview.md) describes live reminders, attention items, care and first-use setup.

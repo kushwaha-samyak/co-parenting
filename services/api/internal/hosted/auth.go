@@ -58,6 +58,10 @@ func (b *boundary) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'")
+	if r.Method == http.MethodGet && r.URL.Path == "/healthz" {
+		b.next.ServeHTTP(w, r)
+		return
+	}
 	if (r.Method == "GET" || r.Method == "HEAD") && (r.URL.Path == "/about" || r.URL.Path == "/privacy") {
 		b.next.ServeHTTP(w, r)
 		return
