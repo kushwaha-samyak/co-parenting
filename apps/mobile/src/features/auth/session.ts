@@ -58,7 +58,9 @@ function notify() {
 }
 export async function saveSession(value: Session, replaceAccount = false) {
   const version = ++generation;
-  await persist(() => SecureStore.setItemAsync(key, JSON.stringify(value)));
+  await persist(() => SecureStore.setItemAsync(key, JSON.stringify(value), {
+    keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+  }));
   if (generation === version) {
     session = value;
     if (replaceAccount) {

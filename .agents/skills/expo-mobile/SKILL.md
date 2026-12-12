@@ -11,6 +11,9 @@ versioned documentation before changing Expo/React Native APIs. The repo uses
 Expo Router, TypeScript, NativeWind and TanStack Query; package versions in the
 lockfile are authoritative. Use `npx expo install` for SDK-compatible additions.
 
+For API, worker, mobile data-flow and delivery changes, load the repository
+[security guardrails](../security-guardrails/SKILL.md) before editing.
+
 ## Owners and reuse
 
 - `src/app/`: thin route entries and navigator/provider wiring only. Keep hooks,

@@ -67,5 +67,14 @@
     "minimatch@>=7": "11.0.12",
     "test-exclude": "7.0.2"
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-image"
+        ]
+      }
+    }
+  }
 }

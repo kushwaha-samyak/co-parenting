@@ -62,3 +62,5 @@ The [durable delivery reference](durable-workflows.md) records the AWS outbox, q
 Android build and store delivery are tracked in [Google Play delivery](google-play-delivery.md).
 
 [Parent discovery and invitation email](parent-directory-email.md) describes the database directory, explicit invitation acceptance and global SES/Resend delivery adapter.
+
+[Privacy and security boundaries](privacy-security.md) records diagnostic minimization, identity/disclosure controls, mobile storage and unresolved real-data release gates from the 13 December review.

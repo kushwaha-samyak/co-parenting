@@ -84,3 +84,7 @@ Apply the additive migrations before the new API ZIP. Old API versions do not
 enforce these grants, so publishing an older API would reopen workspace-wide
 file access. Recovery is roll-forward; do not roll back to the old API. Production,
 live migration, deletion and rollback remain subject to repository authority.
+
+## Private previews — 13 December 2026
+
+Gallery data and signed-image queries include the account as well as the workspace. Thumbnails use the shared `PrivateImage` no-cache policy instead of retaining private bytes across link leases. Previously cached bytes, picker copies and external downloads need their own lifecycle verification. See [privacy boundaries](privacy-security.md); source changes do not establish native/runtime acceptance.

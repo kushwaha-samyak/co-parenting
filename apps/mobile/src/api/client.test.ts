@@ -16,7 +16,7 @@ test("bounds the message-check wait and aborts its network request", async () =>
       { subject: "Hat", body: "Please pack the hat" },
       caller.signal,
     );
-    const rejected = expect(pending).rejects.toThrow("request aborted");
+  const rejected = expect(pending).rejects.toThrow("cancelled or timed out");
     await jest.advanceTimersByTimeAsync(10000);
     const signal = fetchMock.mock.calls[0][1]?.signal;
     expect(signal?.aborted).toBe(true);

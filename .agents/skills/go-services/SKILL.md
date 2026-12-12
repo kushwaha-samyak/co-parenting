@@ -17,6 +17,9 @@ Run this from the repo root before manual Go commands. Scripts already derive
 the toolchain. Preserve `.go-version` alignment. Use Gin, pgx/v5 and `log/slog`;
 do not add an alternate web/ORM framework or a cache for hypothetical need.
 
+For API, worker, mobile data-flow and delivery changes, load the repository
+[security guardrails](../security-guardrails/SKILL.md) before editing.
+
 ## Small modules, one composed API
 
 `cmd/*` owns wiring/config/lifecycle; `internal/httpapi` owns versioned route

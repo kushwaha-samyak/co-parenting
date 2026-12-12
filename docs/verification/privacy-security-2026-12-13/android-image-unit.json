@@ -1,0 +1,12 @@
+{
+  "name": "expo.modules.image.events.GlideRequestListenerPrivacyTest",
+  "tests": "1",
+  "failures": "0",
+  "errors": "0",
+  "skipped": "0",
+  "time": "1.633",
+  "environment": "Local Android Kotlin/Robolectric, Android API 28 JVM runtime",
+  "installedDeviceAcceptance": false,
+  "patchSHA256": "1a62b6914143db978953637f4dd5df650fe2b3a34fbf0db628c30fc6f33031cb",
+  "cleanInstallRerun": "passed"
+}
