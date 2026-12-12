@@ -84,3 +84,9 @@ requested future direction, not permission to process real family data.
 The [live delivery project](https://github.com/orgs/kushwaha-samyak/projects/1)
 and dated verification record acceptance gaps; read the live issue before choosing work. The single-container modular API is the
 [new structural target](architecture/repository-layout.md), not today's runtime.
+
+The [12 December assistant architecture review](architecture/assistant/README.md)
+evaluates the supplied private-assistant/voice plan. It recommends evaluating a
+Bedrock AU route first because the requested Vertex Claude path has regional and
+adapter gaps; the provider decision remains pending. Existing draft-first,
+account-private wellbeing, consent and domain-authority rules remain canonical.
