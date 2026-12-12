@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="iPhone 17 Pro Max - iOS 26.5 - DBB452DC-726A-478E-9992-B9B80E774381" tests="1" failures="0" time="10.88" timestamp="2026-12-12T12:06:44">
+    <testcase id="Sign-out removes access to private account controls" name="Sign-out removes access to private account controls" classname="Sign-out removes access to private account controls" file="apps/mobile/e2e/auth/sign-out.yaml" time="10.859" timestamp="2026-12-12T12:06:44" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

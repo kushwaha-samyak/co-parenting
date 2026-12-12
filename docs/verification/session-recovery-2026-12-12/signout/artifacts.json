@@ -1,0 +1,19 @@
+{
+  "runtimeSourceSha256": "f81e5700659176671f46e088612b1cea466c70da4bfb0a8ab3eb6b79608969d2",
+  "releaseRuntimeSourceSha256": "f81e5700659176671f46e088612b1cea466c70da4bfb0a8ab3eb6b79608969d2",
+  "frozenSource": "story24-signout.bnilakjp",
+  "baseCommit": "609b7384e23e7565bc5850ec39f80733c3215d45",
+  "metroPort": 8085,
+  "scope": "Google provider form launch and explicit cancellation only; native sign-out failure remains unverified",
+  "ios": {
+    "device": "618D1B74-5E2F-4BD7-863F-E22C86FBA02B",
+    "appId": "au.commonground.local",
+    "report": "ios/report.xml"
+  },
+  "android": {
+    "device": "emulator-5568",
+    "appId": "app.tesserix.coparenting",
+    "report": "android/report.xml",
+    "apkSha256": "d1cafd0d8268c74d8ee9e37bf35a9cce07aa06db036369de381934814238fa6f"
+  }
+}

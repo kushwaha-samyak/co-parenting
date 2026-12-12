@@ -27,6 +27,7 @@ import {
   hasSession,
   hosted,
   loadSession,
+  clearSession,
   saveSession,
   signOut,
   subscribe,
@@ -68,6 +69,7 @@ function SignedInGate({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const client = useQueryClient();
   useEffect(() => {
     let active = true;
@@ -154,8 +156,27 @@ function SignedInGate({ children }: { children: ReactNode }) {
         },
         true,
       );
+      setSignOutFailed(false);
     } catch {
       setError("Google sign-in failed. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function removeSavedSignIn() {
+    setBusy(true);
+    setError("");
+    client.clear();
+    try {
+      await clearSession();
+      setSignOutFailed(false);
+      setError(
+        "Saved sign-in removed from this device. Remote session revocation was not confirmed.",
+      );
+    } catch {
+      setError(
+        "Saved sign-in could not be removed. Retry before closing the app.",
+      );
     } finally {
       setBusy(false);
     }
@@ -187,6 +208,9 @@ function SignedInGate({ children }: { children: ReactNode }) {
         busy={busy}
         error={
           error ||
+          (signOutFailed
+            ? "Sign-out could not be fully confirmed. Remove saved sign-in to finish on this device."
+            : "") ||
           (identity.isError
             ? "Your session could not be verified. Check your connection and retry."
             : "")
@@ -195,6 +219,16 @@ function SignedInGate({ children }: { children: ReactNode }) {
           void login();
         }}
       >
+        {signOutFailed ? (
+          <Button
+            secondary
+            label="Remove saved sign-in"
+            disabled={busy}
+            onPress={() => {
+              void removeSavedSignIn();
+            }}
+          />
+        ) : null}
         {signedIn ? (
           <Button
             secondary
@@ -227,11 +261,11 @@ function SignedInGate({ children }: { children: ReactNode }) {
         },
         signOut: () => {
           client.clear();
-          void signOut().catch(() =>
-            setError(
-              "Signed out on this device. Remote session revocation could not be confirmed.",
-            ),
-          );
+          void signOut().catch(() => {
+            if (hasSession()) return;
+            setSignOutFailed(true);
+            setError("");
+          });
         },
       }}
     >

@@ -1,0 +1,569 @@
+{
+  "deployedMain": "dbb49f3c4a76c78eb3c535a377ad081b993c3797",
+  "deployedContract": [
+    {
+      "method": "GET",
+      "path": "/api/v1/activity",
+      "operationId": "listWorkspaceActivity",
+      "tags": [
+        "Activity"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile",
+      "operationId": "currentProfile",
+      "tags": [
+        "Session"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profile",
+      "operationId": "updateProfilePhoto",
+      "tags": [
+        "Session"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/swap-checks",
+      "operationId": "previewSwap",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/swaps",
+      "operationId": "listSwaps",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/swaps",
+      "operationId": "requestSwap",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/swaps/{swapId}/decision",
+      "operationId": "decideSwap",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/event-checks",
+      "operationId": "previewEvent",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/events",
+      "operationId": "listEvents",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/events",
+      "operationId": "createEvent",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/session",
+      "operationId": "currentSession",
+      "tags": [
+        "Session"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/healthz",
+      "operationId": "health",
+      "tags": [
+        "Health"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/message-checks",
+      "operationId": "checkMessage",
+      "tags": [
+        "Messages"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/messages",
+      "operationId": "listMessages",
+      "tags": [
+        "Messages"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/messages",
+      "operationId": "sendMessage",
+      "tags": [
+        "Messages"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/documents",
+      "operationId": "listDocuments",
+      "tags": [
+        "Documents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/documents",
+      "operationId": "saveReviewedDocument",
+      "tags": [
+        "Documents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/documents/{documentId}/apply",
+      "operationId": "applyReviewedDocument",
+      "tags": [
+        "Documents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/care-calendar",
+      "operationId": "getCareCalendar",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups",
+      "operationId": "listGroups",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/groups",
+      "operationId": "createGroup",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/{groupId}/members",
+      "operationId": "listGroupMembers",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/groups/{groupId}/members/{userId}",
+      "operationId": "removeGroupMember",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "operationId": "inviteGroupMember",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/invitations",
+      "operationId": "listInvitations",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/invitations/{invitationId}/accept",
+      "operationId": "acceptInvitation",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/files",
+      "operationId": "listFiles",
+      "tags": [
+        "Files"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/files/uploads",
+      "operationId": "prepareFileUpload",
+      "tags": [
+        "Files"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/complete",
+      "operationId": "completeFileUpload",
+      "tags": [
+        "Files"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/download",
+      "operationId": "getFileDownload",
+      "tags": [
+        "Files"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/retry",
+      "operationId": "retryFileUpload",
+      "tags": [
+        "Files"
+      ]
+    }
+  ],
+  "workingContract": [
+    {
+      "method": "GET",
+      "path": "/api/v1/activity",
+      "operationId": "listWorkspaceActivity",
+      "tags": [
+        "Activity"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile",
+      "operationId": "currentProfile",
+      "tags": [
+        "Session"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profile",
+      "operationId": "updateProfilePhoto",
+      "tags": [
+        "Session"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/swap-checks",
+      "operationId": "previewSwap",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/swaps",
+      "operationId": "listSwaps",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/swaps",
+      "operationId": "requestSwap",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/swaps/{swapId}/decision",
+      "operationId": "decideSwap",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/event-checks",
+      "operationId": "previewEvent",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/events",
+      "operationId": "listEvents",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/events",
+      "operationId": "createEvent",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/session",
+      "operationId": "currentSession",
+      "tags": [
+        "Session"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/healthz",
+      "operationId": "health",
+      "tags": [
+        "Health"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/message-checks",
+      "operationId": "checkMessage",
+      "tags": [
+        "Messages"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/messages",
+      "operationId": "listMessages",
+      "tags": [
+        "Messages"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/messages",
+      "operationId": "sendMessage",
+      "tags": [
+        "Messages"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/documents",
+      "operationId": "listDocuments",
+      "tags": [
+        "Documents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/documents",
+      "operationId": "saveReviewedDocument",
+      "tags": [
+        "Documents"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/documents/{documentId}/apply",
+      "operationId": "applyReviewedDocument",
+      "tags": [
+        "Documents"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/care-calendar",
+      "operationId": "getCareCalendar",
+      "tags": [
+        "Calendar"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups",
+      "operationId": "listGroups",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/groups",
+      "operationId": "createGroup",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/{groupId}/members",
+      "operationId": "listGroupMembers",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/groups/{groupId}/members/{userId}",
+      "operationId": "removeGroupMember",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "operationId": "sentInvitations",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "operationId": "inviteGroupMember",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/invitations",
+      "operationId": "listInvitations",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/invitations/{invitationId}",
+      "operationId": "revokeInvitation",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/invitations/{invitationId}/accept",
+      "operationId": "acceptInvitation",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/files",
+      "operationId": "listFiles",
+      "tags": [
+        "Files"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/manage",
+      "operationId": "manageFile",
+      "tags": [
+        "Files"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/files/{fileId}/shares",
+      "operationId": "fileShares",
+      "tags": [
+        "Files"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/files/uploads",
+      "operationId": "prepareFileUpload",
+      "tags": [
+        "Files"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/complete",
+      "operationId": "completeFileUpload",
+      "tags": [
+        "Files"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/download",
+      "operationId": "getFileDownload",
+      "tags": [
+        "Files"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/retry",
+      "operationId": "retryFileUpload",
+      "tags": [
+        "Files"
+      ]
+    }
+  ],
+  "addedWorkingOperations": [
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "operationId": "sentInvitations",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/invitations/{invitationId}",
+      "operationId": "revokeInvitation",
+      "tags": [
+        "Groups"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/manage",
+      "operationId": "manageFile",
+      "tags": [
+        "Files"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/files/{fileId}/shares",
+      "operationId": "fileShares",
+      "tags": [
+        "Files"
+      ]
+    }
+  ]
+}

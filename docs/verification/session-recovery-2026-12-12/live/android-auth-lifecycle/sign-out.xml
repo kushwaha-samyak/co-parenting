@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5566" tests="1" failures="0" time="9.866" timestamp="2026-12-12T12:09:47">
+    <testcase id="Sign-out removes access to private account controls" name="Sign-out removes access to private account controls" classname="Sign-out removes access to private account controls" file="apps/mobile/e2e/auth/sign-out.yaml" time="9.805" timestamp="2026-12-12T12:09:47" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

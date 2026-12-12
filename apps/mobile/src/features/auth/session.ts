@@ -39,8 +39,8 @@ let refresh: Promise<string> | null = null;
 let generation = 0;
 let writes = Promise.resolve();
 function persist(operation: () => Promise<void>) {
-  const result = writes.then(operation);
-  writes = result.catch(() => {});
+  const result = writes.catch(() => {}).then(operation);
+  writes = result;
   return result;
 }
 const listeners = new Set<() => void>();
@@ -74,10 +74,16 @@ export async function clearSession() {
   activeGroup = "";
   session = null;
   notify();
-  await persist(() => SecureStore.deleteItemAsync(key));
+  await persist(async () => {
+    await SecureStore.deleteItemAsync(key);
+    if ((await SecureStore.getItemAsync(key)) !== null)
+      throw new Error("Saved sign-in could not be removed.");
+  });
 }
 export async function loadSession() {
   const version = generation;
+  await writes;
+  if (version !== generation) return;
   const value = await SecureStore.getItemAsync(key);
   if (version !== generation) return;
   if (!value) return;

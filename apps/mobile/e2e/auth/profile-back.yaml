@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+name: Profile uses a compact accessible back control
+---
+- runFlow: verified-profile.yaml
+- assertVisible: "Go back"
+- assertNotVisible: "Back"
+- tapOn: "Go back"
+- extendedWaitUntil:
+    visible: "Today"
+    timeout: 30000
+- assertNotVisible: "Your photo is private to your account.*"

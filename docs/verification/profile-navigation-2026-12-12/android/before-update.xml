@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5566" tests="1" failures="0" time="9.681" timestamp="2026-12-12T11:23:08">
+    <testcase id="Verified session opens its private account profile" name="Verified session opens its private account profile" classname="Verified session opens its private account profile" file=".local/story24-live-session.rkdg3e6e/android-before-profile-update/capture-profile.yaml" time="9.664" timestamp="2026-12-12T11:23:08" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,14 @@
+{
+  "platform": "ios",
+  "status": "passed",
+  "sourceSha256": "3ffa5a5a006a77486e212500dfc34a1eccb27f05f2da2ee34955109c2f9fbfb2",
+  "baselineProfileVerified": true,
+  "embeddedJs": true,
+  "matchingEntitlements": true,
+  "applicationDataMarkerPreserved": true,
+  "sameVerifiedAccountAfterUpdate": true,
+  "installedArtifactSha256": "e05ee89e197cb46f1cd521d56c55ef6d5d5cbe27638498b29695a9d47399da02",
+  "compactBackControlVisible": true,
+  "fullWidthBackLabelAbsent": true,
+  "returnedToToday": true
+}

@@ -151,3 +151,10 @@ Local artifacts are under the isolated task checkout's `.local/lambda/` and
 of an AWS API deployment or app-store publication. A draft PR is prepared for
 review; migrations, API deployment and merge remain gated by the requested named
 approval. No issue is closed on the strength of local/fixture tests alone.
+
+The candidate was subsequently merged with the latest `main` authentication work
+(`4d58a17`). The atlas JSON retained both sets of dated proof and the three
+conflicting rendered artifacts were regenerated from that merged source. The
+combined shared gate, isolated SQL/race suite and Lambda builds passed again;
+remote CI is rerun on the merge result. The primary checkout's unrelated work
+was preserved; publication uses the isolated `co-parenting-sharing-113` checkout.

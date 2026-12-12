@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5568" tests="1" failures="0" time="41.76" timestamp="2026-12-12T02:05:28">
+    <testcase id="Google sign-in cancellation keeps private content hidden" name="Google sign-in cancellation keeps private content hidden" classname="Google sign-in cancellation keeps private content hidden" file="apps/mobile/e2e/auth/sign-in.yaml" time="41.728" timestamp="2026-12-12T02:05:28" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

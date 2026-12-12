@@ -64,9 +64,8 @@ export function ProfileScreen() {
     }
   }
   return (
-    <Screen title="Your profile">
+    <Screen title="Your profile" onBack={() => router.back()}>
       <ScrollView contentContainerClassName="gap-5 p-5 pb-12">
-        <Button secondary label="Back" onPress={() => router.back()} />
         {profile.isPending ? (
           <ActivityIndicator accessibilityLabel="Loading profile" />
         ) : profile.isError ? (

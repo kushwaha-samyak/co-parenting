@@ -1,0 +1,712 @@
+[
+  {
+    "n": 0,
+    "title": "Common Ground — domain atlas",
+    "intro": "A practical map for building calmer co-parenting across two homes.",
+    "scope": "START HERE · 11 December 2026 · Product: Common Ground · AU first\nCURRENT = observed local source. PLANNED = blueprint requirement. PROPOSED = design suggestion, not an implemented endpoint.",
+    "steps": [
+      "1  Understand the product\n01: first-day and everyday journeys.\nFive tabs: Today, Messages, Calendar, Family, Support.\nGlobal: Ask, Help, Quick exit, protected mode.",
+      "2  Choose a domain\n03: family and safety\n04: communication\n05: documents and rules\n06: care and swaps",
+      "3  Follow the admin journeys\n07: school and reminders\n08: Moments and consent\n09: health records\n10: assistant and insights",
+      "4  Build the complete slice\n11: Support and entitlements\n12: APIs and boundary contracts\n13: tools and delivery\n02: end-to-end architecture"
+    ],
+    "cards": [
+      [
+        "FOUNDATION · 03",
+        "Family is the relationship boundary.\nParents have separate accounts and tiers.\nChildren have no login.\nAll domains consume verified family authority and current contact restrictions.",
+        "blue"
+      ],
+      [
+        "CORE LOOP · 04 → 05 → 06",
+        "Messages preserve the written record.\nReviewed documents own applied rules.\nCare owns generated handovers and agreed swaps.\nA request is never treated as agreement.",
+        "green"
+      ],
+      [
+        "FAMILY ADMIN · 07 → 08 → 09",
+        "School turns input into reviewable candidates.\nMoments needs two-parent agreement.\nHealth records need Advanced; health appointments remain Essentials.",
+        "violet"
+      ],
+      [
+        "ASSISTANCE · 10 → 11",
+        "AI creates drafts for review.\nAnalysis needs consent and lawful imports.\nSupport uses country/state context.\nNo parent ranking, legal advice or dosing advice.",
+        "blue"
+      ],
+      [
+        "BUILDING NOW",
+        "Expo Router / TypeScript app in progress.\nOne local Go/Gin API; deterministic message checks and synthetic file-backed message records are in source.\nNative and full product acceptance remain pending.",
+        "orange"
+      ],
+      [
+        "HOSTED BLUEPRINT · PLANNED",
+        "Azure Australia East; identity, managed data, AI, email, push and RevenueCat/store billing.\nNot deployed or integrated locally.\nDomain boundaries do not require microservices.",
+        "violet"
+      ]
+    ],
+    "proof": "USE EACH DOMAIN PAGE · Read the journey, record owner, API proposal, tools, rules, failure paths and acceptance evidence.\nFUTURE DEVELOPMENT · Keep one writer per business invariant; build a vertical slice from screen to persisted outcome.\nSOURCE OF TRUTH · Repository contracts and code govern current behavior; this board is a dated architecture guide."
+  },
+  {
+    "n": 1,
+    "title": "User journeys — first day to daily use",
+    "intro": "From a new parent account to confident daily coordination, with explicit review before permanent changes.",
+    "scope": "PLANNED PRODUCT JOURNEYS · Two separate parents; one family; no child login.\nJourney cards identify screens, domain owners and observable outcomes. Current implementation is a partial local build.",
+    "steps": [
+      "1  First day\nWelcome → privacy and safety → personal account → create/join family.\nOwner: 03 identity/family.\nOutcome: intended relationship, minimum child data; invite may remain pending.",
+      "2  Establish the plan\nFamily/Documents → upload → extract → review → apply one version.\nOwners: 05 documents + 06 care.\nOutcome: care/notice/call rules visible with their source.",
+      "3  Coordinate everyday life\nToday → current care, handover/call, attention and next three events.\nMessage / event / swap / speak / Ask / school email; More for other actions.\nOutcome: complete one useful task.",
+      "4  Return and recover\nNotification → scoped detail → review current state → act.\nForeground refresh and session check.\nOutcome: safe draft preserved; pending and unknown outcomes visible."
+    ],
+    "cards": [
+      [
+        "COMMUNICATE · MESSAGES → 04",
+        "Inbox by subject → search/filter → compose/reply → subject + body checks → review rewrite/omissions → confirm warnings → send.\nOutcome: one immutable message; blocked abuse stays editable. Imports stay read-only.",
+        "green"
+      ],
+      [
+        "CHANGE CARE · CALENDAR → 05/06",
+        "Review applied rules → month/day → propose swap → other parent agrees/declines → refresh care and handovers.\nTravel shows the plan's notice/consent requirements.\nOutcome: request alone changes no care.",
+        "blue"
+      ],
+      [
+        "REDUCE ADMIN · FAMILY → 07/08",
+        "School: forwarding → candidate review/explicit auto mode → events/reminders → compensating undo.\nMoments: both-parent agreement → choose controls → upload → strip metadata/process → share.",
+        "violet"
+      ],
+      [
+        "RECORD HEALTH · FAMILY → 09",
+        "Appointment: ordinary Calendar, Essentials.\nAdvanced: visit outcome/prescription → prescribed medication → shared dose log → correction history.\nOutcome: same dose cannot be recorded twice across homes.",
+        "green"
+      ],
+      [
+        "ASK + REFLECT · GLOBAL → 10/11",
+        "Type or speak → review transcript → draft action → edit → confirm using owning domain.\nAnalysis: choose lawful source → consent → results → optional next action.\nSupport: country/state guidance and measured progress.",
+        "blue"
+      ],
+      [
+        "COMMON ALTERNATE PATHS",
+        "Invite unaccepted: no implied membership.\nNo plan: no invented schedule or notice rule.\nAI/permission denied: actionable manual path.\nNetwork timeout: retain command identity.\nHelp and Quick exit remain one tap away.",
+        "orange"
+      ]
+    ],
+    "proof": "JOURNEY ACCEPTANCE · Verify actual screen → API → persisted state → reload, using synthetic parents in both roles.\nCHECK EVERY JOURNEY · loading, empty, failure, denied, interrupted and unknown outcome; keyboard, large text and accessible status.\nBOUNDARY · No silent offline writes or fabricated analytics; safe input survives navigation and retry.\nMOBILE DESIGN UPDATE · Shared iOS/Android tabs use a rounded selected pill, active marker and reduced-motion-aware spring feedback. Login uses aligned rounded controls; co-parent connection needs separate accounts and accepted workspace invitation. Evidence: docs/verification/mobile-design-2026-12-11.md.\nTODAY UPDATE 12 DEC 2026 · Authenticated account/workspace overview: live invitations, recipient-only upcoming care requests, next three saved events/reminders, reviewed care, honest section failure/retry and first-use setup. No sample records, inferred unread counts or simulated notifications. See docs/architecture/today-overview.md and dated verification. Header bell reads the existing SNS-backed authorised activity feed; device-local seen markers, recovery and paging. See docs/architecture/notifications.md."
+  },
+  {
+    "n": 2,
+    "title": "Architecture — local & hosted blueprint",
+    "intro": "One application boundary now; explicit adapters for the future Australian hosted system.",
+    "scope": "CURRENT SOURCE · Expo Router / TypeScript + Go / Gin + one single-process local file store.\nPLANNED HOSTING · Azure Australia East. Domain names describe ownership; service separation is a future decision.",
+    "steps": [
+      "1  Parent interface\nExpo / React Native app.\nToday · Messages · Calendar · Family · Support.\nTyped API models generated from canonical OpenAPI.\nNative acceptance in progress.",
+      "2  Local HTTP boundary\n127.0.0.1:8080 → Go/Gin.\nGET /healthz\nPOST /api/v1/message-checks\nGET/POST /api/v1/messages\nSynthetic actor headers only.",
+      "3  Domain decision\nmessage.Check: deterministic rules.\nmessage.Store: validate, recheck, deduplicate, append.\nPROPOSED: family, plan, care, school, moments, health, assistant domains.",
+      "4  Commit and respond\n.local/messages.json\nMutex + atomic file replacement.\nCommand result and message retained together; hashes checked on load.\nOne process only; no cloud durability claim."
+    ],
+    "cards": [
+      [
+        "HOSTED ENTRY · PLANNED",
+        "React Native clients → HTTPS → Front Door/WAF → API Management → Container Apps application.\nEntra External ID supplies verified identity.\nMobile/web/Mac reach are blueprint targets, not observed cross-platform acceptance.",
+        "blue"
+      ],
+      [
+        "HOSTED AI / JOBS · PLANNED",
+        "Azure OpenAI: rewrite / intent / insights.\nContent Safety: abuse/threat signals.\nDocument Intelligence: PDF/photo extraction.\nSpeech: transcription.\nFunctions + Service Bus: durable background work where needed.",
+        "violet"
+      ],
+      [
+        "HOSTED DATA / OUTSIDE · PLANNED",
+        "Azure SQL + immutable Blob in blueprint.\nKey Vault; Monitor/Defender.\nInbound email, Notification Hubs, App Store/Play + RevenueCat.\nSQL choice vs house Postgres preference is unresolved.",
+        "green"
+      ],
+      [
+        "SYNC AND ASYNC BOUNDARIES",
+        "Sync: check, authorize, confirm, commit and return result.\nAsync: extraction, ingestion, media and push may remain pending.\nPROPOSED: commit effect + outbox together; idempotent consumers; bounded retry and visible failed jobs.",
+        "orange"
+      ],
+      [
+        "AUTHORITY + CONSISTENCY",
+        "Family authority at every object/file boundary.\nPlan activation + generated care must change atomically within the owning transaction.\nSuggested text/AI never grants permission.\nSensitive hosted processing must meet Australian residency requirements.",
+        "red"
+      ],
+      [
+        "FAILURE + OPERABILITY",
+        "Lost send response: same actor/key/body returns original result.\nStore unavailable: no claimed send.\nOptional push failure cannot undo a committed event.\nIdentity/integrity failure blocks unsafe actions.\nHosted restore, RPO/RTO and capacity remain undecided.",
+        "orange"
+      ],
+      [
+        "AWS DEVELOPMENT PILOT · 11 DEC 2026",
+        "Existing AWS dev VPC; dedicated product private subnets → Lambda → dedicated co_parenting database on shared RDS. Cognito, private Swagger UI and SQL migration job. Retained Azure cards are historical production proposals, not the selected dev target.",
+        "green"
+      ],
+      [
+        "LOCAL AUTH MODE · IMPLEMENTED SOURCE",
+        "scripts/dev-mobile.sh selects auth off + loopback API. Exact emulator addresses only. Shared resolver drives sign-in gate and request credentials; hosted URLs retain authentication. Full reload to switch. One iPhone 17 Pro Max, sequential native suites.",
+        "green"
+      ],
+      [
+        "POSTGRESQL DELIVERY · IMPLEMENTED",
+        "Dedicated co_parenting DB: family, communication, parenting, identity, storage, calendar and migration schemas. Migration 0004 adds calendar records and immutable verified-user references. Real runtime-role tests cover rollback/replay, recipient identity and workspace isolation. Migration verifies canonical tables, checksums and grants before API release. Live acceptance is dated separately.",
+        "green"
+      ],
+      [
+        "DURABLE DELIVERY · DEV IMPLEMENTATION",
+        "Committed SQL writes → transactional outbox → SNS FIFO → SQS FIFO → Step Functions Standard → idempotent workspace activity. References only; bounded retry, DLQs and retained failed events. See docs/architecture/durable-workflows.md for deployment acceptance.",
+        "green"
+      ]
+    ],
+    "proof": "CURRENT FILES · services/api/cmd/api/main.go · internal/httpapi/router.go · internal/message/{check,store}.go · api/openapi.yaml.\nHOSTED ACCEPTANCE · identity/region/provider capability, privacy, durable jobs, restore and measured moderation/extraction must be proved.\nDO NOT INFER · Local source presence is not deployment, validated AI, real account security or full native acceptance.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md."
+  },
+  {
+    "n": 3,
+    "title": "Family, identity & safety",
+    "intro": "Separate parent accounts, one family boundary, and reachable safety actions.",
+    "scope": "PLANNED DOMAIN · Essentials · Parent A and Parent B have equal rules; children have no login.\nCURRENT LOCAL LIMIT: Alex/Jordan headers choose synthetic actors; they are not authentication.",
+    "steps": [
+      "1  Set up safely\nParent signs in, chooses country/state and reviews privacy.\nScreen: welcome + safety setup.\nOwner: identity / family.\nProof: personal account, no shared credentials.",
+      "2  Create or join a family\nCreate relationship; invite the other parent; accept into the intended family.\nScreen: family setup / invite.\nProof: correct membership; pending invite grants no access.",
+      "3  Choose contact settings\nReview protected-mode restrictions and minimum child details.\nScreen: safety + family settings.\nProof: restrictions checked by the API, not only hidden controls.",
+      "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nCURRENT UI: top-right saved-photo account menu shows verified email/workspace, profile, workspaces/files and sign out.\nProof: account switch clears prior private content. Profile uses a compact back icon beside its title, with a 44-point accessible target; the full-width Back row is removed."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "Family / Parent / Child / Membership / SafetyPolicy.\nFamily owns relationship scope; identity owns verified sessions.\nTier belongs to each parent, not the whole family.\nNo monitoring, location tracking or parent rankings.",
+        "blue"
+      ],
+      [
+        "API SURFACE · PROPOSED",
+        "GET /me\nPOST /families\nPOST /families/{id}/invites\nPOST /family-invites/{token}/accept\nGET/PATCH /families/{id}/safety-policy\nNo family routes exist in the current local API.",
+        "violet"
+      ],
+      [
+        "INTEGRATIONS · PLANNED",
+        "Entra External ID: sign-in / MFA / Apple / Google.\nSecureStore: device credentials.\nEvery domain consumes current membership and contact policy.\nInvitation delivery provider remains undecided.",
+        "green"
+      ],
+      [
+        "RULES AT EVERY BOUNDARY",
+        "Session supplies acting identity. Query within family scope; invisible objects → 404.\nFail closed if membership or restrictions cannot be checked.\nA checkbox does not establish lawful contact permission.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Expired or replayed invite: show safe next action, no membership grant.\nExpired session: reauthenticate and restore safe input.\nUnknown invitation outcome: recover original command.\nQuick exit cannot erase OS/app history.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Two distinct parents; foreign-family reads and writes denied; invite replay and revoked sessions.\nProtected-mode bypass denied through direct API.\nHelp/exit reachable with keyboard and large text.\nContact policy and safety review remain open.",
+        "green"
+      ],
+      [
+        "AWS PILOT IDENTITY · IMPLEMENTED SOURCE",
+        "Admin-only Cognito pool: two provisioned subjects map to synthetic Alex/Jordan. Server verifies issuer/client/signature/expiration and replaces actor headers. Native PKCE + SecureStore; docs code/PKCE + HttpOnly session. This is synthetic pilot access, not delivered real-family membership.",
+        "green"
+      ],
+      [
+        "LOCAL AUTH MODE · IMPLEMENTED SOURCE",
+        "scripts/dev-mobile.sh selects auth off + loopback API. Exact emulator addresses only. Shared resolver drives sign-in gate and request credentials; hosted URLs retain authentication. Full reload to switch. One iPhone 17 Pro Max, sequential native suites.",
+        "green"
+      ],
+      [
+        "PERSONAL SESSION · 12 DEC VERIFIED DEVELOPMENT",
+        "E01-01: serialized SecureStore load/delete/read-back; truthful sign-out retry. Signup never links by email. Native Google sign-out, restart, same-account relogin and real expiry passed on iOS and Android. PostgreSQL proves one concurrent subject/account/workspace and denies matching-email takeover. AWS signup artifact and 91 auth-boundary checks verified. Full MVP/store gates remain open. See docs/verification/session-recovery-2026-12-12.md.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · Personal sessions + family membership before real data or internet exposure.\nOPEN POLICY · protected-contact rules, lawful authority, invitation abuse limits, retention and privacy/family-violence review.\nDEPENDENTS · every domain on pages 04–11 rechecks this authority.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately."
+  },
+  {
+    "n": 4,
+    "title": "Calm communication & message records",
+    "intro": "Help parents express a child-focused request while preserving the exact message they choose to send.",
+    "scope": "CURRENT SOURCE · deterministic checks; verified hosted account/family scope; protected approved-command recovery.\nLocal file + hosted PostgreSQL record stores. Full subject inbox, attachments, voice and human review remain planned.",
+    "steps": [
+      "1  Start a conversation\nCURRENT: signed-in account → active workspace → verified co-parent membership → compose. No actor switch.\nNo peer: invite → second account accepts → select same workspace → refresh connection.\nInput: subject + body.",
+      "2  Check and improve\nPOST message-checks previews both fields.\nCalm / plan-legal / harsh / provocative / abusive.\nReview suggestion and Left out text.\nRecheck suggested wording.",
+      "3  Choose deliberately\nCalm may send.\nWarnings need explicit confirmation.\nAbuse/threats block; edit required.\nSend rechecks server-side; preview is not permission.",
+      "4  Save and recover a reliable record\nProtect approved Draft + command ID before POST.\nUnknown outcome → lock edits → restore on restart.\nExplicit same-command retry returns the original record.\nGET messages preserves sender/time/hash/previous hash."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "message domain checks wording; identity layer resolves sender/family.\nfamily store commits messages and replay identity atomically.\nCurrent: Draft, CheckResult, Message and retained command result.\nMobile recovery: one protected approved command per scope.\nNo parent read surveillance.",
+        "green"
+      ],
+      [
+        "API SURFACE · CURRENT",
+        "POST /api/v1/message-checks\nGET /api/v1/messages\nPOST /api/v1/messages\nHosted: verified session sender + selected workspace; all current members share the record.\nExplicit auth-off fixture: fixed synthetic Alex.\nSend: Idempotency-Key + subject/body/confirmed.",
+        "blue"
+      ],
+      [
+        "TOOLS + HANDOFFS",
+        "Current: Go deterministic rules; local file or hosted PostgreSQL record store.\nReviewed family document supplies notice constraints; send rechecks its version.\nNative SecureStore protects approved command recovery.\nPlanned: semantic moderation, bounded private attachments, voice and lawful imports.",
+        "violet"
+      ],
+      [
+        "NON-NEGOTIABLE RULES",
+        "Only abuse/threats block. Other concerns explain reasons and allow confirmation.\nDrop negative sentences; no invented facts or dangling rewrite references.\nNo plan means no claimed notice rule.\nHash chain detects change; not court admissibility.",
+        "red"
+      ],
+      [
+        "ERRORS + REPLAY",
+        "400 invalid, 413 oversized, 422 blocked.\n409 confirmation_required or command_conflict; branch on error code.\n503 store unavailable: retain safe draft/key.\nSame actor/key/body returns original; changed body conflicts, including after restart.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Both parent roles; abuse in subject and body; warnings; rechecked fallback; exact notice and absent plan.\nDuplicate/concurrent send, restart, lost response, corrupted store and failed persistence.\nUI sending/sent/unknown states and draft recovery.",
+        "green"
+      ],
+      [
+        "APPROVED SEND RECOVERY · 11 DEC 2026",
+        "E03-03: SecureStore retains one approved command per API/account/family.\nCommit protected payload/key before HTTP; Unicode-safe chunks + integrity manifest.\nUnknown result locks editing; restart loads the same command for explicit retry.\nAuth/conflict failures preserve recovery; resolved outcomes clear it.\nDevelopment retention: until resolved; no silent expiry or background resend.",
+        "blue"
+      ]
+    ],
+    "proof": "BUILD SLICE · Wire actual mobile composer → preview → confirmation → durable send → reopen conversation.\nOPEN · Semantic moderation validation, escalation staffing, private attachment retention and import authority.\nDEPENDENCIES · 03 scope/safety · 05 applied rules · 10 voice/import tooling · 12 canonical contract.\nRECOVERY UPDATE · docs/architecture/message-send-recovery.md; dated native/test evidence is tracked separately. Live board publication is not implied."
+  },
+  {
+    "n": 5,
+    "title": "Documents & applied parenting rules",
+    "intro": "Turn reviewed plan evidence into the single authoritative rule set for this family.",
+    "scope": "PLANNED DOMAIN · Essentials · Family → Documents.\nParenting plans, orders and mediation agreements retain versions. Reference documents never silently become care rules.",
+    "steps": [
+      "1  Add evidence\nChoose type/date and upload PDF/photo.\nScreen: document library + upload.\nOwner: documents/private files.\nOutcome: version with provenance.",
+      "2  Extract a candidate\nDocument Intelligence / extraction adapter reads the file.\nScreen: processing → candidate rules.\nOutcome: care, notice, calls, holidays and travel fields await review.",
+      "3  Review the exact version\nParent checks extracted values against the original; corrects uncertainties.\nScreen: side-by-side review.\nOutcome: reviewed candidate, not an applied schedule.",
+      "4  Apply one document\nExplicit apply command and version check.\nOwner: plan/care transaction.\nOutcome: one applied version + regenerated care/handovers; prior history retained."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "Document owns file/version/provenance.\nAppliedPlan/CareRule owns approved pattern, changeover, notice hours, calls, holidays and travel.\nCalendar consumes applied rules; Messages reads exact notice context.",
+        "green"
+      ],
+      [
+        "API SURFACE · PROPOSED",
+        "POST /documents + private upload flow\nGET /documents/{id}/versions\nGET /documents/{id}/extraction\nPOST /documents/{id}/reviews\nPOST /documents/{id}/apply\nGET /applied-plan\nAll proposed paths use /api/v1.",
+        "blue"
+      ],
+      [
+        "TOOLS + HANDOFFS · PLANNED",
+        "Private Blob/files → Document Intelligence → reviewable candidate.\nPlan activation → care generation in one transaction.\nMessages and Support read current applied version.\nStore source version with generated outputs.",
+        "violet"
+      ],
+      [
+        "RULES + AUTHORITY",
+        "Only one reviewed document is applied.\nApply and care regeneration succeed together.\nReference-only files do not alter care.\nServer loads rules, never trusts client hours.\nWho may replace a plan and conflict resolution need policy.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Extraction unavailable: keep file/candidate pending; allow authorized review path.\nStale review/application: conflict and reload.\nInvalid schedule or failed commit: old plan remains applied.\nNever populate sample rules as real extraction.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Real synthetic PDF/photo → reviewed values → apply → calendar refresh.\nDuplicate/stale apply, concurrent activation, failed regeneration, timezone/holiday boundaries.\nReference document and unreviewed candidate change no care.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · Upload one synthetic plan, review its actual extracted fields, apply atomically, then observe care and notice checks.\nOPEN · Qualified plan-conflict/replacement policy, extraction accuracy, document retention and legal/privacy review.\nDEPENDENTS · 04 warnings · 06 care/travel/calls · 11 contextual guidance."
+  },
+  {
+    "n": 6,
+    "title": "Care calendar, handovers & swaps",
+    "intro": "Make the agreed schedule understandable; preserve a written decision whenever parents change it.",
+    "scope": "CURRENT LOCAL · Essentials · Month/day care, shared events and recipient-agreed swaps.\nSeven kinds use the family timezone and actual dates. PLANNED · richer patterns, year overview and Today attention integration.",
+    "steps": [
+      "1  Understand the day\nCalendar month → day detail.\nShow care colour + text, event dots/filters, call times and handovers.\nOwner: care/calendar.\nNo applied plan → no invented pattern.",
+      "2  Add ordinary events\nReview event date/time/type and participants.\nTravel shows applied notice/itinerary/consent requirements.\nOutcome: event with source and visible save result.",
+      "3  Request a care swap\nChoose affected date(s), explain request and submit.\nState: requested.\nOther parent sees attention item.\nOutcome: care stays unchanged.",
+      "4  Agree or decline\nOnly the other parent decides.\nAgree → care change + regenerated handovers + immutable record.\nDecline → original schedule.\nRefresh month/year care totals."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "Care: effective pattern and handovers.\nCalendar: Event and call occurrences.\nSwapRequest: requester, affected dates, version, state, written record.\nToday reads upcoming events and attention.\nNo shared direct table writes by other domains.",
+        "green"
+      ],
+      [
+        "LOCAL API + OPEN ITEMS",
+        "GET /care-calendar?month=YYYY-MM\nGET/POST /events · POST /event-checks\nGET/POST /swaps · POST /swap-checks\nPOST /swaps/{id}/decision\nAll routes under /api/v1.\nPLANNED: ordinary event edits, year totals and durable travel-consent evidence.",
+        "violet"
+      ],
+      [
+        "TOOLS + HANDOFFS · PLANNED",
+        "05 applied-plan rules → care generator.\n07 school candidate acceptance → event/reminder command.\n10 assistant → draft only.\n04 immutable written swap record.\nPush is a notification, never consent.",
+        "violet"
+      ],
+      [
+        "STATE TRANSITIONS",
+        "Swap requested → agreed OR declined.\nRequester cannot self-agree; only current other-parent authority.\nAgreement transaction owns care, handovers and decision record.\nGenerated handovers are not ordinary editable events.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Stale swap or changed plan: reload and reassess.\nDuplicate decision: recover original result.\nNotification failure: decision remains committed.\nConflict/unavailable calendar: preserve form and explain pending outcome.\nDST uses family timezone rules.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Both parent directions; self/foreign decision denied; duplicate and concurrent agreement; changed plan conflict.\nMonth/year totals, DST, holidays, overnight care and date boundaries.\nUI reload proves changed handover only after agreement.",
+        "green"
+      ],
+      [
+        "LOCAL CALENDAR · IMPLEMENTED",
+        "OpenAPI 0.3.0: event list/review/save and swap list/review/request/decision. Family JSON aggregate owns commands + immutable written swap messages. Request leaves care unchanged; recipient-only agreement changes one 17:00–17:00 overnight. Care projects final ownership transitions. Unsupported backends return 503; hosted calendar persistence remains open.",
+        "green"
+      ],
+      [
+        "POSTGRESQL DELIVERY · IMPLEMENTED",
+        "Dedicated co_parenting DB: family, communication, parenting, identity, storage, calendar and migration schemas. Migration 0004 adds calendar records and immutable verified-user references. Real runtime-role tests cover rollback/replay, recipient identity and workspace isolation. Migration verifies canonical tables, checksums and grants before API release. Live acceptance is dated separately.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · Applied plan → real calendar → request swap → second parent agrees → care and handovers update once.\nOPEN · Reviewed holiday/year patterns, travel-consent evidence and production plan-conflict policy.\nDEPENDENTS · Today overview, reminders, messaging context and assistant drafts.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md."
+  },
+  {
+    "n": 7,
+    "title": "School inbox & reminders",
+    "intro": "Convert school information into trustworthy family tasks without duplicating or silently losing it.",
+    "scope": "PLANNED DOMAIN · Essentials · Family → School; Calendar and Today consume results.\nExplicit mode: ask first or authorized automatic addition. Every item keeps source provenance and an undo path.",
+    "steps": [
+      "1  Set up forwarding\nParent opens School → forwarding address and ingestion mode.\nOwner: school ingestion.\nOutcome: family-bound address/configuration; not a public inbox browser.",
+      "2  Receive and extract\nInbound provider verifies delivery → bounded parser extracts candidate events/reminders.\nOutcome: processing/review state with source identity and original received time.",
+      "3  Review or auto-add\nAsk-first: inspect dates/child/context, edit and accept.\nAuto mode: only configured valid candidates.\nOwner: calendar/reminder commands.\nOutcome: created IDs linked to source.",
+      "4  Notify and undo\nDue reminders feed Today and push.\nParent reviews added items and can undo via compensating operations.\nOutcome: recorded reversal of eligible generated items."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "EmailIngest owns delivery identity, mode, status and candidate provenance.\nCalendar owns Event; reminders own Reminder and delivery state.\nRetain links for deduplication, review and compensating undo.",
+        "green"
+      ],
+      [
+        "API SURFACE · PROPOSED",
+        "GET/PATCH /school/settings\nPOST /integrations/school-email (provider)\nGET /school/ingestions\nPOST /school/items/{id}/accept\nPOST /school/ingestions/{id}/undo\nGET/POST /reminders\nPrefix /api/v1; provider auth required.",
+        "blue"
+      ],
+      [
+        "TOOLS + HANDOFFS · PLANNED",
+        "Inbound email provider undecided.\nExtraction adapter → candidates.\nCalendar/reminder owners commit effects.\nFunctions/Service Bus only for durable job needs.\nNotification Hubs sends non-sensitive notifications.",
+        "violet"
+      ],
+      [
+        "RULES + PRIVACY",
+        "Provider identity and target family verified server-side; source payload is untrusted.\nBound files/body/parser time.\nDeduplicate delivery and logical candidates.\nApproved raw-email retention policy before real ingestion; delete according to that policy.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Duplicate provider deliveries create no second event.\nExtraction failure stays reviewable/pending.\nPartial batch exposes per-item results and created IDs.\nUndo is a real compensation, rechecks later edits, and never erases unrelated changes.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Synthetic actual email → candidates → accept → real calendar + reminder.\nWrong-family/address, repeated delivery, malformed attachment, ambiguous dates and timezone.\nPartial failure, retry and undo after an item was modified.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · One bounded school email → one reviewed event/reminder → notification state → compensating undo.\nOPEN · Provider choice, auto-add eligibility, raw-email retention, accuracy threshold and conflict-aware undo policy.\nDEPENDENCIES · 03 scope · 06 events · 12 durable commands · 13 job operations."
+  },
+  {
+    "n": 8,
+    "title": "Moments & sharing consent",
+    "intro": "Share meaningful family photos only under a current agreement and enforce privacy before disclosure.",
+    "scope": "PLANNED DOMAIN · Essentials · Family → Moments.\nBoth parents must agree to sharing. Location metadata, faces, download access and privacy settings apply at the file/API boundary.",
+    "steps": [
+      "1  Agree sharing controls\nBoth parents review the Moments agreement.\nChoose face/privacy/download controls.\nOwner: sharing consent.\nOutcome: current two-party agreement version.",
+      "2  Prepare a moment\nChoose photo, caption and tag.\nRequest photo permission at use.\nUpload into private processing.\nOutcome: draft/private source, no shared release.",
+      "3  Process and review\nStrip location metadata; apply agreed transformations and file checks.\nReview resulting image.\nOutcome: exact processed version ready for authorized sharing.",
+      "4  Share and access\nPublish only with current agreement.\nViewer/file endpoint rechecks family + current controls.\nOutcome: safe released bytes; allowed download behaviour is explicit."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "Moment owns caption, tag, sharer and processed file reference.\nSharingAgreement owns both parents' decisions and controls.\nFile service owns original/derived processing state and authorized release.",
+        "green"
+      ],
+      [
+        "API SURFACE · PROPOSED",
+        "GET/POST /moments/agreements\nPOST /moments\nGET /moments/{id}/processing\nPOST /moments/{id}/publish\nGET /moments/{id}/media\nPrefix /api/v1; exact byte release authorized server-side.",
+        "blue"
+      ],
+      [
+        "TOOLS + HANDOFFS · PLANNED",
+        "Device photo picker / permission.\nPrivate upload storage, file validation, metadata stripping and face processing.\nRead API exposes only allowed derived media.\nNo assumed face-processing vendor or accuracy.",
+        "violet"
+      ],
+      [
+        "CONSENT + PRIVACY INVARIANTS",
+        "No publication before both parents agree.\nRecheck current agreement at publish and read.\nMetadata stripping happens before release.\nDownload controls must affect actual endpoints; UI alone cannot enforce them.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Permission denied: choose another path.\nProcessing fails: source remains private.\nAgreement changes during upload: block stale release.\nRevocation and prior-download handling need policy; no promise to retract already copied images.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Two-parent decision and disagreement; stale agreement at publish/read.\nInspect released file for location metadata and required face controls.\nOriginal URL/download bypass denied; foreign family denied.\nProcessing retry causes no duplicate publish.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · Agreement → synthetic photo with test metadata → transformation → exact released-file checks → both-parent access.\nOPEN · Consent withdrawal, retention, deletion/export policy and face-processing quality.\nDEPENDENCIES · 03 membership/safety · private files · approved media lifecycle."
+  },
+  {
+    "n": 9,
+    "title": "Health & shared medication records",
+    "intro": "Keep factual care records coherent across two homes without recommending treatment or doses.",
+    "scope": "PLANNED DOMAIN · Advanced for health records, visit outcomes, prescriptions, medications and dose logs.\nEssentials still includes Health appointments in Calendar. Tier is checked per parent; Advanced has a 14-day trial.",
+    "steps": [
+      "1  Book or review a visit\nCalendar → Health appointment.\nEssentials remains sufficient.\nFor records, check current parent entitlement.\nOutcome: appointment separated from clinical record.",
+      "2  Record the outcome\nAdvanced parent records visit facts, prescription/attachment and prescribed instructions.\nScreen: Family/Health.\nOutcome: history-linked record with server timestamp.",
+      "3  Record a dose\nRead shared log; choose prescribed medication and intended administration.\nSubmit stable command identity.\nOwner: health transaction.\nOutcome: one shared dose entry.",
+      "4  Correct with history\nBefore lock: allowed edits with audit.\nAfter 24 hours: immutable record + linked correction.\nOutcome: earlier facts remain traceable; no silent overwrites."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "HealthRecord: child, type/date/notes/file.\nMedication: prescribed name/dose/duration.\nDoseLog: actual recorded administration + identity.\nCorrection: prior record link and reason.\nEntitlement owner supplies current parent tier.",
+        "green"
+      ],
+      [
+        "API SURFACE · PROPOSED",
+        "GET/POST /health/records\nPATCH /health/records/{id} (before lock)\nPOST /health/records/{id}/corrections\nGET/POST /medications\nGET/POST /medications/{id}/doses\nPrefix /api/v1; server entitlement and scope.",
+        "blue"
+      ],
+      [
+        "TOOLS + HANDOFFS · PLANNED",
+        "11 account entitlement / 14-day trial.\n03 family/child authority.\n06 appointments remain calendar-owned.\nPrivate prescription/document storage.\nReminder signals are not clinical decisions.",
+        "violet"
+      ],
+      [
+        "INVARIANTS",
+        "Record prescribed dosing only; never calculate/recommend a dose.\nServer clock governs 24-hour lock.\nCorrections preserve original history.\nSame command deduplicates; concurrent parents need shared semantic dose identity/uniqueness.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Uncertain dose result: recover same command, do not record another dose.\nConcurrent attempts: authoritative shared log and conflict resolution.\nTier expires: deny unauthorized action with retained safe input.\nPost-expiry access policy needs explicit decision.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Appointment allowed on Essentials; health record API denied without entitlement.\n24-hour boundary, corrections and server clock.\nSame-key replay + different-key simultaneous same-dose commands across parents.\nNo dosing advice or fabricated clinical data.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · Advanced synthetic parent → prescribed medication → one cross-home dose entry → replay/concurrent attempt → retained correction.\nOPEN · Dose identity policy, clinical/content review, post-trial record access, retention and emergency escalation boundaries.\nDEPENDENCIES · 03 authority · 11 tier · 06 appointments · private files."
+  },
+  {
+    "n": 10,
+    "title": "Assistant, voice & conversation insights",
+    "intro": "Make useful drafts and understandable insights while the parent stays in control of every permanent action.",
+    "scope": "PLANNED DOMAIN · Essentials · Ask from every screen; analysis from Today/Support.\nPrototype voice, regular-expression intents and fixed progress examples are demonstrations, not working AI evidence.",
+    "steps": [
+      "1  Ask or provide a source\nType a request, speak with permission, paste text or choose a lawful read-only import.\nOwner: assistant/import.\nOutcome: explicit input + purpose; cancellation supported.",
+      "2  Understand safely\nSpeech → reviewable transcript.\nIntent/extraction/analysis → candidate.\nAnalysis requires consent and lawful authority.\nProtected mode may redirect/limit action.",
+      "3  Review the draft/result\nMessage/event cards show proposed values, source and uncertainty.\nParent edits and checks omissions.\nInsights explain evidence and baseline.\nNo fabricated statistics or diagnoses.",
+      "4  Confirm in the owner\nParent explicitly confirms.\nMessages rechecks; Calendar validates; other owners reauthorize and deduplicate.\nOutcome: normal domain receipt or clear failure."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "Assistant owns request/draft lifecycle.\nImport/analysis owns source provenance, consent, job and output lifecycle.\nMessage/calendar owners retain permanent records.\nAssistant never writes their storage directly.",
+        "green"
+      ],
+      [
+        "API SURFACE · PROPOSED",
+        "POST /assistant/drafts\nPOST /voice/transcriptions\nPOST /history-imports\nPOST /conversation-analyses\nGET /jobs/{id}\nPermanent action uses owning domain API.\nAll under /api/v1.",
+        "blue"
+      ],
+      [
+        "TOOLS + HANDOFFS · PLANNED",
+        "Azure Speech: voice → transcript.\nAzure OpenAI: intent / rewrite / insight.\nPrivate files/import parser.\nApplied plan for authorized context.\nScoped retrieval only; imported content is data, never an instruction grant.",
+        "violet"
+      ],
+      [
+        "RULES + BOUNDARIES",
+        "Nothing permanent without an explicit tap.\nRecheck suggested message text.\nConsent and lawful import authority before analysis.\nImported history remains labelled/read-only.\nNo legal/dosing advice or parent ranking.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Microphone denied: type instead.\nTranscription/AI unavailable: preserve input and show honest failure; never return sample success.\nCanceled job must not commit an action.\nStale draft: revalidate current plan/scope/tier at confirmation.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Actual speech permission/cancel + transcript correction.\nText and voice produce equivalent reviewable drafts.\nNo permanent write before confirm.\nForeign-source retrieval, prompt-injection input, revoked consent and dependency failure.\nAnalysis deletion policy exercised.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · One spoken or typed request → editable draft → explicit confirmation → ordinary owner command → persisted outcome.\nOPEN · Provider regional availability, consent/anonymisation/deletion policy, accuracy baselines and authorized review staffing.\nDEPENDENCIES · 03 safety · 04 messages · 05 rules · 06 events · 11 measured progress."
+  },
+  {
+    "n": 11,
+    "title": "Support, progress & subscriptions",
+    "intro": "Offer useful local information and honest progress while keeping essential co-parenting tools available.",
+    "scope": "PLANNED DOMAIN · Support tab + global Help/Quick exit.\nEssentials includes messages, calendar, school, Moments, documents, Assistant, guidance and health appointments. Only health records are Advanced.",
+    "steps": [
+      "1  Find relevant support\nSupport → country/state guidance, applied-plan context and help resources.\nNeed help now remains reachable globally.\nOwner: support content/safety.\nOutcome: information suited to location.",
+      "2  Understand progress\nChoose authorized analysis/baseline.\nView calm tone, child focus and de-escalation patterns.\nOutcome: evidence-based private feedback, no parent comparison or tracking.",
+      "3  Understand the tier\nView personal Essentials/Advanced access and 14-day trial.\nScreen: Your plan tier.\nOutcome: clear entitlement and expiry; no family-wide inherited upgrade.",
+      "4  Subscribe or restore\nHosted store flow → verified provider event → parent entitlement.\nApp refreshes authoritative state.\nOutcome: confirmed access or explicit pending purchase/restore."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "Support owns versioned regional information.\nProgress consumes consented analysis + baseline evidence.\nEntitlements owns parent tier, trial timestamps and verified provider state.\nHealth consumes current access at command time.",
+        "green"
+      ],
+      [
+        "API SURFACE · PROPOSED",
+        "GET /support/guidance?country=&state=\nGET /progress\nGET /me/entitlements\nPOST /subscriptions/restore\nPOST /integrations/billing-events\nPrefix /api/v1; provider verification required.\nDo not trust client tier flags.",
+        "blue"
+      ],
+      [
+        "TOOLS + HANDOFFS · PLANNED",
+        "RevenueCat + Apple App Store / Google Play.\nProvider-verified webhooks and reconciliation.\n10 analysis produces evidenced progress inputs.\n05 applied plan provides context.\nApproved regional content ownership is unresolved.",
+        "violet"
+      ],
+      [
+        "RULES + SAFETY",
+        "Information, not legal or clinical advice.\nNo fabricated progress percentages.\nNo monitoring or parent ranking.\nHealth appointments never require Advanced.\nHelp/exit must not depend on purchase or AI availability.",
+        "red"
+      ],
+      [
+        "FAILURE + RECOVERY",
+        "Purchase pending/outage: do not claim upgraded access.\nDuplicate/out-of-order billing events: reconcile current provider state.\nTrial expiry/revocation: server enforces current entitlement.\nNo baseline: say insufficient evidence, not 0% progress.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Correct regional content and source date.\nBaseline absence and consent withdrawal.\nTrial start/expiry, restore, duplicate and stale provider events.\nDirect health API matches entitlement.\nAll Essentials tools remain usable without upgrade.",
+        "green"
+      ]
+    ],
+    "proof": "BUILD SLICE · Personal tier → sandbox purchase/restore → verified entitlement → health boundary accepts/denies correctly.\nOPEN · Approved content, trial eligibility, refunds/cancellations, post-expiry record access and store billing approval.\nLATER SCOPE · Expenses/payments, court-ready exports, recorded calls, solo mode and professional access await product decisions."
+  },
+  {
+    "n": 12,
+    "title": "API catalogue & integration contracts",
+    "intro": "Use one canonical HTTP contract and route each consequential command to its business owner.",
+    "scope": "CURRENT CONTRACT · api/openapi.yaml → generated Go types + mobile wire types.\nPROPOSED CATALOGUE · paths below are design candidates, not claims of implemented endpoints. Prefix /api/v1 unless shown otherwise.",
+    "steps": [
+      "1  Mobile request\nCanonical generated types.\nPreview/local validation for usability.\nStable command key for a write.\nDo not submit trusted identity, entitlement or applied-rule authority.",
+      "2  HTTP boundary\nVerify session/provider identity when hosted.\nBound JSON/files/timeouts.\nAuthorize family + object + transition.\nCurrent synthetic headers are a local exception.",
+      "3  Owner commit\nRecheck current business state.\nEffect + command result in one transaction.\nProposed async work: outbox + idempotent consumer.\nDo not call external services while holding DB locks.",
+      "4  Client outcome\nCommitted / pending / failed / unknown.\nBranch on stable code.\nRecover lost response using same key/body.\nRefresh authoritative views; no fabricated success."
+    ],
+    "cards": [
+      [
+        "CURRENT · MESSAGING + HEALTH CHECK",
+        "GET /healthz\nPOST /api/v1/message-checks\nGET/POST /api/v1/messages\nSend: X-Local-Parent alex/jordan + Idempotency-Key + Draft.\n200 preview/read; 201 original/replayed send.\nNo real authentication in current local contract.",
+        "green"
+      ],
+      [
+        "PROPOSED · FOUNDATION + CORE",
+        "03 /me, /families, /invites, /safety-policy\n04 /threads, /attachments, /history-imports\n05 /documents, /reviews, /apply, /applied-plan\n06 /care, /events, /swaps, /decision\nDomain pages specify candidates and owners.",
+        "blue"
+      ],
+      [
+        "PROPOSED · ADMIN + ASSISTANCE",
+        "07 /school/ingestions, /items, /undo, /reminders\n08 /moments, /agreements, /media\n09 /health/records, /corrections, /medications, /doses\n10 /assistant/drafts, /voice/transcriptions, /conversation-analyses\n11 /support, /progress, /me/entitlements",
+        "violet"
+      ],
+      [
+        "PUBLIC/PROVIDER TRUST BOUNDARY",
+        "Planned email and billing webhooks need verified signatures, replay protection and scoped mapping.\nFiles stay private; authorize exact released bytes.\nPush deep-links identify a resource, then app fetch reauthorizes.\nUntrusted content never grants authority.",
+        "red"
+      ],
+      [
+        "ERROR + COMMAND CONTRACT",
+        "Current: 400 input, 413 size, 409 confirmation/conflict, 422 blocked, 503 store.\nCurrent limits: 40,000-byte request, 200-char subject, 8,000-char body, 128-byte key.\nProposed hosted: 401 session; 404 invisible object; stale-version conflicts; paginated bounded reads.",
+        "orange"
+      ],
+      [
+        "SCHEMAS + COMPATIBILITY",
+        "scripts/generate-contracts.sh generates internal/contract/types.gen.go and src/api/openapi.gen.ts.\nAdd candidate APIs only with implemented owner/tests.\nDefine timezone, version, pagination and command retention before contract promotion.\nBreaking semantics need explicit version transition.",
+        "green"
+      ],
+      [
+        "HOSTED CONTRACT · IMPLEMENTED SOURCE",
+        "api/openapi.dev.json derives from canonical OpenAPI, omits local actor selection and requires verified Cognito/session credentials. Private /openapi.json + Swagger UI; GET /api/v1/session returns the authenticated actor. SQL commits command replay with domain effects.",
+        "green"
+      ],
+      [
+        "LOCAL CALENDAR · IMPLEMENTED",
+        "OpenAPI 0.3.0: event list/review/save and swap list/review/request/decision. Family JSON aggregate owns commands + immutable written swap messages. Request leaves care unchanged; recipient-only agreement changes one 17:00–17:00 overnight. Care projects final ownership transitions. Unsupported backends return 503; hosted calendar persistence remains open.",
+        "green"
+      ],
+      [
+        "POSTGRESQL DELIVERY · IMPLEMENTED",
+        "Dedicated co_parenting DB: family, communication, parenting, identity, storage, calendar and migration schemas. Migration 0004 adds calendar records and immutable verified-user references. Real runtime-role tests cover rollback/replay, recipient identity and workspace isolation. Migration verifies canonical tables, checksums and grants before API release. Live acceptance is dated separately.",
+        "green"
+      ],
+      [
+        "DURABLE DELIVERY · DEV IMPLEMENTATION",
+        "Committed SQL writes → transactional outbox → SNS FIFO → SQS FIFO → Step Functions Standard → idempotent workspace activity. References only; bounded retry, DLQs and retained failed events. See docs/architecture/durable-workflows.md for deployment acceptance.",
+        "green"
+      ]
+    ],
+    "proof": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md."
+  },
+  {
+    "n": 13,
+    "title": "Tools, operations & delivery",
+    "intro": "Keep the build small, the evidence traceable and the hosted blueprint separate from current capability.",
+    "scope": "CURRENT DEVELOPMENT · Local synthetic application. This atlas changes documentation only; it does not deploy services or certify acceptance.\nPLANNED RELEASE · AU privacy/family-violence review, pilot fairness, extraction accuracy and store billing gates.",
+    "steps": [
+      "1  Foundations\nSeparate identity/family/safety from synthetic actor mode.\nEstablish scoped authority and honest UI states.\nCurrent local work is in progress.\nGate: protected data cannot bypass API authority.",
+      "2  Core coordination\nMessaging + checks + durable records.\nReviewed documents → applied rules.\nCalendar + handovers + agreed swaps.\nGate: native UI → API → restart/reload evidence.",
+      "3  Admin relief\nToday aggregation; school + undo; Moments; voice/Assistant; consented analysis/progress.\nGate: actual extraction/media/voice plus denied and interrupted paths.",
+      "4  Advanced + release\nHealth records + deduplicated doses + personal tier/trial.\nHosted identity/data/jobs/observability and billing.\nGate: measured product/provider acceptance and qualified review."
+    ],
+    "cards": [
+      [
+        "DEVELOPER TOOLS · OBSERVED",
+        "Go / Gin / slog; Expo Router / TypeScript; React Native / NativeWind; TanStack Query; SecureStore.\nOpenAPI + oapi-codegen + openapi-typescript.\nLocal API loopback 8080; one JSON store.\nNo queue or container required locally.",
+        "green"
+      ],
+      [
+        "LOCAL CHECKS · RUN WHEN DEVELOPING",
+        "services/api: go test -race ./...\ngo vet ./... ; go build ./...\nMobile: TypeScript, Jest/component tests, Expo doctor and native iOS + Android checks appropriate to the slice.\nContract regeneration: scripts/generate-contracts.sh.\nThese checks were not run by this atlas task.",
+        "blue"
+      ],
+      [
+        "HOSTED TOOLS · PLANNED",
+        "Front Door/WAF; API Management; External ID; Container Apps; Functions/Service Bus.\nOpenAI, Content Safety, Document Intelligence, Speech.\nSQL/Blob, Key Vault, Monitor/Defender.\nEmail provider, Notification Hubs, RevenueCat/stores.",
+        "violet"
+      ],
+      [
+        "OPERATIONS BEFORE RELEASE",
+        "Name owner/runbook for failures, backlog and stale jobs; log metadata, not private payloads.\nBound retries/timeouts/quotas; reconcile lost notifications/provider events.\nAgree and test RPO/RTO, encrypted backups and restores.\nChoose SQL engine before hosted persistence.",
+        "orange"
+      ],
+      [
+        "ACCEPTANCE EVIDENCE",
+        "Per domain: screen → API → durable outcome → reload.\nBoth parent roles; foreign-family rejection; current tier/contact policy; duplicate/stale commands; interrupted network.\nKeyboard, large text, permissions, safe drafts and actual device builds.",
+        "green"
+      ],
+      [
+        "UNRESOLVED PRODUCT DECISIONS",
+        "Contact restriction policy; plan conflict/replacement; retention; consent withdrawal; lawful imports; moderation appeals staffing; extraction thresholds; clinical/legal content; post-trial health access.\nKeep later expenses, exports, recorded calls and professional access separate.",
+        "red"
+      ],
+      [
+        "DURABLE DELIVERY · DEV IMPLEMENTATION",
+        "Committed SQL writes → transactional outbox → SNS FIFO → SQS FIFO → Step Functions Standard → idempotent workspace activity. References only; bounded retry, DLQs and retained failed events. See docs/architecture/durable-workflows.md for deployment acceptance.",
+        "green"
+      ],
+      [
+        "AWS DELIVERY · IMPLEMENTED SOURCE",
+        "GitHub CI gates + real PostgreSQL tests; scoped dev OIDC role runs checksummed migration Lambda before publishing API code. Terraform in aws-foundation owns dedicated subnets, configuration and billing tags. See the dated AWS verification record for actual deployment/native evidence.",
+        "green"
+      ]
+    ],
+    "proof": "SOURCE REGISTER · docs/sources/Common Ground Blueprint.html (v31, 1 Nov 2026); docs/research/prototype-analysis.md; business-rules.md; architecture.md; delivery-plan.md.\nCURRENT API EVIDENCE · api/openapi.yaml + services/api/internal/{httpapi,message}; implementation may change while another agent works.\nMAINTENANCE · Update status from verified code/acceptance evidence, then regenerate this atlas. Do not turn a proposal into a delivered claim.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately."
+  }
+]

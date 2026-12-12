@@ -1,0 +1,828 @@
+{
+  "checkedAt": "2026-12-12T00:57:15.092382+00:00",
+  "scope": "anonymous enforcement only; not authenticated business acceptance",
+  "target": "https://co-parenting-dev.tesserix.app",
+  "contractCommit": "dbb49f3c4a76c78eb3c535a377ad081b993c3797",
+  "results": [
+    {
+      "operationId": "listWorkspaceActivity",
+      "method": "GET",
+      "path": "/api/v1/activity",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listWorkspaceActivity",
+      "method": "GET",
+      "path": "/api/v1/activity",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listWorkspaceActivity",
+      "method": "GET",
+      "path": "/api/v1/activity",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "currentProfile",
+      "method": "GET",
+      "path": "/api/v1/profile",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "currentProfile",
+      "method": "GET",
+      "path": "/api/v1/profile",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "currentProfile",
+      "method": "GET",
+      "path": "/api/v1/profile",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "updateProfilePhoto",
+      "method": "PUT",
+      "path": "/api/v1/profile",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "updateProfilePhoto",
+      "method": "PUT",
+      "path": "/api/v1/profile",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "updateProfilePhoto",
+      "method": "PUT",
+      "path": "/api/v1/profile",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "previewSwap",
+      "method": "POST",
+      "path": "/api/v1/swap-checks",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "previewSwap",
+      "method": "POST",
+      "path": "/api/v1/swap-checks",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "previewSwap",
+      "method": "POST",
+      "path": "/api/v1/swap-checks",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listSwaps",
+      "method": "GET",
+      "path": "/api/v1/swaps",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listSwaps",
+      "method": "GET",
+      "path": "/api/v1/swaps",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listSwaps",
+      "method": "GET",
+      "path": "/api/v1/swaps",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "requestSwap",
+      "method": "POST",
+      "path": "/api/v1/swaps",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "requestSwap",
+      "method": "POST",
+      "path": "/api/v1/swaps",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "requestSwap",
+      "method": "POST",
+      "path": "/api/v1/swaps",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "decideSwap",
+      "method": "POST",
+      "path": "/api/v1/swaps/{swapId}/decision",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "decideSwap",
+      "method": "POST",
+      "path": "/api/v1/swaps/{swapId}/decision",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "decideSwap",
+      "method": "POST",
+      "path": "/api/v1/swaps/{swapId}/decision",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "previewEvent",
+      "method": "POST",
+      "path": "/api/v1/event-checks",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "previewEvent",
+      "method": "POST",
+      "path": "/api/v1/event-checks",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "previewEvent",
+      "method": "POST",
+      "path": "/api/v1/event-checks",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listEvents",
+      "method": "GET",
+      "path": "/api/v1/events",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listEvents",
+      "method": "GET",
+      "path": "/api/v1/events",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listEvents",
+      "method": "GET",
+      "path": "/api/v1/events",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "createEvent",
+      "method": "POST",
+      "path": "/api/v1/events",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "createEvent",
+      "method": "POST",
+      "path": "/api/v1/events",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "createEvent",
+      "method": "POST",
+      "path": "/api/v1/events",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "currentSession",
+      "method": "GET",
+      "path": "/api/v1/session",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "currentSession",
+      "method": "GET",
+      "path": "/api/v1/session",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "currentSession",
+      "method": "GET",
+      "path": "/api/v1/session",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "health",
+      "method": "GET",
+      "path": "/healthz",
+      "credentials": "anonymous",
+      "status": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "operationId": "checkMessage",
+      "method": "POST",
+      "path": "/api/v1/message-checks",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "checkMessage",
+      "method": "POST",
+      "path": "/api/v1/message-checks",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "checkMessage",
+      "method": "POST",
+      "path": "/api/v1/message-checks",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listMessages",
+      "method": "GET",
+      "path": "/api/v1/messages",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listMessages",
+      "method": "GET",
+      "path": "/api/v1/messages",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listMessages",
+      "method": "GET",
+      "path": "/api/v1/messages",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "sendMessage",
+      "method": "POST",
+      "path": "/api/v1/messages",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "sendMessage",
+      "method": "POST",
+      "path": "/api/v1/messages",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "sendMessage",
+      "method": "POST",
+      "path": "/api/v1/messages",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listDocuments",
+      "method": "GET",
+      "path": "/api/v1/documents",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listDocuments",
+      "method": "GET",
+      "path": "/api/v1/documents",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listDocuments",
+      "method": "GET",
+      "path": "/api/v1/documents",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "saveReviewedDocument",
+      "method": "POST",
+      "path": "/api/v1/documents",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "saveReviewedDocument",
+      "method": "POST",
+      "path": "/api/v1/documents",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "saveReviewedDocument",
+      "method": "POST",
+      "path": "/api/v1/documents",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "applyReviewedDocument",
+      "method": "POST",
+      "path": "/api/v1/documents/{documentId}/apply",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "applyReviewedDocument",
+      "method": "POST",
+      "path": "/api/v1/documents/{documentId}/apply",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "applyReviewedDocument",
+      "method": "POST",
+      "path": "/api/v1/documents/{documentId}/apply",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "getCareCalendar",
+      "method": "GET",
+      "path": "/api/v1/care-calendar",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "getCareCalendar",
+      "method": "GET",
+      "path": "/api/v1/care-calendar",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "getCareCalendar",
+      "method": "GET",
+      "path": "/api/v1/care-calendar",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listGroups",
+      "method": "GET",
+      "path": "/api/v1/groups",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listGroups",
+      "method": "GET",
+      "path": "/api/v1/groups",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listGroups",
+      "method": "GET",
+      "path": "/api/v1/groups",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "createGroup",
+      "method": "POST",
+      "path": "/api/v1/groups",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "createGroup",
+      "method": "POST",
+      "path": "/api/v1/groups",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "createGroup",
+      "method": "POST",
+      "path": "/api/v1/groups",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listGroupMembers",
+      "method": "GET",
+      "path": "/api/v1/groups/{groupId}/members",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listGroupMembers",
+      "method": "GET",
+      "path": "/api/v1/groups/{groupId}/members",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listGroupMembers",
+      "method": "GET",
+      "path": "/api/v1/groups/{groupId}/members",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "removeGroupMember",
+      "method": "DELETE",
+      "path": "/api/v1/groups/{groupId}/members/{userId}",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "removeGroupMember",
+      "method": "DELETE",
+      "path": "/api/v1/groups/{groupId}/members/{userId}",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "removeGroupMember",
+      "method": "DELETE",
+      "path": "/api/v1/groups/{groupId}/members/{userId}",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "inviteGroupMember",
+      "method": "POST",
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "inviteGroupMember",
+      "method": "POST",
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "inviteGroupMember",
+      "method": "POST",
+      "path": "/api/v1/groups/{groupId}/invitations",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listInvitations",
+      "method": "GET",
+      "path": "/api/v1/invitations",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listInvitations",
+      "method": "GET",
+      "path": "/api/v1/invitations",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listInvitations",
+      "method": "GET",
+      "path": "/api/v1/invitations",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "acceptInvitation",
+      "method": "POST",
+      "path": "/api/v1/invitations/{invitationId}/accept",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "acceptInvitation",
+      "method": "POST",
+      "path": "/api/v1/invitations/{invitationId}/accept",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "acceptInvitation",
+      "method": "POST",
+      "path": "/api/v1/invitations/{invitationId}/accept",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listFiles",
+      "method": "GET",
+      "path": "/api/v1/files",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listFiles",
+      "method": "GET",
+      "path": "/api/v1/files",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "listFiles",
+      "method": "GET",
+      "path": "/api/v1/files",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "prepareFileUpload",
+      "method": "POST",
+      "path": "/api/v1/files/uploads",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "prepareFileUpload",
+      "method": "POST",
+      "path": "/api/v1/files/uploads",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "prepareFileUpload",
+      "method": "POST",
+      "path": "/api/v1/files/uploads",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "completeFileUpload",
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/complete",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "completeFileUpload",
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/complete",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "completeFileUpload",
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/complete",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "getFileDownload",
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/download",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "getFileDownload",
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/download",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "getFileDownload",
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/download",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "retryFileUpload",
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/retry",
+      "credentials": "anonymous",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "retryFileUpload",
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/retry",
+      "credentials": "forged-local-actor",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    },
+    {
+      "operationId": "retryFileUpload",
+      "method": "POST",
+      "path": "/api/v1/files/{fileId}/retry",
+      "credentials": "invalid-bearer",
+      "status": 401,
+      "expected": 401,
+      "passed": true
+    }
+  ],
+  "passed": true
+}
