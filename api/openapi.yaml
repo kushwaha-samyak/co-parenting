@@ -78,6 +78,25 @@ paths:
                 items:
                   $ref: '#/components/schemas/ParentMatch'
   /api/v1/profile:
+    patch:
+      operationId: updateProfileName
+      tags: [Session]
+      summary: Save my display name without changing my verified identity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileNameInput"
+      responses:
+        "200":
+          description: Persisted profile. Repeating the same name is safe.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "400":
+          description: Enter a non-empty name of up to 120 characters without control characters.
     get:
       operationId: currentProfile
       tags: [Session]
@@ -2067,8 +2086,14 @@ components:
     Profile:
       type: object
       additionalProperties: false
-      required: [email, name, photoSource, photoUrl, googlePhotoAvailable]
+      required: [userId, email, name, photoSource, photoUrl, googlePhotoAvailable]
       properties:
+        userId:
+          type: string
+          readOnly: true
+          minLength: 1
+          maxLength: 128
+          description: Stable account identifier allocated by the identity provider at signup and persisted as the application user key. Name and email changes do not change it.
         email:
           type: string
         name:
@@ -2081,6 +2106,15 @@ components:
           description: Validated Google HTTPS photo or authenticated inline JPEG. Empty when unavailable.
         googlePhotoAvailable:
           type: boolean
+    ProfileNameInput:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
     ProfilePhotoInput:
       type: object
       additionalProperties: false

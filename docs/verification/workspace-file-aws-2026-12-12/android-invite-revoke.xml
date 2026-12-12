@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5566" tests="1" failures="0" time="15.659" timestamp="2026-12-12T13:40:08">
+    <testcase id="android-invite-resume" name="android-invite-resume" classname="android-invite-resume" file=".local/mvp1-live-flows/android-invite-resume.yaml" time="15.639" timestamp="2026-12-12T13:40:08" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,11 @@
+{
+  "commit": "7b5fee146208632f343b549d4af3186606930c6d",
+  "iosAndAndroidSignedUpdateAccountPreservation": true,
+  "compactBackVerifiedBothPlatforms": true,
+  "createSelectInviteRevokeVerifiedBothPlatforms": true,
+  "twoDistinctGoogleAccountsSharedWorkspaceAccepted": true,
+  "workspaceSelection": "memory only; explicit reselection after cold restart",
+  "fileNativeAcceptance": "Incomplete: throttling observed; no completed upload acceptance is claimed",
+  "lambdaThrottlesLast15MinuteObservation": 22,
+  "evidenceScope": "Sanitized summaries/JUnit only; raw hierarchies and screenshots remain private."
+}

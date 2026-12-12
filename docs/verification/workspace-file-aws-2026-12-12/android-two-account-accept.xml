@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="emulator-5566" tests="1" failures="0" time="35.307" timestamp="2026-12-12T13:50:00">
+    <testcase id="android-real-accept" name="android-real-accept" classname="android-real-accept" file=".local/mvp1-live-flows/android-real-accept.yaml" time="35.288" timestamp="2026-12-12T13:50:00" status="SUCCESS"/>
+  </testsuite>
+</testsuites>

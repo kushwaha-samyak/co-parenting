@@ -32,6 +32,40 @@ test("a forbidden operation preserves the valid signed-in session", async () => 
   );
   expect(hasSession()).toBe(true);
 });
+
+test("limits simultaneous hosted API requests and releases capacity after completion", async () => {
+  await saveSession({ accessToken: "valid", refreshToken: "refresh", expiresAt: Date.now() + 300000 });
+  const waiting: ((value: Response) => void)[] = [];
+  const fetch = jest.spyOn(globalThis, "fetch").mockImplementation(() => new Promise((resolve) => waiting.push(resolve)));
+  const pending = Array.from({ length: 6 }, () => currentSession(new AbortController().signal));
+  try {
+    await Promise.resolve(); await Promise.resolve();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  } finally {
+    for (let wave = 0; wave < 6; wave++) {
+      for (const finish of waiting.splice(0)) finish({ ok: true, status: 200, json: async () => ({ parent: "alex" }) } as Response);
+      await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    }
+    await Promise.all(pending);
+  }
+  expect(fetch).toHaveBeenCalledTimes(6);
+});
+
+test("cancels a queued read without sending it or leaking admission capacity", async () => {
+  await saveSession({ accessToken: "valid", refreshToken: "refresh", expiresAt: Date.now() + 300000 });
+  const waiting: ((value: Response) => void)[] = [];
+  const fetch = jest.spyOn(globalThis, "fetch").mockImplementation(() => new Promise((resolve) => waiting.push(resolve)));
+  const occupied = [currentSession(new AbortController().signal), currentSession(new AbortController().signal)];
+  const controller = new AbortController();
+  const cancelled = expect(currentSession(controller.signal)).rejects.toThrow("cancelled");
+  controller.abort();
+  await cancelled;
+  for (const finish of waiting) finish({ ok: true, status: 200, json: async () => ({ parent: "alex" }) } as Response);
+  await Promise.all(occupied);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  fetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ parent: "alex" }) } as Response);
+  await expect(currentSession(new AbortController().signal)).resolves.toEqual({ parent: "alex" });
+});
 test("a rejected access token refreshes once and retries using the renewed token", async () => {
   await saveSession({
     accessToken: "rejected",

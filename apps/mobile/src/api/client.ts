@@ -7,6 +7,7 @@ import {
 } from "@/features/auth/session";
 import { connection } from "@/features/auth/runtime";
 import type { components } from "./openapi.gen";
+import { admitRequest } from "./admission";
 
 type Schemas = components["schemas"];
 export type LocalParent = "alex" | "jordan";
@@ -31,7 +32,12 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
   if (init.signal?.aborted) controller.abort();
   init.signal?.addEventListener("abort", abort);
   const timer = setTimeout(abort, 10000);
+  let release: (() => void) | undefined;
   try {
+    const admission = admitRequest(controller.signal);
+    release = typeof admission === "function" ? admission : await admission;
+    if (hosted && scopeChanged())
+      throw new Error("Account changed. Retry from your current account.");
     const headers = new Headers(init.headers);
     let accessToken: string | undefined;
     if (hosted) {
@@ -71,6 +77,7 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
     if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
   } finally {
+    release?.();
     clearTimeout(timer);
     init.signal?.removeEventListener("abort", abort);
   }
@@ -383,6 +390,14 @@ export function currentProfile(signal?: AbortSignal) {
 export function updateProfilePhoto(input: Schemas["ProfilePhotoInput"]) {
   return request<Schemas["Profile"]>("/api/v1/profile", {
     method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateProfileName(input: Schemas["ProfileNameInput"]) {
+  return request<Schemas["Profile"]>("/api/v1/profile", {
+    method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
