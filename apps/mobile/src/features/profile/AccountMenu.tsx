@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
-import { Image } from "expo-image";
+import { PrivateImage } from "@/ui/PrivateImage";
 import { useQuery } from "@tanstack/react-query";
 import { profileQueryOptions } from "./queries";
 import { router } from "expo-router";
@@ -43,7 +43,7 @@ function SignedInAccountMenu({
         style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
       >
         {profile.data?.photoUrl && failedPhoto !== photoKey ? (
-          <Image
+          <PrivateImage
             source={{ uri: profile.data.photoUrl }}
             accessibilityLabel="Your account photo"
             style={{ width: 40, height: 40, borderRadius: 20 }}

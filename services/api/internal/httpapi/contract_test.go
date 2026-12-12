@@ -65,3 +65,34 @@ func TestActualResponsesMatchOpenAPI(t *testing.T) {
 		})
 	}
 }
+
+func TestPanicResponseMatchesCanonicalContract(t *testing.T) {
+	spec, err := openapi3.NewLoader().LoadFromFile("../../../../api/openapi.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	contractRouter, err := legacy.NewRouter(spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	router, err := NewRouter(privatePanicBackend{openLocalStore(t)}, WithLocalActors())
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := httptest.NewRequest("GET", "http://127.0.0.1:8080/api/v1/messages", nil)
+	request.Header.Set("X-Local-Parent", "alex")
+	route, params, err := contractRouter.FindRoute(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recorder := httptest.NewRecorder()
+	router.ServeHTTP(recorder, request)
+	response := &openapi3filter.ResponseValidationInput{
+		RequestValidationInput: &openapi3filter.RequestValidationInput{Request: request, PathParams: params, Route: route},
+		Status:                 recorder.Code, Header: recorder.Header(), Options: &openapi3filter.Options{IncludeResponseStatus: true},
+	}
+	response.SetBodyBytes(recorder.Body.Bytes())
+	if err := openapi3filter.ValidateResponse(t.Context(), response); err != nil {
+		t.Fatalf("panic response contract: %v", err)
+	}
+}

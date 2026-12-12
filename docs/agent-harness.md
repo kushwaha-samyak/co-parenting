@@ -68,6 +68,16 @@ No scheduled pickup or unattended issue runner is installed. A future runner
 needs its own trigger, scoped permissions, concurrency/claim mechanism, stopping
 conditions and publication policy; this setup does not silently enable one.
 
+## Development privacy guardrails
+
+The [security-guardrails skill](../.agents/skills/security-guardrails/SKILL.md) is
+required for every API, worker, mobile data-flow and delivery change. It turns
+[privacy boundaries](architecture/privacy-security.md) into development checks:
+no personal diagnostics, default-deny authority, bounded inputs, protected
+storage and scoped async completion. Use local/free checks; add no paid services,
+app-owned cloud backups or scheduled snapshots for development. Existing shared
+backups belong to their infrastructure owner and are not disabled here.
+
 ## Commands and evidence boundaries
 
 Run from the repo root unless stated. Check current script contents before use;
@@ -84,6 +94,7 @@ the commands below describe existing tools, not results from this setup task.
 | Synthetic local API | `./scripts/dev-api.sh` — loopback only |
 | Local mobile auth-off | `./scripts/dev-mobile.sh` — explicit local target; full reload after mode changes |
 | Isolated existing iOS journeys | `./scripts/test-native-isolated.sh`, optionally `documents` or `calendar`; requires installed app, Metro and the selected simulator |
+| Android native image-log privacy | `./scripts/test-android-image-privacy.sh`; local SDK/JDK and Expo-generated Android project; real Kotlin/Robolectric test, no device or hosted build |
 | Message-recovery journey | Inspect `scripts/test-mobile-message-recovery.py` and its current documented fixtures before selecting iOS/Android targets |
 
 Use fast focused tests before broad checks. The shared gate includes dependency,

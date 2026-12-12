@@ -80,3 +80,15 @@ test('Jest still reports sibling modules through its glob consumer', () => {
     rmSync(fixture, { recursive: true, force: true });
   }
 });
+
+test('Android autolinking uses the privacy-patched image source instead of a precompiled artifact', () => {
+  const command = path.join(path.dirname(require.resolve('expo-modules-autolinking/package.json')), 'bin/expo-modules-autolinking.js');
+  const child = spawnSync(process.execPath, [command, 'resolve', '--platform', 'android', '--json'], {
+    cwd: path.join(__dirname, '..'), timeout: 10000, encoding: 'utf8',
+  });
+  assert.equal(child.error, undefined);
+  assert.equal(child.status, 0, child.stderr);
+  const resolved = JSON.parse(child.stdout);
+  assert.ok(resolved.modules.some((module) => module.packageName === 'expo-image'));
+  assert.ok(resolved.configuration.buildFromSource.includes('expo-image'), 'Native privacy fixes must not be bypassed by the SDK precompiled image module');
+});

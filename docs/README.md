@@ -22,3 +22,5 @@ Status orientation: see [product context](product-context.md), [AWS architecture
 [PostgreSQL schema ownership and migration workflow](database.md) describes the implemented database boundaries.
 
 The earlier [agentic roadmap](architecture/agentic-roadmap-2026-12-11.md) and [messaging integration diagram](architecture/messaging-integration-design/README.md) retain dated planning evidence. Historical [AWS development](verification/aws-development-2026-12-11.md), [local auth](verification/local-auth-mode-2026-12-11.md), [Swagger persistence](verification/swagger-database-2026-12-11.md) and [native message recovery](verification/message-recovery-2026-12-11.md) reports describe their recorded environments rather than current release acceptance.
+
+[Privacy and security boundaries](architecture/privacy-security.md) and the required [development guardrail skill](../.agents/skills/security-guardrails/SKILL.md) cover data minimization, safe diagnostics, API authority, native storage and development cost/backup limits.

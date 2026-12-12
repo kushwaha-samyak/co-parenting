@@ -57,6 +57,7 @@ test("shows the saved profile photo inside the account-menu trigger", async () =
   const dispose = view();
   const photo = await screen.findByLabelText("Your account photo");
   expect(photo.props.source).toEqual({ uri: profile.photoUrl });
+  expect(photo.props.cachePolicy).toBe("none");
   fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
   expect(screen.getByText("Your account")).toBeTruthy();
   dispose();

@@ -12,12 +12,14 @@ import (
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/database"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/delivery"
 	mail "github.com/kushwaha-samyak/co-parenting/services/api/internal/email"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/observability"
 	"log/slog"
 	"os"
 	"time"
 )
 
 func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	if os.Getenv("TOPIC_ARN") != "arn:aws:sns:ap-south-1:737498657979:co-parenting-development-events.fifo" {
 		slog.Error("invalid development topic")
 		os.Exit(1)
@@ -37,7 +39,7 @@ func main() {
 	defer pool.Close()
 	store := delivery.New(pool)
 	publisher := delivery.SNS{Client: sns.NewFromConfig(cfg), TopicARN: os.Getenv("TOPIC_ARN")}
-	lambda.Start(database.WithInvocationPool(pool, func(ctx context.Context, input json.RawMessage) (delivery.Outcome, error) {
+	lambda.Start(observability.SafeLambda("delivery", database.WithInvocationPool(pool, func(ctx context.Context, input json.RawMessage) (delivery.Outcome, error) {
 		var emailCommand struct {
 			Action string `json:"action"`
 		}
@@ -70,7 +72,7 @@ func main() {
 			}
 		}
 		return outcome, err
-	}))
+	})))
 }
 
 func stringPointer(value string) *string { return &value }

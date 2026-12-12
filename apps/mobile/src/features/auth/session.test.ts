@@ -10,6 +10,7 @@ import {
   loadSession,
 } from "./session";
 jest.mock("expo-secure-store", () => ({
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: "device-only",
   getItemAsync: jest.fn().mockResolvedValue(null),
   setItemAsync: jest.fn(),
   deleteItemAsync: jest.fn(),
@@ -45,6 +46,7 @@ test("concurrent expired requests share one refresh and retain rotated credentia
   expect(SecureStore.setItemAsync).toHaveBeenLastCalledWith(
     "co-parenting-development-session",
     expect.stringContaining('"refreshToken":"refresh-two"'),
+    { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY },
   );
 });
 test("refresh failure removes credentials and requires sign-in", async () => {

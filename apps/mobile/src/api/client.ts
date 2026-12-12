@@ -49,11 +49,20 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
         throw new Error("Account changed. Retry from your current account.");
       headers.set("Authorization", `Bearer ${accessToken}`);
     }
-    let response = await fetch(baseURL + path, {
-      ...init,
-      headers,
-      signal: controller.signal,
-    });
+    const fetchResponse = async () => {
+      try {
+        return await fetch(baseURL + path, {
+          ...init,
+          headers,
+          signal: controller.signal,
+        });
+      } catch {
+        if (controller.signal.aborted)
+          throw new Error("The request was cancelled or timed out. Retry the same action.");
+        throw new Error("This request could not be confirmed. Check your connection and retry the same action.");
+      }
+    };
+    let response = await fetchResponse();
     if (hosted && scopeChanged())
       throw new Error("Account changed. Retry from your current account.");
     if (accessToken && response.status === 401) {
@@ -61,21 +70,29 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
       if (scopeChanged())
         throw new Error("Account changed. Retry from your current account.");
       headers.set("Authorization", `Bearer ${renewed}`);
-      response = await fetch(baseURL + path, {
-        ...init,
-        headers,
-        signal: controller.signal,
-      });
+      response = await fetchResponse();
       if (response.status === 401) await invalidateAccessToken(renewed);
     }
     if (hosted && scopeChanged())
       throw new Error("Account changed. Retry from your current account.");
+    const decodeResponse = async () => {
+      try {
+        return await response.json();
+      } catch {
+        throw new Error("The server response could not be confirmed. Retry the same action.");
+      }
+    };
     if (!response.ok) {
-      const error = (await response.json()) as Schemas["Error"];
+      const error = (await decodeResponse()) as Schemas["Error"];
+      if (hosted && scopeChanged())
+        throw new Error("Account changed. Retry from your current account.");
       throw new APIError(error.message, response.status, error.code);
     }
     if (response.status === 204) return undefined as T;
-    return (await response.json()) as T;
+    const result = (await decodeResponse()) as T;
+    if (hosted && scopeChanged())
+      throw new Error("Account changed. Retry from your current account.");
+    return result;
   } finally {
     release?.();
     clearTimeout(timer);
