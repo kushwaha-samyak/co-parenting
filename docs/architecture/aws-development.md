@@ -74,3 +74,14 @@ for actual acceptance evidence and remaining Google audience/native acceptance.
 ## Public liveness — 12 December 2026
 
 Only exact `GET /healthz` bypasses sign-in and returns the API process liveness JSON `{"status":"ok"}`. It discloses no identity or dependency details and does not establish database/provider readiness. Private API and documentation routes retain their existing authorization. The canonical health operation explicitly has empty security requirements; derived hosted documentation adds no workspace selector or inherited auth to that operation. Deployment verification rejects redirects, non-JSON content and any other result, so a Google sign-in page cannot satisfy liveness.
+
+## Optional file CDN
+
+File downloads can be served through CloudFront. The API signs ten-minute CloudFront URLs only when `FILES_CDN_DOMAIN`, `FILES_CDN_KEY_ID` and `FILES_CDN_KEY_SECRET_ARN` are all set; with none set it keeps signing S3 URLs, and a partial set fails startup. Uploads and byte verification always use the private bucket.
+
+The infrastructure repository owns the distribution and must provide:
+- an origin access control to the private bucket, and a trusted key group with the public half of the signing key;
+- a cache policy that forwards the `response-content-disposition` query string and keys on it;
+- the PEM private key in Secrets Manager, readable by the API role (`secretsmanager:GetSecretValue`).
+
+Objects are immutable per file id, and signed URLs expire after ten minutes, so removal and membership changes keep the existing ten-minute disclosure window. Not yet verified against a real distribution.

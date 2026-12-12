@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"github.com/aws/aws-lambda-go/lambda"
+	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 	"github.com/awslabs/aws-lambda-go-api-proxy/httpadapter"
@@ -35,7 +37,11 @@ func main() {
 	}
 	defer pool.Close()
 	users := identity.New(pool)
-	files := storage.New(pool, storage.NewS3(cfg, os.Getenv("FILES_BUCKET")))
+	objects, err := fileObjects(ctx, cfg, secretsmanager.NewFromConfig(cfg))
+	if err != nil {
+		fail("initialize file storage")
+	}
+	files := storage.New(pool, objects)
 	router, err := httpapi.NewRouter(family.NewPostgres(pool))
 	if err != nil {
 		fail("initialize routes")
@@ -60,3 +66,24 @@ func main() {
 	lambda.Start(database.WithInvocationPool(pool, httpadapter.NewV2(handler).ProxyWithContext))
 }
 func fail(message string) { slog.Error(message); os.Exit(1) }
+
+// fileObjects serves downloads through CloudFront only when all three CDN settings are present.
+func fileObjects(ctx context.Context, cfg aws.Config, secrets *secretsmanager.Client) (storage.Objects, error) {
+	bucket := storage.NewS3(cfg, os.Getenv("FILES_BUCKET"))
+	domain, keyID, secretARN := os.Getenv("FILES_CDN_DOMAIN"), os.Getenv("FILES_CDN_KEY_ID"), os.Getenv("FILES_CDN_KEY_SECRET_ARN")
+	if domain == "" && keyID == "" && secretARN == "" {
+		return bucket, nil
+	}
+	if domain == "" || keyID == "" || secretARN == "" {
+		return nil, errors.New("incomplete CDN configuration")
+	}
+	secret, err := secrets.GetSecretValue(ctx, &secretsmanager.GetSecretValueInput{SecretId: aws.String(secretARN)})
+	if err != nil {
+		return nil, err
+	}
+	key, err := storage.ParseSigningKey([]byte(aws.ToString(secret.SecretString)))
+	if err != nil {
+		return nil, err
+	}
+	return storage.NewCDN(bucket, domain, keyID, key), nil
+}
