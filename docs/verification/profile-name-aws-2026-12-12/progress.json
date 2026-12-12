@@ -1,0 +1,128 @@
+{
+  "commit": "b2b16f28a9186f29c8d5f3289ef329e89678b731",
+  "approval": "Owner approved applying 0010 and scoped publication",
+  "target": {
+    "awsAccount": "737498657979",
+    "region": "ap-south-1",
+    "database": "co_parenting",
+    "api": "co-parenting-development-api",
+    "migrator": "co-parenting-development-migrate"
+  },
+  "sourceSnapshotReproducesPriorLive0009": true,
+  "newMigration": "0010_profile_display_name.sql",
+  "oldMigrationsChanged": false,
+  "localSharedGate": {
+    "passed": true,
+    "mobileTests": 136,
+    "mobileSuites": 33
+  },
+  "fullPostgreSQLRaceSuitePassed": true,
+  "sameSubjectConcurrency25RunsPassed": true,
+  "backendLambdaBuildPassed": true,
+  "androidCombinedBuildPassed": true,
+  "iosCombinedBuildStatus": "passed",
+  "liveDeployment": "passed; five exact artifacts and eleven migration checksums verified",
+  "nativeAcceptance": "Profile and real S3 file-sharing journeys passed separately on iOS and Android across recorded stages.",
+  "nativeProfile": {
+    "android": {
+      "platform": "android",
+      "commit": "b2b16f28a9186f29c8d5f3289ef329e89678b731",
+      "status": "passed across original and completion runs",
+      "scope": "data-preserving update, editable profile name, stable user ID, cold reopen and restoration",
+      "expectedAccountBeforeUpdate": true,
+      "matchingSignerDataPreservingUpdate": true,
+      "sameAccountAfterUpdate": true,
+      "installedArtifactSha256": "90c815c2abdbefd1294433de5deff52a3b94c1ed5ebff6140917554ae8431e45",
+      "nameSavedAndIdUnchanged": true,
+      "coldReopenNameAndIdPersisted": true,
+      "nameAndIdPersistedAfterGoogleRelogin": true,
+      "originalVisibleNameRestored": true,
+      "compactBackVerified": true,
+      "restoredNameColdReadback": true
+    },
+    "ios": {
+      "platform": "ios",
+      "commit": "b2b16f28a9186f29c8d5f3289ef329e89678b731",
+      "status": "passed across original and completion runs",
+      "scope": "data-preserving update, editable profile name, stable user ID, cold reopen and restoration",
+      "expectedAccountBeforeUpdate": true,
+      "appDataMarkerPreserved": true,
+      "embeddedJSBundleSha256": "a6adda3d8b3042de7b922066d42ee800b65232cbe93db2f81c18ef6b9ead2243",
+      "sameAccountAfterUpdate": true,
+      "installedArtifactSha256": "500e9798aa7209372e4ab225900470e6420abc45ae175ff641d7da74608427b8",
+      "nameSavedAndIdUnchanged": true,
+      "coldReopenNameAndIdPersisted": true,
+      "originalVisibleNameRestored": true,
+      "compactBackVerified": true,
+      "nameAndIdPersistedAfterGoogleRelogin": true,
+      "signedOutColdReopenVerified": true
+    }
+  },
+  "nativeFailureHistory": [
+    "Android keyboard tap swallowed on previous source; fixed and original single-tap save passed.",
+    "iOS accessibility-coordinate tap and capture sequence corrected after interaction failures; no assertion weakened.",
+    "Android restoration initially left one character beyond the cursor; cursor moved to end before full erasure; exact name and cold readback then passed.",
+    "iOS first signout/cold-launch sequence failed; separate controlled signout, signedout cold reopen and actual Google relogin passed.",
+    "Later file-suite launch showed session verification failure on both platforms; CloudWatch recorded zero Lambda throttles/errors and observed API application responses were 200. Next launch succeeded on both with recovery branch skipped. Underlying transient cause remains unconfirmed; credentials/artifacts retained.",
+    "iOS simctl launch alone retains a running app and its selected workspace; file setup was corrected to explicit terminate/relaunch. Profile cold-reopen tests already used explicit termination."
+  ],
+  "ci": {
+    "verify": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/48928744382",
+    "deploy": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/48928744365",
+    "android": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/48928744424"
+  },
+  "slack": {
+    "channel": "https://ranjeet-samyak.slack.com/archives/C0CSFMMRHTJ",
+    "connectorAccess": "channel_not_found",
+    "runtimeCredentialConfigured": false,
+    "implemented": false,
+    "messageSent": false
+  },
+  "ciStatus": {
+    "verify": "success",
+    "deploy": "success",
+    "android": "success"
+  },
+  "hostedAndroid": {
+    "source": "b2b16f28a9186f29c8d5f3289ef329e89678b731",
+    "ciRun": 48928744424,
+    "versionCode": 18,
+    "sha256": "6d36f60608d1ce8f4ff79b2d7b454b5a0c1445e89c08ee4777c6f1fbe25eda75",
+    "certificateSha256": "a18cec303e24a523108d6db4582a4fdb17161b982858e32c1fee6cf5cce29e06",
+    "accountAndNameAndUserIdPreserved": true,
+    "compactBackVerified": true,
+    "status": "passed"
+  },
+  "nativeFiles": {
+    "ios": {
+      "syntheticContentSha256": "73cdabfbae435a913612b946f09dd5ca4020fd3083c79c059740730893d275b8",
+      "nativePickerUpload": true,
+      "privateAfterVerification": true,
+      "explicitViewOnlyShare": true,
+      "otherRealAccountOpenedActualS3Contents": true,
+      "ownerRevoked": true,
+      "freshRecipientSessionFullListScanAbsent": true
+    },
+    "android": {
+      "syntheticContentSha256": "512f6280a3e037d9ab436760792341c8c943cb37282cfbb4798f0675b5c7b0c3",
+      "nativePickerUpload": true,
+      "privateAfterVerification": true,
+      "explicitViewOnlyShare": true,
+      "otherRealAccountOpenedActualS3Contents": true,
+      "ownerRevoked": true,
+      "freshRecipientSessionFullListScanAbsent": true
+    }
+  },
+  "preservedMain": {
+    "backendSourceCommit": "8716f43a50916c0713d399c085370d32c56fab8d",
+    "mobileSourceUnchanged": true,
+    "focusedRealSqlRaceAndEmailTests": "passed",
+    "lambdaBuilds": "passed",
+    "allFiveArtifactHashesBeforeAndAfterProbes": "passed",
+    "allElevenMigrationsAndRuntimePermissions": "passed",
+    "httpProbes": 111,
+    "operations": 37,
+    "verifyCI": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/48931785985",
+    "deployCI": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/48931786303"
+  }
+}

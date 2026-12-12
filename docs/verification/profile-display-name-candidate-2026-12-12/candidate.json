@@ -112,5 +112,7 @@
     "allFiveLiveArtifactsReproducedBeforeIntegration": true,
     "publishedFinalCommit": "b52ad87"
   },
-  "validatedAt": "2026-12-12T03:40:48.512850+00:00"
+  "validatedAt": "2026-12-12T03:40:48.512850+00:00",
+  "releaseEvidence": "../profile-name-aws-2026-12-12.md",
+  "laterDisposition": "AWS b2b16f2 verified; profile runtime passed separately on iOS and Android; preserve this candidate snapshot as historical evidence."
 }

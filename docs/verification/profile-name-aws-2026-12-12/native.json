@@ -1,0 +1,127 @@
+{
+  "sourceCommit": "b2b16f28a9186f29c8d5f3289ef329e89678b731",
+  "status": "passed across recorded stages",
+  "stages": [
+    {
+      "scenario": "android-keyboard-open-name-save",
+      "status": "passed",
+      "privateJUnitSha256": "bf228f868c31a3cf2649848f6f9cbe44d19ce23359bd917b54f6c1b4b5de0355"
+    },
+    {
+      "scenario": "android-name-id-cold-reopen",
+      "status": "passed",
+      "privateJUnitSha256": "cd8f9a6aeec7bce2c1de2606fa9329ab75ae6f47b00dfa7e7b7706b5b030b7e0"
+    },
+    {
+      "scenario": "android-name-id-google-relogin",
+      "status": "passed",
+      "privateJUnitSha256": "057e2f54850a5f22fb85e7dd8432ba7445dcfa133fb572faad537c2ca1a90cf9"
+    },
+    {
+      "scenario": "ios-keyboard-open-name-save",
+      "status": "passed",
+      "privateJUnitSha256": "e21e2a7974add8cd52b98fb7b50c782630b3304afb8d597153b1088f24439070"
+    },
+    {
+      "scenario": "ios-name-id-cold-reopen",
+      "status": "passed",
+      "privateJUnitSha256": "a6b5b63cf4821dff5ac7075406123b7d9f983064907ed741f88544c3c49c3083"
+    },
+    {
+      "scenario": "ios-signedout-cold-reopen",
+      "status": "passed",
+      "privateJUnitSha256": "71c61efe7c5d7008aaa1b6736f79ceca41a167229114272b61448eea278db1e2"
+    },
+    {
+      "scenario": "ios-real-google-relogin",
+      "status": "passed",
+      "privateJUnitSha256": "cb6e9a96c8692aa831c38b61808924de9c4ec7cc6505f6c3db77dcd3d7e6cf75"
+    },
+    {
+      "scenario": "ios-stable-name-id-and-original-restoration",
+      "status": "passed",
+      "privateJUnitSha256": "568b573b9601fa21b3c4131b9ad1f2c9e92841fdb626d3776e36e9d035c5fe71"
+    },
+    {
+      "scenario": "hosted-android-profile-and-id-preserved",
+      "status": "passed",
+      "privateJUnitSha256": "aa22b8092601221654908fff19b633718d964a109ab76c94ea39b8c9ef21280a"
+    },
+    {
+      "scenario": "android-private-picker-s3-upload",
+      "status": "passed",
+      "privateJUnitSha256": "9dde02d5ce2b8f21d9b4def04fbb270d56be52f164d7a99d740e1e7127948537"
+    },
+    {
+      "scenario": "android-explicit-view-only-share",
+      "status": "passed",
+      "privateJUnitSha256": "0cdef549c7ec76ec130ed6b7f1e034edf381d83ac6817a838d1ed96f2e57ae9c"
+    },
+    {
+      "scenario": "ios-opens-android-real-s3-content",
+      "status": "passed",
+      "privateJUnitSha256": "e0104db064c042a881fe81db7a6875db49fab4b0095795c8e1714510a58ceee5"
+    },
+    {
+      "scenario": "android-revokes-share",
+      "status": "passed",
+      "privateJUnitSha256": "031bcb9826b7ff2a77b8a0b55df9649cc573479a5fc48e2e5d35f9be40e377d5"
+    },
+    {
+      "scenario": "ios-full-list-scan-after-revocation",
+      "status": "passed",
+      "privateJUnitSha256": "13b8a275352a9e440b888d921e57029d2e7bad4a9c23697b98857489562ba795"
+    },
+    {
+      "scenario": "ios-private-picker-s3-upload",
+      "status": "passed",
+      "privateJUnitSha256": "156e3f096dcc8ce160abe946ad262e819b93e030d3cfb437dd8ec2e0bdaea542"
+    },
+    {
+      "scenario": "ios-explicit-view-only-share",
+      "status": "passed",
+      "privateJUnitSha256": "82917c0416b7e03d379e4da27e9c748c333e1bf68f7cb3d638636d7d93d1b26b"
+    },
+    {
+      "scenario": "hosted-android-opens-ios-real-s3-content",
+      "status": "passed",
+      "privateJUnitSha256": "9b0ecd7982eb94c9c49af3872402365288aede1e7b8b46ebd9e3cfbf27836242"
+    },
+    {
+      "scenario": "ios-revokes-share",
+      "status": "passed",
+      "privateJUnitSha256": "78f6719a336fca602ffcfecb613983e4266c6c8bc068c6aa35e69da2f383bfc0"
+    },
+    {
+      "scenario": "hosted-android-full-list-scan-after-revocation",
+      "status": "passed",
+      "privateJUnitSha256": "0afe8a9a38760f8b2db74c48d62d889487a3ac15ad1ca59575451a44eaf0aee2"
+    }
+  ],
+  "fileJourneys": {
+    "ios": {
+      "syntheticContentSha256": "73cdabfbae435a913612b946f09dd5ca4020fd3083c79c059740730893d275b8",
+      "nativePickerUpload": true,
+      "privateAfterVerification": true,
+      "explicitViewOnlyShare": true,
+      "otherRealAccountOpenedActualS3Contents": true,
+      "ownerRevoked": true,
+      "freshRecipientSessionFullListScanAbsent": true
+    },
+    "android": {
+      "syntheticContentSha256": "512f6280a3e037d9ab436760792341c8c943cb37282cfbb4798f0675b5c7b0c3",
+      "nativePickerUpload": true,
+      "privateAfterVerification": true,
+      "explicitViewOnlyShare": true,
+      "otherRealAccountOpenedActualS3Contents": true,
+      "ownerRevoked": true,
+      "freshRecipientSessionFullListScanAbsent": true
+    }
+  },
+  "limitations": [
+    "Passed stages aggregate several runs; failures remain in progress.json history.",
+    "Revocation blocks fresh access; previously issued signed links expire within ten minutes.",
+    "Synthetic S3 bytes remain; metadata revocation is not permanent object erasure.",
+    "Native first-login with a brand-new third Cognito account was not exercised; these are two existing real accounts."
+  ]
+}

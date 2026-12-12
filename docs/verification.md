@@ -102,3 +102,6 @@ See [the dated SQL acceptance record](verification/sql-development-2026-12-11.md
 ## API hardening and read paths — 12 December 2026
 
 [Verification](verification/api-hardening-2026-12-12.md) records the 400/413 error mapping, fail-closed hosted router, request IDs, lock-free Postgres reads, userInfo caching and the migration-number guard.
+## 2026-12-12 — deployed profile name and stable user ID
+
+[Release evidence](verification/profile-name-aws-2026-12-12.md) binds the approved `b2b16f2` source to five exact Lambda artifacts, eleven live migration checksums/permissions and 111 probes across 37 operations. Both iOS and Android passed keyboard-open name save, cold persistence and real Google re-login with stable IDs; original names restored. The hosted Android APK also passed an in-place update and account/name/ID readback. Slack destination is identified but runtime delivery is blocked on a channel-installed credential. Native file-sharing results and remaining gaps are recorded in the dated release evidence; this does not complete every MVP1 story.
