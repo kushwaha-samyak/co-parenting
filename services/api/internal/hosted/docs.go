@@ -87,7 +87,7 @@ func WithDocs(baseURL string, api http.Handler) (http.Handler, error) {
 		html = strings.ReplaceAll(html, "/assets/"+name, fmt.Sprintf("/assets/%s?v=%x", name, digest[:6]))
 	}
 	mux := http.NewServeMux()
-	for _, page := range []string{"about", "privacy"} {
+	for _, page := range []string{"about", "privacy", "join"} {
 		name := page
 		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, static, name+".html") })
 	}

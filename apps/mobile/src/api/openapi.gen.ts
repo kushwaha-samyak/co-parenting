@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/parents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find registered parents by verified name prefix or exact email */
+        get: operations["searchParents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile": {
         parameters: {
             query?: never;
@@ -711,11 +728,21 @@ export interface components {
         GroupInput: {
             name: string;
         };
+        ParentMatch: {
+            id: string;
+            name: string;
+            emailHint: string;
+        };
         InvitationInput: {
+            recipientId?: string;
+            /** @default false */
+            sendEmail: boolean;
             /** Format: email */
-            email: string;
+            email?: string;
         };
         Invitation: {
+            /** @description not_requested, queued, sending, accepted, failed, unknown or cancelled; accepted means provider acknowledgement, not inbox delivery. */
+            emailDelivery?: string;
             id: string;
             groupId: string;
             groupName: string;
@@ -948,6 +975,30 @@ export interface operations {
                 };
                 content?: never;
             };
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    searchParents: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description At most ten registered parents, excluding the caller */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParentMatch"][];
+                };
+            };
+            400: components["responses"]["Invalid"];
             503: components["responses"]["Unavailable"];
         };
     };

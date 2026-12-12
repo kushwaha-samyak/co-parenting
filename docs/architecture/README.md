@@ -55,3 +55,5 @@ This documentation describes the product and design. It does not itself certify 
 The [durable delivery reference](durable-workflows.md) records the AWS outbox, queue, workflow and activity boundary introduced on 11 December 2026. Deployment evidence is recorded separately.
 
 Android build and store delivery are tracked in [Google Play delivery](google-play-delivery.md).
+
+[Parent discovery and invitation email](parent-directory-email.md) describes the database directory, explicit invitation acceptance and global SES/Resend delivery adapter.

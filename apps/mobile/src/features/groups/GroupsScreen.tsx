@@ -6,7 +6,6 @@ import { router } from "expo-router";
 import {
   acceptInvitation,
   createGroup,
-  inviteMember,
   listGroupMembers,
   listGroups,
   listInvitations,
@@ -17,6 +16,7 @@ import {
 import { useAccount } from "@/features/auth/HostedGate";
 import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
+import { InviteParent } from "./InviteParent";
 import { FormField } from "@/ui/FormField";
 import { Files } from "./Files";
 
@@ -37,14 +37,12 @@ function Workspace() {
   const account = useAccount()!;
   const client = useQueryClient();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [switchTo, setSwitchTo] = useState("");
   const [join, setJoin] = useState("");
   const [remove, setRemove] = useState("");
   const createKey = useRef(Crypto.randomUUID());
-  const inviteKey = useRef(Crypto.randomUUID());
   const groups = useQuery({
     queryKey: ["groups"],
     queryFn: ({ signal }) => listGroups(signal),
@@ -330,6 +328,14 @@ function Workspace() {
                   {invite.email} · expires{" "}
                   {new Date(invite.expiresAt).toLocaleDateString()}
                 </Text>
+                {invite.emailDelivery ? (
+                  <Text>
+                    Email:{" "}
+                    {invite.emailDelivery === "accepted"
+                      ? "accepted by email provider; inbox delivery unconfirmed"
+                      : invite.emailDelivery.replaceAll("_", " ")}
+                  </Text>
+                ) : null}
                 <Button
                   secondary
                   label={`Revoke invitation to ${invite.email}`}
@@ -365,37 +371,15 @@ function Workspace() {
                 />
               </View>
             ) : null}
-            <FormField
-              label="Co-parent’s Google email"
-              hint="Use the recipient's exact Google email. No email message is sent; the invitation appears after they sign in."
-              autoCapitalize="none"
-              keyboardType="email-address"
-              autoComplete="email"
-              value={email}
-              editable={!busy}
-              onChangeText={(value) => {
-                setEmail(value);
-                inviteKey.current = Crypto.randomUUID();
-              }}
-            />
-            <Button
-              label="Invite co-parent"
-              disabled={busy || !email.trim()}
-              onPress={() => {
-                void run(async () => {
-                  const invitation = await inviteMember(
-                    account.group.id,
-                    email,
-                    inviteKey.current,
-                  );
-                  await sent.refetch();
-                  setEmail("");
-                  inviteKey.current = Crypto.randomUUID();
-                  setNotice(invitation.status === "pending"
-                    ? "Invitation saved for seven days. The recipient can review it after Google sign-in. No access is granted until they accept."
-                    : `This invitation is ${invitation.status}. No new access was granted. Enter the email again to create a fresh invitation.`);
-
-                });
+            <InviteParent
+              groupId={account.group.id}
+              onInvited={async (invitation) => {
+                await sent.refetch();
+                setNotice(
+                  invitation.status === "pending"
+                    ? "Invitation saved for seven days. No access is granted until the recipient accepts."
+                    : `This invitation is ${invitation.status}. No new access was granted.`,
+                );
               }}
             />
           </>
