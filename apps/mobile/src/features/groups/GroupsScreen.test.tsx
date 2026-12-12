@@ -10,7 +10,6 @@ jest.mock("@/features/auth/HostedGate", () => ({ useAccount: jest.fn() }));
 jest.mock("@/features/auth/session", () => ({ hosted: true }));
 jest.mock("@/features/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
 jest.mock("@/features/profile/AccountMenu", () => ({ AccountMenu: () => null }));
-jest.mock("./Files", () => ({ Files: () => null }));
 jest.mock("@/api/client", () => ({
   acceptInvitation: jest.fn(),
   createGroup: jest.fn(),

@@ -97,7 +97,9 @@ func (c *cloud) registerFiles(group *gin.RouterGroup) {
 		return c.files.Shares(ctx.Request.Context(), principalOf(ctx), ctx.Param("fileId"))
 	}))
 	group.GET("/files", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) (contract.FilePage, error) {
-		return c.files.List(ctx.Request.Context(), principalOf(ctx), ctx.Query("cursor"))
+		return c.files.List(ctx.Request.Context(), principalOf(ctx), storage.Query{
+			Cursor: ctx.Query("cursor"), Sort: ctx.Query("sort"), Order: ctx.Query("order"), Kind: ctx.Query("kind"), Search: ctx.Query("q"),
+		})
 	}))
 	group.POST("/files/uploads", replyToBody(c.endpoint, "FileInput", 4096, http.StatusCreated, func(ctx *gin.Context, in contract.FileInput) (contract.FileUpload, error) {
 		return c.files.Prepare(ctx.Request.Context(), principalOf(ctx), in, ctx.GetHeader("Idempotency-Key"))

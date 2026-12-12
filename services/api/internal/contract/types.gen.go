@@ -110,6 +110,27 @@ const (
 	DecisionDecline SwapDecisionInputDecision = "declined"
 )
 
+// Defines values for ListFilesParamsSort.
+const (
+	Date ListFilesParamsSort = "date"
+	Kind ListFilesParamsSort = "kind"
+	Name ListFilesParamsSort = "name"
+	Size ListFilesParamsSort = "size"
+)
+
+// Defines values for ListFilesParamsOrder.
+const (
+	Asc  ListFilesParamsOrder = "asc"
+	Desc ListFilesParamsOrder = "desc"
+)
+
+// Defines values for ListFilesParamsKind.
+const (
+	All      ListFilesParamsKind = "all"
+	Document ListFilesParamsKind = "document"
+	Image    ListFilesParamsKind = "image"
+)
+
 // Defines values for GetFileDownloadParamsDisposition.
 const (
 	Attachment GetFileDownloadParamsDisposition = "attachment"
@@ -663,7 +684,28 @@ type CreateEventParams struct {
 // ListFilesParams defines parameters for ListFiles.
 type ListFilesParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Sort Sort key. Defaults to date.
+	Sort *ListFilesParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// Order Defaults to desc.
+	Order *ListFilesParamsOrder `form:"order,omitempty" json:"order,omitempty"`
+
+	// Kind Restrict to images or documents (PDF and text). Defaults to all.
+	Kind *ListFilesParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// Q Case-insensitive literal match on the file name.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
 }
+
+// ListFilesParamsSort defines parameters for ListFiles.
+type ListFilesParamsSort string
+
+// ListFilesParamsOrder defines parameters for ListFiles.
+type ListFilesParamsOrder string
+
+// ListFilesParamsKind defines parameters for ListFiles.
+type ListFilesParamsKind string
 
 // PrepareFileUploadParams defines parameters for PrepareFileUpload.
 type PrepareFileUploadParams struct {

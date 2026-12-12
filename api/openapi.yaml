@@ -1168,7 +1168,7 @@ paths:
       operationId: listFiles
       tags: [Files]
       x-hosted-only: true
-      description: Google-authenticated cloud operation. Group membership is checked by the server.
+      description: Gallery of the caller's own uploads and files explicitly shared with them in the active workspace. Sorting, filtering and search are applied by the server; the cursor is opaque and valid only with the sort and order that produced it.
       parameters:
         - name: cursor
           in: query
@@ -1176,7 +1176,35 @@ paths:
           schema:
             type: string
             minLength: 1
-            maxLength: 128
+            maxLength: 512
+        - name: sort
+          in: query
+          required: false
+          description: Sort key. Defaults to date.
+          schema:
+            type: string
+            enum: [date, name, size, kind]
+        - name: order
+          in: query
+          required: false
+          description: Defaults to desc.
+          schema:
+            type: string
+            enum: [asc, desc]
+        - name: kind
+          in: query
+          required: false
+          description: Restrict to images or documents (PDF and text). Defaults to all.
+          schema:
+            type: string
+            enum: [all, image, document]
+        - name: q
+          in: query
+          required: false
+          description: Case-insensitive literal match on the file name.
+          schema:
+            type: string
+            maxLength: 100
       responses:
         "200":
           description: Successful operation

@@ -2417,15 +2417,63 @@
     },
     "/api/v1/files": {
       "get": {
-        "description": "Google-authenticated cloud operation. Group membership is checked by the server.",
+        "description": "Gallery of the caller's own uploads and files explicitly shared with them in the active workspace. Sorting, filtering and search are applied by the server; the cursor is opaque and valid only with the sort and order that produced it.",
         "operationId": "listFiles",
         "parameters": [
           {
             "in": "query",
             "name": "cursor",
             "schema": {
-              "maxLength": 128,
+              "maxLength": 512,
               "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort key. Defaults to date.",
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "enum": [
+                "date",
+                "name",
+                "size",
+                "kind"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Defaults to desc.",
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Restrict to images or documents (PDF and text). Defaults to all.",
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "enum": [
+                "all",
+                "image",
+                "document"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Case-insensitive literal match on the file name.",
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "maxLength": 100,
               "type": "string"
             }
           },
