@@ -48,6 +48,14 @@ const (
 	EventKindTravel     EventKind = "Travel"
 )
 
+// Defines values for FileCommandAction.
+const (
+	Remove FileCommandAction = "remove"
+	Rename FileCommandAction = "rename"
+	Revoke FileCommandAction = "revoke"
+	Share  FileCommandAction = "share"
+)
+
 // Defines values for FileInputContentType.
 const (
 	Applicationpdf FileInputContentType = "application/pdf"
@@ -65,7 +73,9 @@ const (
 // Defines values for InvitationStatus.
 const (
 	InvitationStatusAccepted InvitationStatus = "accepted"
+	InvitationStatusExpired  InvitationStatus = "expired"
 	InvitationStatusPending  InvitationStatus = "pending"
+	InvitationStatusRevoked  InvitationStatus = "revoked"
 )
 
 // Defines values for Parent.
@@ -98,6 +108,12 @@ const (
 const (
 	DecisionAgree   SwapDecisionInputDecision = "agreed"
 	DecisionDecline SwapDecisionInputDecision = "declined"
+)
+
+// Defines values for GetFileDownloadParamsDisposition.
+const (
+	Attachment GetFileDownloadParamsDisposition = "attachment"
+	Inline     GetFileDownloadParamsDisposition = "inline"
 )
 
 // ActivityEvent defines model for ActivityEvent.
@@ -314,6 +330,24 @@ type EventReview struct {
 	DocumentID           string   `json:"documentId"`
 }
 
+// FileCommand defines model for FileCommand.
+type FileCommand struct {
+	Action           FileCommandAction `json:"action"`
+	CanDelete        *bool             `json:"canDelete,omitempty"`
+	CanEdit          *bool             `json:"canEdit,omitempty"`
+	ExpectedRevision int               `json:"expectedRevision"`
+	GroupId          *string           `json:"groupId,omitempty"`
+	Name             *string           `json:"name,omitempty"`
+}
+
+// FileCommandAction defines model for FileCommand.Action.
+type FileCommandAction string
+
+// FileCommandResult defines model for FileCommandResult.
+type FileCommandResult struct {
+	Revision int `json:"revision"`
+}
+
 // FileInput defines model for FileInput.
 type FileInput struct {
 	Checksum    string               `json:"checksum"`
@@ -325,7 +359,7 @@ type FileInput struct {
 // FileInputContentType defines model for FileInput.ContentType.
 type FileInputContentType string
 
-// FileLink defines model for FileLink.
+// FileLink A fresh authorised signed URL valid for 600 seconds. Previously issued links survive permission changes until expiry.
 type FileLink struct {
 	ExpiresIn int    `json:"expiresIn"`
 	URL       string `json:"url"`
@@ -339,6 +373,8 @@ type FilePage struct {
 
 // FileRecord defines model for FileRecord.
 type FileRecord struct {
+	CanDelete   bool             `json:"canDelete"`
+	CanEdit     bool             `json:"canEdit"`
 	Checksum    string           `json:"checksum"`
 	ContentType string           `json:"contentType"`
 	CreatedAt   string           `json:"createdAt"`
@@ -346,12 +382,21 @@ type FileRecord struct {
 	ID          string           `json:"id"`
 	Name        string           `json:"name"`
 	OwnerID     string           `json:"ownerId"`
+	Revision    int              `json:"revision"`
 	Size        int64            `json:"size"`
 	Status      FileRecordStatus `json:"status"`
 }
 
 // FileRecordStatus defines model for FileRecord.Status.
 type FileRecordStatus string
+
+// FileShare defines model for FileShare.
+type FileShare struct {
+	CanDelete bool   `json:"canDelete"`
+	CanEdit   bool   `json:"canEdit"`
+	GroupId   string `json:"groupId"`
+	GroupName string `json:"groupName"`
+}
 
 // FileUpload defines model for FileUpload.
 type FileUpload struct {
@@ -605,6 +650,20 @@ type PrepareFileUploadParams struct {
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
+// GetFileDownloadParams defines parameters for GetFileDownload.
+type GetFileDownloadParams struct {
+	// Disposition Inline previews the file; attachment downloads it. Both require the same current authority and expire in ten minutes.
+	Disposition *GetFileDownloadParamsDisposition `form:"disposition,omitempty" json:"disposition,omitempty"`
+}
+
+// GetFileDownloadParamsDisposition defines parameters for GetFileDownload.
+type GetFileDownloadParamsDisposition string
+
+// ManageFileParams defines parameters for ManageFile.
+type ManageFileParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
 // CreateGroupParams defines parameters for CreateGroup.
 type CreateGroupParams struct {
 	IdempotencyKey string `json:"Idempotency-Key"`
@@ -671,6 +730,9 @@ type CreateEventJSONRequestBody = EventInput
 
 // PrepareFileUploadJSONRequestBody defines body for PrepareFileUpload for application/json ContentType.
 type PrepareFileUploadJSONRequestBody = FileInput
+
+// ManageFileJSONRequestBody defines body for ManageFile for application/json ContentType.
+type ManageFileJSONRequestBody = FileCommand
 
 // CreateGroupJSONRequestBody defines body for CreateGroup for application/json ContentType.
 type CreateGroupJSONRequestBody = GroupInput

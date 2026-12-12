@@ -266,9 +266,9 @@ export function completeUpload(groupId: string, id: string) {
     { method: "POST", headers: { "X-Group-ID": groupId } },
   );
 }
-export function fileDownload(groupId: string, id: string) {
+export function fileDownload(groupId: string, id: string, disposition: "inline" | "attachment" = "attachment") {
   return request<Schemas["FileLink"]>(
-    `/api/v1/files/${encodeURIComponent(id)}/download`,
+    `/api/v1/files/${encodeURIComponent(id)}/download?disposition=${disposition}`,
     { method: "POST", headers: { "X-Group-ID": groupId } },
   );
 }
@@ -383,4 +383,36 @@ export function listActivity(cursor: string, signal: AbortSignal) {
     `/api/v1/activity${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
     { signal },
   );
+}
+
+export function fileShares(groupId: string, id: string, signal: AbortSignal) {
+  return request<Schemas["FileShare"][]>(
+    `/api/v1/files/${encodeURIComponent(id)}/shares`,
+    { headers: { "X-Group-ID": groupId }, signal },
+  );
+}
+export function manageFile(
+  groupId: string,
+  id: string,
+  input: Schemas["FileCommand"],
+  command: string,
+) {
+  return request<Schemas["FileCommandResult"]>(
+    `/api/v1/files/${encodeURIComponent(id)}/manage`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Group-ID": groupId, "Idempotency-Key": command },
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function listSentInvitations(groupId: string, signal: AbortSignal) {
+  return request<Schemas["Invitation"][]>(
+    `/api/v1/groups/${encodeURIComponent(groupId)}/invitations`,
+    { signal },
+  );
+}
+export function revokeInvitation(id: string) {
+  return request<void>(`/api/v1/invitations/${encodeURIComponent(id)}`, { method: "DELETE" });
 }

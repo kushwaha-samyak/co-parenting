@@ -1,3 +1,5 @@
+The [private-file sharing contract](private-file-sharing.md) defines owner-private uploads, explicit view-only workspace grants, invitation revocation and ten-minute signed download leases.
+
 # Architecture reference
 
 The [notification bell](notifications.md) connects the mobile header to the SNS-backed workspace activity feed.

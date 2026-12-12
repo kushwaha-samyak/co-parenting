@@ -23,3 +23,15 @@ Ordinary events retain all seven prototype kinds and reviewed travel fields. Dat
 A care swap explicitly covers 17:00 on the selected day until 17:00 the following day in the family timezone, changing that overnight owner to the other parent. The other parent of the requester is the sole decision recipient. Requests and decisions each commit an immutable written message and command result atomically with their state. Pending/declined requests preserve care. Agreement requires the expected version, unchanged applied plan and a future interval. Overlapping pending/agreed requests are rejected. Final agreed intervals take priority over reviewed overrides and survive subsequent plan replacement. The care projection produces only actual ownership transitions; source rules are retained.
 
 The local JSON backend implements these commands. A backend without calendar persistence returns explicit `503 calendar_unavailable`; no write is simulated. The hosted PostgreSQL adapter now owns calendar records, original results and written messages in the same transaction; deployment acceptance is recorded separately. Verified subjects are retained; swaps require exactly two current workspace members and bind the exact recipient. Local auth off selects synthetic actors and cannot disable server authentication on a hosted API.
+
+## Private file sharing — 12 December 2026
+
+Uploaded source files are private to their owner until explicitly shared with a
+workspace’s current members. Default recipient access is view only; only the
+file owner can change sharing or grant rename/removal permissions. Workspace
+creation confers no ownership over another parent’s files. Current membership
+instances gate every disclosure, including download leases; rejoining does not
+restore old grants. Signed read URLs last ten minutes, and issued URLs survive
+revocation until expiry. File bytes, reviewed document versions and sent records
+remain immutable. App-library removal is not certified erasure of retained bytes
+or backups. See [the sharing contract](architecture/private-file-sharing.md).

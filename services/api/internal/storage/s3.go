@@ -63,8 +63,8 @@ func (s *S3) Head(ctx context.Context, key string) (Object, error) {
 	detected := strings.Split(http.DetectContentType(prefix), ";")[0]
 	return Object{Size: aws.ToInt64(value.ContentLength), ContentType: aws.ToString(value.ContentType), Checksum: aws.ToString(value.ChecksumSHA256), Encrypted: value.ServerSideEncryption == types.ServerSideEncryptionAes256, DetectedType: detected}, nil
 }
-func (s *S3) Download(ctx context.Context, key string) (string, error) {
-	result, err := s.signer.PresignGetObject(ctx, &s3.GetObjectInput{Bucket: aws.String(s.bucket), Key: aws.String(key), ResponseContentDisposition: aws.String("attachment")}, func(o *s3.PresignOptions) { o.Expires = time.Minute })
+func (s *S3) Download(ctx context.Context, key, disposition string) (string, error) {
+	result, err := s.signer.PresignGetObject(ctx, &s3.GetObjectInput{Bucket: aws.String(s.bucket), Key: aws.String(key), ResponseContentDisposition: aws.String(disposition)}, func(o *s3.PresignOptions) { o.Expires = downloadLease })
 	if err != nil {
 		return "", errors.New("file download signing unavailable")
 	}

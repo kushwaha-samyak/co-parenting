@@ -802,6 +802,58 @@
         ],
         "type": "object"
       },
+      "FileCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "share",
+              "revoke",
+              "rename",
+              "remove"
+            ],
+            "type": "string"
+          },
+          "canDelete": {
+            "type": "boolean"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "groupId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "expectedRevision"
+        ],
+        "type": "object"
+      },
+      "FileCommandResult": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "type": "object"
+      },
       "FileInput": {
         "additionalProperties": false,
         "properties": {
@@ -841,6 +893,7 @@
       },
       "FileLink": {
         "additionalProperties": false,
+        "description": "A fresh authorised signed URL valid for 600 seconds. Previously issued links survive permission changes until expiry.",
         "properties": {
           "expiresIn": {
             "type": "integer"
@@ -878,6 +931,12 @@
       "FileRecord": {
         "additionalProperties": false,
         "properties": {
+          "canDelete": {
+            "type": "boolean"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
           "checksum": {
             "type": "string"
           },
@@ -904,6 +963,10 @@
             "type": "string",
             "x-go-name": "OwnerID"
           },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
           "size": {
             "type": "integer",
             "x-go-type": "int64"
@@ -925,7 +988,34 @@
           "size",
           "checksum",
           "status",
-          "createdAt"
+          "createdAt",
+          "revision",
+          "canEdit",
+          "canDelete"
+        ],
+        "type": "object"
+      },
+      "FileShare": {
+        "additionalProperties": false,
+        "properties": {
+          "canDelete": {
+            "type": "boolean"
+          },
+          "canEdit": {
+            "type": "boolean"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "groupName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupId",
+          "groupName",
+          "canEdit",
+          "canDelete"
         ],
         "type": "object"
       },
@@ -1047,7 +1137,9 @@
           "status": {
             "enum": [
               "pending",
-              "accepted"
+              "accepted",
+              "revoked",
+              "expired"
             ],
             "type": "string"
           }
@@ -2714,6 +2806,19 @@
         "operationId": "getFileDownload",
         "parameters": [
           {
+            "description": "Inline previews the file; attachment downloads it. Both require the same current authority and expire in ten minutes.",
+            "in": "query",
+            "name": "disposition",
+            "schema": {
+              "default": "attachment",
+              "enum": [
+                "inline",
+                "attachment"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
             "in": "header",
             "name": "X-Group-ID",
@@ -2828,6 +2933,128 @@
               }
             },
             "description": "Request rejected; use the stable error code to recover."
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/files/{fileId}/manage": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "fileId",
+          "required": true,
+          "schema": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Owner-controlled sharing, permission changes, renaming and removal. New uploads are private. Sharing grants apply to current members only; view is implicit and edit/delete default to false. Removal hides bytes and metadata from app access; it is not certified erasure of retained storage/backups. Bytes cannot be overwritten.",
+        "operationId": "manageFile",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileCommandResult"
+                }
+              }
+            },
+            "description": "Original durable command result, including replay without repeating the effect."
+          },
+          "400": {
+            "description": "Invalid command."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "description": "File or permission unavailable."
+          },
+          "409": {
+            "description": "Stale revision or changed body under the same command key."
+          },
+          "503": {
+            "description": "File persistence unavailable."
           }
         },
         "tags": [
@@ -2973,6 +3200,102 @@
         ],
         "x-hosted-only": true
       }
+    },
+    "/api/v1/files/{fileId}/shares": {
+      "get": {
+        "description": "Only the file owner can inspect sharing grants.",
+        "operationId": "fileShares",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FileShare"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Current sharing grants. Membership is rechecked at disclosure."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "description": "File or permission unavailable."
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "x-hosted-only": true
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "fileId",
+          "required": true,
+          "schema": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ]
     },
     "/api/v1/groups": {
       "get": {
@@ -3252,6 +3575,88 @@
       }
     },
     "/api/v1/groups/{groupId}/invitations": {
+      "get": {
+        "description": "Current workspace owner can list pending outgoing invitations.",
+        "operationId": "sentInvitations",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Invitation"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Pending invitations; no access is granted by invitation alone."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "description": "Workspace unavailable."
+          }
+        },
+        "tags": [
+          "Groups"
+        ],
+        "x-hosted-only": true
+      },
       "parameters": [
         {
           "in": "path",
@@ -3827,6 +4232,95 @@
         ],
         "x-hosted-only": true
       }
+    },
+    "/api/v1/invitations/{invitationId}": {
+      "delete": {
+        "description": "Only the current workspace owner can revoke a pending invitation. Repeated revocation is safe; an accepted invitation cannot remove membership.",
+        "operationId": "revokeInvitation",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Invitation revoked."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "description": "Invitation unavailable."
+          },
+          "409": {
+            "description": "Invitation already accepted; review membership instead."
+          }
+        },
+        "tags": [
+          "Groups"
+        ],
+        "x-hosted-only": true
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "invitationId",
+          "required": true,
+          "schema": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ]
     },
     "/api/v1/invitations/{invitationId}/accept": {
       "parameters": [

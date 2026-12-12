@@ -1,0 +1,86 @@
+# Private files and explicit workspace sharing
+
+Implementation dated 12 December 2026; runtime acceptance is recorded separately
+in [verification](../verification/private-file-sharing-2026-12-12.md). Issues
+[#113](https://github.com/kushwaha-samyak/co-parenting/issues/113) and
+[#25](https://github.com/kushwaha-samyak/co-parenting/issues/25) own sharing and
+invitation delivery; #26 and #27 retain their broader family-policy criteria.
+
+## Authority and storage
+
+Every upload belongs to its verified uploader and is private by default, even
+when created in a workspace with multiple members. The personal library follows
+the owner across their workspaces. A shared workspace shows that parent's own
+files plus explicitly shared ready files. Workspace creation never grants control
+over another parent's files. Both parents follow identical file rules.
+
+The storage module owns files, grants and command results. Objects remain in the
+existing private S3 bucket at their immutable source key; sharing does not copy or
+move bytes into a public or workspace-readable bucket. PostgreSQL records the
+workspaces permitted to disclose each file and snapshots the current membership
+instances. The server checks current membership and the matching instance for
+both the owner and reader. Removal, rejoining or a newly invited member does not
+inherit an old grant. A fresh owner confirmation is required.
+
+The owner can share into a workspace they currently belong to, change grants and
+stop sharing. View is implicit; rename and removal grants default to false.
+Recipients cannot change grants, even if they created the workspace. Edit means
+renaming metadata. File bytes remain immutable; a replacement is a separately
+verified upload. Reviewed parenting plans, applied rules, sent messages and their
+retained versions keep their separate domain rules; sharing a source file does
+not apply parenting rules or fabricate another parent's agreement.
+
+## Commands, disclosure and recovery
+
+`GET /api/v1/files` returns effective rename/removal permissions and the current
+revision. Owner-only `GET /api/v1/files/{fileId}/shares` returns grant destinations.
+`POST /api/v1/files/{fileId}/manage` accepts share, revoke, rename or remove with
+an expected revision and stable Idempotency-Key. Command identity binds the acting workspace as well
+as the file and verified user. The file lock, effect, revision
+and append-only command/result commit in one transaction. Same body/key replays
+the original result; a changed body conflicts. Replaying a historical grant after
+revocation never executes it again. Immutable upload-name metadata preserves reservation replay after renaming;
+changing the upload body under the old key still conflicts. Lost responses retain the approved command in
+memory for an explicit same-command retry; no new plaintext persistence is added.
+
+Each open/download reauthorises the exact file and issues a fresh S3 signed GET
+URL for 600 seconds. Open requests an inline preview; Download requests an
+attachment. Both recheck the same authority. Object access uses HTTPS and the existing private bucket.
+Revocation blocks new leases; an issued URL can remain usable for ten minutes.
+Already downloaded copies cannot be recalled. URLs and private payloads must not
+enter logs or telemetry.
+
+Removal is an access tombstone: the file disappears from all app libraries and
+new downloads are denied. Stored bytes, command history and backups are retained;
+this action does not claim permanent erasure or define an unapproved retention
+period. Retention/erasure policy remains tracked by #30. No live object deletion
+or new autonomous cleanup is introduced.
+
+## Invitations and family boundary
+
+Accounts remain separate. Workspace owners create seven-day email-bound in-app
+invitations; there is no delivery email. Only the intended signed-in recipient
+can explicitly accept. Joining never shares another workspace's private files.
+Owners can list outgoing pending invitations and revoke them. Revocation cannot
+remove an already accepted membership or be undone by retrying the invitation
+creation command. Membership removal remains a separate existing operation.
+
+Generic workspace administration is not authority to make consequential parenting
+decisions. Broader exactly-two-parent, protected-contact, child-profile and
+separation policies in #26–#28 are not declared complete by these file controls.
+
+## Schema and development delivery
+
+Forward-only migrations `0007_file_sharing.sql` and
+`0008_invitation_revocation.sql` add membership instances, grants, immutable command
+results, file revisions/tombstones and invitation revocation. Existing rows are
+retained. Existing ready files become owner-only until explicitly shared. The
+runtime cannot rewrite ownership, membership instances or command audit history.
+The schema verifier checks these tables and grants. Migration replay/checksum,
+restricted-role, foreign-scope, revoked access and reopened results run against
+an owned disposable PostgreSQL target.
+
+Apply the additive migrations before the new API ZIP. Old API versions do not
+enforce these grants, so publishing an older API would reopen workspace-wide
+file access. Recovery is roll-forward; do not roll back to the old API. Production,
+live migration, deletion and rollback remain subject to repository authority.
