@@ -1,0 +1,86 @@
+name: Build iOS Simulator app
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/ios-build.yml'
+      - 'scripts/test_ios_build_workflow.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: co-parenting-ios-simulator-build
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - name: Install and check mobile app
+        run: |
+          npm ci
+          npm audit
+          npm run test:dependencies
+          npm run typecheck
+          npm run lint
+          npm test
+          npx expo-doctor
+          python3 -m unittest discover -s ../../scripts -p 'test_*workflow.py'
+      - name: Load the shared development API configuration
+        run: |
+          node <<'JS'
+          const fs = require('fs');
+          const env = require('./eas.json').build['play-testing'].env;
+          for (const [key, value] of Object.entries(env)) {
+            if (!key.startsWith('EXPO_PUBLIC_') || /[\r\n]/.test(value)) throw new Error('Invalid public build configuration');
+            fs.appendFileSync(process.env.GITHUB_ENV, `${key}=${value}\n`);
+          }
+          JS
+      - name: Generate the iOS project
+        run: npx expo prebuild --platform ios --no-install
+      - name: Install native dependencies
+        run: pod install --project-directory=ios
+      - name: Build a standalone release for Apple Silicon simulators
+        run: |
+          set -euo pipefail
+          xcodebuild -workspace ios/CoParenting.xcworkspace -scheme CoParenting \
+            -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ios-derived" ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO -jobs 3 build
+      - name: Verify and package the Simulator app
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/ios-derived/Build/Products/Release-iphonesimulator/CoParenting.app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = au.commonground.local
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$app/Info.plist")" = iPhoneSimulator
+          test -s "$app/main.jsbundle"
+          xcrun lipo "$app/CoParenting" -verify_arch arm64
+          mkdir -p "$RUNNER_TEMP/ios-artifact"
+          tar -czf "$RUNNER_TEMP/ios-artifact/co-parenting-ios-simulator.tar.gz" -C "$(dirname "$app")" CoParenting.app
+          cd "$RUNNER_TEMP/ios-artifact"
+          shasum -a 256 co-parenting-ios-simulator.tar.gz > co-parenting-ios-simulator.tar.gz.sha256
+          printf 'commit=%s\nrun=%s/%s/actions/runs/%s\n' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > build.txt
+          printf '%s\n' 'Apple Silicon Mac Simulator only. Not installable on physical iPhones.' 'Extract the archive, then run: xcrun simctl install booted CoParenting.app' 'Launch: xcrun simctl launch booted au.commonground.local' > INSTALL.txt
+      - name: Upload Simulator app and build evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: co-parenting-ios-simulator-${{ github.sha }}
+          path: ${{ runner.temp }}/ios-artifact/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Installation instructions
+        run: cat "$RUNNER_TEMP/ios-artifact/INSTALL.txt" >> "$GITHUB_STEP_SUMMARY"
