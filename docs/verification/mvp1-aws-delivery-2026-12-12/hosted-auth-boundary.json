@@ -1,6 +1,6 @@
 {
   "checkedAt": "2026-12-12T00:57:15.092382+00:00",
-  "scope": "anonymous enforcement only; not authenticated business acceptance",
+  "scope": "Corrected baseline: 90 protected operations/credential checks passed; public liveness failed via redirect.",
   "target": "https://co-parenting-dev.tesserix.app",
   "contractCommit": "dbb49f3c4a76c78eb3c535a377ad081b993c3797",
   "results": [
@@ -306,9 +306,10 @@
       "method": "GET",
       "path": "/healthz",
       "credentials": "anonymous",
-      "status": 200,
+      "status": 302,
       "expected": 200,
-      "passed": true
+      "passed": false,
+      "correction": "Initial urllib probe followed the sign-in redirect; final 200 was not API liveness."
     },
     {
       "operationId": "checkMessage",
@@ -824,5 +825,5 @@
       "passed": true
     }
   ],
-  "passed": true
+  "passed": false
 }

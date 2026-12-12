@@ -33,8 +33,20 @@ def verify_boundary():
             status=response.status
     except urllib.error.HTTPError as error:
         status=error.code
+        error.close()
     if status != 401:
         raise SystemExit('Hosted authentication smoke check failed')
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    try:
+        with urllib.request.build_opener(NoRedirect).open('https://co-parenting-dev.tesserix.app/healthz', timeout=20) as response:
+            if response.status != 200 or response.headers.get_content_type() != 'application/json' or json.loads(response.read(256)) != {'status': 'ok'}:
+                raise SystemExit('Public liveness smoke check failed')
+    except (urllib.error.URLError, ValueError) as error:
+        if isinstance(error, urllib.error.HTTPError):
+            error.close()
+        raise SystemExit('Public liveness smoke check failed')
 
 
 def main(component='all'):
