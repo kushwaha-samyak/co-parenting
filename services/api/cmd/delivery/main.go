@@ -7,9 +7,11 @@ import (
 	"github.com/aws/aws-lambda-go/lambda"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
+	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 	"github.com/aws/aws-sdk-go-v2/service/sns"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/database"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/delivery"
+	mail "github.com/kushwaha-samyak/co-parenting/services/api/internal/email"
 	"log/slog"
 	"os"
 	"time"
@@ -36,6 +38,26 @@ func main() {
 	store := delivery.New(pool)
 	publisher := delivery.SNS{Client: sns.NewFromConfig(cfg), TopicARN: os.Getenv("TOPIC_ARN")}
 	lambda.Start(database.WithInvocationPool(pool, func(ctx context.Context, input json.RawMessage) (delivery.Outcome, error) {
+		var emailCommand struct {
+			Action string `json:"action"`
+		}
+		if json.Unmarshal(input, &emailCommand) == nil && emailCommand.Action == "email" {
+			provider := os.Getenv("EMAIL_PROVIDER")
+			var sender mail.Sender
+			switch provider {
+			case "ses":
+				sender = mail.SES{Client: sesv2.NewFromConfig(cfg)}
+			case "resend":
+				secret, secretErr := secretsmanager.NewFromConfig(cfg).GetSecretValue(ctx, &secretsmanager.GetSecretValueInput{SecretId: stringPointer(os.Getenv("EMAIL_SECRET_ARN"))})
+				if secretErr != nil || secret.SecretString == nil {
+					return delivery.Outcome{}, fmt.Errorf("email credential unavailable")
+				}
+				sender = mail.Resend{Key: *secret.SecretString}
+			default:
+				return delivery.Outcome{}, fmt.Errorf("email provider unavailable")
+			}
+			return delivery.Outcome{}, store.SendInvitationEmails(ctx, provider, sender)
+		}
 		outcome, err := store.Handle(ctx, input, publisher)
 		var command delivery.Command
 		if json.Unmarshal(input, &command) == nil && command.Action == "dispatch" {
@@ -50,3 +72,5 @@ func main() {
 		return outcome, err
 	}))
 }
+
+func stringPointer(value string) *string { return &value }

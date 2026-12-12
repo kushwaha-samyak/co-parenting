@@ -21,7 +21,7 @@ type Report struct {
 // Verify proves the canonical migration ledger, required tables and runtime grants.
 // It is read-only and runs through the migration role, not the application role.
 func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
-	report := Report{Schemas: []string{"activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"reliability.outbox", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.profile_photos", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "storage.file_shares", "storage.file_share_members", "storage.file_commands", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
+	report := Report{Schemas: []string{"activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"reliability.outbox", "reliability.invitation_emails", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.profile_photos", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "storage.file_shares", "storage.file_share_members", "storage.file_commands", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
 	if err := conn.QueryRow(ctx, `SELECT current_database(),current_user`).Scan(&report.Database, &report.Role); err != nil {
 		return report, fmt.Errorf("read database identity")
 	}
@@ -115,6 +115,20 @@ func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
  NOT has_column_privilege('co_parenting_app','identity.memberships','instance_id','UPDATE') AND
  has_column_privilege('co_parenting_app','identity.invitations','revoked_at','UPDATE')`).Scan(&filesProtected); err != nil || !filesProtected {
 		return report, fmt.Errorf("file ownership, sharing or audit grants not verified")
+	}
+	var emailProtected bool
+	if err := conn.QueryRow(ctx, `SELECT
+ has_column_privilege('co_parenting_app','identity.users','display_name','UPDATE') AND
+ has_column_privilege('co_parenting_app','reliability.invitation_emails','state','SELECT') AND
+ NOT has_table_privilege('co_parenting_app','reliability.invitation_emails','INSERT') AND
+ NOT has_table_privilege('co_parenting_app','reliability.invitation_emails','UPDATE') AND
+ has_column_privilege('co_parenting_worker','reliability.invitation_emails','state','UPDATE') AND
+ NOT has_column_privilege('co_parenting_worker','reliability.invitation_emails','from_address','UPDATE') AND
+ NOT has_table_privilege('co_parenting_worker','reliability.invitation_emails','DELETE') AND
+ NOT has_column_privilege('co_parenting_worker','identity.invitations','email','UPDATE') AND
+ NOT has_table_privilege('co_parenting_worker','identity.users','SELECT') AND
+ EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='invitation_email_queue' AND NOT tgisinternal)`).Scan(&emailProtected); err != nil || !emailProtected {
+		return report, fmt.Errorf("directory or invitation email grants not verified")
 	}
 	report.RuntimePermissionsVerified = true
 	return report, nil

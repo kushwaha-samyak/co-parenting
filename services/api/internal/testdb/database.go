@@ -72,3 +72,19 @@ func App(t *testing.T, admin *pgxpool.Pool) *pgxpool.Pool {
 	t.Cleanup(pool.Close)
 	return pool
 }
+
+// Worker exercises email and outbox operations with the restricted delivery role.
+func Worker(t *testing.T, admin *pgxpool.Pool) *pgxpool.Pool {
+	t.Helper()
+	config := admin.Config()
+	config.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
+		_, err := conn.Exec(ctx, "SET ROLE co_parenting_worker")
+		return err
+	}
+	pool, err := pgxpool.NewWithConfig(t.Context(), config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	return pool
+}
