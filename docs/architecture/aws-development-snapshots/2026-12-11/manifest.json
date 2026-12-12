@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-11",
+  "kind": "AWS development architecture update; original supplied snapshots unchanged",
+  "sha256": {
+    "02.svg": "9ecdf1fc2e811b5b28faf33619e0af6fa70b712c6850d8828d07782c751d6c41",
+    "03.svg": "8578719cbda2addd064f301d7782c3b6c17a5639361c694e2c7b010680d43431",
+    "12.svg": "8bc0420902e958886648b7086e598b18a1c33250868e9bb4de6e5d862302c073",
+    "13.svg": "fd15e306275bf86b7d73c21cb0514bdcbecd8c00ef5c3cf67bad94fcafe06e25"
+  }
+}

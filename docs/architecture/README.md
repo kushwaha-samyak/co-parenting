@@ -5,7 +5,9 @@ The [assistant and private voice architecture review](assistant/README.md) evalu
 
 # Architecture reference
 
-The [prepared workspace/invitation and private-file access increment](workspace-file-access.md) records verified ownership, explicit grants, revocation, replay and the pending named migration gate. It is not a deployed increment.
+The [workspace/invitation and private-file access increment](workspace-file-access.md) records ownership, explicit grants, revocation, replay and development deployment evidence. See its dated evidence for the later native acceptance.
+
+The [agentic roadmap](agentic-roadmap-2026-12-11.md) retains the 11 December planning proposal. The [messaging integration diagram](messaging-integration-design/README.md) distinguishes existing app foundations from proposed Email/Gmail, SMS, WhatsApp and AI approval boundaries. The [later assistant review](assistant/README.md) records the 12 December design review and unresolved decisions.
 
 
 The [notification bell](notifications.md) connects the mobile header to the SNS-backed workspace activity feed.

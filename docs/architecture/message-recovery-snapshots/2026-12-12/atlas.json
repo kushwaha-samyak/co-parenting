@@ -1,0 +1,52 @@
+[
+  {
+    "n": 4,
+    "title": "Calm communication & message records",
+    "intro": "Help parents express a child-focused request while preserving the exact message they choose to send.",
+    "scope": "CURRENT SOURCE · deterministic checks; verified hosted account/family scope; protected approved-command recovery.\nLocal file + hosted PostgreSQL record stores. Full subject inbox, attachments, voice and human review remain planned.",
+    "steps": [
+      "1  Start a conversation\nCURRENT: signed-in account → active workspace → verified co-parent membership → compose. No actor switch.\nNo peer: invite → second account accepts → select same workspace → refresh connection.\nInput: subject + body.",
+      "2  Check and improve\nPOST message-checks previews both fields.\nCalm / plan-legal / harsh / provocative / abusive.\nReview suggestion and Left out text.\nRecheck suggested wording.",
+      "3  Choose deliberately\nCalm may send.\nWarnings need explicit confirmation.\nAbuse/threats block; edit required.\nSend rechecks server-side; preview is not permission.",
+      "4  Save and recover a reliable record\nProtect approved Draft + command ID before POST.\nUnknown outcome → lock edits → restore on restart.\nExplicit same-command retry returns the original record.\nGET messages preserves sender/time/hash/previous hash."
+    ],
+    "cards": [
+      [
+        "OWNER + RECORDS",
+        "message domain checks wording; identity layer resolves sender/family.\nfamily store commits messages and replay identity atomically.\nCurrent: Draft, CheckResult, Message and retained command result.\nMobile recovery: one protected approved command per scope.\nNo parent read surveillance.",
+        "green"
+      ],
+      [
+        "API SURFACE · CURRENT",
+        "POST /api/v1/message-checks\nGET /api/v1/messages\nPOST /api/v1/messages\nHosted: verified session sender + selected workspace; all current members share the record.\nExplicit auth-off fixture: fixed synthetic Alex.\nSend: Idempotency-Key + subject/body/confirmed.",
+        "blue"
+      ],
+      [
+        "TOOLS + HANDOFFS",
+        "Current: Go deterministic rules; local file or hosted PostgreSQL record store.\nReviewed family document supplies notice constraints; send rechecks its version.\nNative SecureStore protects approved command recovery.\nPlanned: semantic moderation, bounded private attachments, voice and lawful imports.",
+        "violet"
+      ],
+      [
+        "NON-NEGOTIABLE RULES",
+        "Only abuse/threats block. Other concerns explain reasons and allow confirmation.\nDrop negative sentences; no invented facts or dangling rewrite references.\nNo plan means no claimed notice rule.\nHash chain detects change; not court admissibility.",
+        "red"
+      ],
+      [
+        "ERRORS + REPLAY",
+        "400 invalid, 413 oversized, 422 blocked.\n409 confirmation_required or command_conflict; branch on error code.\n503 store unavailable: retain safe draft/key.\nSame actor/key/body returns original; changed body conflicts, including after restart.",
+        "orange"
+      ],
+      [
+        "EVIDENCE TO ACCEPT",
+        "Both parent roles; abuse in subject and body; warnings; rechecked fallback; exact notice and absent plan.\nDuplicate/concurrent send, restart, lost response, corrupted store and failed persistence.\nUI sending/sent/unknown states and draft recovery.",
+        "green"
+      ],
+      [
+        "APPROVED SEND RECOVERY · 11 DEC 2026",
+        "E03-03: SecureStore retains one approved command per API/account/family.\nCommit protected payload/key before HTTP; Unicode-safe chunks + integrity manifest.\nUnknown result locks editing; restart loads the same command for explicit retry.\nAuth/conflict failures preserve recovery; resolved outcomes clear it.\nDevelopment retention: until resolved; no silent expiry or background resend.\nNative iOS + Android accepted: 12 Dec 2026, synthetic fixtures.",
+        "blue"
+      ]
+    ],
+    "proof": "BUILD SLICE · Wire actual mobile composer → preview → confirmation → durable send → reopen conversation.\nOPEN · Semantic moderation validation, escalation staffing, private attachment retention and import authority.\nDEPENDENCIES · 03 scope/safety · 05 applied rules · 10 voice/import tooling · 12 canonical contract.\nRECOVERY ACCEPTANCE · 12 Dec 2026: synthetic iOS + Android restart/replay passed. See docs/verification/message-recovery-2026-12-11.md. Hosted release and board republication are separate."
+  }
+]

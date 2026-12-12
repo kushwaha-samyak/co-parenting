@@ -1,0 +1,1019 @@
+{
+  "boardId": "w91WH_iNZfN8fC_qBXb5u",
+  "page": "page:HM1CcnhDHUEFSr4GCpPPY",
+  "ops": [
+    {
+      "op": "add",
+      "kind": "label",
+      "id": "title",
+      "text": "COMMON GROUND",
+      "at": {
+        "x": 0,
+        "y": 0
+      },
+      "color": "blue",
+      "size": "xl",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "label",
+      "id": "subtitle",
+      "text": "Two parents. One shared record. Human approval at every AI boundary.",
+      "at": {
+        "x": 0,
+        "y": 70
+      },
+      "color": "blue",
+      "size": "l",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "legend",
+      "text": "DESIGN PROPOSAL  /  11 DECEMBER 2026\nSolid = existing app / API foundation. Dashed = proposed workflow or connection.\nEmail / Gmail + SMS + WhatsApp = proposed channels. No live channel or AI integration claimed.",
+      "at": {
+        "x": 0,
+        "y": 145
+      },
+      "w": 2400,
+      "h": 140,
+      "color": "grey",
+      "fill": "semi",
+      "dash": "draw",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "label",
+      "id": "section-a",
+      "text": "01  /  TWO PEOPLE, TWO PHONES, ONE AUTHORISED FAMILY",
+      "at": {
+        "x": 0,
+        "y": 325
+      },
+      "color": "blue",
+      "size": "l",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "phone-a",
+      "text": "PARENT A  /  ALEX\nOwn phone \u00b7 own sign-in\n\nToday \u00b7 Messages \u00b7 Calendar\nRead authorised shared messages\nChoose own channel connections\nRequest and review AI summary\n\nPrivate drafts stay private",
+      "at": {
+        "x": 0,
+        "y": 400
+      },
+      "w": 440,
+      "h": 420,
+      "color": "blue",
+      "fill": "semi",
+      "dash": "draw",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "phone-b",
+      "text": "PARENT B  /  JORDAN\nOwn phone \u00b7 own sign-in\n\nToday \u00b7 Messages \u00b7 Calendar\nRead authorised shared messages\nChoose own channel connections\nReview shared summary if invited\n\nNo access to Alex\u2019s private inbox",
+      "at": {
+        "x": 1960,
+        "y": 400
+      },
+      "w": 440,
+      "h": 420,
+      "color": "green",
+      "fill": "semi",
+      "dash": "draw",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "core",
+      "text": "COMMON GROUND APP BACKEND\nGo / Gin API \u00b7 verified session \u00b7 family + object authorisation\nMessages \u00b7 care calendar \u00b7 documents \u00b7 safety policy\nCheck \u2192 explicit send \u2192 immutable message \u2192 receipt\nCurrent: /api/v1/message-checks + /api/v1/messages",
+      "at": {
+        "x": 720,
+        "y": 440
+      },
+      "w": 960,
+      "h": 250,
+      "color": "blue",
+      "fill": "semi",
+      "dash": "draw",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "path",
+      "id": "a-core",
+      "points": [
+        {
+          "x": 440,
+          "y": 560
+        },
+        {
+          "x": 720,
+          "y": 560
+        }
+      ],
+      "color": "grey",
+      "dash": "solid"
+    },
+    {
+      "op": "path",
+      "id": "a-core-head",
+      "points": [
+        {
+          "x": 706.4932934647098,
+          "y": 566.5244830116685
+        },
+        {
+          "x": 720,
+          "y": 560
+        },
+        {
+          "x": 706.4932934647098,
+          "y": 553.4755169883315
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "add",
+      "kind": "label",
+      "id": "a-core-label",
+      "text": "HTTPS",
+      "at": {
+        "x": 500.0,
+        "y": 525.0
+      },
+      "color": "grey",
+      "size": "s",
+      "font": "sans"
+    },
+    {
+      "op": "path",
+      "id": "core-a",
+      "points": [
+        {
+          "x": 720,
+          "y": 630
+        },
+        {
+          "x": 570,
+          "y": 630
+        },
+        {
+          "x": 570,
+          "y": 755
+        },
+        {
+          "x": 440,
+          "y": 755
+        }
+      ],
+      "color": "grey",
+      "dash": "solid"
+    },
+    {
+      "op": "path",
+      "id": "core-a-head",
+      "points": [
+        {
+          "x": 453.50670653529016,
+          "y": 748.4755169883315
+        },
+        {
+          "x": 440,
+          "y": 755
+        },
+        {
+          "x": 453.50670653529016,
+          "y": 761.5244830116685
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "path",
+      "id": "b-core",
+      "points": [
+        {
+          "x": 1960,
+          "y": 560
+        },
+        {
+          "x": 1680,
+          "y": 560
+        }
+      ],
+      "color": "grey",
+      "dash": "solid"
+    },
+    {
+      "op": "path",
+      "id": "b-core-head",
+      "points": [
+        {
+          "x": 1693.50670653529,
+          "y": 553.4755169883315
+        },
+        {
+          "x": 1680,
+          "y": 560
+        },
+        {
+          "x": 1693.50670653529,
+          "y": 566.5244830116685
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "add",
+      "kind": "label",
+      "id": "b-core-label",
+      "text": "HTTPS",
+      "at": {
+        "x": 1740.0,
+        "y": 525.0
+      },
+      "color": "grey",
+      "size": "s",
+      "font": "sans"
+    },
+    {
+      "op": "path",
+      "id": "core-b",
+      "points": [
+        {
+          "x": 1680,
+          "y": 630
+        },
+        {
+          "x": 1830,
+          "y": 630
+        },
+        {
+          "x": 1830,
+          "y": 755
+        },
+        {
+          "x": 1960,
+          "y": 755
+        }
+      ],
+      "color": "grey",
+      "dash": "solid"
+    },
+    {
+      "op": "path",
+      "id": "core-b-head",
+      "points": [
+        {
+          "x": 1946.49329346471,
+          "y": 761.5244830116685
+        },
+        {
+          "x": 1960,
+          "y": 755
+        },
+        {
+          "x": 1946.49329346471,
+          "y": 748.4755169883315
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "data",
+      "text": "AUTHORITATIVE PRIVATE DATA  /  POSTGRESQL\nFamily-scoped messages + command receipts + outbox\nProposed: channel provenance, consent versions, AI jobs and drafts",
+      "at": {
+        "x": 720,
+        "y": 760
+      },
+      "w": 960,
+      "h": 145,
+      "color": "green",
+      "fill": "semi",
+      "dash": "draw",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "path",
+      "id": "core-data",
+      "points": [
+        {
+          "x": 1200,
+          "y": 690
+        },
+        {
+          "x": 1200,
+          "y": 760
+        }
+      ],
+      "color": "grey",
+      "dash": "solid"
+    },
+    {
+      "op": "path",
+      "id": "core-data-head",
+      "points": [
+        {
+          "x": 1193.4755169883315,
+          "y": 746.4932934647098
+        },
+        {
+          "x": 1200,
+          "y": 760
+        },
+        {
+          "x": 1206.5244830116685,
+          "y": 746.4932934647098
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "connect-gate",
+      "text": "APPROVAL 1  /  CONNECT A CHANNEL\nAccount owner verifies provider identity.\nShow source, purpose, scope and retention.\nExplicit opt-in; disconnect available.\nConnection permission is not AI consent.",
+      "at": {
+        "x": 0,
+        "y": 960
+      },
+      "w": 640,
+      "h": 235,
+      "color": "orange",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "gateway",
+      "text": "PROPOSED CHANNEL ADAPTERS\nOfficial APIs / authorised read-only imports\nVerify webhook \u2192 map family + thread \u2192 deduplicate\nPreserve sender, source and provider timestamp\nOutbound only after a separate confirmed send",
+      "at": {
+        "x": 760,
+        "y": 980
+      },
+      "w": 880,
+      "h": 235,
+      "color": "violet",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "notify",
+      "text": "PROPOSED MOBILE NOTIFICATIONS\nCommitted record \u2192 outbox \u2192 push provider\nAPNs / FCM \u2192 both authorised phones\nMinimal alert; open app and reauthorise.\nPush / delivery receipts are not consent.\nAWS activity delivery exists; push is future.",
+      "at": {
+        "x": 1760,
+        "y": 960
+      },
+      "w": 640,
+      "h": 235,
+      "color": "grey",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "path",
+      "id": "gateway-data",
+      "points": [
+        {
+          "x": 1200,
+          "y": 980
+        },
+        {
+          "x": 1200,
+          "y": 905
+        }
+      ],
+      "color": "grey",
+      "dash": "dashed"
+    },
+    {
+      "op": "path",
+      "id": "gateway-data-head",
+      "points": [
+        {
+          "x": 1206.5244830116685,
+          "y": 918.5067065352902
+        },
+        {
+          "x": 1200,
+          "y": 905
+        },
+        {
+          "x": 1193.4755169883315,
+          "y": 918.5067065352902
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "path",
+      "id": "connect-approved",
+      "points": [
+        {
+          "x": 640,
+          "y": 1080
+        },
+        {
+          "x": 760,
+          "y": 1080
+        }
+      ],
+      "color": "grey",
+      "dash": "dashed"
+    },
+    {
+      "op": "path",
+      "id": "connect-approved-head",
+      "points": [
+        {
+          "x": 746.4932934647098,
+          "y": 1086.5244830116685
+        },
+        {
+          "x": 760,
+          "y": 1080
+        },
+        {
+          "x": 746.4932934647098,
+          "y": 1073.4755169883315
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "path",
+      "id": "data-notify",
+      "points": [
+        {
+          "x": 1680,
+          "y": 825
+        },
+        {
+          "x": 2070,
+          "y": 825
+        },
+        {
+          "x": 2070,
+          "y": 960
+        }
+      ],
+      "color": "grey",
+      "dash": "dashed"
+    },
+    {
+      "op": "path",
+      "id": "data-notify-head",
+      "points": [
+        {
+          "x": 2063.4755169883315,
+          "y": 946.4932934647098
+        },
+        {
+          "x": 2070,
+          "y": 960
+        },
+        {
+          "x": 2076.5244830116685,
+          "y": 946.4932934647098
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "add",
+      "kind": "label",
+      "id": "section-b",
+      "text": "02  /  MESSAGING CHANNELS",
+      "at": {
+        "x": 0,
+        "y": 1220
+      },
+      "color": "blue",
+      "size": "l",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "email",
+      "text": "EMAIL / GMAIL  /  PROPOSED\nGmail API + explicit Google OAuth scopes, or selected email forwarding to an app address\nChoose threads / labels; preserve sender + thread IDs\nNo whole-inbox AI access by default\nSeparate approval before any email send; disconnect / revoke access anytime",
+      "at": {
+        "x": 0,
+        "y": 1370
+      },
+      "w": 740,
+      "h": 275,
+      "color": "violet",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "sms",
+      "text": "SMS  /  PROPOSED\nApp-owned number + SMS provider\nInbound webhook / outbound send\nRecipient opt-in and opt-out controls\nNo automatic access to a phone\u2019s SMS history",
+      "at": {
+        "x": 830,
+        "y": 1370
+      },
+      "w": 740,
+      "h": 275,
+      "color": "blue",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "whatsapp",
+      "text": "WHATSAPP  /  PROPOSED\nOfficial WhatsApp Business Platform\nSupported business conversation only\nProvider opt-in / template rules apply\nPersonal chat history: authorised import only",
+      "at": {
+        "x": 1660,
+        "y": 1370
+      },
+      "w": 740,
+      "h": 275,
+      "color": "green",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "path",
+      "id": "channel-0",
+      "points": [
+        {
+          "x": 370,
+          "y": 1370
+        },
+        {
+          "x": 370,
+          "y": 1330
+        },
+        {
+          "x": 960,
+          "y": 1240
+        },
+        {
+          "x": 960,
+          "y": 1215
+        }
+      ],
+      "color": "grey",
+      "dash": "dashed"
+    },
+    {
+      "op": "path",
+      "id": "channel-0-head",
+      "points": [
+        {
+          "x": 966.5244830116685,
+          "y": 1228.50670653529
+        },
+        {
+          "x": 960,
+          "y": 1215
+        },
+        {
+          "x": 953.4755169883315,
+          "y": 1228.50670653529
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "path",
+      "id": "channel-1",
+      "points": [
+        {
+          "x": 1200,
+          "y": 1370
+        },
+        {
+          "x": 1200,
+          "y": 1330
+        },
+        {
+          "x": 1200,
+          "y": 1240
+        },
+        {
+          "x": 1200,
+          "y": 1215
+        }
+      ],
+      "color": "grey",
+      "dash": "dashed"
+    },
+    {
+      "op": "path",
+      "id": "channel-1-head",
+      "points": [
+        {
+          "x": 1206.5244830116685,
+          "y": 1228.50670653529
+        },
+        {
+          "x": 1200,
+          "y": 1215
+        },
+        {
+          "x": 1193.4755169883315,
+          "y": 1228.50670653529
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "path",
+      "id": "channel-2",
+      "points": [
+        {
+          "x": 2030,
+          "y": 1370
+        },
+        {
+          "x": 2030,
+          "y": 1330
+        },
+        {
+          "x": 1440,
+          "y": 1240
+        },
+        {
+          "x": 1440,
+          "y": 1215
+        }
+      ],
+      "color": "grey",
+      "dash": "dashed"
+    },
+    {
+      "op": "path",
+      "id": "channel-2-head",
+      "points": [
+        {
+          "x": 1446.5244830116685,
+          "y": 1228.50670653529
+        },
+        {
+          "x": 1440,
+          "y": 1215
+        },
+        {
+          "x": 1433.4755169883315,
+          "y": 1228.50670653529
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "add",
+      "kind": "label",
+      "id": "section-c",
+      "text": "03  /  CONVERSATION \u2192 CONSENT \u2192 AI DRAFT \u2192 REVIEW \u2192 EXPLICIT RELEASE",
+      "at": {
+        "x": 0,
+        "y": 1720
+      },
+      "color": "blue",
+      "size": "l",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "select",
+      "text": "1  SELECT THE SOURCE\nParent chooses conversation, date range and messages.\nPreview included content.\nVerify lawful import authority and participant requirements.",
+      "at": {
+        "x": 0,
+        "y": 1810
+      },
+      "w": 400,
+      "h": 365,
+      "color": "blue",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "path",
+      "id": "select-next",
+      "points": [
+        {
+          "x": 400,
+          "y": 1980
+        },
+        {
+          "x": 500,
+          "y": 1980
+        }
+      ],
+      "color": "grey",
+      "dash": "dashed"
+    },
+    {
+      "op": "path",
+      "id": "select-next-head",
+      "points": [
+        {
+          "x": 486.49329346470984,
+          "y": 1986.5244830116685
+        },
+        {
+          "x": 500,
+          "y": 1980
+        },
+        {
+          "x": 486.49329346470984,
+          "y": 1973.4755169883315
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "consent",
+      "text": "2  APPROVE ANALYSIS\nShow purpose, AI provider, recipients and retention.\nExplicit per-job approval.\nObtain required participant consent. No consent \u2192 no AI call.",
+      "at": {
+        "x": 500,
+        "y": 1810
+      },
+      "w": 400,
+      "h": 365,
+      "color": "orange",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "path",
+      "id": "consent-next",
+      "points": [
+        {
+          "x": 900,
+          "y": 1980
+        },
+        {
+          "x": 1000,
+          "y": 1980
+        }
+      ],
+      "color": "grey",
+      "dash": "dashed"
+    },
+    {
+      "op": "path",
+      "id": "consent-next-head",
+      "points": [
+        {
+          "x": 986.4932934647098,
+          "y": 1986.5244830116685
+        },
+        {
+          "x": 1000,
+          "y": 1980
+        },
+        {
+          "x": 986.4932934647098,
+          "y": 1973.4755169883315
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "ai",
+      "text": "3  AI SUMMARISES\nWorker rechecks consent and family scope before processing.\nSend minimum authorised text.\nReturn summary + source links + uncertainty. Treat text as data.",
+      "at": {
+        "x": 1000,
+        "y": 1810
+      },
+      "w": 400,
+      "h": 365,
+      "color": "violet",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "path",
+      "id": "ai-next",
+      "points": [
+        {
+          "x": 1400,
+          "y": 1980
+        },
+        {
+          "x": 1500,
+          "y": 1980
+        }
+      ],
+      "color": "grey",
+      "dash": "dashed"
+    },
+    {
+      "op": "path",
+      "id": "ai-next-head",
+      "points": [
+        {
+          "x": 1486.49329346471,
+          "y": 1986.5244830116685
+        },
+        {
+          "x": 1500,
+          "y": 1980
+        },
+        {
+          "x": 1486.49329346471,
+          "y": 1973.4755169883315
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "review",
+      "text": "4  PRIVATE REVIEW\nRequesting parent reviews an AI-labelled draft.\nEdit, reject or discard.\nSource messages stay intact.\nSummary is not an agreement or a factual/legal determination.",
+      "at": {
+        "x": 1500,
+        "y": 1810
+      },
+      "w": 400,
+      "h": 365,
+      "color": "blue",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "path",
+      "id": "review-next",
+      "points": [
+        {
+          "x": 1900,
+          "y": 1980
+        },
+        {
+          "x": 2000,
+          "y": 1980
+        }
+      ],
+      "color": "grey",
+      "dash": "dashed"
+    },
+    {
+      "op": "path",
+      "id": "review-next-head",
+      "points": [
+        {
+          "x": 1986.49329346471,
+          "y": 1986.5244830116685
+        },
+        {
+          "x": 2000,
+          "y": 1980
+        },
+        {
+          "x": 1986.49329346471,
+          "y": 1973.4755169883315
+        }
+      ],
+      "color": "grey"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "release",
+      "text": "5  APPROVE EACH ACTION\nChoose exact text, recipient and channel; explicitly tap Share / Send.\nServer rechecks authority + safety.\nOther-parent agreement is separate when the domain requires it.",
+      "at": {
+        "x": 2000,
+        "y": 1810
+      },
+      "w": 400,
+      "h": 365,
+      "color": "green",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "label",
+      "id": "section-d",
+      "text": "04  /  SAFETY, FAILURE AND WHAT BOTH PARENTS SEE",
+      "at": {
+        "x": 0,
+        "y": 2265
+      },
+      "color": "blue",
+      "size": "l",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "consent-control",
+      "text": "CONSENT IS SPECIFIC AND REVOCABLE\nRecord who approved, source/date range, purpose, audience and policy version. Shared ongoing analysis: proposed two-parent opt-in.\nRefusal / expiry / revocation blocks new processing and release. Stop queued jobs; restrict results. Already sent copies cannot be recalled. Retention and lawful deletion policy must be agreed before launch.",
+      "at": {
+        "x": 0,
+        "y": 2350
+      },
+      "w": 740,
+      "h": 330,
+      "color": "orange",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "recovery",
+      "text": "HONEST STATES AND SAFE RECOVERY\nConnecting \u2192 active \u2192 disconnected / denied\nAnalysis: waiting for consent \u2192 queued \u2192 running \u2192 draft \u2192 approved / rejected / failed\nTimeout or duplicate: retain job / command identity. Bounded retry; failures stay visible. Unknown provider send: reconcile before retry. Recheck permission on every replay and disclosure.",
+      "at": {
+        "x": 830,
+        "y": 2350
+      },
+      "w": 740,
+      "h": 330,
+      "color": "grey",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "both-view",
+      "text": "HOW EACH PARENT CHECKS THEIR PHONE\nAlex sends in-app \u2192 backend commits once \u2192 Jordan opens Messages and fetches the authorised record. Alex sees the send receipt.\nAI draft: visible to requester only. After explicit share, Jordan sees an AI-labelled summary with sources in the app.\nImported threads stay source-labelled and read-only. No silent mirroring of private chats; no automatic reply, agreement or calendar change.",
+      "at": {
+        "x": 1660,
+        "y": 2350
+      },
+      "w": 740,
+      "h": 330,
+      "color": "green",
+      "fill": "semi",
+      "dash": "dashed",
+      "size": "m",
+      "font": "sans"
+    },
+    {
+      "op": "add",
+      "kind": "box",
+      "id": "footer",
+      "text": "IMPLEMENTATION HANDOFF\nExisting: Expo / React Native app, Go API, PostgreSQL and AWS outbox \u2192 SNS / SQS \u2192 Step Functions \u2192 activity projection.\nProposed logical components do not imply separate services. AI provider / residency, messaging provider, participant-consent policy and retention remain launch decisions.\nCurrent contract: api/openapi.yaml. Analysis / channel APIs are candidates only; do not treat them as deployed endpoints. Sources: architecture atlas 02 / 04 / 10 / 12 and durable-workflows.md.",
+      "at": {
+        "x": 0,
+        "y": 2750
+      },
+      "w": 2400,
+      "h": 200,
+      "color": "grey",
+      "fill": "semi",
+      "dash": "draw",
+      "size": "m",
+      "font": "sans"
+    }
+  ]
+}
