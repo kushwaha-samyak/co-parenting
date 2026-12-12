@@ -5,12 +5,13 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { currentProfile, updateProfilePhoto } from "@/api/client";
+import { currentProfile, updateProfilePhoto, updateProfileName } from "@/api/client";
 import { ProfileScreen } from "./ProfileScreen";
 import { router } from "expo-router";
 jest.mock("@/api/client", () => ({
   currentProfile: jest.fn(),
   updateProfilePhoto: jest.fn(),
+  updateProfileName: jest.fn(),
 }));
 jest.mock("expo-image-picker", () => ({
   launchImageLibraryAsync: jest.fn().mockResolvedValue({ canceled: true }),
@@ -22,12 +23,42 @@ jest.mock("expo-image-manipulator", () => ({
 jest.mock("expo-router", () => ({ router: { back: jest.fn() } }));
 jest.mock("expo-image", () => ({ Image: "Image" }));
 const profile = {
+  userId: "account-alice",
   email: "alice@example.test",
   name: "Alice",
   photoSource: "google" as const,
   photoUrl: "https://lh3.googleusercontent.com/a",
   googlePhotoAvailable: true,
 };
+test("saves an edited display name while retaining the read-only user ID", async () => {
+  jest.mocked(currentProfile).mockResolvedValue(profile);
+  jest.mocked(updateProfileName).mockResolvedValue({ ...profile, name: "Alex 李" });
+  const client = view();
+  await screen.findByText("Alice");
+  expect(screen.getByText("User ID: account-alice")).toBeTruthy();
+  fireEvent.press(screen.getByRole("button", { name: "Edit name" }));
+  fireEvent.changeText(screen.getByLabelText("Your name"), "  Alex 李  ");
+  fireEvent.press(screen.getByRole("button", { name: "Save name" }));
+  await waitFor(() => expect(updateProfileName).toHaveBeenCalledWith({ name: "Alex 李" }));
+  await screen.findByText("Alex 李");
+  expect(screen.getByText("User ID: account-alice")).toBeTruthy();
+  client.clear();
+});
+
+test("keeps the entered name and current identity when a save fails", async () => {
+  jest.mocked(currentProfile).mockResolvedValue(profile);
+  jest.mocked(updateProfileName).mockRejectedValueOnce(new Error("offline"));
+  const client = view();
+  await screen.findByText("Alice");
+  fireEvent.press(screen.getByRole("button", { name: "Edit name" }));
+  fireEvent.changeText(screen.getByLabelText("Your name"), "Alex");
+  fireEvent.press(screen.getByRole("button", { name: "Save name" }));
+  await screen.findByText("Your name could not be saved. Check your connection and retry.");
+  expect(screen.getByDisplayValue("Alex")).toBeTruthy();
+  expect(screen.getByText("Alice")).toBeTruthy();
+  expect(screen.getByText("User ID: account-alice")).toBeTruthy();
+  client.clear();
+});
 function view() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },

@@ -515,10 +515,18 @@ type Profile struct {
 
 	// PhotoUrl Validated Google HTTPS photo or authenticated inline JPEG. Empty when unavailable.
 	PhotoUrl string `json:"photoUrl"`
+
+	// UserId Stable account identifier allocated by the identity provider at signup and persisted as the application user key. Name and email changes do not change it.
+	UserId *string `json:"userId,omitempty"`
 }
 
 // ProfilePhotoSource defines model for Profile.PhotoSource.
 type ProfilePhotoSource string
+
+// ProfileNameInput defines model for ProfileNameInput.
+type ProfileNameInput struct {
+	Name string `json:"name"`
+}
 
 // ProfilePhotoInput defines model for ProfilePhotoInput.
 type ProfilePhotoInput struct {
@@ -765,6 +773,9 @@ type CheckMessageJSONRequestBody = CheckInput
 
 // SendMessageJSONRequestBody defines body for SendMessage for application/json ContentType.
 type SendMessageJSONRequestBody = Draft
+
+// UpdateProfileNameJSONRequestBody defines body for UpdateProfileName for application/json ContentType.
+type UpdateProfileNameJSONRequestBody = ProfileNameInput
 
 // UpdateProfilePhotoJSONRequestBody defines body for UpdateProfilePhoto for application/json ContentType.
 type UpdateProfilePhotoJSONRequestBody = ProfilePhotoInput

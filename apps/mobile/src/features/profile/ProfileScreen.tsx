@@ -5,12 +5,13 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { updateProfilePhoto } from "@/api/client";
+import { updateProfilePhoto, updateProfileName } from "@/api/client";
 import { useAccount } from "@/features/auth/HostedGate";
 import { profileQueryOptions } from "./queries";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
+import { FormField } from "@/ui/FormField";
 
 export function ProfileScreen() {
   const client = useQueryClient();
@@ -19,6 +20,21 @@ export function ProfileScreen() {
   const profile = useQuery(options);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [editingName, setEditingName] = useState(false);
+  const [name, setName] = useState("");
+  async function saveName() {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await updateProfileName({ name: name.trim() });
+      client.setQueryData(options.queryKey, result);
+      setEditingName(false);
+    } catch {
+      setError("Your name could not be saved. Check your connection and retry.");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function save(input: components["schemas"]["ProfilePhotoInput"]) {
     const result = await updateProfilePhoto(input);
     client.setQueryData(options.queryKey, result);
@@ -86,6 +102,21 @@ export function ProfileScreen() {
               {profile.data.name || "Your Google account"}
             </Text>
             <Text className="text-base text-muted">{profile.data.email}</Text>
+            <Text selectable className="text-sm text-muted">User ID: {profile.data.userId}</Text>
+            {editingName ? (
+              <View className="gap-3">
+                <FormField label="Your name" value={name} onChangeText={setName}
+                  editable={!busy} maxLength={120} autoComplete="name" />
+                <Button label={busy ? "Saving name…" : "Save name"}
+                  disabled={busy || !name.trim()} onPress={() => { void saveName(); }} />
+                <Button secondary label="Cancel name edit" disabled={busy}
+                  onPress={() => { setEditingName(false); setError(""); }} />
+              </View>
+            ) : (
+              <Button secondary label="Edit name" disabled={busy} onPress={() => {
+                setName(profile.data!.name); setEditingName(true); setError("");
+              }} />
+            )}
             <View className="items-center p-4">
               {profile.data.photoUrl ? (
                 <Image
@@ -104,7 +135,7 @@ export function ProfileScreen() {
             </Text>
             {error ? <Text accessibilityRole="alert">{error}</Text> : null}
             <Button
-              label={busy ? "Saving photo…" : "Upload a photo"}
+              label="Upload a photo"
               disabled={busy}
               onPress={() => {
                 void choose("upload");

@@ -10,6 +10,8 @@ import (
 	_ "image/png"
 	"net/url"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
@@ -47,7 +49,14 @@ func googlePhoto(raw string) string {
 
 // Profile returns the verified user's own photo choice, independent of workspace selection.
 func (s *Store) Profile(ctx context.Context, p Principal) (contract.Profile, error) {
-	out := contract.Profile{Email: p.User.Email, Name: p.Name, PhotoSource: contract.ProfilePhotoSourceGoogle}
+	out := contract.Profile{UserId: &p.User.Id, Email: p.User.Email, Name: p.Name, PhotoSource: contract.ProfilePhotoSourceGoogle}
+	var name *string
+	if err := s.pool.QueryRow(ctx, `SELECT preferred_name FROM identity.users WHERE id=$1`, p.User.Id).Scan(&name); err != nil {
+		return out, err
+	}
+	if name != nil {
+		out.Name = *name
+	}
 	var source string
 	var data []byte
 	err := s.pool.QueryRow(ctx, `SELECT source,image_data FROM identity.profile_photos WHERE user_id=$1`, p.User.Id).Scan(&source, &data)
@@ -66,6 +75,22 @@ func (s *Store) Profile(ctx context.Context, p Principal) (contract.Profile, err
 		out.PhotoUrl = "data:image/jpeg;base64," + base64.StdEncoding.EncodeToString(data)
 	}
 	return out, nil
+}
+
+// SetName saves the verified user's chosen name without changing identity or photo.
+func (s *Store) SetName(ctx context.Context, p Principal, name string) (contract.Profile, error) {
+	name = strings.TrimSpace(name)
+	if name == "" || utf8.RuneCountInString(name) > 120 || strings.ContainsFunc(name, unicode.IsControl) {
+		return contract.Profile{}, ErrInvalid
+	}
+	result, err := s.pool.Exec(ctx, `UPDATE identity.users SET preferred_name=$2,updated_at=now() WHERE id=$1`, p.User.Id, name)
+	if err != nil {
+		return contract.Profile{}, err
+	}
+	if result.RowsAffected() != 1 {
+		return contract.Profile{}, ErrNotFound
+	}
+	return s.Profile(ctx, p)
 }
 
 // SetPhoto validates and persists only the authenticated user's selected photo.

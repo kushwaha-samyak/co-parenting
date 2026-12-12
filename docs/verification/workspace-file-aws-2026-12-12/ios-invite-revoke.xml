@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" device="iPhone 17 Pro Max - iOS 26.5 - DBB452DC-726A-478E-9992-B9B80E774381" tests="1" failures="0" time="11.029" timestamp="2026-12-12T13:31:59">
+    <testcase id="invite-revoke-resume-keyboard-open" name="invite-revoke-resume-keyboard-open" classname="invite-revoke-resume-keyboard-open" file=".local/story24-live-session.pm6spq8l/invite-revoke-resume-keyboard-open.yaml" time="11.018" timestamp="2026-12-12T13:31:59" status="SUCCESS"/>
+  </testsuite>
+</testsuites>
