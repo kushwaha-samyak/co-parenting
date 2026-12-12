@@ -154,6 +154,10 @@ func (s *Store) lookup(ctx context.Context, subject, email, requested string) (p
 
 func (s *Store) register(ctx context.Context, subject, email, requested string) (p Principal, err error) {
 	err = transaction(ctx, s.pool, func(tx pgx.Tx) error {
+		// Serialize the verified subject before checking its separate unique email key.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,713122026))`, subject); err != nil {
+			return err
+		}
 		if _, err := tx.Exec(ctx, `INSERT INTO identity.users(id,email) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET email=EXCLUDED.email,updated_at=now()`, subject, email); err != nil {
 			return err
 		}

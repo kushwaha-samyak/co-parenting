@@ -53,7 +53,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Save my display name without changing my verified identity */
+        patch: operations["updateProfileName"];
         trace?: never;
     };
     "/api/v1/swap-checks": {
@@ -701,6 +702,8 @@ export interface components {
             jordanNights: number;
         };
         Profile: {
+            /** @description Stable account identifier allocated by the identity provider at signup and persisted as the application user key. Name and email changes do not change it. */
+            readonly userId: string;
             email: string;
             name: string;
             /** @enum {string} */
@@ -708,6 +711,9 @@ export interface components {
             /** @description Validated Google HTTPS photo or authenticated inline JPEG. Empty when unavailable. */
             photoUrl: string;
             googlePhotoAvailable: boolean;
+        };
+        ProfileNameInput: {
+            name: string;
         };
         ProfilePhotoInput: {
             /** @enum {string} */
@@ -1052,6 +1058,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"];
                 };
+            };
+        };
+    };
+    updateProfileName: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileNameInput"];
+            };
+        };
+        responses: {
+            /** @description Persisted profile. Repeating the same name is safe. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Enter a non-empty name of up to 120 characters without control characters. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

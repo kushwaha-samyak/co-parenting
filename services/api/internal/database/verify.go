@@ -130,6 +130,10 @@ func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
  EXISTS(SELECT 1 FROM pg_trigger WHERE tgname='invitation_email_queue' AND NOT tgisinternal)`).Scan(&emailProtected); err != nil || !emailProtected {
 		return report, fmt.Errorf("directory or invitation email grants not verified")
 	}
+	var profileProtected bool
+	if err := conn.QueryRow(ctx, `SELECT has_column_privilege('co_parenting_app','identity.users','preferred_name','UPDATE') AND NOT has_column_privilege('co_parenting_app','identity.users','id','UPDATE')`).Scan(&profileProtected); err != nil || !profileProtected {
+		return report, fmt.Errorf("profile name or immutable user identifier grants not verified")
+	}
 	report.RuntimePermissionsVerified = true
 	return report, nil
 }

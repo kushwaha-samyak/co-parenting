@@ -1,0 +1,52 @@
+{
+  "logTimestamp": 1797041950922,
+  "report": {
+    "database": "co_parenting",
+    "role": "co_parenting_migrator",
+    "schemas": [
+      "activity",
+      "reliability",
+      "calendar",
+      "communication",
+      "family",
+      "identity",
+      "migration",
+      "parenting",
+      "storage"
+    ],
+    "tables": [
+      "reliability.outbox",
+      "activity.events",
+      "family.households",
+      "family.document_commands",
+      "communication.messages",
+      "parenting.documents",
+      "identity.users",
+      "identity.profile_photos",
+      "identity.groups",
+      "identity.memberships",
+      "identity.invitations",
+      "identity.membership_events",
+      "storage.files",
+      "storage.file_shares",
+      "storage.file_share_members",
+      "storage.file_commands",
+      "calendar.events",
+      "calendar.swaps",
+      "calendar.commands",
+      "migration.schema_versions"
+    ],
+    "migrations": {
+      "0001_core.sql": "94478ae460f5291787f81e2824169c450d1c5e3c286d2fdf99df88b6e8ee5a5f",
+      "0002_users_groups_files.sql": "50113c946244e62fddd277e759bca8ac7873f31f5b176cff3fa4c40964c87f21",
+      "0003_identity_row_locks.sql": "f6c977cd69ac8ea62b20665354f331252a4cebcd740c785a9e3bfd954a07d729",
+      "0004_calendar_events_swaps.sql": "869340a7b506d565bf1d346f29a2a199b3bc97b72f92589dd74a7d0748347391",
+      "0005_durable_delivery.sql": "822fafea083d95660311cf582b491682027bfa1b2792d5d2d2ab4bb5677b0f7b",
+      "0006_combined_document_delivery.sql": "d071085e52c45cdeb183908d98d2f9ab13ff8c96dc91235c7c10f5207cfc4aa3",
+      "0006_profile_photos.sql": "663ec141577a2fe76921d65441a9ef6c1b8343082c26e4ccd2faf4bbfcaf2934",
+      "0007_file_sharing.sql": "a557c2305b147067b8b68c22e7e7cbf4301609ef74fe620b79bee3bf694b732b",
+      "0008_invitation_revocation.sql": "dce39078c995b22d772b0b1d9e08970e90f6f3fbdfc192e4688f2ed50e5585be"
+    },
+    "runtimePermissionsVerified": true
+  }
+}
