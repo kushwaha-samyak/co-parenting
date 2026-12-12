@@ -156,7 +156,7 @@ func (s *Store) List(ctx context.Context, p identity.Principal, cursor string) (
 		if err := identity.LockMembership(ctx, tx, p.User.Id, p.Group.ID); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT event_id::text,event_type,entity_type,entity_id,actor_id,occurred_at FROM activity.events WHERE group_id=$1::uuid AND ($2::bigint IS NULL OR event_id<$2::bigint) ORDER BY event_id DESC LIMIT 51`, p.Group.ID, before)
+		rows, err := tx.Query(ctx, `SELECT event_id::text,event_type,entity_type,entity_id,actor_id,occurred_at FROM activity.events WHERE group_id=$1::uuid AND (event_type<>'file.ready' OR actor_id=$3) AND ($2::bigint IS NULL OR event_id<$2::bigint) ORDER BY event_id DESC LIMIT 51`, p.Group.ID, before, p.User.Id)
 		if err != nil {
 			return err
 		}
