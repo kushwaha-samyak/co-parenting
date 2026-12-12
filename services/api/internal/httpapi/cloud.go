@@ -30,6 +30,9 @@ func AddCloudRoutes(router *gin.Engine, users *identity.Store, files *storage.Se
 }
 
 func (c *cloud) registerProfile(group *gin.RouterGroup) {
+	group.GET("/parents", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) ([]contract.ParentMatch, error) {
+		return c.users.SearchParents(ctx.Request.Context(), principalOf(ctx).User.Id, ctx.Query("q"))
+	}))
 	group.GET("/profile", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) (contract.Profile, error) {
 		return c.users.Profile(ctx.Request.Context(), principalOf(ctx))
 	}))
@@ -66,7 +69,7 @@ func (c *cloud) registerGroups(group *gin.RouterGroup) {
 		ctx.Status(http.StatusNoContent)
 	})
 	group.POST("/groups/:groupId/invitations", replyToBody(c.endpoint, "InvitationInput", 4096, http.StatusCreated, func(ctx *gin.Context, in contract.InvitationInput) (contract.Invitation, error) {
-		return c.users.Invite(ctx.Request.Context(), principalOf(ctx).User.Id, ctx.Param("groupId"), in.Email, ctx.GetHeader("Idempotency-Key"))
+		return c.users.InviteParent(ctx.Request.Context(), principalOf(ctx).User.Id, ctx.Param("groupId"), in, ctx.GetHeader("Idempotency-Key"))
 	}))
 	group.GET("/invitations", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) ([]contract.Invitation, error) {
 		invitations, err := c.users.Invitations(ctx.Request.Context(), principalOf(ctx).User.Id)

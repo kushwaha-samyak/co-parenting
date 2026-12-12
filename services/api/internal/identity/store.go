@@ -255,8 +255,12 @@ func (s *Store) Members(ctx context.Context, user, group string) (out []contract
 	return
 }
 
-// Invite creates an email-bound invitation without sending a message or granting access.
+// Invite creates an in-app invitation without email or membership access.
 func (s *Store) Invite(ctx context.Context, user, group, email, key string) (invite contract.Invitation, err error) {
+	return s.invite(ctx, user, group, email, key, false, "")
+}
+
+func (s *Store) invite(ctx context.Context, user, group, email, key string, send bool, recipient string) (invite contract.Invitation, err error) {
 	email, err = emailAddress(email)
 	if err != nil || key == "" || len(key) > 128 {
 		return invite, ErrInvalid
@@ -268,9 +272,11 @@ func (s *Store) Invite(ctx context.Context, user, group, email, key string) (inv
 		}
 		var expiry time.Time
 		var status string
-		err = tx.QueryRow(ctx, `SELECT i.id::text,g.id::text,g.name,i.email,i.expires_at,CASE WHEN i.accepted_by IS NOT NULL THEN 'accepted' WHEN i.revoked_at IS NOT NULL THEN 'revoked' WHEN i.expires_at<=now() THEN 'expired' ELSE 'pending' END FROM identity.invitations i JOIN identity.groups g ON g.id=i.group_id WHERE i.group_id=$1::uuid AND i.invited_by=$2 AND i.command_key=$3`, group, user, key).Scan(&invite.ID, &invite.GroupID, &invite.GroupName, &invite.Email, &expiry, &status)
+		var originalSend bool
+		var originalRecipient string
+		err = tx.QueryRow(ctx, `SELECT i.email_requested,coalesce(i.recipient_id,''),i.id::text,g.id::text,g.name,i.email,i.expires_at,CASE WHEN i.accepted_by IS NOT NULL THEN 'accepted' WHEN i.revoked_at IS NOT NULL THEN 'revoked' WHEN i.expires_at<=now() THEN 'expired' ELSE 'pending' END FROM identity.invitations i JOIN identity.groups g ON g.id=i.group_id WHERE i.group_id=$1::uuid AND i.invited_by=$2 AND i.command_key=$3`, group, user, key).Scan(&originalSend, &originalRecipient, &invite.ID, &invite.GroupID, &invite.GroupName, &invite.Email, &expiry, &status)
 		if err == nil {
-			if invite.Email != email {
+			if invite.Email != email || originalSend != send || originalRecipient != recipient {
 				return ErrConflict
 			}
 			invite.ExpiresAt = expiry.UTC().Format(time.RFC3339)
@@ -294,7 +300,7 @@ func (s *Store) Invite(ctx context.Context, user, group, email, key string) (inv
 		if err != nil {
 			return err
 		}
-		err = tx.QueryRow(ctx, `INSERT INTO identity.invitations(id,group_id,invited_by,email,command_key,expires_at) VALUES($1::uuid,$2::uuid,$3,$4,$5,now()+interval '7 days') RETURNING id::text,expires_at`, id, group, user, email, key).Scan(&invite.ID, &expiry)
+		err = tx.QueryRow(ctx, `INSERT INTO identity.invitations(id,group_id,invited_by,email,command_key,expires_at,email_requested,recipient_id) VALUES($1::uuid,$2::uuid,$3,$4,$5,now()+interval '7 days',$6,NULLIF($7,'')) RETURNING id::text,expires_at`, id, group, user, email, key, send, recipient).Scan(&invite.ID, &expiry)
 		if err != nil {
 			return err
 		}
@@ -310,7 +316,7 @@ func (s *Store) Invite(ctx context.Context, user, group, email, key string) (inv
 
 // Invitations lists pending invitations for the verified address only.
 func (s *Store) Invitations(ctx context.Context, user string) ([]contract.Invitation, error) {
-	rows, err := s.pool.Query(ctx, `SELECT i.id::text,i.group_id::text,g.name,i.email,i.expires_at FROM identity.invitations i JOIN identity.groups g ON g.id=i.group_id JOIN identity.users u ON u.email=i.email WHERE u.id=$1 AND i.accepted_by IS NULL AND i.revoked_at IS NULL AND i.expires_at>now() ORDER BY i.created_at LIMIT 100`, user)
+	rows, err := s.pool.Query(ctx, `SELECT i.id::text,i.group_id::text,g.name,i.email,i.expires_at FROM identity.invitations i JOIN identity.groups g ON g.id=i.group_id JOIN identity.users u ON u.email=i.email AND (i.recipient_id IS NULL OR i.recipient_id=u.id) WHERE u.id=$1 AND i.accepted_by IS NULL AND i.revoked_at IS NULL AND i.expires_at>now() ORDER BY i.created_at LIMIT 100`, user)
 	if err != nil {
 		return nil, err
 	}
@@ -335,7 +341,7 @@ func (s *Store) Accept(ctx context.Context, user, id string) (g contract.Group, 
 		}
 		var group string
 		var accepted *string
-		err := tx.QueryRow(ctx, `SELECT group_id::text,accepted_by FROM identity.invitations WHERE id=$1::uuid AND email=$2 AND revoked_at IS NULL AND (expires_at>now() OR accepted_by=$3) FOR UPDATE`, id, email, user).Scan(&group, &accepted)
+		err := tx.QueryRow(ctx, `SELECT group_id::text,accepted_by FROM identity.invitations WHERE id=$1::uuid AND email=$2 AND (recipient_id IS NULL OR recipient_id=$3) AND revoked_at IS NULL AND (expires_at>now() OR accepted_by=$3) FOR UPDATE`, id, email, user).Scan(&group, &accepted)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNotFound
 		}
@@ -421,13 +427,13 @@ func (s *Store) SentInvitations(ctx context.Context, user, group string) (out []
 		if _, err := groupOwner(ctx, tx, user, group); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT i.id::text,i.group_id::text,g.name,i.email,i.expires_at FROM identity.invitations i JOIN identity.groups g ON g.id=i.group_id WHERE i.group_id=$1::uuid AND i.accepted_by IS NULL AND i.revoked_at IS NULL AND i.expires_at>now() ORDER BY i.created_at LIMIT 100`, group)
+		rows, err := tx.Query(ctx, `SELECT i.id::text,i.group_id::text,g.name,i.email,i.expires_at,coalesce((SELECT state FROM reliability.invitation_emails j WHERE j.invitation_id=i.id),'not_requested') FROM identity.invitations i JOIN identity.groups g ON g.id=i.group_id WHERE i.group_id=$1::uuid AND i.accepted_by IS NULL AND i.revoked_at IS NULL AND i.expires_at>now() ORDER BY i.created_at LIMIT 100`, group)
 		if err != nil {
 			return err
 		}
 		out, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (v contract.Invitation, e error) {
 			var expiry time.Time
-			e = row.Scan(&v.ID, &v.GroupID, &v.GroupName, &v.Email, &expiry)
+			e = row.Scan(&v.ID, &v.GroupID, &v.GroupName, &v.Email, &expiry, &v.EmailDelivery)
 			v.ExpiresAt = expiry.UTC().Format(time.RFC3339)
 			v.Status = "pending"
 			return

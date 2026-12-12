@@ -210,6 +210,16 @@ export function inviteMember(
     },
   );
 }
+export function searchParents(query: string, signal?: AbortSignal) {
+  return request<Schemas["ParentMatch"][]>(`/api/v1/parents?q=${encodeURIComponent(query)}`, { signal });
+}
+export function inviteParent(groupId: string, input: Schemas["InvitationInput"], commandId: string) {
+  return request<Schemas["Invitation"]>(`/api/v1/groups/${encodeURIComponent(groupId)}/invitations`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": commandId },
+    body: JSON.stringify(input),
+  });
+}
 export function listInvitations(signal?: AbortSignal) {
   return request<Schemas["Invitation"][]>("/api/v1/invitations", { signal });
 }

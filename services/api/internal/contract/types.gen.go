@@ -430,12 +430,15 @@ type Handover struct {
 
 // Invitation defines model for Invitation.
 type Invitation struct {
-	Email     string           `json:"email"`
-	ExpiresAt string           `json:"expiresAt"`
-	GroupID   string           `json:"groupId"`
-	GroupName string           `json:"groupName"`
-	ID        string           `json:"id"`
-	Status    InvitationStatus `json:"status"`
+	Email string `json:"email"`
+
+	// EmailDelivery not_requested, queued, sending, accepted, failed, unknown or cancelled; accepted means provider acknowledgement, not inbox delivery.
+	EmailDelivery *string          `json:"emailDelivery,omitempty"`
+	ExpiresAt     string           `json:"expiresAt"`
+	GroupID       string           `json:"groupId"`
+	GroupName     string           `json:"groupName"`
+	ID            string           `json:"id"`
+	Status        InvitationStatus `json:"status"`
 }
 
 // InvitationStatus defines model for Invitation.Status.
@@ -443,7 +446,9 @@ type InvitationStatus string
 
 // InvitationInput defines model for InvitationInput.
 type InvitationInput struct {
-	Email string `json:"email"`
+	Email       *string `json:"email,omitempty"`
+	RecipientId *string `json:"recipientId,omitempty"`
+	SendEmail   *bool   `json:"sendEmail,omitempty"`
 }
 
 // Issue defines model for Issue.
@@ -474,6 +479,13 @@ type Message struct {
 
 // Parent defines model for Parent.
 type Parent string
+
+// ParentMatch defines model for ParentMatch.
+type ParentMatch struct {
+	EmailHint string `json:"emailHint"`
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+}
 
 // ParentingDocument defines model for ParentingDocument.
 type ParentingDocument struct {
@@ -686,6 +698,11 @@ type SendMessageParams struct {
 
 	// XLocalParent Synthetic local actor; not an authentication mechanism.
 	XLocalParent string `json:"X-Local-Parent"`
+}
+
+// SearchParentsParams defines parameters for SearchParents.
+type SearchParentsParams struct {
+	Q string `form:"q" json:"q"`
 }
 
 // CurrentSessionParams defines parameters for CurrentSession.

@@ -10,7 +10,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
-import { listActivity } from "@/api/client";
+import { listActivity, listInvitations } from "@/api/client";
 import { useAccount } from "@/features/auth/HostedGate";
 import { Button } from "@/ui/Button";
 
@@ -81,6 +81,14 @@ function ScopedBell({
       return { key, seen: parsed.slice(0, 500) as string[] };
     },
   });
+  const invitations = useQuery({
+    queryKey: ["invitations", account.user.id],
+    queryFn: ({ signal }) => listInvitations(signal),
+    refetchInterval: 30000,
+    retry: false,
+  });
+  const hasInvitation =
+    !invitations.isError && (invitations.data?.length ?? 0) > 0;
   const marker = seenStatus.data;
   const storageError = seenStatus.isError;
   const feed = useInfiniteQuery({
@@ -125,12 +133,15 @@ function ScopedBell({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          unseen ? "Notifications, new activity" : "Notifications"
+          unseen || hasInvitation
+            ? "Notifications, new activity"
+            : "Notifications"
         }
         accessibilityState={{ expanded: open }}
         onPress={() => {
           setOpen(true);
           void feed.refetch();
+          void invitations.refetch();
         }}
         className="h-12 w-12 items-center justify-center rounded-full border border-forest/20 bg-white"
         style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
@@ -144,7 +155,7 @@ function ScopedBell({
           size={24}
           tintColor="#2E6B5A"
         />
-        {unseen ? (
+        {unseen || hasInvitation ? (
           <View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
@@ -180,6 +191,35 @@ function ScopedBell({
                 Recent changes in this workspace. Updates may take a moment to
                 arrive.
               </Text>
+              {invitations.isError ? (
+                <>
+                  <Text accessibilityRole="alert">
+                    Workspace invitations could not be loaded.
+                  </Text>
+                  <Button
+                    secondary
+                    label="Retry workspace invitations"
+                    onPress={() => {
+                      void invitations.refetch();
+                    }}
+                  />
+                </>
+              ) : null}
+              {hasInvitation ? (
+                <>
+                  <Text>
+                    {invitations.data!.length} pending workspace invitation
+                    {invitations.data!.length === 1 ? "" : "s"}
+                  </Text>
+                  <Button
+                    label="Review workspace invitations"
+                    onPress={() => {
+                      setOpen(false);
+                      router.push("/groups");
+                    }}
+                  />
+                </>
+              ) : null}
               {storageError ? (
                 <Text accessibilityRole="alert" className="text-sm text-muted">
                   Seen status is unavailable on this device. Activity is still
@@ -187,7 +227,10 @@ function ScopedBell({
                 </Text>
               ) : null}
               {saveError ? (
-                <Text accessibilityRole="alert" className="text-sm text-red-800">
+                <Text
+                  accessibilityRole="alert"
+                  className="text-sm text-red-800"
+                >
                   Seen status could not be saved. Try marking these again.
                 </Text>
               ) : null}
@@ -235,8 +278,9 @@ function ScopedBell({
                       You’re up to date
                     </Text>
                     <Text className="leading-6 text-muted">
-                      New messages, calendar changes, reviewed plans and workspace
-                      updates will appear here after they’re delivered.
+                      New messages, calendar changes, reviewed plans and
+                      workspace updates will appear here after they’re
+                      delivered.
                     </Text>
                   </View>
                 )
@@ -247,7 +291,9 @@ function ScopedBell({
                 return (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={description?.title ?? "Workspace updated"}
+                    accessibilityLabel={
+                      description?.title ?? "Workspace updated"
+                    }
                     onPress={() => {
                       setOpen(false);
                       router.push(description?.href ?? "/groups");

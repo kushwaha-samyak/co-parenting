@@ -20,6 +20,7 @@ import (
 // Config binds the pilot to one issuer, client and two pre-provisioned subjects.
 type Resolver interface {
 	Resolve(context.Context, string, string, string) (identity.Principal, error)
+	RememberName(context.Context, identity.Principal) error
 }
 type Config struct {
 	Issuer, ClientID, AppClientID, Domain, BaseURL string
@@ -62,7 +63,7 @@ func (b *boundary) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		b.next.ServeHTTP(w, r)
 		return
 	}
-	if (r.Method == "GET" || r.Method == "HEAD") && (r.URL.Path == "/about" || r.URL.Path == "/privacy") {
+	if (r.Method == "GET" || r.Method == "HEAD") && (r.URL.Path == "/about" || r.URL.Path == "/privacy" || r.URL.Path == "/join") {
 		b.next.ServeHTTP(w, r)
 		return
 	}
@@ -173,7 +174,7 @@ func (b *boundary) authenticate(r *http.Request) (identity.Principal, int) {
 		return identity.Principal{}, 0
 	}
 	group := ""
-	if !strings.HasPrefix(r.URL.Path, "/api/v1/groups") && !strings.HasPrefix(r.URL.Path, "/api/v1/invitations") && r.URL.Path != "/api/v1/profile" {
+	if !strings.HasPrefix(r.URL.Path, "/api/v1/groups") && !strings.HasPrefix(r.URL.Path, "/api/v1/invitations") && r.URL.Path != "/api/v1/profile" && r.URL.Path != "/api/v1/parents" {
 		values := r.Header.Values("X-Group-ID")
 		if len(values) > 1 {
 			return deny(400)
@@ -188,6 +189,9 @@ func (b *boundary) authenticate(r *http.Request) (identity.Principal, int) {
 		return deny(503)
 	}
 	principal.Name, principal.Picture = name, picture
+	if err := b.config.Users.RememberName(r.Context(), principal); err != nil {
+		return deny(503)
+	}
 	return principal, 0
 }
 

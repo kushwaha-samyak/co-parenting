@@ -192,3 +192,5 @@ func TestGoogleBrowserSessionAuthorizesAPIWithoutBearerAndRejectsUnsafeRequests(
 		})
 	}
 }
+
+func (testResolver) RememberName(context.Context, identity.Principal) error { return nil }
