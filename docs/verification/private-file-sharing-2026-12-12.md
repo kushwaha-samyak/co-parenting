@@ -126,10 +126,10 @@ exact bytes matching the persisted checksum. See [native private upload](private
 The picker result and saved readback establish the journey; a temporary test
 selector searched for a success message in the wrong scroll direction and was
 not counted as passing acceptance. The separate ready-file readback passed.
-The iOS system-picker upload itself remains unverified; iOS sharing and actual
-private S3 viewing passed. Real two-account Google/Cognito acceptance against the
-deployed public API also remains pending. These gaps and named migration approval
-prevent claiming full release acceptance or closing the related stories.
+The iOS system-picker gap was subsequently verified as recorded below. Real
+two-account Google/Cognito acceptance against the deployed public API remains
+pending. That live-provider check and named migration approval prevent claiming
+full release acceptance or closing the related stories.
 
 Invitation replay now reports accepted/revoked/expired truthfully rather than
 claiming a fresh pending invitation. Revoked records do not consume the active
@@ -166,3 +166,23 @@ captures its starting revision for sharing, revocation, renaming and removal;
 confirmation retains that version so the server rejects stale intent. The new
 rerender regression failed with revision 2 instead of 1, then passed after the
 capture. Existing lost-response retries still retain the original body and key.
+
+## iOS system picker completed
+
+The owned simulator also selected and uploaded a real 69-byte text document
+through iOS's system picker, Crypto and fetch to private S3. It reopened as ready
+in the selected family workspace. The owner downloaded exact bytes matching its
+checksum; the other parent could neither list it nor obtain a lease (404).
+See [iOS native private upload](private-file-sharing-2026-12-12/ios-native-upload-private.png).
+
+A copy of the existing simulator binary enabled Files sharing only in the
+ignored fixture app's Info.plist, exposing a synthetic source document through
+On My iPhone. No production configuration, entitlement or real user document was
+changed. The first automation tapped the filename label without selecting the
+file; tapping its visible thumbnail completed the picker and actual upload.
+Both the native ready-file readback and persisted access checks passed. This
+closes the earlier local iOS-picker gap, while real deployed-provider acceptance
+remains pending.
+
+The final code candidate passed GitHub Verify with 31 mobile suites / 127 tests.
+The following documentation-only evidence commit retains the same tested code.
