@@ -246,13 +246,24 @@ export function removeMember(groupId: string, userId: string) {
     { method: "DELETE" },
   );
 }
+export type GalleryQuery = {
+  cursor?: string;
+  sort?: "date" | "name" | "size" | "kind";
+  order?: "asc" | "desc";
+  kind?: "all" | "image" | "document";
+  q?: string;
+};
 export function listFiles(
   groupId: string,
-  cursor: string,
+  query: GalleryQuery,
   signal?: AbortSignal,
 ) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query))
+    if (value) params.set(key, value);
+  const text = params.toString();
   return request<Schemas["FilePage"]>(
-    `/api/v1/files?cursor=${encodeURIComponent(cursor)}`,
+    `/api/v1/files${text ? `?${text}` : ""}`,
     { headers: { "X-Group-ID": groupId }, signal },
   );
 }
