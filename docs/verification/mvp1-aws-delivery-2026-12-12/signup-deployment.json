@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-12-12T01:01:58.641740+00:00",
+  "account": "737498657979",
+  "region": "ap-south-1",
+  "function": "co-parenting-development-google-signup",
+  "sourceBase": "dbb49f3c4a76c78eb3c535a377ad081b993c3797",
+  "sourcePatchSha256": "d08a8e1d20d58314f069465122926c0b687f0d4199d6b97b6a8c9c479ff9d0e3",
+  "deployed": {
+    "Name": "co-parenting-development-google-signup",
+    "Hash": "+z/ws87oDdtOm6GJtxs+mjXywWUxspngBh5ODIzgTtI=",
+    "State": "Active",
+    "Update": "Successful",
+    "Revision": "63635ef1-8d3c-4e8c-9ffc-49748f5a8624",
+    "Version": "$LATEST"
+  },
+  "expectedCodeSha256": "+z/ws87oDdtOm6GJtxs+mjXywWUxspngBh5ODIzgTtI=",
+  "deployedSyntheticTriggerCases": [
+    {
+      "scenario": "verified-google",
+      "accepted": true,
+      "expectedAccepted": true,
+      "passed": true
+    },
+    {
+      "scenario": "unverified-google",
+      "accepted": false,
+      "expectedAccepted": false,
+      "passed": true
+    },
+    {
+      "scenario": "wrong-provider",
+      "accepted": false,
+      "expectedAccepted": false,
+      "passed": true
+    },
+    {
+      "scenario": "protected-email-different-subject",
+      "accepted": false,
+      "expectedAccepted": false,
+      "passed": true
+    }
+  ],
+  "otherFunctionsUnchanged": {
+    "co-parenting-development-api": true,
+    "co-parenting-development-migrate": true,
+    "co-parenting-development-delivery": true,
+    "co-parenting-development-workflow-start": true
+  },
+  "databaseMigrationInvoked": false,
+  "scope": "Direct synthetic trigger invocation; no identity creation/linking and no OAuth-provider acceptance claimed"
+}

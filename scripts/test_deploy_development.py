@@ -11,6 +11,13 @@ spec.loader.exec_module(deploy)
 
 
 class DeploymentTests(unittest.TestCase):
+    def test_signup_only_release_never_runs_migrations_or_updates_the_api(self):
+        with patch.object(deploy, 'aws', return_value={'Account': '737498657979'}) as aws, patch.object(deploy, 'update') as update, patch.object(deploy, 'verify_boundary') as boundary:
+            deploy.main('signup')
+            self.assertEqual([call.args[0] for call in update.call_args_list], ['co-parenting-development-google-signup'])
+            aws.assert_called_once_with('sts', 'get-caller-identity')
+            boundary.assert_called_once_with()
+
     def test_migration_failure_never_releases_api(self):
         def aws(*args):
             if args[0] == 'sts':

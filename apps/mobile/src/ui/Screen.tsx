@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
+import { SymbolView } from "expo-symbols";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { hosted } from "@/features/auth/session";
 import { Button } from "./Button";
@@ -10,9 +11,11 @@ export const SafetyContext = createContext({ exit: () => {}, help: () => {} });
 
 export function Screen({
   title,
+  onBack,
   children,
 }: {
   title: string;
+  onBack?: () => void;
   children: ReactNode;
 }) {
   const safety = useContext(SafetyContext);
@@ -36,12 +39,29 @@ export function Screen({
             <Button secondary label="Quick exit" onPress={safety.exit} />
           </View>
         </View>
-        <Text
-          accessibilityRole="header"
-          className="text-3xl font-semibold text-ink"
-        >
-          {title}
-        </Text>
+        <View className="flex-row items-center gap-2">
+          {onBack ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              onPress={onBack}
+              className="-ml-2 h-11 w-11 items-center justify-center"
+              style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+            >
+              <SymbolView
+                name={{ ios: "chevron.left", android: "arrow_back", web: "arrow_back" }}
+                size={24}
+                tintColor="#1F4D40"
+              />
+            </Pressable>
+          ) : null}
+          <Text
+            accessibilityRole="header"
+            className="flex-1 text-3xl font-semibold text-ink"
+          >
+            {title}
+          </Text>
+        </View>
         {!hosted ? (
           <Text className="text-xs text-muted">
             Local prototype · synthetic family · no authentication

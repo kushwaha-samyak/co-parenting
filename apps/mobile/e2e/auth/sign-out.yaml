@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+name: Sign-out removes access to private account controls
+---
+- extendedWaitUntil:
+    visible: "Open account menu"
+    timeout: 60000
+- tapOn:
+    text: "Open account menu"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Your account"
+    timeout: 30000
+- tapOn:
+    text: "Sign out"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Continue with Google"
+    timeout: 60000
+- assertNotVisible: "Open account menu"
+- assertNotVisible: "Your account"

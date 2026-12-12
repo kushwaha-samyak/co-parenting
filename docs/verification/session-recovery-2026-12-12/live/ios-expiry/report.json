@@ -1,0 +1,17 @@
+{
+  "startedAt": "2026-12-12T00:14:46.235025+00:00",
+  "scope": "signed-in private-profile and expired-access-token cold restart",
+  "accessTokenLifetimeSeconds": 300,
+  "requiredStoppedSeconds": 360,
+  "platforms": {
+    "ios": {
+      "baselineProfileVerified": true,
+      "artifactSha256": "e05ee89e197cb46f1cd521d56c55ef6d5d5cbe27638498b29695a9d47399da02",
+      "stoppedConfirmed": true,
+      "stoppedSecondsBeforeReopen": 360.013,
+      "sameAccountAfterExpiry": true,
+      "privateProfileReloaded": true
+    }
+  },
+  "status": "passed"
+}

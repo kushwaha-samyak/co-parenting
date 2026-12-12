@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+name: Verified session opens its private account profile
+---
+- extendedWaitUntil:
+    visible: "Open account menu"
+    timeout: 90000
+- assertNotVisible: "Continue with Google"
+- tapOn:
+    text: "Open account menu"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Your account"
+    timeout: 30000
+- tapOn:
+    text: "Your profile"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Your photo is private to your account.*"
+    timeout: 60000
+- assertNotVisible: "Retry profile"
+- assertNotVisible: "Continue with Google"

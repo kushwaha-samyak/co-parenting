@@ -10,7 +10,7 @@ jest.mock("@/features/auth/runtime", () => ({
   connection: { baseURL: "https://api.example.test", authRequired: true },
 }));
 jest.mock("expo-secure-store", () => ({
-  getItemAsync: jest.fn(),
+  getItemAsync: jest.fn().mockResolvedValue(null),
   setItemAsync: jest.fn(),
   deleteItemAsync: jest.fn(),
 }));
