@@ -39,7 +39,7 @@ export function GalleryScreen() {
   const filtered = q !== "" || kind !== "all";
 
   const files = useInfiniteQuery({
-    queryKey: ["files", account.group.id, order.sort, order.order, kind, q],
+    queryKey: ["files", account.group.id, account.user.id, order.sort, order.order, kind, q],
     initialPageParam: "",
     queryFn: ({ pageParam, signal }) =>
       listFiles(account.group.id, { cursor: pageParam, ...order, kind, q }, signal),

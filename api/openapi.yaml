@@ -39,6 +39,8 @@ paths:
             type: string
             pattern: '^[1-9][0-9]*$'
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         '200':
           description: Delivered workspace activity, newest first; at most 50 events.
           content:
@@ -65,6 +67,8 @@ paths:
             minLength: 3
             maxLength: 120
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         '400':
           $ref: '#/components/responses/Invalid'
         '503':
@@ -89,6 +93,8 @@ paths:
             schema:
               $ref: "#/components/schemas/ProfileNameInput"
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Persisted profile. Repeating the same name is safe.
           content:
@@ -102,6 +108,8 @@ paths:
       tags: [Session]
       summary: Read my profile and selected photo
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Private profile for the verified user only.
           content:
@@ -119,6 +127,8 @@ paths:
             schema:
               $ref: "#/components/schemas/ProfilePhotoInput"
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Persisted photo choice. Repeating the same choice is safe.
           content:
@@ -144,6 +154,8 @@ paths:
             schema:
               $ref: '#/components/schemas/SwapInput'
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         '200':
           description: Authoritative original or replayed result; previews do not save or change care
           content:
@@ -189,6 +201,8 @@ paths:
             type: string
             pattern: '^\d{4}-\d{2}$'
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         '200':
           description: Written care requests and their current decisions
           content:
@@ -214,6 +228,8 @@ paths:
             schema:
               $ref: '#/components/schemas/SwapInput'
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         '201':
           description: Authoritative original or replayed result; previews do not save or change care
           content:
@@ -266,6 +282,8 @@ paths:
             schema:
               $ref: '#/components/schemas/SwapDecisionInput'
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         '200':
           description: Authoritative original or replayed result; previews do not save or change care
           content:
@@ -311,6 +329,8 @@ paths:
             schema:
               $ref: '#/components/schemas/EventInput'
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         '200':
           description: Current travel concerns; this preview neither grants consent nor saves an event.
           content:
@@ -336,6 +356,8 @@ paths:
             type: string
             pattern: '^\d{4}-\d{2}$'
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         '200':
           description: Shared events that overlap the selected calendar month
           content:
@@ -361,6 +383,8 @@ paths:
             schema:
               $ref: '#/components/schemas/EventInput'
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         '201':
           description: Original or replayed shared event; care is unchanged
           content:
@@ -387,6 +411,8 @@ paths:
           schema:
             $ref: "#/components/schemas/Parent"
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Current acting parent
           content:
@@ -402,6 +428,8 @@ paths:
       description: Public process liveness only; no identity or dependency details are returned.
       security: []
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: API is running
           content:
@@ -427,6 +455,8 @@ paths:
             schema:
               $ref: "#/components/schemas/CheckInput"
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Check result
           content:
@@ -452,6 +482,8 @@ paths:
       operationId: listMessages
       tags: [Messages]
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Immutable messages for the synthetic local family, in send order
           content:
@@ -489,6 +521,8 @@ paths:
             schema:
               $ref: "#/components/schemas/Draft"
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "201":
           description: Original committed message (also returned on replay)
           content:
@@ -529,6 +563,8 @@ paths:
       operationId: listDocuments
       tags: [Documents]
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Reviewed documents and the one applied reference.
           content:
@@ -556,6 +592,8 @@ paths:
             schema:
               $ref: "#/components/schemas/DocumentInput"
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "201":
           description: Reviewed version saved; original result returned on command replay.
           content:
@@ -610,6 +648,8 @@ paths:
             schema:
               $ref: "#/components/schemas/ApplyDocumentInput"
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Applied reviewed version; original result returned on replay.
           content:
@@ -658,6 +698,8 @@ paths:
             type: string
             pattern: ^\d{4}-\d{2}$
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Care projection, or dated days without invented ownership when no plan is applied.
           content:
@@ -674,6 +716,8 @@ paths:
       description: Google-authenticated cloud operation. Group membership is checked by the server.
       parameters: []
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Successful operation
           content:
@@ -744,6 +788,8 @@ paths:
             schema:
               $ref: "#/components/schemas/GroupInput"
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "201":
           description: Successful operation
           content:
@@ -808,6 +854,8 @@ paths:
       description: Google-authenticated cloud operation. Group membership is checked by the server.
       parameters: []
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Successful operation
           content:
@@ -881,6 +929,8 @@ paths:
       description: Google-authenticated cloud operation. Group membership is checked by the server.
       parameters: []
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "204":
           description: Successful operation
         "400":
@@ -940,6 +990,8 @@ paths:
       x-hosted-only: true
       description: Current workspace owner can list pending outgoing invitations.
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Pending invitations; no access is granted by invitation alone.
           content:
@@ -969,6 +1021,8 @@ paths:
             schema:
               $ref: "#/components/schemas/InvitationInput"
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "201":
           description: Successful operation
           content:
@@ -1025,6 +1079,8 @@ paths:
       description: Google-authenticated cloud operation. Group membership is checked by the server.
       parameters: []
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Successful operation
           content:
@@ -1087,6 +1143,8 @@ paths:
       x-hosted-only: true
       description: Only the current workspace owner can revoke a pending invitation. Repeated revocation is safe; an accepted invitation cannot remove membership.
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "204":
           description: Invitation revoked.
         "404":
@@ -1115,6 +1173,8 @@ paths:
             schema:
               $ref: "#/components/schemas/JoinInput"
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Successful operation
           content:
@@ -1206,6 +1266,8 @@ paths:
             type: string
             maxLength: 100
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Successful operation
           content:
@@ -1276,6 +1338,8 @@ paths:
           application/json:
             schema: {$ref: "#/components/schemas/FileCommand"}
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Original durable command result, including replay without repeating the effect.
           content:
@@ -1303,6 +1367,8 @@ paths:
       x-hosted-only: true
       description: Only the file owner can inspect sharing grants.
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Current sharing grants. Membership is rechecked at disclosure.
           content:
@@ -1335,6 +1401,8 @@ paths:
             schema:
               $ref: "#/components/schemas/FileInput"
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "201":
           description: Successful operation
           content:
@@ -1399,6 +1467,8 @@ paths:
       description: Google-authenticated cloud operation. Group membership is checked by the server.
       parameters: []
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Successful operation
           content:
@@ -1470,6 +1540,8 @@ paths:
             enum: [inline, attachment]
             default: attachment
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Successful operation
           content:
@@ -1531,6 +1603,8 @@ paths:
       x-hosted-only: true
       description: The original uploader can renew a still-pending upload ticket. Completed files are immutable.
       responses:
+        '500':
+          $ref: '#/components/responses/InternalError'
         "200":
           description: Successful operation
           content:
@@ -1596,6 +1670,15 @@ components:
         minLength: 1
         maxLength: 128
   responses:
+    InternalError:
+      description: Unexpected failure; outcome may be unknown. Retry only with the original command identity and payload.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: internal_error
+            message: This operation could not be confirmed. Retry with the same command identity.
     Conflict:
       description: Review required, stale state or command identity conflict; inspect the stable error code.
       content:

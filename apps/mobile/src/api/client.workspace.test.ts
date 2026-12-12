@@ -102,3 +102,36 @@ test("sends with the authenticated account and active workspace without a synthe
   expect(headers.get("Idempotency-Key")).toBe("stable-command");
   expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).toEqual(draft);
 });
+
+test.each([200, 403])("discards a %s body when the workspace changes during JSON decoding", async (status) => {
+  await saveSession({ accessToken: "valid", refreshToken: "refresh", expiresAt: Date.now() + 300000 });
+  selectGroup("original-workspace");
+  let finish!: (value: unknown) => void;
+  let started!: () => void;
+  const reading = new Promise<void>((resolve) => { started = resolve; });
+  jest.spyOn(globalThis, "fetch").mockResolvedValue({
+    ok: status === 200, status,
+    json: () => { started(); return new Promise((resolve) => { finish = resolve; }); },
+  } as Response);
+  const pending = currentSession(new AbortController().signal);
+  await reading;
+  selectGroup("replacement-workspace");
+  finish({ parent: "alex", code: "access_denied", message: "private previous workspace response" });
+  await expect(pending).rejects.toThrow("Account changed");
+});
+
+test("discards a decoded response after another account signs in", async () => {
+  await saveSession({ accessToken: "valid", refreshToken: "refresh", expiresAt: Date.now() + 300000 }, true);
+  let finish!: (value: unknown) => void;
+  let started!: () => void;
+  const reading = new Promise<void>((resolve) => { started = resolve; });
+  jest.spyOn(globalThis, "fetch").mockResolvedValue({
+    ok: true, status: 200,
+    json: () => { started(); return new Promise((resolve) => { finish = resolve; }); },
+  } as Response);
+  const pending = currentSession(new AbortController().signal);
+  await reading;
+  await saveSession({ accessToken: "replacement", refreshToken: "replacement-refresh", expiresAt: Date.now() + 300000 }, true);
+  finish({ parent: "alex", user: { email: "previous-parent@example.test" } });
+  await expect(pending).rejects.toThrow("Account changed");
+});

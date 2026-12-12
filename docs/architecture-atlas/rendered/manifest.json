@@ -27,7 +27,7 @@
     "page": 3,
     "title": "Family, identity & safety",
     "width": 2160,
-    "height": 3698,
+    "height": 3760,
     "svg": "rendered/03.svg",
     "png": "rendered/03.png"
   },
@@ -99,7 +99,7 @@
     "page": 12,
     "title": "API catalogue & integration contracts",
     "width": 2160,
-    "height": 3420,
+    "height": 3482,
     "svg": "rendered/12.svg",
     "png": "rendered/12.png"
   },
@@ -107,7 +107,7 @@
     "page": 13,
     "title": "Tools, operations & delivery",
     "width": 2160,
-    "height": 2701,
+    "height": 2763,
     "svg": "rendered/13.svg",
     "png": "rendered/13.png"
   }

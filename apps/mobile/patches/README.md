@@ -31,3 +31,23 @@ Remove each patch and its override once the relevant Expo/Jest upstream supports
 the fixed dependencies directly. Re-run clean installation, dependency tests,
 the app suite with coverage, Expo Doctor, and native bundle exports when changing
 these compatibility patches.
+
+## Private image diagnostics — 13 December 2026
+
+`expo-image+57.0.5.patch` keeps Android image failure events/logs static and removes
+Glide root-cause logging that can contain private names and signed source URLs.
+Cache-read diagnostics also exclude keys and exception text. Glide verbosity
+cannot be enabled through `EXPO_ALLOW_GLIDE_LOGS` in this application.
+
+Expo 57 can use a precompiled Android image artifact. The tracked
+`expo.autolinking.android.buildFromSource` entry in `package.json` forces the
+patched `expo-image` source into the actual binary. The dependency-security suite
+checks the resolved autolinking configuration, rather than just the JSON setting.
+
+With local Android tooling and an Expo-generated Android project, run
+`./scripts/test-android-image-privacy.sh` from the repository root. Its Robolectric
+unit test executes the real Kotlin failure callback and inspects Android Logcat
+through ShadowLog using synthetic private markers. This is native unit evidence,
+not a full iOS/Android app/device acceptance run. A new Android binary is required;
+an OTA JavaScript update does not install this privacy patch. No hosted build,
+paid service or cloud backup is needed for the test.

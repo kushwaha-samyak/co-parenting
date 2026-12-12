@@ -10,6 +10,9 @@ maintainable-design owns module boundaries and abstraction decisions;
 ux-workflow-quality owns user-facing journey quality. Apply the relevant parts
 to the changed behavior, honoring explicit user constraints and repository gates.
 
+For API, worker, mobile data-flow and delivery changes, load the repository
+[security guardrails](../security-guardrails/SKILL.md) before editing.
+
 ## TDD — always
 
 Red → green → refactor for new behavior and bugfixes. For a behavior-preserving

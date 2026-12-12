@@ -9,6 +9,8 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/database"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/observability"
+	"log/slog"
 	"os"
 	"time"
 )
@@ -59,8 +61,9 @@ func run(ctx context.Context) (string, error) {
 	return "migrations applied", nil
 }
 func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	if os.Getenv("AWS_LAMBDA_RUNTIME_API") != "" {
-		lambda.Start(run)
+		lambda.Start(observability.SafeLambda("migration", func(ctx context.Context, _ json.RawMessage) (string, error) { return run(ctx) }))
 		return
 	}
 	if _, err := run(context.Background()); err != nil {

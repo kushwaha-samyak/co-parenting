@@ -64,3 +64,11 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Hosted Google identity
 
 Consult `docs/architecture/google-mobile-auth.md` for the dedicated mobile OAuth client and current session/photo journey. Keep credentials in SecureStore, refresh single-flight, preserve sessions during temporary outages, and prevent old-account responses from replaying under a replacement account. Adding a photo picker requires a native rebuild. Do not report real-provider E2E acceptance from mocked OAuth tests.
+
+## Development privacy gate
+
+Load `.agents/skills/security-guardrails/SKILL.md` from the repository root for
+every API/mobile data change, alongside the stack skill. Keep personal data and
+raw exception/provider/native diagnostics out of logs. No new paid development
+services or app-owned cloud backups/snapshots. Shared infrastructure ownership and
+named destructive-action approvals remain binding.

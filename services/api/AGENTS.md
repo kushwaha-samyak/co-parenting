@@ -18,3 +18,11 @@
 - A local build, push or artifact upload is not a completed deployment. Verify the exact main-commit Verify and Deploy development runs, migration success, deployed artifact hashes, authenticated API boundary and live schema ledger before reporting delivery.
 - Main API/SQL pushes must automatically run checks and build before development deployment. Keep migrations before API updates and stop on migration/verification failure. Never cancel or interleave an active migration/API release to save time.
 - For GitHub OIDC failures, inspect the repository's immutable `sub_claim_prefix`, development environment and `sts.amazonaws.com` audience. Keep the exact trust binding in the owning infrastructure repository and scoped development role. Never use wildcard repository trust or long-lived AWS keys to bypass a failed boundary.
+
+## Development privacy gate
+
+Load `.agents/skills/security-guardrails/SKILL.md` from the repository root for
+every API/mobile data change, alongside the stack skill. Keep personal data and
+raw exception/provider/native diagnostics out of logs. No new paid development
+services or app-owned cloud backups/snapshots. Shared infrastructure ownership and
+named destructive-action approvals remain binding.

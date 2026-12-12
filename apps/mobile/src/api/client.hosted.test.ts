@@ -141,3 +141,16 @@ test("gallery listing sends only the chosen sort, filter and search to the serve
   await listFiles("workspace", {});
   expect(new URL(String(fetch.mock.calls[1][0])).search).toBe("");
 });
+
+test.each(["network", "json"])("does not expose private native %s error details to callers", async (failure) => {
+  await saveSession({ accessToken: "valid", refreshToken: "refresh", expiresAt: Date.now() + 300000 });
+  const privateFailure = new Error("private-child-name https://files.example.test/private?token=synthetic-secret");
+  const fetch = jest.spyOn(globalThis, "fetch");
+  if (failure === "network") fetch.mockRejectedValue(privateFailure);
+  else fetch.mockResolvedValue({ ok: true, status: 200, json: async () => { throw privateFailure; } } as unknown as Response);
+  let caught: unknown;
+  try { await currentSession(new AbortController().signal); } catch (error) { caught = error; }
+  expect(caught).toBeInstanceOf(Error);
+  expect(String(caught)).not.toMatch(/private-child-name|files\.example|synthetic-secret/);
+  expect(String(caught)).toContain("could not be confirmed");
+});
