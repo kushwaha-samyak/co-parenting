@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { useAccount } from "@/features/auth/HostedGate";
-import Family from "./family";
+import Family from "../../app/(tabs)/family";
 
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 jest.mock("@/features/auth/HostedGate", () => ({ useAccount: jest.fn() }));
