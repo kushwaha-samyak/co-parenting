@@ -98,3 +98,7 @@ See [the dated acceptance record](verification/calendar-2026-12-11.md) for canon
 ## PostgreSQL calendar and automatic development delivery
 
 See [the dated SQL acceptance record](verification/sql-development-2026-12-11.md) for runtime-role tests, forward migration, schema verification and workflow evidence.
+
+## API hardening and read paths — 12 December 2026
+
+[Verification](verification/api-hardening-2026-12-12.md) records the 400/413 error mapping, fail-closed hosted router, request IDs, lock-free Postgres reads, userInfo caching and the migration-number guard.
