@@ -1,0 +1,60 @@
+{
+  "base": "810533da2a2b3558b18a9ef557ea85529253f1b6",
+  "target": {
+    "awsAccount": "737498657979",
+    "region": "ap-south-1",
+    "database": "co_parenting",
+    "api": "co-parenting-development-api",
+    "migrator": "co-parenting-development-migrate"
+  },
+  "sourceFiles": {
+    "api/openapi.yaml": "b123b15c4185cab94b7f2e9450f01aba97819bea62b73e112365258057e94423",
+    "api/openapi.dev.json": "c58613a9eb4a4c3b200b297a8603ad500efc9709928df313c1615caa5ce3b443",
+    "apps/mobile/src/api/openapi.gen.ts": "e41d2e7df32bfc861430f6282e6e3c1890402824796da39d699d33644cd176b9",
+    "services/api/internal/contract/spec.gen.go": "d9b2778a346821b94f533daaeb223655b9d51eb29414391f2587c149824d10e4",
+    "services/api/internal/contract/types.gen.go": "70e01d9631bb6c29121c97d57c8d4d56505cfcf48cfd362d36a95645033250b0",
+    "services/api/internal/database/migrate_test.go": "262ac994d3951b907895c700ed2af4495975737b4c401d75706e53b4a7f26cc6",
+    "services/api/internal/database/verify.go": "76d026feacd7310f4d4db131fa0e9cb2f4828385587b07a33c33846002e80394",
+    "services/api/internal/database/verify_test.go": "1522b8036fd9440eaae3e60eac6cda6fe974e0f1d10bf02f9778ebcce7dcf595",
+    "services/api/internal/database/migrations/0007_file_sharing.sql": "a557c2305b147067b8b68c22e7e7cbf4301609ef74fe620b79bee3bf694b732b",
+    "services/api/internal/database/migrations/0008_invitation_revocation.sql": "dce39078c995b22d772b0b1d9e08970e90f6f3fbdfc192e4688f2ed50e5585be",
+    "services/api/internal/httpapi/cloud.go": "fe0ce32407ba178ba2071f164b7d0c8987d2247661937221300c318f5e79125b",
+    "services/api/internal/httpapi/files_sharing_integration_test.go": "986e9fa765937bd21c6f7e2896c7d413ef79e63f108f6a20c9a75d8408dd4877",
+    "services/api/internal/identity/store.go": "df0b42a96244976401df1d52c5e242e4b83e560d9c48ca0a57c96c46a00f5cd7",
+    "services/api/internal/identity/store_test.go": "6dfd473c68fc01bd9b4570ddc02e114b55107e5810a4ccf4e5ed7163ad9902d6",
+    "services/api/internal/storage/files.go": "5034afbfddc754c2cfe7bfb4963fe9d07ba642a15c674141eeaa7b7adb69f388",
+    "services/api/internal/storage/files_test.go": "180c851df0c2a95eec493bb45032eb90b03fb95fc4b531db9fa4fbf09989492e",
+    "services/api/internal/storage/s3.go": "f26349b401d4c5add28415c19b9f48e781352347a559045050b4b89f04c2c680",
+    "services/api/internal/storage/s3_test.go": "ef993bbc487e934c3b6b7bafd89b3712b7e0367275267262ee655d87d127b360",
+    "services/api/internal/storage/sharing.go": "f9e04d8d5918bc15cb7fcbc08e2f621283553792c99d37b17f599c9481fef3b7",
+    "services/api/internal/storage/sharing_test.go": "544c08c80e4787c92c0aeeb8eb4eebd81a67a1233637749330cfd5e5b4edd65c",
+    "apps/mobile/src/api/client.ts": "7840f3e3bc5cbf783907c319ddf60f93d64921f997d3eebe225cff73e3ce9683",
+    "apps/mobile/src/features/groups/Files.tsx": "49697c13c2c5f026dea5ca4833999a5f3ddbdba8001c5720ddc5fda1f5597cc2",
+    "apps/mobile/src/features/groups/GroupsScreen.tsx": "f206d8ac24a1d68a0fb959388b36c1b329af5f1f16ef90f8d22b03613d451c1c",
+    "apps/mobile/src/features/groups/FileActions.tsx": "02eb09866f848f9873200c91e25d7f40960c64c4b7f1931ac655b0aa1b486ea9",
+    "apps/mobile/src/features/groups/FileActions.test.tsx": "680b843b2513867d25b068193718a40183e7d8bda64eb9bb6a78fdd59a61a7e2",
+    "apps/mobile/src/features/groups/GroupsScreen.test.tsx": "ff1bf4642108ed7bdd5dd1c0b5ca7e72404d2b02a561514b4bff8c8edcbe84f8"
+  },
+  "proposedMigrations": {
+    "0007_file_sharing.sql": "a557c2305b147067b8b68c22e7e7cbf4301609ef74fe620b79bee3bf694b732b",
+    "0008_invitation_revocation.sql": "dce39078c995b22d772b0b1d9e08970e90f6f3fbdfc192e4688f2ed50e5585be"
+  },
+  "builtArtifactSha256": {
+    "api.zip": "f5236725b3329745fa033f956502fb2eedd630fa52f8ce550bff88fe642d61b7",
+    "migrate.zip": "a25bce31e3e347d53490272e63d57358a42505b53fed4bf949f2ffd775790dc5",
+    "signup.zip": "fb3ff0b3cee80ddb4e9ba189b71b3e9a35f2c16531b299e0061e4e0c8ce04ed2",
+    "delivery.zip": "6f6d5b51a4640ff2759d3cb399905b62a86245d4c2b4ae1916de26a63e094a4c",
+    "workflow-start.zip": "c5bdfa97ebd1970653b2d7ad262745492f5e543297f005104735da87467e516f"
+  },
+  "checks": {
+    "sharedGatePassed": true,
+    "isolatedPostgreSQLRaceIntegrationPassed": true,
+    "mobileTests": 129,
+    "mobileSuites": 32,
+    "mobileTypecheckPassed": true,
+    "mobileLintPassed": true
+  },
+  "liveMigrationsApplied": false,
+  "nativeNewFeatureAcceptance": "pending exact deployed release native acceptance",
+  "approval": "Owner approved named migrations 0007/0008 and scoped API/mobile development release on 12 December 2026"
+}

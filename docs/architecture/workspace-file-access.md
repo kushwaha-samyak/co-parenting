@@ -1,0 +1,21 @@
+# Workspace invitations and private file access
+
+Prepared source, 12 December 2026. **Not yet deployed.** The exact candidate and named SQL approval gate are in [verification](../verification/workspace-file-api-candidate-2026-12-12.md).
+
+The verified personal account creates a generic workspace and owns its invitation administration. An invitation targets a verified email, expires and grants no access before explicit acceptance. Revocation locks the pending invitation and preserves its first revocation time; acceptance and revocation serialize on that record. Accepted invitations cannot be used to remove a membership. These generic group operations do not establish legal parent authority or approved protected-contact policy.
+
+File ownership is separate from workspace administration. A file is owner-private until explicitly shared with a workspace's current membership snapshot. Edit/removal permissions default off. The file owner controls sharing; being the workspace creator supplies no override over someone else's file. Membership removal/rejoin changes the generation and cannot revive an old grant. Management commands bind the verified actor, file, expected revision, original command key and approved body; replay preserves the result and changed-body/stale requests conflict.
+
+```mermaid
+flowchart LR
+  Owner[Verified file owner] --> Review[Review workspace and permissions]
+  Review --> Command[Revision and replay checks]
+  Command --> SQL[(File and membership grants)]
+  Member[Verified current member] --> Access[Recheck grant and membership generation]
+  SQL --> Access
+  Access --> Link[Short-lived private S3 download]
+```
+
+Downloads reauthorize before issuing a link. Existing signed URLs can remain valid for up to ten minutes. Removal hides the record; it does not claim S3 erasure, backup deletion or immediate invalidation of previously issued links. Sharing requires a new explicit action after relevant membership changes. Persistence and conditional conflicts remain authoritative if a client loses the response; the UI retries an unknown file action using its original key/body and refreshes actual state.
+
+The wire owner is api/openapi.yaml, domain writers are internal/identity and internal/storage, and numbered migrations 0007/0008 remain unapplied pending named development approval. Additive schema is applied and verified before API updates. Native iOS/Android and actual S3 interoperability are acceptance steps after an approved development release; local SQL/HTTP/component checks do not substitute for them. Public MVP release remains subject to its separate policy and qualified review gates.

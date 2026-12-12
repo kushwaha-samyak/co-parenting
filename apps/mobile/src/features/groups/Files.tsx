@@ -16,6 +16,7 @@ import {
   prepareUpload,
   retryUpload,
 } from "@/api/client";
+import { FileActions } from "./FileActions";
 import { useAccount } from "@/features/auth/HostedGate";
 import { Button } from "@/ui/Button";
 
@@ -132,7 +133,7 @@ export function Files() {
     pending.current = null;
     setCanRetry(false);
     await client.invalidateQueries({ queryKey: ["files", current.group] });
-    setMessage("File verified and saved to this workspace.");
+    setMessage("File verified and saved privately. Use Manage to share it.");
   }
   async function choose(existing?: Record) {
     const result = await DocumentPicker.getDocumentAsync({
@@ -186,13 +187,15 @@ export function Files() {
   return (
     <View className="gap-4">
       <Text accessibilityRole="header" className="text-2xl font-semibold">
-        Workspace files
+        Your files and shared files
       </Text>
       <Text>
-        Members can read verified files in this workspace. Uploads are limited
+        Your uploads stay private until you explicitly share them. Files shared
+        with you are view only unless the owner grants more access. Uploads are limited
         to 10 MiB and checked against their declared checksum. Do not upload
         real family information to this development environment.
       </Text>
+      <Text>Opening a file creates an authorised download link valid for 10 minutes. Open it again to request a fresh link.</Text>
       {message ? <Text accessibilityRole="alert">{message}</Text> : null}
       <Button
         label="Choose and upload file"
@@ -228,7 +231,7 @@ export function Files() {
         </>
       ) : null}
       {!files.isPending && !files.isError && records.length === 0 ? (
-        <Text>No files in this workspace yet.</Text>
+        <Text>No private or shared files yet.</Text>
       ) : null}
       {records.map((record) => (
         <View className="gap-2 rounded-2xl bg-white p-4" key={record.id}>
@@ -278,6 +281,7 @@ export function Files() {
               />
             </>
           )}
+          {record.status === "ready" ? <FileActions record={record} /> : null}
         </View>
       ))}
       {page > 0 ? (

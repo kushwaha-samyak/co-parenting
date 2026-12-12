@@ -210,6 +210,11 @@
         "PERSONAL SESSION · 12 DEC VERIFIED DEVELOPMENT",
         "E01-01: serialized SecureStore load/delete/read-back; truthful sign-out retry. Signup never links by email. Native Google sign-out, restart, same-account relogin and real expiry passed on iOS and Android. PostgreSQL proves one concurrent subject/account/workspace and denies matching-email takeover. AWS signup artifact and 91 auth-boundary checks verified. Full MVP/store gates remain open. See docs/verification/session-recovery-2026-12-12.md.",
         "green"
+      ],
+      [
+        "INVITATIONS + FILE ACCESS · PREPARED SOURCE",
+        "Four API additions cover sent/revoked invitations and owner-controlled file grants/actions. Files are private until explicit sharing; workspace creation grants no override. Membership generation and revision/replay guards protect access. 0007/0008 remain unapplied pending named development approval. See workspace-file-access.md and the candidate verification; not full family-law authority.",
+        "orange"
       ]
     ],
     "proof": "BUILD SLICE · Personal sessions + family membership before real data or internet exposure.\nOPEN POLICY · protected-contact rules, lawful authority, invitation abuse limits, retention and privacy/family-violence review.\nDEPENDENTS · every domain on pages 04–11 rechecks this authority.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately."

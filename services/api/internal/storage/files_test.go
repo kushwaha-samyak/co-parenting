@@ -87,8 +87,8 @@ func TestFilesRequireMembershipAndVerifiedUploadBeforeSharedDownload(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := files.Link(t.Context(), shared, upload.File.ID); err != nil {
-		t.Fatal(err)
+	if _, err := files.Link(t.Context(), shared, upload.File.ID); err != identity.ErrNotFound {
+		t.Fatalf("membership alone disclosed a private upload: %v", err)
 	}
 	if _, err := files.Retry(t.Context(), shared, upload.File.ID); err != identity.ErrNotFound {
 		t.Fatal("another member overwrote a file")
