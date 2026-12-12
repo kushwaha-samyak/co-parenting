@@ -207,3 +207,65 @@ func TestPublishFailureAndExpiredLeaseRemainRecoverable(t *testing.T) {
 		t.Fatal("expired lease did not recover with monotonic attempt")
 	}
 }
+
+func TestPrivateUploadActivityIsVisibleOnlyToItsOwner(t *testing.T) {
+	admin, worker, app, alice, bob := fixture(t)
+	users := identity.New(app)
+	invitation, err := users.Invite(t.Context(), alice.User.Id, alice.Group.ID, bob.User.Email, "private-activity")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = users.Accept(t.Context(), bob.User.Id, invitation.ID); err != nil {
+		t.Fatal(err)
+	}
+	bob, err = users.Resolve(t.Context(), bob.User.Id, bob.User.Email, alice.Group.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file string
+	if err = admin.QueryRow(t.Context(), `INSERT INTO storage.files(id,group_id,owner_id,name,content_type,size,checksum,command_key) VALUES(gen_random_uuid(),$1::uuid,$2,'Private note.txt','text/plain',1,repeat('A',43)||'=','private-activity') RETURNING id::text`, alice.Group.ID, bob.User.Id).Scan(&file); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = admin.Exec(t.Context(), `UPDATE storage.files SET status='ready' WHERE id=$1::uuid`, file); err != nil {
+		t.Fatal(err)
+	}
+	delivery := New(worker)
+	jobs, err := delivery.Claim(t.Context(), 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, job := range jobs {
+		if _, err = delivery.Deliver(t.Context(), job.Work); err != nil {
+			t.Fatal(err)
+		}
+		if err = delivery.Confirm(t.Context(), job.Work); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reader := New(app)
+	page, err := reader.List(t.Context(), alice, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Items) == 0 {
+		t.Fatal("ordinary membership activity disappeared")
+	}
+	for _, event := range page.Items {
+		if event.EntityID == file {
+			t.Fatal("workspace creator learned about another parent's private upload")
+		}
+	}
+	page, err = reader.List(t.Context(), bob, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, event := range page.Items {
+		if event.EntityID == file {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("owner lost their private upload activity")
+	}
+}
