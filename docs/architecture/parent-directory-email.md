@@ -58,3 +58,7 @@ selection until the sending domain and arbitrary-recipient delivery are approved
 in SES. Switching config affects only new queued jobs; existing started jobs
 retain their provider. Provider interoperability, device acceptance and deployment
 are recorded separately in the verification evidence.
+
+Upload-ready activity is private to the file owner: uploads are private at that
+transition, so another workspace member cannot learn the private file identifier
+from the activity feed. Other workspace activity retains current-member access.
