@@ -1,0 +1,130 @@
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fileShares, listGroups, manageFile } from "@/api/client";
+import { useAccount } from "@/features/auth/HostedGate";
+import { FileActions } from "./FileActions";
+
+jest.mock("@/api/client", () => ({
+  fileShares: jest.fn(),
+  listGroups: jest.fn(),
+  manageFile: jest.fn(),
+  APIError: class extends Error {},
+}));
+jest.mock("@/features/auth/HostedGate", () => ({ useAccount: jest.fn() }));
+jest.mock("expo-crypto", () => ({
+  randomUUID: jest.fn(() => "stable-command"),
+}));
+const account = {
+  user: { id: "a", email: "a@example.test" },
+  group: { id: "family", name: "Our family", ownerId: "a" },
+  selectGroup: jest.fn(),
+  signOut: jest.fn(),
+};
+const record = {
+  id: "file",
+  groupId: "private",
+  ownerId: "a",
+  name: "plan.pdf",
+  contentType: "application/pdf",
+  size: 4,
+  checksum: "checksum",
+  status: "ready" as const,
+  createdAt: "2026-12-12",
+  revision: 1,
+  canEdit: true,
+  canDelete: true,
+};
+beforeEach(() => {
+  jest.clearAllMocks();
+  jest.mocked(useAccount).mockReturnValue(account);
+  jest.mocked(listGroups).mockResolvedValue([account.group]);
+  jest.mocked(fileShares).mockResolvedValue([]);
+  jest.mocked(manageFile).mockResolvedValue({ revision: 2 });
+});
+function view(item = record) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <FileActions record={item} />
+    </QueryClientProvider>,
+  );
+}
+
+test("shares only after review, with edit and delete disabled by default", async () => {
+  view();
+  fireEvent.press(screen.getByRole("button", { name: "Manage plan.pdf" }));
+  fireEvent.press(
+    await screen.findByRole("button", { name: "Share with Our family" }),
+  );
+  expect(screen.getByRole("checkbox", { name: "Allow renaming" })).toHaveProp(
+    "accessibilityState",
+    { checked: false, disabled: false },
+  );
+  expect(screen.getByRole("checkbox", { name: "Allow removal" })).toHaveProp(
+    "accessibilityState",
+    { checked: false, disabled: false },
+  );
+  expect(manageFile).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByRole("button", { name: "Confirm sharing" }));
+  await waitFor(() =>
+    expect(manageFile).toHaveBeenCalledWith(
+      "family",
+      "file",
+      {
+        action: "share",
+        expectedRevision: 1,
+        groupId: "family",
+        canEdit: false,
+        canDelete: false,
+      },
+      "stable-command",
+    ),
+  );
+});
+
+test("read-only recipients have no management controls even when they created the workspace", () => {
+  view({ ...record, ownerId: "b", canEdit: false, canDelete: false });
+  expect(screen.getByText("View only · shared by the file owner")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Manage plan.pdf" })).toBeNull();
+});
+
+test("retries an unknown sharing outcome with its original approved body and key", async () => {
+  jest.mocked(manageFile).mockRejectedValueOnce(new Error("Connection lost"));
+  view();
+  fireEvent.press(screen.getByRole("button", { name: "Manage plan.pdf" }));
+  fireEvent.press(
+    await screen.findByRole("button", { name: "Share with Our family" }),
+  );
+  fireEvent.press(screen.getByRole("button", { name: "Confirm sharing" }));
+  fireEvent.press(
+    await screen.findByRole("button", { name: "Retry same file action" }),
+  );
+  await waitFor(() => expect(manageFile).toHaveBeenCalledTimes(2));
+  expect(jest.mocked(manageFile).mock.calls[1]).toEqual(
+    jest.mocked(manageFile).mock.calls[0],
+  );
+});
+
+test("asks before removing a file and explains existing download links", async () => {
+  view();
+  fireEvent.press(screen.getByRole("button", { name: "Manage plan.pdf" }));
+  fireEvent.press(screen.getByRole("button", { name: "Remove file" }));
+  expect(manageFile).not.toHaveBeenCalled();
+  expect(screen.getByText(/10 minutes/)).toBeTruthy();
+  fireEvent.press(screen.getByRole("button", { name: "Confirm file removal" }));
+  await waitFor(() =>
+    expect(manageFile).toHaveBeenCalledWith(
+      "family",
+      "file",
+      { action: "remove", expectedRevision: 1 },
+      "stable-command",
+    ),
+  );
+});

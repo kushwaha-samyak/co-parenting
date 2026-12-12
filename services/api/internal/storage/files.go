@@ -13,6 +13,8 @@ import (
 	"time"
 )
 
+const downloadLease = 10 * time.Minute
+
 var (
 	ErrPending  = errors.New("upload incomplete")
 	ErrMismatch = errors.New("uploaded object differs from declared file")
@@ -35,7 +37,7 @@ type Object struct {
 type Objects interface {
 	Upload(context.Context, string, string, int64, string) (Ticket, error)
 	Head(context.Context, string) (Object, error)
-	Download(context.Context, string) (string, error)
+	Download(context.Context, string, string) (string, error)
 }
 
 // Service binds all objects to current group membership.
@@ -47,14 +49,26 @@ type Service struct {
 // New shares the bounded application pool.
 func New(pool *pgxpool.Pool, objects Objects) *Service { return &Service{pool: pool, objects: objects} }
 
-const columns = `id::text,group_id::text,owner_id,name,content_type,size,checksum,status,created_at`
+const columns = `id::text,group_id::text,owner_id,name,content_type,size,checksum,status,created_at,revision`
 
 func scan(row pgx.Row) (f contract.FileRecord, err error) {
 	var created time.Time
-	err = row.Scan(&f.ID, &f.GroupID, &f.OwnerID, &f.Name, &f.ContentType, &f.Size, &f.Checksum, &f.Status, &created)
+	err = row.Scan(&f.ID, &f.GroupID, &f.OwnerID, &f.Name, &f.ContentType, &f.Size, &f.Checksum, &f.Status, &created, &f.Revision)
+	f.CanEdit, f.CanDelete = true, true
 	f.CreatedAt = created.UTC().Format(time.RFC3339Nano)
 	return
 }
+
+// originalUploadName preserves reservation replay when the display name changes.
+func originalUploadName(ctx context.Context, tx pgx.Tx, f contract.FileRecord) (name string, err error) {
+	_, err = tx.Exec(ctx, `INSERT INTO storage.file_commands(file_id,actor_id,command_key,body,revision,created_at) VALUES($1::uuid,$2,'upload_metadata',jsonb_build_object('kind','upload_metadata','name',$3::text),1,$4::timestamptz) ON CONFLICT DO NOTHING`, f.ID, f.OwnerID, f.Name, f.CreatedAt)
+	if err != nil {
+		return "", err
+	}
+	err = tx.QueryRow(ctx, `SELECT body->>'name' FROM storage.file_commands WHERE file_id=$1::uuid AND actor_id=$2 AND command_key='upload_metadata'`, f.ID, f.OwnerID).Scan(&name)
+	return
+}
+
 func key(f contract.FileRecord) string { return "groups/" + f.GroupID + "/files/" + f.ID }
 func (s *Service) tx(ctx context.Context, p identity.Principal, run func(pgx.Tx) error) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
@@ -71,7 +85,7 @@ func lookup(ctx context.Context, tx pgx.Tx, p identity.Principal, id string) (co
 	if _, err := uuid.Parse(id); err != nil {
 		return contract.FileRecord{}, identity.ErrNotFound
 	}
-	f, err := scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM storage.files WHERE id=$1::uuid AND group_id=$2::uuid AND (status='ready' OR owner_id=$3)`, id, p.Group.ID, p.User.Id))
+	f, err := scanAccess(tx.QueryRow(ctx, `SELECT `+accessColumns+` FROM storage.files f `+accessJoin+` WHERE f.id=$1::uuid AND `+visible, id, p.Group.ID, p.User.Id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return f, identity.ErrNotFound
 	}
@@ -92,7 +106,7 @@ func (s *Service) ticket(ctx context.Context, f contract.FileRecord) (out contra
 	return out, nil
 }
 
-// Prepare reserves immutable metadata and signs only the declared bytes at the group prefix.
+// Prepare reserves immutable bytes and ownership, then signs the declared upload.
 func (s *Service) Prepare(ctx context.Context, p identity.Principal, input contract.FileInput, command string) (out contract.FileUpload, err error) {
 	input.Name = strings.TrimSpace(input.Name)
 	digest, e := base64.StdEncoding.DecodeString(input.Checksum)
@@ -106,8 +120,15 @@ func (s *Service) Prepare(ctx context.Context, p identity.Principal, input contr
 		if err := tx.QueryRow(ctx, `SELECT id FROM identity.users WHERE id=$1 FOR UPDATE`, p.User.Id).Scan(&user); err != nil {
 			return err
 		}
+		var removed bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM storage.files WHERE group_id=$1::uuid AND owner_id=$2 AND command_key=$3 AND removed_at IS NOT NULL)`, p.Group.ID, p.User.Id, command).Scan(&removed); err != nil {
+			return err
+		}
+		if removed {
+			return identity.ErrNotFound
+		}
 		var err error
-		f, err = scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM storage.files WHERE group_id=$1::uuid AND owner_id=$2 AND command_key=$3`, p.Group.ID, p.User.Id, command))
+		f, err = scan(tx.QueryRow(ctx, `SELECT `+columns+` FROM storage.files WHERE group_id=$1::uuid AND owner_id=$2 AND command_key=$3 AND removed_at IS NULL`, p.Group.ID, p.User.Id, command))
 		if errors.Is(err, pgx.ErrNoRows) {
 			var count int
 			if err := tx.QueryRow(ctx, `SELECT count(*) FROM storage.files WHERE owner_id=$1`, p.User.Id).Scan(&count); err != nil {
@@ -125,7 +146,11 @@ func (s *Service) Prepare(ctx context.Context, p identity.Principal, input contr
 		if err != nil {
 			return err
 		}
-		if f.Name != input.Name || f.ContentType != string(input.ContentType) || f.Size != input.Size || f.Checksum != input.Checksum {
+		originalName, e := originalUploadName(ctx, tx, f)
+		if e != nil {
+			return e
+		}
+		if originalName != input.Name || f.ContentType != string(input.ContentType) || f.Size != input.Size || f.Checksum != input.Checksum {
 			return identity.ErrConflict
 		}
 		return nil
@@ -159,7 +184,7 @@ func (s *Service) Retry(ctx context.Context, p identity.Principal, id string) (o
 	return s.ticket(ctx, f)
 }
 
-// Complete checks real object size/type/checksum before making it shared and ready.
+// Complete checks real object size/type/checksum before making it ready for explicit sharing.
 func (s *Service) Complete(ctx context.Context, p identity.Principal, id string) (f contract.FileRecord, err error) {
 	err = s.tx(ctx, p, func(tx pgx.Tx) error {
 		var err error
@@ -191,7 +216,7 @@ func (s *Service) Complete(ctx context.Context, p identity.Principal, id string)
 		if f.OwnerID != p.User.Id {
 			return identity.ErrNotFound
 		}
-		_, err = tx.Exec(ctx, `UPDATE storage.files SET status='ready',updated_at=now() WHERE id=$1::uuid AND group_id=$2::uuid`, id, p.Group.ID)
+		_, err = tx.Exec(ctx, `UPDATE storage.files SET status='ready',updated_at=now() WHERE id=$1::uuid AND owner_id=$2 AND removed_at IS NULL`, id, p.User.Id)
 		return err
 	})
 	if err == nil {
@@ -200,8 +225,11 @@ func (s *Service) Complete(ctx context.Context, p identity.Principal, id string)
 	return
 }
 
-// Link rechecks membership and issues a one-minute read lease only for ready bytes.
-func (s *Service) Link(ctx context.Context, p identity.Principal, id string) (out contract.FileLink, err error) {
+// Link rechecks membership and issues a ten-minute read lease only for ready bytes.
+func (s *Service) Link(ctx context.Context, p identity.Principal, id, disposition string) (out contract.FileLink, err error) {
+	if disposition != "inline" && disposition != "attachment" {
+		return out, identity.ErrInvalid
+	}
 	var f contract.FileRecord
 	err = s.tx(ctx, p, func(tx pgx.Tx) error {
 		var err error
@@ -217,12 +245,20 @@ func (s *Service) Link(ctx context.Context, p identity.Principal, id string) (ou
 	if err != nil {
 		return out, err
 	}
-	out.URL, err = s.objects.Download(ctx, key(f))
-	out.ExpiresIn = 60
+	out.URL, err = s.objects.Download(ctx, key(f), disposition)
+	if err != nil {
+		return contract.FileLink{}, err
+	}
+	// Signing is external I/O; reauthorise before disclosing the resulting lease.
+	err = s.tx(ctx, p, func(tx pgx.Tx) error { _, err := lookup(ctx, tx, p, id); return err })
+	if err != nil {
+		return contract.FileLink{}, err
+	}
+	out.ExpiresIn = int(downloadLease / time.Second)
 	return
 }
 
-// List pages ready group files and the caller's own pending uploads.
+// List pages the personal library and explicitly shared files in the active workspace.
 func (s *Service) List(ctx context.Context, p identity.Principal, cursor string) (out contract.FilePage, err error) {
 	out.Files = []contract.FileRecord{}
 	if cursor != "" {
@@ -231,11 +267,11 @@ func (s *Service) List(ctx context.Context, p identity.Principal, cursor string)
 		}
 	}
 	err = s.tx(ctx, p, func(tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT `+columns+` FROM storage.files WHERE group_id=$1::uuid AND (status='ready' OR owner_id=$2) AND id>coalesce(nullif($3,'')::uuid,'00000000-0000-0000-0000-000000000000'::uuid) ORDER BY id LIMIT 101`, p.Group.ID, p.User.Id, cursor)
+		rows, err := tx.Query(ctx, `SELECT `+accessColumns+` FROM storage.files f `+accessJoin+` WHERE `+visible+` AND f.id>coalesce(nullif($1,'')::uuid,'00000000-0000-0000-0000-000000000000'::uuid) ORDER BY f.id LIMIT 101`, cursor, p.Group.ID, p.User.Id)
 		if err != nil {
 			return err
 		}
-		out.Files, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (contract.FileRecord, error) { return scan(row) })
+		out.Files, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (contract.FileRecord, error) { return scanAccess(row) })
 		if err != nil {
 			return err
 		}

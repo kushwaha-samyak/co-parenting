@@ -887,6 +887,21 @@ paths:
           type: string
           minLength: 1
           maxLength: 128
+    get:
+      operationId: sentInvitations
+      tags: [Groups]
+      x-hosted-only: true
+      description: Current workspace owner can list pending outgoing invitations.
+      responses:
+        "200":
+          description: Pending invitations; no access is granted by invitation alone.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Invitation"}
+        "404":
+          description: Workspace unavailable.
     post:
       operationId: inviteGroupMember
       tags: [Groups]
@@ -1013,6 +1028,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/invitations/{invitationId}:
+    parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema: {type: string, minLength: 1, maxLength: 128}
+    delete:
+      operationId: revokeInvitation
+      tags: [Groups]
+      x-hosted-only: true
+      description: Only the current workspace owner can revoke a pending invitation. Repeated revocation is safe; an accepted invitation cannot remove membership.
+      responses:
+        "204":
+          description: Invitation revoked.
+        "404":
+          description: Invitation unavailable.
+        "409":
+          description: Invitation already accepted; review membership instead.
   /api/v1/invitations/{invitationId}/accept:
     parameters:
       - name: invitationId
@@ -1146,6 +1179,66 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/files/{fileId}/manage:
+    parameters:
+      - name: fileId
+        in: path
+        required: true
+        schema: {type: string, minLength: 1, maxLength: 128}
+    post:
+      operationId: manageFile
+      tags: [Files]
+      x-hosted-only: true
+      description: Owner-controlled sharing, permission changes, renaming and removal. New uploads are private. Sharing grants apply to current members only; view is implicit and edit/delete default to false. Removal hides bytes and metadata from app access; it is not certified erasure of retained storage/backups. Bytes cannot be overwritten.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 128}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/FileCommand"}
+      responses:
+        "200":
+          description: Original durable command result, including replay without repeating the effect.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/FileCommandResult"}
+        "400":
+          description: Invalid command.
+        "401":
+          description: Authentication required.
+        "404":
+          description: File or permission unavailable.
+        "409":
+          description: Stale revision or changed body under the same command key.
+        "503":
+          description: File persistence unavailable.
+  /api/v1/files/{fileId}/shares:
+    parameters:
+      - name: fileId
+        in: path
+        required: true
+        schema: {type: string, minLength: 1, maxLength: 128}
+    get:
+      operationId: fileShares
+      tags: [Files]
+      x-hosted-only: true
+      description: Only the file owner can inspect sharing grants.
+      responses:
+        "200":
+          description: Current sharing grants. Membership is rechecked at disclosure.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/FileShare"}
+        "401":
+          description: Authentication required.
+        "404":
+          description: File or permission unavailable.
   /api/v1/files/uploads:
     post:
       operationId: prepareFileUpload
@@ -1293,7 +1386,14 @@ paths:
       tags: [Files]
       x-hosted-only: true
       description: Google-authenticated cloud operation. Group membership is checked by the server.
-      parameters: []
+      parameters:
+        - name: disposition
+          in: query
+          description: Inline previews the file; attachment downloads it. Both require the same current authority and expire in ten minutes.
+          schema:
+            type: string
+            enum: [inline, attachment]
+            default: attachment
       responses:
         "200":
           description: Successful operation
@@ -2049,6 +2149,8 @@ components:
           enum:
             - pending
             - accepted
+            - revoked
+            - expired
     JoinInput:
       type: object
       additionalProperties: false
@@ -2057,6 +2159,46 @@ components:
       properties:
         confirmed:
           type: boolean
+    FileCommand:
+      type: object
+      additionalProperties: false
+      required: [action, expectedRevision]
+      properties:
+        action:
+          type: string
+          enum: [share, revoke, rename, remove]
+        expectedRevision:
+          type: integer
+          minimum: 1
+        groupId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        canEdit:
+          type: boolean
+        canDelete:
+          type: boolean
+    FileCommandResult:
+      type: object
+      additionalProperties: false
+      required: [revision]
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+    FileShare:
+      type: object
+      additionalProperties: false
+      required: [groupId, groupName, canEdit, canDelete]
+      properties:
+        groupId: {type: string}
+        groupName: {type: string}
+        canEdit: {type: boolean}
+        canDelete: {type: boolean}
     FileInput:
       type: object
       additionalProperties: false
@@ -2099,7 +2241,17 @@ components:
         - checksum
         - status
         - createdAt
+        - revision
+        - canEdit
+        - canDelete
       properties:
+        revision:
+          type: integer
+          minimum: 1
+        canEdit:
+          type: boolean
+        canDelete:
+          type: boolean
         id:
           type: string
           x-go-name: ID
@@ -2145,6 +2297,7 @@ components:
           additionalProperties:
             type: string
     FileLink:
+      description: A fresh authorised signed URL valid for 600 seconds. Previously issued links survive permission changes until expiry.
       type: object
       additionalProperties: false
       required:

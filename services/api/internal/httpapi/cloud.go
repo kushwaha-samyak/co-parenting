@@ -39,6 +39,16 @@ func (c *cloud) registerProfile(group *gin.RouterGroup) {
 }
 
 func (c *cloud) registerGroups(group *gin.RouterGroup) {
+	group.GET("/groups/:groupId/invitations", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) ([]contract.Invitation, error) {
+		return c.users.SentInvitations(ctx.Request.Context(), principalOf(ctx).User.Id, ctx.Param("groupId"))
+	}))
+	group.DELETE("/invitations/:invitationId", func(ctx *gin.Context) {
+		if err := c.users.RevokeInvitation(ctx.Request.Context(), principalOf(ctx).User.Id, ctx.Param("invitationId")); err != nil {
+			c.fail(ctx, err)
+			return
+		}
+		ctx.Status(http.StatusNoContent)
+	})
 	group.GET("/groups", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) ([]contract.Group, error) {
 		return c.users.Groups(ctx.Request.Context(), principalOf(ctx).User.Id)
 	}))
@@ -74,6 +84,12 @@ func (c *cloud) registerGroups(group *gin.RouterGroup) {
 }
 
 func (c *cloud) registerFiles(group *gin.RouterGroup) {
+	group.POST("/files/:fileId/manage", replyToBody(c.endpoint, "FileCommand", 4096, http.StatusOK, func(ctx *gin.Context, in contract.FileCommand) (contract.FileCommandResult, error) {
+		return c.files.Manage(ctx.Request.Context(), principalOf(ctx), ctx.Param("fileId"), in, ctx.GetHeader("Idempotency-Key"))
+	}))
+	group.GET("/files/:fileId/shares", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) ([]contract.FileShare, error) {
+		return c.files.Shares(ctx.Request.Context(), principalOf(ctx), ctx.Param("fileId"))
+	}))
 	group.GET("/files", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) (contract.FilePage, error) {
 		return c.files.List(ctx.Request.Context(), principalOf(ctx), ctx.Query("cursor"))
 	}))
@@ -87,6 +103,6 @@ func (c *cloud) registerFiles(group *gin.RouterGroup) {
 		return c.files.Complete(ctx.Request.Context(), principalOf(ctx), ctx.Param("fileId"))
 	}))
 	group.POST("/files/:fileId/download", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) (contract.FileLink, error) {
-		return c.files.Link(ctx.Request.Context(), principalOf(ctx), ctx.Param("fileId"))
+		return c.files.Link(ctx.Request.Context(), principalOf(ctx), ctx.Param("fileId"), ctx.DefaultQuery("disposition", "attachment"))
 	}))
 }

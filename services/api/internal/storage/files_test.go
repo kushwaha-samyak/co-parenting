@@ -13,8 +13,9 @@ import (
 )
 
 type testObjects struct {
-	object Object
-	keys   []string
+	object     Object
+	keys       []string
+	onDownload func()
 }
 
 func (o *testObjects) Upload(ctx context.Context, key, contentType string, size int64, checksum string) (Ticket, error) {
@@ -22,7 +23,10 @@ func (o *testObjects) Upload(ctx context.Context, key, contentType string, size 
 	return Ticket{URL: "https://private.example.test/upload", Headers: map[string]string{}}, nil
 }
 func (o *testObjects) Head(context.Context, string) (Object, error) { return o.object, nil }
-func (o *testObjects) Download(context.Context, string) (string, error) {
+func (o *testObjects) Download(context.Context, string, string) (string, error) {
+	if o.onDownload != nil {
+		o.onDownload()
+	}
 	return "https://private.example.test/read", nil
 }
 
@@ -57,10 +61,10 @@ func TestFilesRequireMembershipAndVerifiedUploadBeforeSharedDownload(t *testing.
 	if !strings.HasPrefix(objects.keys[0], "groups/"+alice.Group.ID+"/files/") {
 		t.Fatal("object escaped its group prefix")
 	}
-	if _, err := files.Link(t.Context(), bob, upload.File.ID); err != identity.ErrNotFound {
+	if _, err := files.Link(t.Context(), bob, upload.File.ID, "attachment"); err != identity.ErrNotFound {
 		t.Fatal("foreign file disclosed")
 	}
-	if _, err := files.Link(t.Context(), alice, upload.File.ID); err != ErrPending {
+	if _, err := files.Link(t.Context(), alice, upload.File.ID, "attachment"); err != ErrPending {
 		t.Fatal("unverified object exposed")
 	}
 	objects.object = Object{Encrypted: true, DetectedType: "text/plain", Size: 5, ContentType: "text/plain", Checksum: input.Checksum}
@@ -87,8 +91,8 @@ func TestFilesRequireMembershipAndVerifiedUploadBeforeSharedDownload(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := files.Link(t.Context(), shared, upload.File.ID); err != nil {
-		t.Fatal(err)
+	if _, err := files.Link(t.Context(), shared, upload.File.ID, "attachment"); err != identity.ErrNotFound {
+		t.Fatalf("membership alone disclosed a private upload: %v", err)
 	}
 	if _, err := files.Retry(t.Context(), shared, upload.File.ID); err != identity.ErrNotFound {
 		t.Fatal("another member overwrote a file")
@@ -96,7 +100,7 @@ func TestFilesRequireMembershipAndVerifiedUploadBeforeSharedDownload(t *testing.
 	if err := users.Remove(t.Context(), alice.User.Id, alice.Group.ID, bob.User.Id); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := files.Link(t.Context(), shared, upload.File.ID); err != identity.ErrNotFound {
+	if _, err := files.Link(t.Context(), shared, upload.File.ID, "attachment"); err != identity.ErrNotFound {
 		t.Fatal("revoked member obtained a new access link")
 	}
 }

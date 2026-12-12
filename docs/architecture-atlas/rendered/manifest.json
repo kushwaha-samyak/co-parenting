@@ -27,7 +27,7 @@
     "page": 3,
     "title": "Family, identity & safety",
     "width": 2160,
-    "height": 2732,
+    "height": 2825,
     "svg": "rendered/03.svg",
     "png": "rendered/03.png"
   },
@@ -43,7 +43,7 @@
     "page": 5,
     "title": "Documents & applied parenting rules",
     "width": 2160,
-    "height": 2106,
+    "height": 2199,
     "svg": "rendered/05.svg",
     "png": "rendered/05.png"
   },
@@ -99,7 +99,7 @@
     "page": 12,
     "title": "API catalogue & integration contracts",
     "width": 2160,
-    "height": 3302,
+    "height": 3395,
     "svg": "rendered/12.svg",
     "png": "rendered/12.png"
   },

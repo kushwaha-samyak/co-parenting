@@ -8,7 +8,7 @@ import (
 )
 
 func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
-	for _, damage := range []string{"missing-table", "excess-privilege", "changed-checksum", "missing-insert", "photo-owner-update", "photo-missing-insert"} {
+	for _, damage := range []string{"missing-table", "excess-privilege", "changed-checksum", "missing-insert", "photo-owner-update", "photo-missing-insert", "file-audit-update", "file-owner-update", "missing-file-grants"} {
 		t.Run(damage, func(t *testing.T) {
 			pool := testdb.New(t)
 			conn, err := pool.Acquire(t.Context())
@@ -20,10 +20,20 @@ func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
 				t.Fatal(err)
 			}
 			report, err := Verify(t.Context(), conn.Conn())
-			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 7 || len(report.Schemas) != 9 || !report.RuntimePermissionsVerified {
+			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 9 || len(report.Schemas) != 9 || !report.RuntimePermissionsVerified {
 				t.Fatalf("%+v %v", report, err)
 			}
 			sql := `DROP TABLE calendar.commands`
+			if damage == "file-audit-update" {
+				sql = `GRANT UPDATE ON storage.file_commands TO co_parenting_app`
+			}
+			if damage == "file-owner-update" {
+				sql = `GRANT UPDATE(owner_id) ON storage.files TO co_parenting_app`
+			}
+			if damage == "missing-file-grants" {
+				sql = `DROP TABLE storage.file_share_members`
+			}
+
 			if damage == "photo-owner-update" {
 				sql = `GRANT UPDATE(user_id) ON identity.profile_photos TO co_parenting_app`
 			}

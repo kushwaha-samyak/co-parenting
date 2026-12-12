@@ -207,7 +207,7 @@
         "green"
       ]
     ],
-    "proof": "BUILD SLICE · Personal sessions + family membership before real data or internet exposure.\nOPEN POLICY · protected-contact rules, lawful authority, invitation abuse limits, retention and privacy/family-violence review.\nDEPENDENTS · every domain on pages 04–11 rechecks this authority.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately."
+    "proof": "BUILD SLICE · Personal sessions + family membership before real data or internet exposure.\nOPEN POLICY · protected-contact rules, lawful authority, invitation abuse limits, retention and privacy/family-violence review.\nDEPENDENTS · every domain on pages 04–11 rechecks this authority.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately.\nPRIVATE FILE SHARING · 12 DEC 2026 · Owner-private uploads; explicit current-member workspace grants; default view only, separately granted rename/removal; immutable command replay; ten-minute signed GET leases. Invitation revocation never removes accepted membership. Source: docs/architecture/private-file-sharing.md. Runtime/native acceptance is recorded separately."
   },
   {
     "n": 4,
@@ -302,7 +302,7 @@
         "green"
       ]
     ],
-    "proof": "BUILD SLICE · Upload one synthetic plan, review its actual extracted fields, apply atomically, then observe care and notice checks.\nOPEN · Qualified plan-conflict/replacement policy, extraction accuracy, document retention and legal/privacy review.\nDEPENDENTS · 04 warnings · 06 care/travel/calls · 11 contextual guidance."
+    "proof": "BUILD SLICE · Upload one synthetic plan, review its actual extracted fields, apply atomically, then observe care and notice checks.\nOPEN · Qualified plan-conflict/replacement policy, extraction accuracy, document retention and legal/privacy review.\nDEPENDENTS · 04 warnings · 06 care/travel/calls · 11 contextual guidance.\nPRIVATE FILE SHARING · 12 DEC 2026 · Owner-private uploads; explicit current-member workspace grants; default view only, separately granted rename/removal; immutable command replay; ten-minute signed GET leases. Invitation revocation never removes accepted membership. Source: docs/architecture/private-file-sharing.md. Runtime/native acceptance is recorded separately."
   },
   {
     "n": 6,
@@ -647,7 +647,7 @@
         "green"
       ]
     ],
-    "proof": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md."
+    "proof": "IDEMPOTENCY · Same actor/scope/key/body returns original result; changed content conflicts. Lost response never authorizes a new command.\nASYNC PROPOSAL · Durable job identity, pending state, bounded retries, dead-letter/reconciliation and owner-led replay; never claim exactly-once external effects.\nEVIDENCE · Runtime contract tests plus UI persisted outcome; generated types alone do not establish compatibility or authorization.\nAWS DEV UPDATE · docs/architecture/aws-development.md · docs/verification/aws-development-2026-12-11.md; source presence and live acceptance are reported separately.\nLOCAL CALENDAR UPDATE · API contract/race/restart/replay and storage-failure coverage; native event/request/agreement acceptance recorded separately in docs/verification.md.\nSQL DELIVERY · docs/database.md · services/api/AGENTS.md · docs/verification/sql-development-2026-12-11.md.\nPRIVATE FILE SHARING · 12 DEC 2026 · Owner-private uploads; explicit current-member workspace grants; default view only, separately granted rename/removal; immutable command replay; ten-minute signed GET leases. Invitation revocation never removes accepted membership. Source: docs/architecture/private-file-sharing.md. Runtime/native acceptance is recorded separately."
   },
   {
     "n": 13,

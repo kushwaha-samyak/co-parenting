@@ -10,6 +10,8 @@ import {
   listGroups,
   listInvitations,
   removeMember,
+  listSentInvitations,
+  revokeInvitation,
 } from "@/api/client";
 import { useAccount } from "@/features/auth/HostedGate";
 import { Screen } from "@/ui/Screen";
@@ -28,7 +30,7 @@ export function GroupsScreen() {
         </Text>
       </Screen>
     );
-  return <Workspace />;
+  return <Workspace key={`${account.user.id}:${account.group.id}`} />;
 }
 function Workspace() {
   const account = useAccount()!;
@@ -55,6 +57,12 @@ function Workspace() {
     queryFn: ({ signal }) => listGroupMembers(account.group.id, signal),
   });
   const owner = account.group.ownerId === account.user.id;
+  const [revoke, setRevoke] = useState("");
+  const sent = useQuery({
+    queryKey: ["sent-invitations", account.group.id],
+    queryFn: ({ signal }) => listSentInvitations(account.group.id, signal),
+    enabled: owner,
+  });
   async function run(operation: () => Promise<void>) {
     setBusy(true);
     setNotice("");
@@ -202,8 +210,9 @@ function Workspace() {
           <View className="gap-3 rounded-2xl bg-white p-4">
             <Text>
               Joining shares your email with the workspace’s members and lets
-              you read and write its records and files. It does not share
-              records from your other workspaces.
+              you access its shared records. Files remain private until their
+              owners explicitly share them; shared files are view only by
+              default. It does not share records from your other workspaces.
             </Text>
             <Button
               disabled={busy}
@@ -267,7 +276,7 @@ function Workspace() {
           <View className="gap-3 rounded-2xl bg-white p-4">
             <Text>
               Remove this member? New access is denied immediately; an existing
-              file download link can remain valid for up to one minute. A new
+              file download link can remain valid for up to 10 minutes. A new
               invitation is needed to rejoin.
             </Text>
             <Button
@@ -293,6 +302,68 @@ function Workspace() {
         ) : null}
         {owner ? (
           <>
+            <Text accessibilityRole="header" className="text-2xl font-semibold">
+              Invitations you sent
+            </Text>
+            {sent.isPending ? (
+              <ActivityIndicator accessibilityLabel="Loading sent invitations" />
+            ) : null}
+            {sent.isError ? (
+              <>
+                <Text>Sent invitations could not be loaded.</Text>
+                <Button
+                  secondary
+                  label="Retry sent invitations"
+                  onPress={() => {
+                    void sent.refetch();
+                  }}
+                />
+              </>
+            ) : null}
+            {sent.data?.length === 0 ? (
+              <Text>No pending sent invitations.</Text>
+            ) : null}
+            {sent.data?.map((invite) => (
+              <View className="gap-2" key={invite.id}>
+                <Text>
+                  {invite.email} · expires{" "}
+                  {new Date(invite.expiresAt).toLocaleDateString()}
+                </Text>
+                <Button
+                  secondary
+                  label={`Revoke invitation to ${invite.email}`}
+                  disabled={busy}
+                  onPress={() => setRevoke(invite.id)}
+                />
+              </View>
+            ))}
+            {revoke ? (
+              <View className="gap-3">
+                <Text>
+                  Revoke this pending invitation? It will no longer allow
+                  joining. If it has already been accepted, review membership
+                  instead.
+                </Text>
+                <Button
+                  label="Confirm invitation revocation"
+                  disabled={busy}
+                  onPress={() => {
+                    void run(async () => {
+                      await revokeInvitation(revoke);
+                      setRevoke("");
+                      await sent.refetch();
+                      setNotice("Invitation revoked.");
+                    });
+                  }}
+                />
+                <Button
+                  secondary
+                  label="Keep invitation"
+                  disabled={busy}
+                  onPress={() => setRevoke("")}
+                />
+              </View>
+            ) : null}
             <FormField
               label="Co-parent’s Google email"
               hint="Use the recipient's exact Google email. No email message is sent; the invitation appears after they sign in."
@@ -311,16 +382,18 @@ function Workspace() {
               disabled={busy || !email.trim()}
               onPress={() => {
                 void run(async () => {
-                  await inviteMember(
+                  const invitation = await inviteMember(
                     account.group.id,
                     email,
                     inviteKey.current,
                   );
+                  await sent.refetch();
                   setEmail("");
                   inviteKey.current = Crypto.randomUUID();
-                  setNotice(
-                    "Invitation saved for seven days. The recipient can review it after Google sign-in. No access is granted until they accept.",
-                  );
+                  setNotice(invitation.status === "pending"
+                    ? "Invitation saved for seven days. The recipient can review it after Google sign-in. No access is granted until they accept."
+                    : `This invitation is ${invitation.status}. No new access was granted. Enter the email again to create a fresh invitation.`);
+
                 });
               }}
             />
