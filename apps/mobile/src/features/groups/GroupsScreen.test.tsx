@@ -182,3 +182,26 @@ test("restricted family members see review status without parent removal control
   expect(screen.queryByRole("button", { name: "Review invitation" })).toBeNull();
   client.clear();
 });
+
+test("authorised directory names appear on the roster and stay attached to the reviewed removal target", async () => {
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "parent", email: "parent@example.test" },
+    group: { id: "workspace", name: "School planning", ownerId: "parent" },
+    selectGroup: jest.fn(), signOut: jest.fn(),
+  });
+  jest.mocked(listGroupMembers).mockResolvedValue([
+    { id: "parent", email: "parent@example.test", name: "Alex Provider" },
+    { id: "opaque-parent-id", email: "other@example.test", name: "Taylor Provider" },
+  ]);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  const { unmount } = render(<QueryClientProvider client={client}><GroupsScreen /></QueryClientProvider>);
+  await screen.findByText("Taylor Provider");
+  expect(screen.queryByText("opaque-parent-id")).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Remove Taylor Provider" }));
+  expect(screen.getByText(/Remove Taylor Provider \(other@example.test\) from School planning/)).toBeVisible();
+  fireEvent.press(screen.getByRole("button", { name: "Confirm removal" }));
+  await screen.findByText("Member removed.");
+  expect(removeMember).toHaveBeenCalledWith("workspace", "opaque-parent-id");
+  unmount();
+  client.clear();
+});

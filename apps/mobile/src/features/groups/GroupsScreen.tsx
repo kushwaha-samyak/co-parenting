@@ -56,7 +56,7 @@ function Workspace() {
   const [notice, setNotice] = useState("");
   const [switchTo, setSwitchTo] = useState<{ id: string; name: string } | null>(null);
   const [join, setJoin] = useState("");
-  const [remove, setRemove] = useState<{ id: string; email: string } | null>(null);
+  const [remove, setRemove] = useState<{ id: string; email: string; name?: string } | null>(null);
   const groups = useQuery({
     queryKey: ["groups"],
     queryFn: ({ signal }) => listGroups(signal),
@@ -303,15 +303,16 @@ function Workspace() {
         ) : null}
         {members.data?.map((member) => (
           <View key={member.id} className="gap-2 rounded-2xl bg-white p-4">
+            <Text className="text-lg font-semibold">{member.name || "Name unavailable"}</Text>
             <Text>
               {member.email}
-              {member.id === account.group.ownerId ? " · owner" : ""}
+              {!restricted && member.id === account.group.ownerId ? " · owner" : ""}
             </Text>
             {owner && !restricted && member.id !== account.user.id ? (
               <Button
                 secondary
                 disabled={busy}
-                label={`Remove ${member.email}`}
+                label={`Remove ${member.name || member.email}`}
                 onPress={() => setRemove(member)}
               />
             ) : null}
@@ -320,7 +321,7 @@ function Workspace() {
         {remove ? (
           <View className="gap-3 rounded-2xl bg-white p-4">
             <Text>
-              Remove {remove.email} from {account.group.name}? New access is denied
+              Remove {remove.name ? `${remove.name} (${remove.email})` : remove.email} from {account.group.name}? New access is denied
               immediately; an existing file download link can remain valid for up to 10 minutes. A new
               invitation is needed to rejoin.
             </Text>

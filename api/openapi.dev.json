@@ -1957,6 +1957,13 @@
             "maxLength": 128,
             "minLength": 1,
             "type": "string"
+          },
+          "name": {
+            "description": "Current authorised roster directory name from the verified provider. Never the account-private preferred profile name. Omitted when unavailable.",
+            "maxLength": 120,
+            "minLength": 1,
+            "readOnly": true,
+            "type": "string"
           }
         },
         "required": [

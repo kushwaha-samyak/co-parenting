@@ -2860,6 +2860,12 @@ components:
         - id
         - email
       properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          readOnly: true
+          description: Current authorised roster directory name from the verified provider. Never the account-private preferred profile name. Omitted when unavailable.
         id:
           type: string
           minLength: 1
