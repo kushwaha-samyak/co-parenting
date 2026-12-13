@@ -469,3 +469,28 @@ export function listSentInvitations(groupId: string, signal: AbortSignal) {
 export function revokeInvitation(id: string) {
   return request<void>(`/api/v1/invitations/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
+
+export function getOnboarding(signal: AbortSignal) {
+  return request<Schemas["GovernanceOnboarding"]>("/api/v1/onboarding", { signal });
+}
+export function getLocationOptions(signal: AbortSignal) {
+  return request<Schemas["LocationCatalogue"]>("/api/v1/location-options", { signal });
+}
+export function getPolicyAcceptance(signal: AbortSignal) {
+  return request<Schemas["PolicyAcceptance"]>("/api/v1/profile/policy-acceptance", { signal });
+}
+export function acceptPolicies(input: Schemas["PolicyAcceptanceInput"], key: string) {
+  return request<Schemas["PolicyAcceptance"]>("/api/v1/profile/policy-acceptance", {
+    method: "PUT", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(input),
+  });
+}
+export function setResidence(input: Schemas["ResidenceInput"], key: string) {
+  return request<Schemas["GovernanceReceipt"]>("/api/v1/profile/residence", {
+    method: "PUT", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(input),
+  });
+}
+export function setCareDeclaration(groupId: string, input: Schemas["CareDeclarationInput"], key: string) {
+  return request<Schemas["GovernanceReceipt"]>(`/api/v1/groups/${encodeURIComponent(groupId)}/care-declaration`, {
+    method: "PUT", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(input),
+  });
+}

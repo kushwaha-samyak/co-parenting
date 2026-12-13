@@ -163,6 +163,7 @@ func TestGoogleBrowserSessionAuthorizesAPIWithoutBearerAndRejectsUnsafeRequests(
 		{"ordinary app user cannot read docs", "GET", "/openapi.json", "", "ordinary", "ordinary@example.test", false, 403, ""},
 		{"docs subject needs matching email", "GET", "/openapi.json", "", "developer", "ordinary@example.test", false, 403, ""},
 		{"location options ignore stale selection", "GET", "/api/v1/location-options", "", "ordinary", "ordinary@example.test", false, 204, "revoked"},
+		{"policy acceptance ignores stale selection", "PUT", "/api/v1/profile/policy-acceptance", config.BaseURL, "ordinary", "ordinary@example.test", false, 204, "revoked"},
 		{"residence ignores stale selection", "PUT", "/api/v1/profile/residence", config.BaseURL, "ordinary", "ordinary@example.test", false, 204, "revoked"},
 		{"residence still requires safe origin", "PUT", "/api/v1/profile/residence", "https://foreign.example.test", "ordinary", "ordinary@example.test", false, 403, "revoked"},
 		{"onboarding retains selected membership check", "GET", "/api/v1/onboarding", "", "ordinary", "ordinary@example.test", false, 404, "revoked"},

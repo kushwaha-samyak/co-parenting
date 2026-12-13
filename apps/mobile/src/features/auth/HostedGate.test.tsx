@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Text } from "react-native";
-import { currentSession } from "@/api/client";
+import { currentSession, getOnboarding, getPolicyAcceptance, getLocationOptions } from "@/api/client";
 import { HostedGate } from "./HostedGate";
 import { Screen } from "@/ui/Screen";
 import { router } from "expo-router";
@@ -26,10 +26,13 @@ jest.mock("./session", () => ({
   signOut: jest.fn().mockResolvedValue(undefined),
   clearSession: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock("@/api/client", () => ({ currentSession: jest.fn() }));
+jest.mock("@/api/client", () => ({ currentSession: jest.fn(), getOnboarding:jest.fn(), getPolicyAcceptance:jest.fn(), getLocationOptions:jest.fn() }));
 
 beforeEach(() => {
   jest.mocked(hasSession).mockReturnValue(true);
+  jest.mocked(getOnboarding).mockResolvedValue({setupRequired:false,residence:{location:{countryCode:"AU",subdivision:"AU-VIC"},revision:1},ownCareDeclaration:{location:{countryCode:"AU",subdivision:"AU-VIC"},revision:1},careContext:{membershipId:"instance",status:"review_required",authorityVerified:false,guidanceAvailable:false,reviewRequired:true}});
+  jest.mocked(getPolicyAcceptance).mockResolvedValue({acceptedAt:"2026-12-13T00:00:00Z",policy:{version:"test",contentHash:"a".repeat(64),privacy:{title:"Privacy",sections:[]},terms:{title:"Terms",sections:[]}}});
+  jest.mocked(getLocationOptions).mockResolvedValue({version:"2026-12-13.1",countries:[],australianSubdivisions:[],foreignSubdivisionMode:"self_declared"});
 });
 
 function view() {
@@ -129,4 +132,11 @@ test("failed sign-out offers saved-credential removal without claiming remote re
   expect(screen.queryByRole("button", { name: "Remove saved sign-in" })).toBeNull();
   expect(screen.queryByText("Private family screen")).toBeNull();
   client.clear();
+});
+
+
+test("verified sign-in cannot bypass required policy setup", async()=>{
+ jest.mocked(currentSession).mockResolvedValue({parent:"jordan",user:{id:"user-jordan",email:"jordan@example.invalid"},group:{id:"private-jordan",name:"Jordan workspace",ownerId:"user-jordan"}});
+ jest.mocked(getPolicyAcceptance).mockResolvedValue({acceptedAt:null,policy:{version:"test",contentHash:"a".repeat(64),privacy:{title:"Privacy",sections:[]},terms:{title:"Terms",sections:[]}}});
+ const client=view();await screen.findByText("Privacy and your agreement");expect(screen.queryByText("Private family screen")).toBeNull();client.clear();
 });

@@ -133,6 +133,11 @@ function SignedInAccountMenu({
                 }}
               />
               <Button
+                secondary
+                label="Location and policies"
+                onPress={() => { close(); router.push("/setup"); }}
+              />
+              <Button
                 label="Sign out"
                 onPress={() => {
                   close();
