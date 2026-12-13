@@ -119,26 +119,24 @@ containing `tesserix`, `sam123ben` or `samyak`, use
 conventional commit subject under 72 characters; never add AI attribution or
 `Co-Authored-By` metadata.
 
-## Temporary public CI for development
+## Public repository and development CI
 
-The owner authorised this standing workflow on 13 December 2026 for
-`kushwaha-samyak/co-parenting` only:
+On 14 December 2026, the owner explicitly approved keeping
+`kushwaha-samyak/co-parenting` public. This supersedes the earlier temporary-public
+CI workflow and its requirement to restore private visibility. Leave this
+repository public unless the owner explicitly requests a visibility change.
 
-- When an already authorised development delivery is blocked by private-repository
-  GitHub Actions billing/runner limits, temporarily make this repository public,
-  complete the required CI/build/development verification, then restore **private**.
-  This permission persists; do not ask again for the same workflow.
-- Before publication, record current visibility and inspect committed source and
-  Git history for credentials, secrets and private family data. Resolve findings
-  before publishing; keep scanner reports redacted and untracked. Public copies
-  may survive restoration to private. Never expose secret values in output.
-- Keep a bounded restoration step in the active delivery plan. Restore and verify
-  private visibility after completion, failure or cancellation before ending the
-  task; do not leave the repository public while waiting for an unrelated approval.
+- Before publication of changes, inspect source and Git history for credentials,
+  secrets and private family data. Resolve findings before publishing; keep
+  scanner reports redacted and untracked. Public copies may persist indefinitely.
+  Never expose secret values in output.
 - Verify the exact main commit's required runs and independently check deployed
-  artifact hashes, migration ledger/permissions and authentication boundary.
-  Distinguish native build success from iOS/Android runtime acceptance.
+  artifact hashes, applicable migration ledger/permissions and authentication
+  boundaries. Distinguish native builds from iOS/Android runtime acceptance.
+- Public source does not authorise disclosure of private application records,
+  credentials, private S3 objects or family data, and does not weaken hosted
+  authentication or object-level access controls.
 - Do not change billing, spending limits, subscriptions, branch protections,
-  credential settings or other repositories. This workflow does not authorise
-  production, an unapproved live migration, real reviewer appointments or unsafe
-  publication. Existing named approvals and privacy gates still apply.
+  credential settings or other repositories. This instruction does not authorise
+  production, an unapproved live migration or real reviewer appointments.
+  Existing named approvals and privacy gates still apply.
