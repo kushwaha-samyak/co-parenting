@@ -93,8 +93,14 @@ export function InviteParent({
           explicitly shared.
         </Text>
         {error ? <Text accessibilityRole="alert">{error}</Text> : null}
+        {attempted ? (
+          <Text>
+            The original invitation may already exist. Retry the same invitation
+            to recover its result.
+          </Text>
+        ) : null}
         <Button
-          label="Send invitation"
+          label={attempted ? "Retry same invitation" : "Send invitation"}
           disabled={busy}
           onPress={() => {
             void submit();
@@ -108,6 +114,12 @@ export function InviteParent({
             setReview(null);
             setError("");
           }}
+        />
+        <Button
+          secondary
+          label="Cancel invitation"
+          disabled={busy || attempted}
+          onPress={onCancel}
         />
       </View>
     );

@@ -615,3 +615,39 @@ test("a parent can discover a newly received invitation without leaving the scre
   ).toBeVisible();
   client.clear();
 });
+
+test("failed invitation refresh does not present a cached empty inbox as current", async () => {
+  jest
+    .mocked(useAccount)
+    .mockReturnValue({
+      user: { id: "recipient", email: "recipient@example.test" },
+      group: { id: "private", name: "My workspace", ownerId: "recipient" },
+      selectGroup: jest.fn(),
+      signOut: jest.fn(),
+    });
+  jest
+    .mocked(listInvitations)
+    .mockReset()
+    .mockResolvedValueOnce([])
+    .mockRejectedValue(new Error("Unavailable"));
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <GroupsScreen />
+    </QueryClientProvider>,
+  );
+  await screen.findByText("No pending invitations.");
+  fireEvent.press(
+    screen.getByRole("button", { name: "Check for invitations" }),
+  );
+  await screen.findByText(
+    "Invitations could not be loaded. Check again when your connection is available.",
+  );
+  expect(screen.queryByText("No pending invitations.")).toBeNull();
+  expect(
+    screen.getByRole("button", { name: "Retry invitations" }),
+  ).toBeEnabled();
+  client.clear();
+});
