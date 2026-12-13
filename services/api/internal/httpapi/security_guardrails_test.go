@@ -24,6 +24,9 @@ func TestEveryContractAPIOperationRejectsMissingVerifiedIdentity(t *testing.T) {
 	if err = AddCloudRoutes(router, nil, nil); err != nil {
 		t.Fatal(err)
 	}
+	if err := AddAuthorityRoutes(router, nil); err != nil {
+		t.Fatal(err)
+	}
 	AddActivityRoutes(router, nil)
 	if err := AddGovernanceRoutes(router, nil); err != nil {
 		t.Fatal(err)

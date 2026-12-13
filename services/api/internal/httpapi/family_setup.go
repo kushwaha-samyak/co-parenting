@@ -15,7 +15,11 @@ func restrictedFamilyRequests() gin.HandlerFunc {
 			return
 		}
 		switch c.Request.Method + " " + c.FullPath() {
-		case "GET /api/v1/session", "GET /api/v1/groups", "POST /api/v1/groups", "POST /api/v1/families",
+		case "GET /api/v1/authority-policy", "GET /api/v1/families/:familyId/access-reviews", "POST /api/v1/families/:familyId/access-reviews",
+			"GET /api/v1/access-reviews/:reviewId", "POST /api/v1/access-reviews/:reviewId/consent", "POST /api/v1/access-reviews/:reviewId/cancel", "POST /api/v1/access-reviews/:reviewId/appeals",
+			"GET /api/v1/families/:familyId/children", "GET /api/v1/children/:childId", "PUT /api/v1/children/:childId", "GET /api/v1/activity",
+			"GET /api/v1/reviewer/access", "GET /api/v1/reviewer/reviews", "GET /api/v1/reviewer/reviews/:reviewId", "POST /api/v1/reviewer/reviews/:reviewId/claim", "POST /api/v1/reviewer/reviews/:reviewId/proposal", "POST /api/v1/reviewer/reviews/:reviewId/decision",
+			"GET /api/v1/session", "GET /api/v1/groups", "POST /api/v1/groups", "POST /api/v1/families",
 			"GET /api/v1/groups/:groupId/members", "GET /api/v1/groups/:groupId/invitations", "POST /api/v1/groups/:groupId/invitations",
 			"GET /api/v1/invitations", "DELETE /api/v1/invitations/:invitationId", "POST /api/v1/invitations/:invitationId/accept",
 			"GET /api/v1/parents", "GET /api/v1/profile", "PATCH /api/v1/profile", "PUT /api/v1/profile",

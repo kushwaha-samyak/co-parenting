@@ -1,0 +1,50 @@
+{
+  "id": "reviewed-child-access",
+  "version": 1,
+  "owner": "services/api/internal/authority",
+  "status": "development",
+  "canonicalContract": "api/openapi.yaml",
+  "specification": "docs/specs/reviewed-child-access-v1.md",
+  "operationIds": [
+    "getAuthorityReviewPolicy",
+    "listOwnAccessReviews",
+    "requestChildAccessReview",
+    "getOwnAccessReview",
+    "consentToChildAccessReview",
+    "cancelChildAccessReview",
+    "appealChildAccessReview",
+    "getOwnReviewerAccess",
+    "listReviewerQueue",
+    "getAssignedAccessReview",
+    "claimAccessReview",
+    "proposeChildAccessDecision",
+    "confirmChildAccessDecision",
+    "listReviewedChildProfiles",
+    "getReviewedChildProfile",
+    "saveReviewedChildProfile"
+  ],
+  "authentication": "verified-session",
+  "accessScopes": [
+    "current-two-parent-membership-generations",
+    "own-consent",
+    "appointed-assigned-independent-review-duty",
+    "child-profile-grant"
+  ],
+  "dataClassifications": [
+    "consent-command-metadata",
+    "structured-review-evidence-reference",
+    "authorised-directory-fields",
+    "minimal-child-preferred-name"
+  ],
+  "capabilitiesGranted": [
+    "time-limited-child-profile-read-write"
+  ],
+  "migration": "services/api/internal/database/migrations/0013_reviewed_child_access.sql",
+  "tests": [
+    "services/api/internal/authority/store_integration_test.go",
+    "services/api/internal/httpapi/authority_integration_test.go",
+    "services/api/internal/httpapi/security_guardrails_test.go",
+    "apps/mobile/src/features/authority/FamilyAccessScreen.test.tsx"
+  ],
+  "evidence": "docs/verification/2026-12-13-reviewed-child-access.md"
+}
