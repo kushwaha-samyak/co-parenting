@@ -38,9 +38,9 @@ function Workspace() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [switchTo, setSwitchTo] = useState("");
+  const [switchTo, setSwitchTo] = useState<{ id: string; name: string } | null>(null);
   const [join, setJoin] = useState("");
-  const [remove, setRemove] = useState("");
+  const [remove, setRemove] = useState<{ id: string; email: string } | null>(null);
   const createKey = useRef(Crypto.randomUUID());
   const groups = useQuery({
     queryKey: ["groups"],
@@ -122,7 +122,7 @@ function Workspace() {
                 secondary
                 disabled={busy}
                 label={`Use ${group.name}`}
-                onPress={() => setSwitchTo(group.id)}
+                onPress={() => setSwitchTo(group)}
               />
             ) : null}
           </View>
@@ -130,17 +130,17 @@ function Workspace() {
         {switchTo ? (
           <View className="gap-3 rounded-2xl bg-white p-4">
             <Text>
-              Switch workspace? This clears cached content and unsent changes in
-              open screens. Each workspace keeps its records separate.
+              Switch from {account.group.name} to {switchTo.name}? This clears
+              cached content and unsent changes in open screens. Each workspace keeps its records separate.
             </Text>
             <Button
               label="Switch workspace"
-              onPress={() => account.selectGroup(switchTo)}
+              onPress={() => account.selectGroup(switchTo.id)}
             />
             <Button
               secondary
               label="Keep current workspace"
-              onPress={() => setSwitchTo("")}
+              onPress={() => setSwitchTo(null)}
             />
           </View>
         ) : null}
@@ -265,7 +265,7 @@ function Workspace() {
                 secondary
                 disabled={busy}
                 label={`Remove ${member.email}`}
-                onPress={() => setRemove(member.id)}
+                onPress={() => setRemove(member)}
               />
             ) : null}
           </View>
@@ -273,17 +273,22 @@ function Workspace() {
         {remove ? (
           <View className="gap-3 rounded-2xl bg-white p-4">
             <Text>
-              Remove this member? New access is denied immediately; an existing
-              file download link can remain valid for up to 10 minutes. A new
+              Remove {remove.email} from {account.group.name}? New access is denied
+              immediately; an existing file download link can remain valid for up to 10 minutes. A new
               invitation is needed to rejoin.
+            </Text>
+            <Text>
+              Care-swap decisions require exactly two current members. Removing
+              a member can make those decisions unavailable. This workspace
+              action does not determine parental authority or change existing care.
             </Text>
             <Button
               disabled={busy}
               label="Confirm removal"
               onPress={() => {
                 void run(async () => {
-                  await removeMember(account.group.id, remove);
-                  setRemove("");
+                  await removeMember(account.group.id, remove.id);
+                  setRemove(null);
                   await client.invalidateQueries({
                     queryKey: ["group-members", account.group.id],
                   });
@@ -294,7 +299,7 @@ function Workspace() {
             <Button
               secondary
               label="Cancel removal"
-              onPress={() => setRemove("")}
+              onPress={() => setRemove(null)}
             />
           </View>
         ) : null}

@@ -20,6 +20,20 @@ Downloads reauthorize before issuing a link. Existing signed URLs can remain val
 
 The wire owner is api/openapi.yaml, domain writers are internal/identity and internal/storage, and numbered migrations 0007/0008 were applied and verified in development under named owner approval. Additive schema is applied and verified before API updates. Native invitation workflows passed separately on iOS and Android, including two distinct accounts joining the shared workspace. Actual native S3 upload/share/revocation acceptance remains incomplete after observed throttling; local SQL/HTTP/component checks do not substitute for it. Public MVP release remains subject to its separate policy and qualified review gates.
 
+## Workspace confirmation context — 13 December 2026 local increment
+
+Workspace switching names the current and reviewed destination workspaces.
+Member removal names the reviewed recipient's verified email and workspace,
+explains the exactly-two-current-member decision requirement, and retains the
+ten-minute issued-download-link limitation. Neither confirmation establishes
+parental authority or changes existing care. Reviewed identifiers remain the
+command targets; cancel performs no operation. Server authority remains mandatory.
+
+The owner requested child preferred name and birth year with no child login.
+Optionality, family authority/disclosure and retention still need an explicit
+contract; no child route or schema is introduced here. See the
+[epic review](../verification/2026-12-13-epic-3-review.md) for acceptance gaps.
+
 ## Later native acceptance — 12 December 2026
 
 The [integrated release evidence](../verification/profile-name-aws-2026-12-12.md) supersedes earlier native acceptance gaps for the recorded profile/file journeys. Two distinct real accounts separately completed native picker upload, real S3 verification, private state, explicit view-only sharing, recipient opening of the actual contents, revocation and a fresh recipient session with a complete list scan on both iOS and Android. The final Android recipient used the hosted versionCode 18 signed APK. Issued links retain the documented maximum ten-minute lifetime; synthetic bytes were not permanently erased. A transient session-verification observation and harness failures are retained in the evidence. Full MVP1 and production/store acceptance remain separate.
