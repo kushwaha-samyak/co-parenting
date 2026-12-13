@@ -57,3 +57,13 @@ accepted invitations cannot revive a removed member. The
 [story #25 evidence](../verification/2026-12-13-story-25-recovery.md) records the
 new regression and real PostgreSQL acceptance. This remains development generic
 workspace functionality; it does not establish reviewed parent authority.
+
+
+## Restricted family setup — 13 December 2026
+
+The [restricted setup contract](../specs/restricted-family-setup-v1.md) adds a separate
+server-classified setup with exactly two declared parent accounts, one pending
+invitation, no generic parent removal and no child/care capabilities until reviewed.
+Existing generic workspaces are not promoted to families. Domain/file checks also
+reject private-workspace attempts to target a restricted family. See the dated
+evidence for migration approval, deployment and native acceptance status.

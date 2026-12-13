@@ -92,3 +92,16 @@ restore old grants. Signed read URLs last ten minutes, and issued URLs survive
 revocation until expiry. File bytes, reviewed document versions and sent records
 remain immutable. App-library removal is not certified erasure of retained bytes
 or backups. See [the sharing contract](architecture/private-file-sharing.md).
+
+
+## Restricted family setup — approved development boundary, 13 December 2026
+
+The owner approved a separate setup with exactly two declared parent accounts.
+One live pending invitation is supported; pending/wrong/expired/revoked invitations
+grant no access. Existing generic workspaces do not become families. Filling two
+slots proves neither parentage nor legal/contact authority. Child/care capabilities
+remain unavailable until reviewed, and neither declared parent can be removed
+through generic workspace administration. Personal setup, Help, Quick exit and
+return to the private workspace remain available. This product decision does not
+waive qualified review, real-data retention or residency gates. Implementation and
+deployment evidence: [restricted setup](specs/restricted-family-setup-v1.md).

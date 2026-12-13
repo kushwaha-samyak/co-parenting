@@ -34,6 +34,16 @@
         },
         "description": "Review required, stale state or command identity conflict; inspect the stable error code."
       },
+      "FamilyAuthorityReviewRequired": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "description": "Restricted family setup has no child or care authority. Return to personal setup or a private workspace."
+      },
       "InternalError": {
         "content": {
           "application/json": {
@@ -1216,6 +1226,16 @@
           "id": {
             "type": "string",
             "x-go-name": "ID"
+          },
+          "kind": {
+            "description": "Server-owned classification. Omitted on legacy generic workspaces. family_setup grants no child or care authority.",
+            "enum": [
+              "workspace",
+              "family_setup"
+            ],
+            "readOnly": true,
+            "type": "string",
+            "x-go-type": "string"
           },
           "name": {
             "maxLength": 120,
@@ -2802,6 +2822,157 @@
         "tags": [
           "Calendar"
         ]
+      }
+    },
+    "/api/v1/families": {
+      "post": {
+        "description": "Create a separate two-declared-parent family setup. Authority remains under review; no child or care capability is granted.",
+        "operationId": "createFamilySetup",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Group"
+                }
+              }
+            },
+            "description": "Successful operation"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request rejected; use the stable error code to recover."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request rejected; use the stable error code to recover."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request rejected; use the stable error code to recover."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request rejected; use the stable error code to recover."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request rejected; use the stable error code to recover."
+          }
+        },
+        "tags": [
+          "Groups"
+        ],
+        "x-hosted-only": true
       }
     },
     "/api/v1/files": {

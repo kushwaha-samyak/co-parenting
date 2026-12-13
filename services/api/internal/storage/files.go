@@ -78,7 +78,7 @@ func (s *Service) tx(ctx context.Context, p identity.Principal, run func(pgx.Tx)
 		if _, err := tx.Exec(ctx, `SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='8s'`); err != nil {
 			return err
 		}
-		if err := identity.LockMembership(ctx, tx, p.User.Id, p.Group.ID); err != nil {
+		if err := identity.LockCollaboration(ctx, tx, p.User.Id, p.Group.ID); err != nil {
 			return err
 		}
 		return run(tx)
