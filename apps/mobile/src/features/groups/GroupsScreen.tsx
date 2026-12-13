@@ -287,27 +287,33 @@ function Workspace() {
                 void invites.refetch();
               }}
             />
-            {invites.data?.length === 0 ? (
+            {!invites.isFetching &&
+            !invites.isError &&
+            invites.data?.length === 0 ? (
               <Text>No pending invitations.</Text>
             ) : null}
-            {invites.data?.map((invite) => (
-              <View className="gap-2 rounded-2xl bg-white p-4" key={invite.id}>
-                <Text className="text-lg font-semibold">
-                  {invite.groupName}
-                </Text>
-                <Text>
-                  Expires {new Date(invite.expiresAt).toLocaleDateString()}
-                </Text>
-                <Button
-                  label={`Review invitation to ${invite.groupName}`}
-                  disabled={busy}
-                  onPress={() => {
-                    setNotice("");
-                    setPanel({ kind: "join", invitation: invite });
-                  }}
-                />
-              </View>
-            ))}
+            {!invites.isError &&
+              invites.data?.map((invite) => (
+                <View
+                  className="gap-2 rounded-2xl bg-white p-4"
+                  key={invite.id}
+                >
+                  <Text className="text-lg font-semibold">
+                    {invite.groupName}
+                  </Text>
+                  <Text>
+                    Expires {new Date(invite.expiresAt).toLocaleDateString()}
+                  </Text>
+                  <Button
+                    label={`Review invitation to ${invite.groupName}`}
+                    disabled={busy}
+                    onPress={() => {
+                      setNotice("");
+                      setPanel({ kind: "join", invitation: invite });
+                    }}
+                  />
+                </View>
+              ))}
             <Button
               secondary
               label={
