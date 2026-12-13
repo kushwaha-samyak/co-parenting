@@ -106,8 +106,8 @@ with no unclassified credential finding. Reports remain redacted and untracked.
 
 Real-account connection, Google creation/readback, the same Google event shown
 in Apple Calendar while Common Ground is closed, recipient invitation acceptance
-and physical-phone APNs/FCM/Expo delivery remain unverified. Native store/internal
-distribution was not performed. Free/busy slot selection, autonomous scheduling,
+and physical-phone APNs/FCM/Expo delivery remain unverified. At this initial checkpoint, native store/internal
+distribution had not been performed; the completed internal release is recorded below. Free/busy slot selection, autonomous scheduling,
 inbound sync, edit/cancel/recurrence and historical backfill remain outside this
 creation increment. Issue #89 stays open.
 
@@ -216,7 +216,7 @@ The universal APK run for superseded commit abb0594 was stopped so the final
 universal build can proceed; its independent status remains visible in
 [the final APK run](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49160152660).
 The verified local artifact does not establish Android runtime or physical-push
-acceptance, and no store submission was performed.
+acceptance, and, at that checkpoint, no store submission had been performed.
 
 Read-only Play Console review found three existing Play app-signing certificates
 separate from the direct APK/upload certificate. The Firebase registration key now
@@ -230,3 +230,44 @@ app is closed; reviewed invitation receipt/acceptance; physical Android push;
 and iPhone signing/APNs after the owner supplies the intended Apple team/account.
 Google still marks the sensitive scope unverified for public use. No elapsed wait
 was treated as Apple-team selection or provider consent. Issue #89 stays open.
+
+
+## Google Play internal release — 14 December 2026
+
+A local `eas build --platform android --profile play-testing --local
+--non-interactive` succeeded (Gradle reported 5m06s) from main
+`c0ca6a6828e14433c91a289d05906bbecd2e111e` (documentation follow-up to verified
+code `35d370f`). Unlike the smaller review APK, this bundle includes all four
+architectures: arm64-v8a, armeabi-v7a, x86 and x86_64. No emulator was launched.
+
+- Package `app.tesserix.coparenting`, version **1.0.0 (35)**, 73,349,227 bytes.
+- SHA-256: `cab4bf6850688c8854ad9f08e8baa14af2141b8fcf4de971ffe9869a0ebd6a5b`.
+- `jarsigner -verify` passed; `keytool -printcert -jarfile` matched existing
+  upload certificate SHA-1 `3adaf9964e8cb06538131aece270d11942650e5e`.
+  Expected self-signed upload-certificate and missing-timestamp warnings were
+  reported; these do not claim a public CA signing chain.
+- Official bundletool 1.18.1 `validate` passed. Manifest readback confirmed the
+  package/version, non-debuggable application, disabled FCM auto-initialization
+  and disabled analytics collection. An initial attempt using all cached Gradle
+  JARs failed because mixed protobuf versions conflicted; the standalone official
+  bundletool completed validation and manifest decoding successfully.
+- `eas submit --platform android --path <verified-aab> --profile internal
+  --non-interactive --wait` exited 0: **Submitted your app to Google Play Store**.
+  Existing EAS-managed Play credential was reused without changes.
+  [Submission receipt](https://expo.dev/accounts/tesserix-org/projects/co-parenting/submissions/9396107d-741f-4108-a5a7-959ac09ac535).
+- Independent Play Console readback: TESSERIX PTY LTD developer
+  `8954783266163102142`, app `4975190706728269342`, internal track
+  `4700860646952238107`, release **2**, new bundle **35 (1.0.0)**, four ABIs,
+  **Available to internal testers**, released 14 December at 08:14 Melbourne time.
+  Prior bundle 4 is deactivated within this track. No production release occurred.
+- Existing invited testers can use the unchanged
+  [internal-test opt-in link](https://play.google.com/apps/internaltest/4700860646952238107).
+  The app still has Google's temporary unreviewed presentation. No actual tester
+  install, authenticated provider consent or physical notification was observed.
+
+Local artifact and redacted receipts are under the owner workspace's
+`.local/calendar-deploy-20261214/` (`common-ground-calendar-internal.aab`,
+`local-play-receipt.json`, `play-submit.log`). Physical iPhone delivery remains
+blocked on the owner's explicit intended Apple Developer team/account choice;
+no existing unrelated Apple team was reused. Provider/device acceptance and
+broader issue #89 criteria remain open as described above.
