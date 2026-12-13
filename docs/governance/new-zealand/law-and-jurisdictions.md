@@ -2,7 +2,7 @@
 
 Baseline: 13 December 2026. Read the
 [status labels](../README.md#status-labels-used-in-every-country-folder) and the
-[source register](sources.md). **DK** marks drafter knowledge not retrieved in
+[source register](sources.md). **DK** marks drafter knowledge not read in
 this research; verify before encoding. Issue-spotting for developers, not legal
 opinion.
 
@@ -18,22 +18,23 @@ services), not different legal rules. Do not build a per-region rule engine.
 | Finding | Development consequence |
 | --- | --- |
 | Care of Children Act 2004 makes the child's welfare and best interests first and paramount (s 4) and sets principles that include safety, ongoing relationships with both parents and wider family and whānau where safe, continuity, and the child's identity including culture, language and religion (s 5). [N01](sources.md#n01) | Do not maximise contact or default to equal time. Show safety constraints before contact features. |
-| The Act gives children a reasonable opportunity to express views on matters affecting them (s 6). DK. [N01](sources.md#n01) | Do not capture a child's views through the app without a reviewed, age-appropriate design. Children have no login. |
-| Guardians share responsibility for important matters such as the child's name, medical treatment, education and religion, and where the child lives (s 16). DK. Who is a guardian depends on the parents' relationship at conception or birth and on registration (s 17). DK. [N01](sources.md#n01) | Separate routine coordination from important decisions. Authority is per child, topic and period and is reviewed, not inferred from a birth record or role. |
+| The Act gives children a reasonable opportunity to express views on matters affecting them, and those views must be taken into account (s 6). Section 5A requires family violence to be taken into account in guardianship and parenting applications. [N01](sources.md#n01) | Do not capture a child's views through the app without a reviewed, age-appropriate design. Children have no login. |
+| A guardian's role includes providing day-to-day care, contributing to the child's development, and determining important matters. Important matters include the child's name and registered sex, changes of residence including through travel that may affect relationships, non-routine medical treatment, education, and culture, language and religion (s 16(1) and (2)). A guardian keeps these responsibilities whether or not the child lives with them, unless a court order provides otherwise (s 16(3)). [N01](sources.md#n01) | Separate routine coordination from important decisions. Authority is per child, topic and period and is reviewed. Never model a single "primary parent" flag. |
+| A child's father and mother are usually joint guardians (s 17(1)). The mother is the sole guardian if she was not married, in a civil union or living with the father as a de facto partner at any time from conception to birth (s 17(2)). A father in that position can become a guardian by being registered on the child's birth information, subject to conditions (s 18), or by court appointment (s 19). [N01](sources.md#n01) | Guardianship turns on the parents' relationship and, in some cases, registration. A birth record can matter, so route it to review rather than ignoring it, but never infer guardianship from gender, role or who signed up first. |
 | Day-to-day care and contact are separate from guardianship and are set by parenting order or agreement. [N01](sources.md#n01) | The calendar stores the agreed or ordered arrangement and its source. It never "decides" care. |
-| FDR is required before most parenting applications, with exceptions such as urgency and family violence, and became free for participants in July 2025. Judges and Family Court Associates can direct FDR at any point. [N02](sources.md#n02) | A "next steps" pathway may point to FDR. The app is not a provider, and in-app chat is not FDR. |
+| An application under s 46R or s 48 must be accompanied by an FDR form signed by an FDR provider within the preceding 12 months, unless an exemption applies: responding to another party's application, without notice, a consent order, proceedings under Part 2 of the Oranga Tamariki Act, or an affidavit that a party cannot participate effectively or that a party or child has been subject to family violence (s 46E). FDR was reported to become free from 1 July 2025 through a single contracted provider (page not read). A judge or Family Court Associate can direct FDR later. [N01](sources.md#n01), [N02](sources.md#n02) | A "next steps" pathway may point to FDR. The app is not a provider, and in-app chat is not FDR. |
 | A parenting agreement binds as a court order only if the Family Court makes a consent order. DK. [N01](sources.md#n01) | Label drafts, in-app agreements and court orders as different document categories. A later order never gets overridden by an earlier agreement. |
-| Disputes about changing a child's residence, including taking a child overseas, are decided by agreement of guardians or by the court; the Supreme Court decision in Kacem v Bashir (2010) applies a welfare test with no presumption. DK. [N01](sources.md#n01), [N09](sources.md#n09) | A "Travel" or "Move" entry is an in-app note, never consent, permission or passport authority. |
-| New Zealand is a party to the 1980 Hague Abduction Convention, given effect by Part 5 of the Act, with the Ministry of Justice as Central Authority. DK. [N09](sources.md#n09) | Treat cross-border removal as an escalation to qualified review. Do not describe Hague outcomes. |
+| Disputes about changing a child's residence, including taking a child overseas, are decided by agreement of guardians or by the court; the Supreme Court decision in Kacem v Bashir (2010) applies a welfare test with no presumption. The case is DK; the Act's s 16(2)(b) lists changes of residence, including through travel, as an important matter. [N01](sources.md#n01), [N09](sources.md#n09) | A "Travel" or "Move" entry is an in-app note, never consent, permission or passport authority. |
+| New Zealand is a party to the 1980 Hague Abduction Convention, given effect by the Act's Hague Convention provisions, with the Secretary for Justice as Central Authority (s 100; the Act has three Parts and these sit in Part 2). [N01](sources.md#n01) | Treat cross-border removal as an escalation to qualified review. Do not describe Hague outcomes. |
 | Child support is assessed and collected by Inland Revenue under the Child Support Act 1991. DK. [N05](sources.md#n05) | Do not calculate child support. Never treat non-payment as ending contact or authority. |
-| Family Court proceedings have publication restrictions; the Family Court Act 1980 limits reporting and publishing. DK. [N04](sources.md#n04) | Court documents and case exports are restricted. A private file grant is not permission to publish. Disable public case links. |
+| Family Court proceedings have publication restrictions; the Family Court Act 1980 has provisions on publication of reports of proceedings and identifying information (ss 11B and 11C; headings confirmed, text not read). [N04](sources.md#n04) | Court documents and case exports are restricted. A private file grant is not permission to publish. Disable public case links. |
 
 ## Family violence and protection
 
 The Family Violence Act 2018 provides protection orders, police safety orders
 (short, police-issued) and a wide definition of family violence, including
 patterns of coercive or controlling behaviour and exposing a child to violence.
-Breach of a protection order is an offence. DK. [N03](sources.md#n03)
+Breach of a protection order is an offence (s 112). [N03](sources.md#n03)
 
 Product consequences:
 
@@ -47,7 +48,9 @@ Product consequences:
 
 ## Regions and territories
 
-Use ISO 3166-2 codes from a versioned server-owned catalogue; show names. DK
+Use ISO 3166-2 codes from a versioned server-owned catalogue; show names. All
+17 codes were checked against a secondary listing of the ISO standard
+([N18](sources.md#n18)); confirm against ISO before shipping.
 until checked against the ISO list.
 
 | Code | Name | Note |
@@ -103,10 +106,14 @@ school terms are set nationally. Ship them as reviewed catalogue data.
   use, disclosure, storage, access, correction and overseas disclosure (IPP 12).
   IPP 3A applies to information collected indirectly on or after 1 May 2026. A
   notifiable privacy breach goes to the Privacy Commissioner and affected
-  individuals as soon as practicable. Personal or domestic affairs of individuals
-  are exempt, so a parent using the app is exempt and the operator is not.
-  An overseas operator carrying on business in New Zealand is covered. [N06](sources.md#n06),
-  [N07](sources.md#n07)
+  individuals as soon as practicable (ss 114 and 115; the Commissioner's guidance
+  says ideally within 72 hours of becoming aware). Section 27 restricts the IPPs
+  for an individual acting solely for personal or domestic affairs, with an
+  exception where the collection, use or disclosure would be highly offensive, so a
+  parent using the app is largely outside the IPPs and the operator is not. An
+  overseas agency carrying on business in New Zealand is covered, and every agency
+  needs a privacy officer (s 201). [N06](sources.md#n06),
+  [N07](sources.md#n07), [N16](sources.md#n16)
 - **Biometrics and health:** the Biometric Processing Privacy Code applies if the
   product ever processes biometrics; the Health Information Privacy Code applies
   to health agencies and may apply to health features. Neither is in scope now.
@@ -126,7 +133,10 @@ school terms are set nationally. Ship them as reviewed catalogue data.
   a child is harmed, ill-treated, abused, neglected or deprived report to Oranga
   Tamariki or Police, and protects good-faith reporters. There is no general
   mandatory reporting duty on individuals; the Children's Act 2014 requires
-  certain organisations to have child protection policies. DK. [N11](sources.md#n11)
+  certain organisations to have child protection policies (headings confirmed).
+  Section 15 lets any person report and s 16 bars civil, criminal and disciplinary
+  proceedings for a report unless made in bad faith (text read).
+  [N11](sources.md#n11), [N14](sources.md#n14)
   Escalation needs trained humans and a secure channel. AI must not decide harm or
   send a report.
 - **Online harm:** the Harmful Digital Communications Act 2015 sets communication

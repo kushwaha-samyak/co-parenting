@@ -31,17 +31,25 @@ integration or cloud backup is authorised by this reference.
   (CoCA) makes the child's welfare and best interests the first and paramount
   consideration and speaks of guardianship, day-to-day care and contact, not
   "custody". Use these terms in product copy. [N01](sources.md#n01)
-- **Guardianship is not the same as day-to-day care.** Guardians share
-  responsibility for important decisions, such as where the child lives,
-  education, health and religion. A parent with less day-to-day care is usually
-  still a guardian. Model authority by child, topic and period, never as a single
-  "primary parent" flag. [N01](sources.md#n01)
-- **Who is a guardian depends on the relationship and registration.** Do not infer
-  guardianship from a birth record, gender or who signed up first. Use an approved
-  authority path. [N01](sources.md#n01)
+- **Guardianship includes day-to-day care and important decisions.** Section 16
+  lists important matters: the child's name and registered sex, changes of
+  residence including through travel, non-routine medical treatment, education,
+  and culture, language and religion. A guardian keeps these responsibilities
+  whether or not the child lives with them, unless a court order says otherwise.
+  Model authority by child, topic and period, never as a single "primary parent"
+  flag. [N01](sources.md#n01)
+- **Who is a guardian depends on the parents' relationship and, in some cases,
+  registration.** Parents are usually joint guardians (s 17). If the mother was not
+  married, in a civil union or living with the father at any time from conception to
+  birth, she is sole guardian, and the father can become a guardian by registration
+  on the birth information (s 18) or by court appointment (s 19). Route a birth
+  record to review; never infer guardianship from gender or who signed up first.
+  [N01](sources.md#n01)
 - **Safety outranks contact.** The Act's principles put the child's safety first,
   and the Family Violence Act 2018 provides protection orders and police safety
-  orders. Never encourage contact against a restriction. [N01](sources.md#n01),
+  orders. Section 5A requires family violence to be taken into account in
+  guardianship and parenting applications. Never encourage contact against a
+  restriction. [N01](sources.md#n01),
   [N03](sources.md#n03)
 - **Dispute resolution comes before court.** Family Dispute Resolution (FDR) is
   required before most parenting applications and became free for participants in
@@ -52,8 +60,8 @@ integration or cloud backup is authorised by this reference.
 - **Privacy law is strict about notice.** The Privacy Act 2020 applies, IPP 3A
   (notice when information is collected indirectly) has applied since 1 May 2026,
   and serious privacy breaches must be notified. Parents using the app for
-  personal affairs are covered by the domestic-affairs exemption; the operator is
-  not. [N06](sources.md#n06), [N07](sources.md#n07)
+  personal affairs have the IPPs restricted under s 27; the operator does not.
+  [N06](sources.md#n06), [N07](sources.md#n07)
 - **Recording is lawful for a participant, but sharing is not free.** A party to a
   private communication may record it under the Crimes Act, yet sharing it can
   engage the Harmful Digital Communications Act and Family Court publication

@@ -2,7 +2,8 @@
 
 Baseline: 13 December 2026. Read the [status labels](../README.md#status-labels-used-in-every-country-folder)
 and the [source register](sources.md). Items marked **DK** are drafter knowledge
-that was not retrieved in this research and must be verified before encoding.
+that was not read in this research and must be verified before encoding. The
+[source register](sources.md) records, per source, whether text was actually read.
 Everything here is issue-spotting for developers, not legal opinion.
 
 ## Why India is different
@@ -35,11 +36,11 @@ selects a rule engine.
 | Visitation and virtual contact are routinely ordered, including video calls for a child living with the other parent. DK. [I04](sources.md#i04) | Support contact scheduling that records the agreed or ordered contact. Do not enforce, score or "police" it. |
 | Hindu Marriage Act s 26 and its Special Marriage, Parsi and Indian Divorce Act equivalents let the court make custody, maintenance and education orders for children at any stage of a matrimonial case. DK. [I05](sources.md#i05) | A custody term in an app agreement may be overridden or replaced by an interim order. The app keeps the operative order version and never auto-overrides it. |
 | Mutual-consent divorce (Hindu Marriage Act s 13B and equivalents) requires court approval of the settlement; the cooling-off period can be waived; the Supreme Court has used Article 142 to dissolve marriages that have irretrievably broken down. DK. [I05](sources.md#i05) | An in-app "we agree" is evidence of intent at most. Label drafts, in-app agreements and court-approved terms as different document categories. |
-| Child maintenance is available under BNSS 2023 s 144 (formerly CrPC s 125) and the Hindu Adoptions and Maintenance Act 1956 s 20, with Supreme Court guidelines on disclosure affidavits. DK. [I15](sources.md#i15) | Do not calculate statutory maintenance in this increment. Do not treat non-payment as ending parental responsibility or contact. |
+| Child maintenance is available under BNSS 2023 s 144, which covers a wife, a legitimate or illegitimate child unable to maintain itself, and parents (text read; it replaced CrPC s 125). The Hindu Adoptions and Maintenance Act 1956 s 20 and Supreme Court guidelines on disclosure affidavits are DK. [I15](sources.md#i15) | Do not calculate statutory maintenance in this increment. Do not treat non-payment as ending parental responsibility or contact. |
 | Protection of Women from Domestic Violence Act 2005 allows protection, residence, monetary and custody orders for an "aggrieved person" who is a woman in a domestic relationship. DK. [I09](sources.md#i09) | Protection frameworks are gendered. Do not infer who is the victim from gender. Treat any protection or restraining order as restricting contact and disclosure until reviewed. |
 | Family Courts Act 1984 establishes Family Courts by state notification, with a duty to promote settlement; proceedings can be held in camera. DK. [I06](sources.md#i06) | Court documents and case exports are restricted material. A private file grant does not authorise publication. |
 | Hindu Marriage Act s 22 and Special Marriage Act s 33 bar printing or publishing proceedings without court leave. DK. [I06](sources.md#i06) | Disable public case links and any automatic sharing of court content. |
-| Mediation Act 2023 creates a statutory mediation framework. DK, verify commencement. [I16](sources.md#i16) | Mediation can be a supported referral, not an integration. No mediator marketplace is authorised. |
+| Mediation Act 2023 s 1(3) brings the Act into force by notification, with different dates for different provisions. Only selected sections were reported in force from 9 October 2023; no later notification was found, so the mediation procedure chapters may not be in force. [I16](sources.md#i16) | Treat statutory mediation as unavailable until commencement is confirmed. Mediation can be an informational referral, not an integration. No mediator marketplace is authorised. |
 
 ## Personal law and the religion trap
 
@@ -58,7 +59,11 @@ sensitive and unnecessary to run a coordination app. Do this instead:
 ## States and union territories
 
 Use ISO 3166-2 subdivision codes from a versioned server-owned catalogue. The UI
-shows names, not codes. All 36 are supported selection values; none is a rule
+shows names, not codes. All 36 codes were checked against a secondary listing of
+the ISO standard ([I23](sources.md#i23)), which records the November 2023 code
+changes: Odisha `IN-OD`, Chhattisgarh `IN-CG`, Telangana `IN-TS` and Uttarakhand
+`IN-UK`. Map the legacy codes (`IN-OR`, `IN-CT`, `IN-TG`, `IN-UT`, `IN-UL`,
+`IN-DN`, `IN-DD`) as aliases so older data still resolves. All 36 are supported selection values; none is a rule
 engine. Union territories are shown beside states because users do not think in
 those categories.
 
@@ -90,7 +95,7 @@ those categories.
 | IN-TS | Telangana | State | Own High Court |
 | IN-TR | Tripura | State | Customary tribal law considerations |
 | IN-UP | Uttar Pradesh | State | Standard Union routing |
-| IN-UT | Uttarakhand | State | Uniform Civil Code of Uttarakhand 2024 reported in force; custody terms arise only from marital disputes and guardianship stays with existing law; Scheduled Tribes excluded. Verify commencement and scope. [I14](sources.md#i14) |
+| IN-UK | Uttarakhand | State | Code changed from IN-UT in November 2023. Uniform Civil Code of Uttarakhand 2024 reported in force from 27 January 2025 (search summaries only); custody terms arise only from marital disputes and guardianship stays with existing law; Scheduled Tribes excluded. Verify commencement and scope. [I14](sources.md#i14) |
 | IN-WB | West Bengal | State | Calcutta High Court also serves Andaman and Nicobar |
 | IN-AN | Andaman and Nicobar Islands | UT | Calcutta High Court |
 | IN-CH | Chandigarh | UT | Punjab and Haryana High Court |
@@ -110,7 +115,8 @@ honest "unsupported or review" path, not a forced mapping.
 
 - India is not a party to the 1980 Hague Child Abduction Convention. Courts
   decide cross-border custody on the child's welfare and apply their own tests to
-  foreign orders. DK. [I07](sources.md#i07)
+  foreign orders. The HCCH status table lists no India entry; the case-law
+  statement is DK. [I07](sources.md#i07)
 - A foreign custody order is not automatically enforced in India and an Indian
   order may not bind abroad. The app must not claim an order "applies" in another
   country.
@@ -128,7 +134,8 @@ honest "unsupported or review" path, not a forced mapping.
   matrimonial proceedings, with relevance, voice identification and authenticity
   still tested. [I12](sources.md#i12)
 - Electronic records need a certificate under the Bharatiya Sakshya Adhiniyam 2023
-  s 63. DK. [I12](sources.md#i12)
+  s 63 (text read; in force from 1 July 2024 per a search summary).
+  [I12a](sources.md#i12a)
 - Interception by private persons is not authorised by the Telegraph Act or IT
   Act s 69, which are state powers, and sharing intimate or private content can
   engage IT Act ss 66E, 67 and BNS provisions on voyeurism, stalking and
@@ -140,9 +147,13 @@ honest "unsupported or review" path, not a forced mapping.
 ## Horizontal obligations
 
 - **Data protection:** the Digital Personal Data Protection Act 2023 applies as
-  its provisions commence. The Rules were notified on 13 November 2025 and phase
-  in: Rule 1 now, consent managers from 13 November 2026, and most duties,
-  including Rule 10 on verifiable parental consent, from 13 May 2027.
+  its provisions commence. The Rules were notified in November 2025 (G.S.R. 846(E)) and phase
+  in under Rule 1(2) to (4): Rules 1, 2 and 17 to 21 on publication, Rule 4
+  (consent managers) one year after publication, and Rules 3, 5 to 16, 22 and 23,
+  including Rule 10 on verifiable parental consent, eighteen months after
+  publication. The gazette is dated 13 November 2025 and the PIB says 14 November,
+  so Rule 10 starts 13 or 14 May 2027; plan for 13 May. A corrigendum dated 16
+  December 2025 is reported and was not read.
   [I10](sources.md#i10), [I11](sources.md#i11) Until then, IT Act s 43A and the
   SPDI Rules 2011 DK [I13](sources.md#i13) remain the baseline. Adopt the DPDP
   controls now.
@@ -153,8 +164,9 @@ honest "unsupported or review" path, not a forced mapping.
   the child-data rules apply. Penalties reach INR 200 crore. [I10](sources.md#i10),
   [I11](sources.md#i11)
 - **Security and incident reporting:** CERT-In Directions of 28 April 2022 require
-  reporting listed incidents within six hours and retaining logs for 180 days
-  within India. DK. [I13](sources.md#i13)
+  reporting listed incidents within six hours and retaining logs securely for a
+  rolling 180 days within Indian jurisdiction (text read; whether it applies to this
+  operator was not assessed). [I13a](sources.md#i13a)
 - **Electronic signatures:** the IT Act recognises electronic signatures, with
   excluded document classes. DK. A checkbox or signature image does not make a
   valid parenting agreement, consent order or travel consent. [I13](sources.md#i13)
@@ -166,8 +178,12 @@ honest "unsupported or review" path, not a forced mapping.
   tailored legal advice, drafting for filing or representation is authorised.
 - **Child protection:** POCSO Act ss 19 and 21 require any person who knows or
   apprehends a sexual offence against a child to report it, and it is an offence
-  to fail to. The Juvenile Justice Act 2015 restricts disclosing a child's
-  identity in protection proceedings. DK. [I08](sources.md#i08), [I21](sources.md#i21)
+  to fail to (confirmed in the NCPCR handbook, which also records the 24-hour
+  report to the Child Welfare Committee). Juvenile Justice Act 2015 s 74 bars
+  reports that disclose the name, address, school or any identifying particular of
+  a child in any inquiry, investigation or judicial procedure, with a penalty of
+  up to six months or a fine up to two lakh rupees (text read).
+  [I08a](sources.md#i08a), [I21](sources.md#i21)
   Staff escalation needs trained humans, regional instructions and a secure
   channel. AI must not decide guilt or send a report.
 - **Health:** a paid plan does not prove authority to see a child's health

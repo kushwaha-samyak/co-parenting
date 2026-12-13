@@ -7,8 +7,8 @@ evidence of deployed controls.
 
 | Country | Folder | Baseline | Status |
 | --- | --- | --- | --- |
-| India (28 states, 8 union territories) | [india](india/README.md) | 13 December 2026 | Full set on `main` |
-| New Zealand (national, no states) | [new-zealand](new-zealand/README.md) | 13 December 2026 | Full set on `main` |
+| India (28 states, 8 union territories) | [india](india/README.md) | 13 December 2026 | Full set on `main`; 11 of 28 sources read, the rest flagged |
+| New Zealand (national, no states) | [new-zealand](new-zealand/README.md) | 13 December 2026 | Full set on `main`; 10 of 23 sources read, the rest flagged |
 | Australia (Commonwealth, 6 states, 2 territories) | [australia](australia/README.md) | 13 December 2026 | Full set on `main`, with source retrieval evidence and a validator |
 
 The [shared API and data design](api-and-data.md) applies to every country; each
@@ -46,8 +46,15 @@ folder adds only its own deltas.
 | Drafter knowledge | Stated from legal background but not retrieved in this research | Treat as a lead; verify before relying on it |
 | Review gate | Unresolved applicability or policy | Keep the capability unavailable or informational |
 
-Source IDs link to each country's `sources.md`. A retrieved index entry is not
-proof that a provision is in force or applies to this product.
+Source IDs link to each country's `sources.md`, which records per source whether
+the text was actually read (`statutory_text_retrieved_selected_sections_reviewed`,
+`official_guidance_reviewed`) or is only a locator, a search summary, a failed
+fetch or drafter knowledge. A retrieved index entry is not proof that a provision
+is in force or applies to this product.
+
+Run `python3 -I docs/governance/validate-retrievals.py` for India and New Zealand
+and `python3 -I docs/governance/australia/validate.py` for Australia before
+changing any governance file.
 
 ## How to add a country
 
