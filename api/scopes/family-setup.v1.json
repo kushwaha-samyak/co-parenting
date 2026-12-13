@@ -6,7 +6,8 @@
   "canonicalContract": "api/openapi.yaml",
   "specification": "docs/specs/restricted-family-setup-v1.md",
   "operationIds": [
-    "createFamilySetup"
+    "createFamilySetup",
+    "listGroupMembers"
   ],
   "authentication": "verified-session",
   "accessScopes": [
@@ -16,14 +17,16 @@
   "dataClassifications": [
     "declared-family-metadata",
     "account-membership",
-    "personal-command-metadata"
+    "personal-command-metadata",
+    "authorised-directory-display-name"
   ],
   "capabilitiesGranted": [],
   "migration": "services/api/internal/database/migrations/0012_restricted_family_setup.sql",
   "tests": [
     "services/api/internal/identity/family_setup_integration_test.go",
     "services/api/internal/httpapi/family_setup_integration_test.go",
-    "services/api/internal/httpapi/security_guardrails_test.go"
+    "services/api/internal/httpapi/security_guardrails_test.go",
+    "services/api/internal/identity/member_names_integration_test.go"
   ],
   "evidence": "docs/verification/2026-12-13-restricted-family-setup.md"
 }
