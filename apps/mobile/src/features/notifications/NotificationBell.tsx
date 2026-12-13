@@ -15,6 +15,8 @@ import { useAccount } from "@/features/auth/HostedGate";
 import { Button } from "@/ui/Button";
 
 const descriptions: Record<string, { title: string; href: Href }> = {
+ "authority.review.changed": {title:"Child profile review updated",href:"/family-access"},
+ "authority.review.deadline": {title:"Child profile review request expired",href:"/family-access"},
   "message.sent": {
     title: "Message added to your shared record",
     href: "/messages",

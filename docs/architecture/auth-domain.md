@@ -21,3 +21,15 @@ allowlist, workspace memberships and user identity are unchanged by the hostname
 Verify DNS/TLS plus an actual Google login, callback and authorized API call
 before claiming cutover acceptance. See the foundation operations reference for
 the staged provisioning and switch.
+
+## Review duties and child-profile authority
+
+The [reviewed child-access specification](../specs/reviewed-child-access-v1.md)
+adds a separate default-empty reviewer binding boundary. Parent membership,
+workspace ownership and Google sign-in never appoint reviewers. Two parents must
+independently consent, then two distinct appointed humans decide a scoped profile
+grant before the immutable 48-hour request deadline. Neither staff member can be
+a parent in that case; independent appeals preserve existing access. Only a
+preferred name is collected after approval: no child login, birth year or care
+permission. Canonical endpoints and implementation are development source;
+0013 live migration, appointments and native runtime acceptance remain pending.

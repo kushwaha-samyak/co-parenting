@@ -178,6 +178,83 @@ const (
 	Inline     GetFileDownloadParamsDisposition = "inline"
 )
 
+// AccessReviewActionInput defines model for AccessReviewActionInput.
+type AccessReviewActionInput struct {
+	Confirmed        bool `json:"confirmed"`
+	ExpectedRevision int  `json:"expectedRevision"`
+}
+
+// AccessReviewAppealInput defines model for AccessReviewAppealInput.
+type AccessReviewAppealInput struct {
+	Confirmed        bool   `json:"confirmed"`
+	ExpectedRevision int    `json:"expectedRevision"`
+	Reason           string `json:"reason"`
+}
+
+// AccessReviewClaimInput defines model for AccessReviewClaimInput.
+type AccessReviewClaimInput struct {
+	Confirmed        bool   `json:"confirmed"`
+	Duty             string `json:"duty"`
+	ExpectedRevision int    `json:"expectedRevision"`
+	PolicyHash       string `json:"policyHash"`
+	PolicyVersion    string `json:"policyVersion"`
+}
+
+// AccessReviewConsentInput defines model for AccessReviewConsentInput.
+type AccessReviewConsentInput struct {
+	Consented        bool   `json:"consented"`
+	ExpectedRevision int    `json:"expectedRevision"`
+	PolicyHash       string `json:"policyHash"`
+	PolicyVersion    string `json:"policyVersion"`
+}
+
+// AccessReviewDecisionInput defines model for AccessReviewDecisionInput.
+type AccessReviewDecisionInput struct {
+	Confirmed              bool `json:"confirmed"`
+	ExpectedAccessRevision int  `json:"expectedAccessRevision"`
+	ExpectedRevision       int  `json:"expectedRevision"`
+}
+
+// AccessReviewProposal defines model for AccessReviewProposal.
+type AccessReviewProposal struct {
+	ChecksPassed          bool       `json:"checksPassed"`
+	Decision              string     `json:"decision"`
+	ExpiresAt             *time.Time `json:"expiresAt,omitempty"`
+	ID                    string     `json:"id"`
+	Reason                string     `json:"reason"`
+	VerificationReference string     `json:"verificationReference"`
+}
+
+// AccessReviewProposalInput defines model for AccessReviewProposalInput.
+type AccessReviewProposalInput struct {
+	AuthorityChecked      bool       `json:"authorityChecked"`
+	Confirmed             bool       `json:"confirmed"`
+	ContactChecked        bool       `json:"contactChecked"`
+	Decision              string     `json:"decision"`
+	ExpectedRevision      int        `json:"expectedRevision"`
+	ExpiresAt             *time.Time `json:"expiresAt,omitempty"`
+	IdentityChecked       bool       `json:"identityChecked"`
+	JurisdictionChecked   bool       `json:"jurisdictionChecked"`
+	MinimisationChecked   bool       `json:"minimisationChecked"`
+	Reason                string     `json:"reason"`
+	VerificationReference string     `json:"verificationReference"`
+}
+
+// AccessReviewReceipt defines model for AccessReviewReceipt.
+type AccessReviewReceipt struct {
+	ChildID  string `json:"childId"`
+	ReviewID string `json:"reviewId"`
+	Revision int    `json:"revision"`
+}
+
+// AccessReviewRequestInput defines model for AccessReviewRequestInput.
+type AccessReviewRequestInput struct {
+	ChildID       *string `json:"childId,omitempty"`
+	Consented     bool    `json:"consented"`
+	PolicyHash    string  `json:"policyHash"`
+	PolicyVersion string  `json:"policyVersion"`
+}
+
 // ActivityEvent defines model for ActivityEvent.
 type ActivityEvent struct {
 	ActorID    string    `json:"actorId"`
@@ -198,6 +275,17 @@ type ActivityPage struct {
 type ApplyDocumentInput struct {
 	Confirmed        bool `json:"confirmed"`
 	ExpectedRevision int  `json:"expectedRevision"`
+}
+
+// AuthorityReviewPolicy defines model for AuthorityReviewPolicy.
+type AuthorityReviewPolicy struct {
+	ContentHash         string `json:"contentHash"`
+	MaxGrantDays        int    `json:"maxGrantDays"`
+	RawEvidenceAccepted bool   `json:"rawEvidenceAccepted"`
+	RetentionReviewDays int    `json:"retentionReviewDays"`
+	Text                string `json:"text"`
+	Title               string `json:"title"`
+	Version             string `json:"version"`
 }
 
 // CalendarActor Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.
@@ -340,6 +428,12 @@ type CheckResult struct {
 	// Level One of: calm, plan_legal, harsh, provocative, abusive
 	Level      string `json:"level"`
 	Suggestion string `json:"suggestion"`
+}
+
+// ChildProfileReceipt defines model for ChildProfileReceipt.
+type ChildProfileReceipt struct {
+	ChildID  string `json:"childId"`
+	Revision int    `json:"revision"`
 }
 
 // DocumentInput defines model for DocumentInput.
@@ -622,6 +716,30 @@ type Message struct {
 // Parent defines model for Parent.
 type Parent string
 
+// ParentAccessReview defines model for ParentAccessReview.
+type ParentAccessReview struct {
+	AccessExpiresAt    *time.Time `json:"accessExpiresAt,omitempty"`
+	AppealOf           *string    `json:"appealOf,omitempty"`
+	CanAppeal          bool       `json:"canAppeal"`
+	CanCancel          bool       `json:"canCancel"`
+	CanConsent         bool       `json:"canConsent"`
+	CaseReference      string     `json:"caseReference"`
+	ChildID            string     `json:"childId"`
+	Decision           *string    `json:"decision,omitempty"`
+	ExpiresAt          time.Time  `json:"expiresAt"`
+	FamilyID           string     `json:"familyId"`
+	ID                 string     `json:"id"`
+	OtherConsented     bool       `json:"otherConsented"`
+	RequesterConsented bool       `json:"requesterConsented"`
+	Revision           int        `json:"revision"`
+	Status             string     `json:"status"`
+}
+
+// ParentAccessReviewList defines model for ParentAccessReviewList.
+type ParentAccessReviewList struct {
+	Items []ParentAccessReview `json:"items"`
+}
+
 // ParentMatch defines model for ParentMatch.
 type ParentMatch struct {
 	EmailHint string `json:"emailHint"`
@@ -728,11 +846,72 @@ type ResidenceInput struct {
 	Location GovernanceLocation `json:"location"`
 }
 
+// ReviewedChildProfile defines model for ReviewedChildProfile.
+type ReviewedChildProfile struct {
+	AccessExpiresAt time.Time `json:"accessExpiresAt"`
+	AccessRevision  int       `json:"accessRevision"`
+	FamilyID        string    `json:"familyId"`
+	ID              string    `json:"id"`
+	PreferredName   *string   `json:"preferredName,omitempty"`
+	Revision        int       `json:"revision"`
+}
+
+// ReviewedChildProfileInput defines model for ReviewedChildProfileInput.
+type ReviewedChildProfileInput struct {
+	AccessRevision   int    `json:"accessRevision"`
+	ConfirmedShare   bool   `json:"confirmedShare"`
+	ExpectedRevision int    `json:"expectedRevision"`
+	PreferredName    string `json:"preferredName"`
+}
+
+// ReviewedChildProfiles defines model for ReviewedChildProfiles.
+type ReviewedChildProfiles struct {
+	Children []ReviewedChildProfile `json:"children"`
+}
+
+// ReviewerAccess defines model for ReviewerAccess.
+type ReviewerAccess struct {
+	CanApprove bool `json:"canApprove"`
+	CanReview  bool `json:"canReview"`
+}
+
+// ReviewerQueue defines model for ReviewerQueue.
+type ReviewerQueue struct {
+	Items      []ReviewerQueueItem `json:"items"`
+	NextCursor *string             `json:"nextCursor,omitempty"`
+}
+
+// ReviewerQueueItem defines model for ReviewerQueueItem.
+type ReviewerQueueItem struct {
+	Appeal        bool   `json:"appeal"`
+	AssignedToMe  bool   `json:"assignedToMe"`
+	CanClaim      bool   `json:"canClaim"`
+	CanDecide     bool   `json:"canDecide"`
+	CaseReference string `json:"caseReference"`
+	ClaimDuty     string `json:"claimDuty"`
+	ID            string `json:"id"`
+	Revision      int    `json:"revision"`
+	Status        string `json:"status"`
+}
+
 // Session defines model for Session.
 type Session struct {
 	Group  *Group `json:"group,omitempty"`
 	Parent Parent `json:"parent"`
 	User   *User  `json:"user,omitempty"`
+}
+
+// StaffAccessReview defines model for StaffAccessReview.
+type StaffAccessReview struct {
+	AccessRevision   int                   `json:"accessRevision"`
+	AssignedApprover *User                 `json:"assignedApprover,omitempty"`
+	AssignedReviewer *User                 `json:"assignedReviewer,omitempty"`
+	CanDecide        bool                  `json:"canDecide"`
+	CanPropose       bool                  `json:"canPropose"`
+	FamilyName       string                `json:"familyName"`
+	Participants     []User                `json:"participants"`
+	Proposal         *AccessReviewProposal `json:"proposal,omitempty"`
+	Review           ParentAccessReview    `json:"review"`
 }
 
 // SwapDecision defines model for SwapDecision.
@@ -810,6 +989,21 @@ type TooLarge = Error
 // Unavailable defines model for Unavailable.
 type Unavailable = Error
 
+// AppealChildAccessReviewParams defines parameters for AppealChildAccessReview.
+type AppealChildAccessReviewParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// CancelChildAccessReviewParams defines parameters for CancelChildAccessReview.
+type CancelChildAccessReviewParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// ConsentToChildAccessReviewParams defines parameters for ConsentToChildAccessReview.
+type ConsentToChildAccessReviewParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
 // ListWorkspaceActivityParams defines parameters for ListWorkspaceActivity.
 type ListWorkspaceActivityParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -821,6 +1015,11 @@ type GetCareCalendarParams struct {
 
 	// XLocalParent Synthetic local actor; not authentication.
 	XLocalParent Parent `json:"X-Local-Parent"`
+}
+
+// SaveReviewedChildProfileParams defines parameters for SaveReviewedChildProfile.
+type SaveReviewedChildProfileParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // ListDocumentsParams defines parameters for ListDocuments.
@@ -864,6 +1063,11 @@ type CreateEventParams struct {
 
 // CreateFamilySetupParams defines parameters for CreateFamilySetup.
 type CreateFamilySetupParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// RequestChildAccessReviewParams defines parameters for RequestChildAccessReview.
+type RequestChildAccessReviewParams struct {
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
@@ -956,6 +1160,26 @@ type SetOwnResidenceParams struct {
 	IdempotencyKey GovernanceCommandKey `json:"Idempotency-Key"`
 }
 
+// ListReviewerQueueParams defines parameters for ListReviewerQueue.
+type ListReviewerQueueParams struct {
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ClaimAccessReviewParams defines parameters for ClaimAccessReview.
+type ClaimAccessReviewParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// ConfirmChildAccessDecisionParams defines parameters for ConfirmChildAccessDecision.
+type ConfirmChildAccessDecisionParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// ProposeChildAccessDecisionParams defines parameters for ProposeChildAccessDecision.
+type ProposeChildAccessDecisionParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
 // CurrentSessionParams defines parameters for CurrentSession.
 type CurrentSessionParams struct {
 	XLocalParent Parent `json:"X-Local-Parent"`
@@ -984,6 +1208,18 @@ type DecideSwapParams struct {
 	IdempotencyKey CommandKey  `json:"Idempotency-Key"`
 }
 
+// AppealChildAccessReviewJSONRequestBody defines body for AppealChildAccessReview for application/json ContentType.
+type AppealChildAccessReviewJSONRequestBody = AccessReviewAppealInput
+
+// CancelChildAccessReviewJSONRequestBody defines body for CancelChildAccessReview for application/json ContentType.
+type CancelChildAccessReviewJSONRequestBody = AccessReviewActionInput
+
+// ConsentToChildAccessReviewJSONRequestBody defines body for ConsentToChildAccessReview for application/json ContentType.
+type ConsentToChildAccessReviewJSONRequestBody = AccessReviewConsentInput
+
+// SaveReviewedChildProfileJSONRequestBody defines body for SaveReviewedChildProfile for application/json ContentType.
+type SaveReviewedChildProfileJSONRequestBody = ReviewedChildProfileInput
+
 // SaveReviewedDocumentJSONRequestBody defines body for SaveReviewedDocument for application/json ContentType.
 type SaveReviewedDocumentJSONRequestBody = DocumentInput
 
@@ -998,6 +1234,9 @@ type CreateEventJSONRequestBody = EventInput
 
 // CreateFamilySetupJSONRequestBody defines body for CreateFamilySetup for application/json ContentType.
 type CreateFamilySetupJSONRequestBody = GroupInput
+
+// RequestChildAccessReviewJSONRequestBody defines body for RequestChildAccessReview for application/json ContentType.
+type RequestChildAccessReviewJSONRequestBody = AccessReviewRequestInput
 
 // PrepareFileUploadJSONRequestBody defines body for PrepareFileUpload for application/json ContentType.
 type PrepareFileUploadJSONRequestBody = FileInput
@@ -1034,6 +1273,15 @@ type AcceptOwnPoliciesJSONRequestBody = PolicyAcceptanceInput
 
 // SetOwnResidenceJSONRequestBody defines body for SetOwnResidence for application/json ContentType.
 type SetOwnResidenceJSONRequestBody = ResidenceInput
+
+// ClaimAccessReviewJSONRequestBody defines body for ClaimAccessReview for application/json ContentType.
+type ClaimAccessReviewJSONRequestBody = AccessReviewClaimInput
+
+// ConfirmChildAccessDecisionJSONRequestBody defines body for ConfirmChildAccessDecision for application/json ContentType.
+type ConfirmChildAccessDecisionJSONRequestBody = AccessReviewDecisionInput
+
+// ProposeChildAccessDecisionJSONRequestBody defines body for ProposeChildAccessDecision for application/json ContentType.
+type ProposeChildAccessDecisionJSONRequestBody = AccessReviewProposalInput
 
 // PreviewSwapJSONRequestBody defines body for PreviewSwap for application/json ContentType.
 type PreviewSwapJSONRequestBody = SwapInput
