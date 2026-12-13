@@ -64,3 +64,16 @@ Extract `co-parenting-ios-simulator.tar.gz`, then run `xcrun simctl install boot
 The gallery main build exposed `src/app/(tabs)/family.test.tsx` as an Expo Router route, pulling the Node-only testing-library logger into the native bundle. The test now lives under `src/features/family`; its UI assertions remain intact. Android export reproduced the failure before the move; all-platform export passed afterward. Local verification passed 36 mobile suites / 162 tests, typecheck, lint, 21 Expo Doctor checks, six workflow tests and actionlint. Native and hosted build results are recorded separately.
 
 The initial Simulator workflow disabled code signing. Its downloaded app reached the welcome screen but could not restore the existing secure session or complete sign-in, while the locally Xcode-signed build immediately restored the same account and live API data. The workflow now retains Xcode ad-hoc signing (`CODE_SIGN_IDENTITY=-`) and verifies the final signature before packaging. This requires no Apple Developer team and grants no physical-device distribution authority.
+
+## Setup/privacy disclosure increment — 13 December 2026
+
+The development APK now requires manual country/state residence and a separate
+care declaration plus versioned explicit notice acknowledgement. No native GPS
+permission is added. Store Data safety/App Privacy declarations must still be
+reviewed against actual user-provided location, account/identity metadata,
+workspace content, acceptance receipts, provider flows, retention and current
+directory exposure. This task does not submit console declarations or approve
+real-family processing. A private signed development artifact and public
+preview notices do not establish store/privacy/legal readiness. See
+[the privacy architecture](privacy-security.md) and
+[dated mobile evidence](../verification/mobile-onboarding-2026-12-13.md).
