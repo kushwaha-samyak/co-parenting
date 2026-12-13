@@ -3,7 +3,8 @@
 Owner: `services/api/internal/governance`. Scope manifest:
 [`governance.v1.json`](../../api/scopes/governance.v1.json). Status: implementation
 and local verification are recorded in [the evidence](../verification/2026-12-13-governance-api.md);
-development deployment requires the named migration approval and runtime evidence.
+the named migration was approved and the API is development-deployed at
+`ff64034`; exact runtime/build evidence and remaining gaps are in that record.
 This is an API foundation, not completed native signup or legal-governance approval.
 
 ## Delivered outcome and boundary
@@ -57,6 +58,11 @@ justify and control disclosure. No current workspace role is promoted to parent.
 All responses use `Cache-Control: private, no-store` once inside the protected
 surface and vary by identity/workspace. The hosted identity boundary continues
 to verify provider identity, cookie/bearer rules and CSRF before mutations.
+Account-only location options and residence use the verified account even when
+`X-Group-ID` contains a stale workspace selection. This is an exact-path rule;
+onboarding retains selected-membership validation, and care operations check
+the explicit workspace/current generation. Personal setup remains reachable
+without treating a revoked workspace as authority.
 Missing identity is rejected before body parsing or database access. Anonymous
 requests must not be able to reach a nil/unavailable adapter.
 
