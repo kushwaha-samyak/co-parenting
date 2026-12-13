@@ -25,6 +25,9 @@ func TestEveryContractAPIOperationRejectsMissingVerifiedIdentity(t *testing.T) {
 		t.Fatal(err)
 	}
 	AddActivityRoutes(router, nil)
+	if err := AddGovernanceRoutes(router, nil); err != nil {
+		t.Fatal(err)
+	}
 	parameter := regexp.MustCompile(`\{[^}]+\}`)
 	checked := 0
 	for path, item := range spec.Paths.Map() {

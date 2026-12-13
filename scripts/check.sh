@@ -8,6 +8,8 @@ if [ "$(cat .go-version)" != "${GOTOOLCHAIN#go}" ]; then
 fi
 go version
 ./scripts/check-contracts.sh
+python3 scripts/check-api-scopes.py
+python3 -m unittest discover -s scripts -p test_api_scopes.py
 (cd services/api && test -z "$(gofmt -l .)" && go test -race ./... && go vet ./... && go build ./... && go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...)
 (cd apps/mobile && npm audit && npm run test:dependencies && npm run typecheck && npm run lint && npm test && npx expo-doctor)
 

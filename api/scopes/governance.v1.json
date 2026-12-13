@@ -1,0 +1,33 @@
+{
+  "id": "governance-declarations",
+  "version": 1,
+  "owner": "services/api/internal/governance",
+  "status": "development",
+  "canonicalContract": "api/openapi.yaml",
+  "specification": "docs/specs/governance-declarations-v1.md",
+  "operationIds": [
+    "getLocationOptions",
+    "getGovernanceOnboarding",
+    "setOwnResidence",
+    "setOwnCareDeclaration",
+    "getCareContext"
+  ],
+  "authentication": "verified-session",
+  "accessScopes": [
+    "own-account",
+    "current-membership-instance"
+  ],
+  "dataClassifications": [
+    "account-private-location",
+    "self-declared-care-context",
+    "personal-command-metadata"
+  ],
+  "capabilitiesGranted": [],
+  "migration": "services/api/internal/database/migrations/0011_governance_declarations.sql",
+  "tests": [
+    "services/api/internal/governance/store_integration_test.go",
+    "services/api/internal/httpapi/governance_integration_test.go",
+    "services/api/internal/httpapi/security_guardrails_test.go"
+  ],
+  "evidence": "docs/verification/2026-12-13-governance-api.md"
+}

@@ -10,6 +10,8 @@ info:
 servers:
   - url: http://127.0.0.1:8080
 tags:
+  - name: Governance
+    description: Private self-declarations; no legal authority or guidance is granted.
   - name: Activity
     description: Durable workspace change events delivered through the background workflow.
   - name: Session
@@ -1653,8 +1655,298 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/location-options:
+    get:
+      operationId: getLocationOptions
+      tags: [Governance]
+      x-hosted-only: true
+      description: Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached.
+      responses:
+        "200":
+          description: Read-only geographic catalogue; supported legal coverage is not implied.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationCatalogue"
+        "400":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/onboarding:
+    get:
+      operationId: getGovernanceOnboarding
+      tags: [Governance]
+      x-hosted-only: true
+      description: Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached.
+      responses:
+        "200":
+          description: Own persisted declarations and caller-only setup status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernanceOnboarding"
+        "400":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/profile/residence:
+    put:
+      operationId: setOwnResidence
+      tags: [Governance]
+      x-hosted-only: true
+      description: Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached.
+      parameters:
+        - $ref: "#/components/parameters/GovernanceCommandKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResidenceInput"
+      responses:
+        "200":
+          description: Authorised persisted result; a receipt revision is recovered with a separate current-state read.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernanceReceipt"
+        "400":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/groups/{groupId}/care-context:
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getCareContext
+      tags: [Governance]
+      x-hosted-only: true
+      description: Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached.
+      responses:
+        "200":
+          description: Caller-only review state; no other member data or comparison signal.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CareContext"
+        "400":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          $ref: "#/components/responses/InternalError"
+  /api/v1/groups/{groupId}/care-declaration:
+    parameters:
+      - name: groupId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      operationId: setOwnCareDeclaration
+      tags: [Governance]
+      x-hosted-only: true
+      description: Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached.
+      parameters:
+        - $ref: "#/components/parameters/GovernanceCommandKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CareDeclarationInput"
+      responses:
+        "200":
+          description: Authorised persisted result; a receipt revision is recovered with a separate current-state read.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernanceReceipt"
+        "400":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: Rejected or unknown outcome; inspect the stable error code and recover with the original command.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          $ref: "#/components/responses/InternalError"
 components:
   parameters:
+    GovernanceCommandKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+        pattern: '^[A-Za-z0-9._:-]{1,128}$'
     LocalParent:
       name: X-Local-Parent
       in: header
@@ -1704,6 +1996,85 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    GovernanceLocation:
+      type: object
+      additionalProperties: false
+      required: [countryCode, subdivision]
+      description: Self-declared usual location, not GPS, nationality or verified jurisdiction. AU requires a listed AU subdivision. Other countries require a region name or explicit not_applicable declaration; these are not validated foreign legal subdivisions.
+      properties:
+        countryCode: { type: string, pattern: '^[A-Z]{2}$', minLength: 2, maxLength: 2 }
+        subdivision: { type: string, minLength: 1, maxLength: 80 }
+    LocationOption:
+      type: object
+      additionalProperties: false
+      required: [code, name]
+      properties:
+        code: { type: string, minLength: 1, maxLength: 16 }
+        name: { type: string, minLength: 1, maxLength: 120 }
+    LocationCatalogue:
+      type: object
+      additionalProperties: false
+      required: [version, countries, australianSubdivisions, foreignSubdivisionMode]
+      properties:
+        version: { type: string, enum: ['2026-12-13.1'] }
+        countries:
+          type: array
+          maxItems: 300
+          items: { $ref: '#/components/schemas/LocationOption' }
+        australianSubdivisions:
+          type: array
+          minItems: 8
+          maxItems: 8
+          items: { $ref: '#/components/schemas/LocationOption' }
+        foreignSubdivisionMode: { type: string, enum: [self_declared] }
+    ResidenceInput:
+      type: object
+      additionalProperties: false
+      required: [location, expectedRevision]
+      properties:
+        location: { $ref: '#/components/schemas/GovernanceLocation' }
+        expectedRevision: { type: integer, minimum: 0, maximum: 2147483646 }
+    CareDeclarationInput:
+      type: object
+      additionalProperties: false
+      required: [location, expectedRevision, membershipId]
+      properties:
+        location: { $ref: '#/components/schemas/GovernanceLocation' }
+        expectedRevision: { type: integer, minimum: 0, maximum: 2147483646 }
+        membershipId: { type: string, format: uuid, x-go-type: string }
+    GovernanceReceipt:
+      type: object
+      additionalProperties: false
+      required: [revision]
+      properties:
+        revision: { type: integer, minimum: 1 }
+    GovernanceLocationRecord:
+      type: object
+      additionalProperties: false
+      required: [location, revision]
+      properties:
+        location: { $ref: '#/components/schemas/GovernanceLocation' }
+        revision: { type: integer, minimum: 1 }
+    CareContext:
+      type: object
+      additionalProperties: false
+      description: Caller-only care setup status bound to the current membership instance. No other member declaration, comparison, count or legal authority is disclosed.
+      required: [status, membershipId, authorityVerified, guidanceAvailable, reviewRequired]
+      properties:
+        status: { type: string, enum: [unset, review_required] }
+        membershipId: { type: string, format: uuid, x-go-type: string }
+        authorityVerified: { type: boolean, enum: [false] }
+        guidanceAvailable: { type: boolean, enum: [false] }
+        reviewRequired: { type: boolean, enum: [true] }
+    GovernanceOnboarding:
+      type: object
+      additionalProperties: false
+      required: [setupRequired, careContext]
+      properties:
+        setupRequired: { type: boolean }
+        residence: { $ref: '#/components/schemas/GovernanceLocationRecord' }
+        ownCareDeclaration: { $ref: '#/components/schemas/GovernanceLocationRecord' }
+        careContext: { $ref: '#/components/schemas/CareContext' }
     ActivityEvent:
       type: object
       additionalProperties: false

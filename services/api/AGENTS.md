@@ -15,6 +15,16 @@ OpenAPI/runtime availability; implement and generate canonical contracts with
 the owning slice. Unresolved legal applicability does not grant permission or
 justify automatic parent removal on an overseas move.
 
+# Scoped API implementation
+
+For a new bounded API journey, use [the reusable slice structure](../../docs/specs/README.md)
+and the owning `api/scopes` manifest. Keep payloads canonical in OpenAPI, define
+actor/resource/current-membership scope and sensitive projections, specify atomic
+replay/retention and adverse-case checks, and record actual release evidence.
+`python3 scripts/check-api-scopes.py` binds manifests to protected generated
+operations; it is ownership/contract validation, not proof of runtime permission.
+The first implemented example is [governance declarations v1](../../docs/specs/governance-declarations-v1.md).
+
 # SQL and hosted delivery
 
 - Load `.agents/skills/postgres-data/SKILL.md` from the repository root for schemas, SQL, indexes, pgx transactions or migrations; also apply `go-services`, `distributed-systems`, `security-engineering` and `risk-based-testing`. Load `cloud-engineering` for hosted delivery. Consult the relevant domain atlas and canonical OpenAPI first.

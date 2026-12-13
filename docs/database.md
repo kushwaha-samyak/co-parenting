@@ -27,3 +27,14 @@ The API’s [working instructions](../services/api/AGENTS.md) require the Postgr
 ## Private profile photos
 
 Migration `0006_profile_photos.sql` adds `identity.profile_photos` for Google, uploaded, or no-photo selection per verified user. Uploaded images are validated and re-encoded JPEG, capped at 512 KiB. Runtime grants exclude ownership changes and deletion. See [Google mobile identity](architecture/google-mobile-auth.md) for the complete private account journey and roll-forward recovery.
+
+## Governance declarations — 13 December 2026
+
+`0011_governance_declarations.sql` adds the `governance` schema for read-only
+country/AU subdivision options, private current residences, membership-generation
+care declarations and immutable minimal command receipts. See the
+[scoped specification](specs/governance-declarations-v1.md) for authority, locks,
+replay and retention/release limits. No existing column is backfilled or removed;
+new declaration records do not establish legal parentage or jurisdiction. The
+runtime has only selected column updates and cannot rewrite identifiers/receipts
+or delete these records; delivery workers receive no schema access.

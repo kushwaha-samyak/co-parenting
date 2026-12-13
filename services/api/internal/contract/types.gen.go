@@ -7,6 +7,27 @@ import (
 	"time"
 )
 
+// Defines values for CareContextAuthorityVerified.
+const (
+	CareContextAuthorityVerifiedFalse CareContextAuthorityVerified = false
+)
+
+// Defines values for CareContextGuidanceAvailable.
+const (
+	CareContextGuidanceAvailableFalse CareContextGuidanceAvailable = false
+)
+
+// Defines values for CareContextReviewRequired.
+const (
+	True CareContextReviewRequired = true
+)
+
+// Defines values for CareContextStatus.
+const (
+	ReviewRequired CareContextStatus = "review_required"
+	Unset          CareContextStatus = "unset"
+)
+
 // Defines values for CareSwapStatus.
 const (
 	SwapAgreed    CareSwapStatus = "agreed"
@@ -76,6 +97,16 @@ const (
 	InvitationStatusExpired  InvitationStatus = "expired"
 	InvitationStatusPending  InvitationStatus = "pending"
 	InvitationStatusRevoked  InvitationStatus = "revoked"
+)
+
+// Defines values for LocationCatalogueForeignSubdivisionMode.
+const (
+	SelfDeclared LocationCatalogueForeignSubdivisionMode = "self_declared"
+)
+
+// Defines values for LocationCatalogueVersion.
+const (
+	N202612131 LocationCatalogueVersion = "2026-12-13.1"
 )
 
 // Defines values for Parent.
@@ -179,12 +210,42 @@ type CareCall struct {
 	Parent Parent `json:"parent"`
 }
 
+// CareContext Caller-only care setup status bound to the current membership instance. No other member declaration, comparison, count or legal authority is disclosed.
+type CareContext struct {
+	AuthorityVerified CareContextAuthorityVerified `json:"authorityVerified"`
+	GuidanceAvailable CareContextGuidanceAvailable `json:"guidanceAvailable"`
+	MembershipId      string                       `json:"membershipId"`
+	ReviewRequired    CareContextReviewRequired    `json:"reviewRequired"`
+	Status            CareContextStatus            `json:"status"`
+}
+
+// CareContextAuthorityVerified defines model for CareContext.AuthorityVerified.
+type CareContextAuthorityVerified bool
+
+// CareContextGuidanceAvailable defines model for CareContext.GuidanceAvailable.
+type CareContextGuidanceAvailable bool
+
+// CareContextReviewRequired defines model for CareContext.ReviewRequired.
+type CareContextReviewRequired bool
+
+// CareContextStatus defines model for CareContext.Status.
+type CareContextStatus string
+
 // CareDay defines model for CareDay.
 type CareDay struct {
 	Date string `json:"date"`
 
 	// OvernightParent Empty until a reviewed document is applied; otherwise alex or jordan.
 	OvernightParent string `json:"overnightParent"`
+}
+
+// CareDeclarationInput defines model for CareDeclarationInput.
+type CareDeclarationInput struct {
+	ExpectedRevision int `json:"expectedRevision"`
+
+	// Location Self-declared usual location, not GPS, nationality or verified jurisdiction. AU requires a listed AU subdivision. Other countries require a region name or explicit not_applicable declaration; these are not validated foreign legal subdivisions.
+	Location     GovernanceLocation `json:"location"`
+	MembershipId string             `json:"membershipId"`
 }
 
 // CareMonth defines model for CareMonth.
@@ -426,6 +487,33 @@ type FileUpload struct {
 	UploadURL string            `json:"uploadUrl"`
 }
 
+// GovernanceLocation Self-declared usual location, not GPS, nationality or verified jurisdiction. AU requires a listed AU subdivision. Other countries require a region name or explicit not_applicable declaration; these are not validated foreign legal subdivisions.
+type GovernanceLocation struct {
+	CountryCode string `json:"countryCode"`
+	Subdivision string `json:"subdivision"`
+}
+
+// GovernanceLocationRecord defines model for GovernanceLocationRecord.
+type GovernanceLocationRecord struct {
+	// Location Self-declared usual location, not GPS, nationality or verified jurisdiction. AU requires a listed AU subdivision. Other countries require a region name or explicit not_applicable declaration; these are not validated foreign legal subdivisions.
+	Location GovernanceLocation `json:"location"`
+	Revision int                `json:"revision"`
+}
+
+// GovernanceOnboarding defines model for GovernanceOnboarding.
+type GovernanceOnboarding struct {
+	// CareContext Caller-only care setup status bound to the current membership instance. No other member declaration, comparison, count or legal authority is disclosed.
+	CareContext        CareContext               `json:"careContext"`
+	OwnCareDeclaration *GovernanceLocationRecord `json:"ownCareDeclaration,omitempty"`
+	Residence          *GovernanceLocationRecord `json:"residence,omitempty"`
+	SetupRequired      bool                      `json:"setupRequired"`
+}
+
+// GovernanceReceipt defines model for GovernanceReceipt.
+type GovernanceReceipt struct {
+	Revision int `json:"revision"`
+}
+
 // Group defines model for Group.
 type Group struct {
 	ID      string `json:"id"`
@@ -482,6 +570,26 @@ type Issue struct {
 // JoinInput defines model for JoinInput.
 type JoinInput struct {
 	Confirmed bool `json:"confirmed"`
+}
+
+// LocationCatalogue defines model for LocationCatalogue.
+type LocationCatalogue struct {
+	AustralianSubdivisions []LocationOption                        `json:"australianSubdivisions"`
+	Countries              []LocationOption                        `json:"countries"`
+	ForeignSubdivisionMode LocationCatalogueForeignSubdivisionMode `json:"foreignSubdivisionMode"`
+	Version                LocationCatalogueVersion                `json:"version"`
+}
+
+// LocationCatalogueForeignSubdivisionMode defines model for LocationCatalogue.ForeignSubdivisionMode.
+type LocationCatalogueForeignSubdivisionMode string
+
+// LocationCatalogueVersion defines model for LocationCatalogue.Version.
+type LocationCatalogueVersion string
+
+// LocationOption defines model for LocationOption.
+type LocationOption struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
 }
 
 // Message defines model for Message.
@@ -559,6 +667,14 @@ type ProfilePhotoInput struct {
 // ProfilePhotoInputSource defines model for ProfilePhotoInput.Source.
 type ProfilePhotoInputSource string
 
+// ResidenceInput defines model for ResidenceInput.
+type ResidenceInput struct {
+	ExpectedRevision int `json:"expectedRevision"`
+
+	// Location Self-declared usual location, not GPS, nationality or verified jurisdiction. AU requires a listed AU subdivision. Other countries require a region name or explicit not_applicable declaration; these are not validated foreign legal subdivisions.
+	Location GovernanceLocation `json:"location"`
+}
+
 // Session defines model for Session.
 type Session struct {
 	Group  *Group `json:"group,omitempty"`
@@ -613,6 +729,9 @@ type User struct {
 
 // CommandKey defines model for CommandKey.
 type CommandKey = string
+
+// GovernanceCommandKey defines model for GovernanceCommandKey.
+type GovernanceCommandKey = string
 
 // LocalParent defines model for LocalParent.
 type LocalParent = Parent
@@ -734,6 +853,11 @@ type CreateGroupParams struct {
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
+// SetOwnCareDeclarationParams defines parameters for SetOwnCareDeclaration.
+type SetOwnCareDeclarationParams struct {
+	IdempotencyKey GovernanceCommandKey `json:"Idempotency-Key"`
+}
+
 // InviteGroupMemberParams defines parameters for InviteGroupMember.
 type InviteGroupMemberParams struct {
 	IdempotencyKey string `json:"Idempotency-Key"`
@@ -756,6 +880,11 @@ type SendMessageParams struct {
 // SearchParentsParams defines parameters for SearchParents.
 type SearchParentsParams struct {
 	Q string `form:"q" json:"q"`
+}
+
+// SetOwnResidenceParams defines parameters for SetOwnResidence.
+type SetOwnResidenceParams struct {
+	IdempotencyKey GovernanceCommandKey `json:"Idempotency-Key"`
 }
 
 // CurrentSessionParams defines parameters for CurrentSession.
@@ -807,6 +936,9 @@ type ManageFileJSONRequestBody = FileCommand
 // CreateGroupJSONRequestBody defines body for CreateGroup for application/json ContentType.
 type CreateGroupJSONRequestBody = GroupInput
 
+// SetOwnCareDeclarationJSONRequestBody defines body for SetOwnCareDeclaration for application/json ContentType.
+type SetOwnCareDeclarationJSONRequestBody = CareDeclarationInput
+
 // InviteGroupMemberJSONRequestBody defines body for InviteGroupMember for application/json ContentType.
 type InviteGroupMemberJSONRequestBody = InvitationInput
 
@@ -824,6 +956,9 @@ type UpdateProfileNameJSONRequestBody = ProfileNameInput
 
 // UpdateProfilePhotoJSONRequestBody defines body for UpdateProfilePhoto for application/json ContentType.
 type UpdateProfilePhotoJSONRequestBody = ProfilePhotoInput
+
+// SetOwnResidenceJSONRequestBody defines body for SetOwnResidence for application/json ContentType.
+type SetOwnResidenceJSONRequestBody = ResidenceInput
 
 // PreviewSwapJSONRequestBody defines body for PreviewSwap for application/json ContentType.
 type PreviewSwapJSONRequestBody = SwapInput
