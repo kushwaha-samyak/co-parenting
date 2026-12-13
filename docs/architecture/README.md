@@ -5,6 +5,13 @@ The [assistant and private voice architecture review](assistant/README.md) evalu
 
 # Architecture reference
 
+The [Australian governance reference](../governance/australia/README.md), researched
+13 December 2026, is the development entry point for mandatory adult residence
+and family care jurisdiction, federal/all-state legal scope, authority/access
+review, privacy/records and proposed API contracts. It separates sourced findings,
+confirmed requirements, proposed controls and unresolved legal/production gates;
+it does not claim those new controls are deployed.
+
 The [workspace/invitation and private-file access increment](workspace-file-access.md) records ownership, explicit grants, revocation, replay and development deployment evidence. See its dated evidence for the later native acceptance.
 
 The [agentic roadmap](agentic-roadmap-2026-12-11.md) retains the 11 December planning proposal. The [messaging integration diagram](messaging-integration-design/README.md) distinguishes existing app foundations from proposed Email/Gmail, SMS, WhatsApp and AI approval boundaries. The [later assistant review](assistant/README.md) records the 12 December design review and unresolved decisions.

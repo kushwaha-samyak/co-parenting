@@ -1,5 +1,17 @@
 # Common Ground domain atlas
 
+## Australian governance update — 13 December 2026
+
+For pages 03 (identity/safety), 11 (regional support), 12 (contracts) and 13
+(delivery), use the [Australian governance reference](../governance/australia/README.md)
+and updated [business contracts](../business-rules.md). Adult residence
+country/state and separate family care jurisdiction are mandatory requirements;
+jurisdiction is not inferred from one adult's residence or generic workspace
+membership. The reference covers all six states/two territories, proposed API
+journeys and legal/release gates. Historical diagrams, screenshots and published
+board operations remain dated evidence; this documentation task did not redraw
+or republish them and does not establish new runtime behaviour.
+
 ## Assistant review update — 12 December 2026
 
 Page 10 remains a historical snapshot, including its Azure provider labels. Use the [reviewed assistant architecture](../architecture/assistant/README.md) and [interactive connection map](../architecture/assistant/connection-map.html) for the current proposal and explicit processor/residency gates. The source plan and review do not establish implementation or change domain authority. Original rendered pages and published board content are preserved; no board update was performed in this review.
