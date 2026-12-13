@@ -9,7 +9,7 @@ evidence of deployed controls.
 | --- | --- | --- | --- |
 | India (28 states, 8 union territories) | [india](india/README.md) | 13 December 2026 | Full set on `main` |
 | New Zealand (national, no states) | [new-zealand](new-zealand/README.md) | 13 December 2026 | Full set on `main` |
-| Australia (Commonwealth, 6 states, 2 territories) | `australia` | 13 December 2026 | Drafted separately; not yet on `main` |
+| Australia (Commonwealth, 6 states, 2 territories) | [australia](australia/README.md) | 13 December 2026 | Full set on `main`, with source retrieval evidence and a validator |
 
 The [shared API and data design](api-and-data.md) applies to every country; each
 folder adds only its own deltas.
@@ -51,7 +51,7 @@ proof that a provision is in force or applies to this product.
 
 ## How to add a country
 
-Copy the seven-file layout used by [india](india/README.md): README,
+Copy the seven-file layout used by [australia](australia/README.md) and [india](india/README.md): README,
 law-and-jurisdictions, onboarding-and-authority, api-and-data,
 privacy-records-and-safety, delivery-and-assurance, sources. Reuse the shared
 rules above and record country-specific gates; do not fork the data model.
