@@ -78,7 +78,7 @@ func (s *Service) tx(ctx context.Context, p identity.Principal, run func(pgx.Tx)
 		if _, err := tx.Exec(ctx, `SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='8s'`); err != nil {
 			return err
 		}
-		if err := identity.LockCollaboration(ctx, tx, p.User.Id, p.Group.ID); err != nil {
+		if err := identity.LockMembership(ctx, tx, p.User.Id, p.Group.ID); err != nil {
 			return err
 		}
 		return run(tx)
@@ -117,11 +117,23 @@ func (s *Service) Prepare(ctx context.Context, p identity.Principal, input contr
 	if input.Name == "" || len([]rune(input.Name)) > 200 || !allowed[string(input.ContentType)] || input.Size < 1 || input.Size > 10485760 || e != nil || len(digest) != 32 || command == "" || len(command) > 128 {
 		return out, identity.ErrInvalid
 	}
+	p, err = s.destination(ctx, p, input.FamilyID)
+	if err != nil {
+		return out, err
+	}
 	var f contract.FileRecord
 	err = s.tx(ctx, p, func(tx pgx.Tx) error {
 		var user string
 		if err := tx.QueryRow(ctx, `SELECT id FROM identity.users WHERE id=$1 FOR UPDATE`, p.User.Id).Scan(&user); err != nil {
 			return err
+		}
+		var priorGroup string
+		priorErr := tx.QueryRow(ctx, `SELECT group_id::text FROM storage.files WHERE owner_id=$1 AND command_key=$2 ORDER BY created_at LIMIT 1`, p.User.Id, command).Scan(&priorGroup)
+		if priorErr != nil && !errors.Is(priorErr, pgx.ErrNoRows) {
+			return priorErr
+		}
+		if priorErr == nil && priorGroup != p.Group.ID {
+			return identity.ErrConflict
 		}
 		var removed bool
 		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM storage.files WHERE group_id=$1::uuid AND owner_id=$2 AND command_key=$3 AND removed_at IS NOT NULL)`, p.Group.ID, p.User.Id, command).Scan(&removed); err != nil {
@@ -161,6 +173,10 @@ func (s *Service) Prepare(ctx context.Context, p identity.Principal, input contr
 	if err != nil {
 		return out, err
 	}
+	if p.Group.Kind != nil && *p.Group.Kind == identity.FamilySetupKind {
+		id := p.Group.ID
+		f.FamilyID = &id
+	}
 	return s.ticket(ctx, f)
 }
 
@@ -175,6 +191,11 @@ func (s *Service) Retry(ctx context.Context, p identity.Principal, id string) (o
 		}
 		if f.OwnerID != p.User.Id {
 			return identity.ErrNotFound
+		}
+		if f.Status != "ready" && f.FamilyID != nil {
+			if err := lockFamilyDestination(ctx, tx, p.User.Id, *f.FamilyID); err != nil {
+				return err
+			}
 		}
 		if f.Status != "pending" {
 			return identity.ErrConflict
@@ -198,6 +219,11 @@ func (s *Service) Complete(ctx context.Context, p identity.Principal, id string)
 		if f.OwnerID != p.User.Id {
 			return identity.ErrNotFound
 		}
+		if f.Status != "ready" && f.FamilyID != nil {
+			if err := lockFamilyDestination(ctx, tx, p.User.Id, *f.FamilyID); err != nil {
+				return err
+			}
+		}
 		return nil
 	})
 	if err != nil || f.Status == "ready" {
@@ -218,6 +244,11 @@ func (s *Service) Complete(ctx context.Context, p identity.Principal, id string)
 		}
 		if f.OwnerID != p.User.Id {
 			return identity.ErrNotFound
+		}
+		if f.Status != "ready" && f.FamilyID != nil {
+			if err := lockFamilyDestination(ctx, tx, p.User.Id, *f.FamilyID); err != nil {
+				return err
+			}
 		}
 		_, err = tx.Exec(ctx, `UPDATE storage.files SET status='ready',updated_at=now() WHERE id=$1::uuid AND owner_id=$2 AND removed_at IS NULL`, id, p.User.Id)
 		return err
@@ -264,6 +295,19 @@ func (s *Service) Link(ctx context.Context, p identity.Principal, id, dispositio
 // List pages the personal library and explicitly shared files in the active workspace.
 func (s *Service) List(ctx context.Context, p identity.Principal, q Query) (out contract.FilePage, err error) {
 	out.Files = []contract.FileRecord{}
+	if q.Scope != "" && q.Scope != "personal" || q.Scope != "" && q.FamilyID != "" {
+		return out, identity.ErrInvalid
+	}
+	var familyID *string
+	if q.FamilyID != "" {
+		familyID = &q.FamilyID
+	}
+	if q.Scope != "" || familyID != nil {
+		p, err = s.destination(ctx, p, familyID)
+		if err != nil {
+			return out, err
+		}
+	}
 	sql, args, err := listSQL(q, p.Group.ID, p.User.Id, s.pageSize+1)
 	if err != nil {
 		return out, err

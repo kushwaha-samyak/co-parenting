@@ -15,17 +15,19 @@ import (
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/identity"
 )
 
-// Grants bind to the membership present when sharing was explicitly confirmed.
-const accessJoin = ` LEFT JOIN storage.file_shares s ON s.file_id=f.id AND s.group_id=$2::uuid
- AND EXISTS(SELECT 1 FROM identity.memberships m WHERE m.group_id=s.group_id AND m.user_id=$3 AND EXISTS(SELECT 1 FROM storage.file_share_members sm WHERE sm.file_id=s.file_id AND sm.group_id=s.group_id AND sm.user_id=m.user_id AND sm.membership_id=m.instance_id))
- AND EXISTS(SELECT 1 FROM identity.memberships o WHERE o.group_id=s.group_id AND o.user_id=f.owner_id AND EXISTS(SELECT 1 FROM storage.file_share_members sm WHERE sm.file_id=s.file_id AND sm.group_id=s.group_id AND sm.user_id=o.user_id AND sm.membership_id=o.instance_id)) `
-const visible = ` f.removed_at IS NULL AND (f.owner_id=$3 OR (f.status='ready' AND s.file_id IS NOT NULL)) `
+// Legacy grants bind exact membership instances; an explicitly chosen family docket follows its current parents.
+const accessJoin = ` JOIN identity.groups src ON src.id=f.group_id
+ LEFT JOIN storage.file_shares s ON s.file_id=f.id AND s.group_id=$2::uuid
+ AND EXISTS(SELECT 1 FROM identity.groups target JOIN identity.memberships m ON m.group_id=target.id WHERE target.id=s.group_id AND m.user_id=$3 AND (target.kind='family_setup' OR EXISTS(SELECT 1 FROM storage.file_share_members sm WHERE sm.file_id=s.file_id AND sm.group_id=s.group_id AND sm.user_id=m.user_id AND sm.membership_id=m.instance_id)))
+ AND EXISTS(SELECT 1 FROM identity.groups target JOIN identity.memberships o ON o.group_id=target.id WHERE target.id=s.group_id AND o.user_id=f.owner_id AND (target.kind='family_setup' OR EXISTS(SELECT 1 FROM storage.file_share_members sm WHERE sm.file_id=s.file_id AND sm.group_id=s.group_id AND sm.user_id=o.user_id AND sm.membership_id=o.instance_id))) `
+const visible = ` f.removed_at IS NULL AND (f.owner_id=$3 OR (f.status='ready' AND (s.file_id IS NOT NULL OR (src.kind='family_setup' AND f.group_id=$2::uuid)))) `
 const accessColumns = `f.id::text,f.group_id::text,f.owner_id,f.name,f.content_type,f.size,f.checksum,f.status,f.created_at,f.revision,
- (f.owner_id=$3 OR coalesce(s.can_edit,false)),(f.owner_id=$3 OR coalesce(s.can_delete,false))`
+ (f.owner_id=$3 OR coalesce(s.can_edit,false)),(f.owner_id=$3 OR coalesce(s.can_delete,false)),
+ CASE WHEN src.kind='family_setup' THEN f.group_id::text ELSE NULL END`
 
 func scanAccess(row pgx.Row, extra ...any) (f contract.FileRecord, err error) {
 	var created time.Time
-	err = row.Scan(append([]any{&f.ID, &f.GroupID, &f.OwnerID, &f.Name, &f.ContentType, &f.Size, &f.Checksum, &f.Status, &created, &f.Revision, &f.CanEdit, &f.CanDelete}, extra...)...)
+	err = row.Scan(append([]any{&f.ID, &f.GroupID, &f.OwnerID, &f.Name, &f.ContentType, &f.Size, &f.Checksum, &f.Status, &created, &f.Revision, &f.CanEdit, &f.CanDelete, &f.FamilyID}, extra...)...)
 	f.CreatedAt = created.UTC().Format(time.RFC3339Nano)
 	return
 
@@ -135,10 +137,17 @@ func (s *Service) Manage(ctx context.Context, p identity.Principal, id string, i
 			if f.Status != "ready" {
 				return ErrPending
 			}
-			if err := identity.LockCollaboration(ctx, tx, p.User.Id, *in.GroupId); err != nil {
+			if err := identity.LockMembership(ctx, tx, p.User.Id, *in.GroupId); err != nil {
 				return err
 			}
 			edit, remove := in.CanEdit != nil && *in.CanEdit, in.CanDelete != nil && *in.CanDelete
+			var targetKind string
+			if err := tx.QueryRow(ctx, `SELECT kind FROM identity.groups WHERE id=$1::uuid`, *in.GroupId).Scan(&targetKind); err != nil {
+				return err
+			}
+			if targetKind == identity.FamilySetupKind && (edit || remove) {
+				return identity.ErrInvalid
+			}
 			_, err = tx.Exec(ctx, `INSERT INTO storage.file_shares(file_id,group_id,can_edit,can_delete) VALUES($1::uuid,$2::uuid,$3,$4) ON CONFLICT(file_id,group_id) DO UPDATE SET can_edit=excluded.can_edit,can_delete=excluded.can_delete,granted_at=clock_timestamp()`, id, *in.GroupId, edit, remove)
 
 			if err == nil {
@@ -148,6 +157,9 @@ func (s *Service) Manage(ctx context.Context, p identity.Principal, id string, i
 				_, err = tx.Exec(ctx, `INSERT INTO storage.file_share_members(file_id,group_id,user_id,membership_id) SELECT $1::uuid,group_id,user_id,instance_id FROM identity.memberships WHERE group_id=$2::uuid`, id, *in.GroupId)
 			}
 		case "revoke":
+			if f.FamilyID != nil && *f.FamilyID == *in.GroupId {
+				return identity.ErrInvalid
+			}
 			_, err = tx.Exec(ctx, `DELETE FROM storage.file_shares WHERE file_id=$1::uuid AND group_id=$2::uuid`, id, *in.GroupId)
 		case "rename":
 			_, err = tx.Exec(ctx, `UPDATE storage.files SET name=$2 WHERE id=$1::uuid`, id, strings.TrimSpace(*in.Name))

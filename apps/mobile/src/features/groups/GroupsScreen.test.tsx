@@ -90,84 +90,43 @@ test.each([true, false])(
   },
 );
 
-test("legacy records switching identifies the current and destination areas before confirmation", async () => {
-  const selectGroup = jest.fn();
-  jest.mocked(useAccount).mockReturnValue({
-    user: { id: "parent", email: "parent@example.test" },
-    group: { id: "workspace", name: "School planning", ownerId: "parent" },
-    selectGroup,
-    signOut: jest.fn(),
-  });
+test("family switching names its destination before changing context", async () => {
   jest.mocked(listGroups).mockResolvedValue([
-    { id: "workspace", name: "School planning", ownerId: "parent" },
-    { id: "other", name: "Holiday planning", ownerId: "parent" },
+    {
+      id: "family",
+      name: "Two homes",
+      ownerId: "parent",
+      kind: "family_setup",
+    },
+    {
+      id: "other",
+      name: "Holiday planning",
+      ownerId: "parent",
+      kind: "family_setup",
+    },
   ]);
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: 0 } },
-  });
-  render(
-    <QueryClientProvider client={client}>
-      <GroupsScreen />
-    </QueryClientProvider>,
-  );
+  const { client, selectGroup } = mountDocketFamily();
+  fireEvent.press(await screen.findByRole("button", { name: "Families" }));
   fireEvent.press(
-    await screen.findByRole("button", { name: "Existing record areas" }),
-  );
-  fireEvent.press(
-    await screen.findByRole("button", {
-      name: "Open records Holiday planning",
-    }),
+    await screen.findByRole("button", { name: "Open family Holiday planning" }),
   );
   expect(
-    screen.getByText(/Switch from School planning to Holiday planning/),
+    screen.getByText(/Switch from Two homes to Holiday planning/),
   ).toBeVisible();
   expect(selectGroup).not.toHaveBeenCalled();
-  fireEvent.press(
-    screen.getByRole("button", { name: "Open selected records" }),
-  );
+  fireEvent.press(screen.getByRole("button", { name: "Open selected family" }));
   await waitFor(() => expect(selectGroup).toHaveBeenCalledWith("other"));
-  await waitFor(() =>
-    expect(
-      screen.getByRole("button", { name: "Hide existing record areas" }),
-    ).toBeEnabled(),
-  );
   client.clear();
 });
 
-test("membership removal identifies the workspace and member and explains two-parent impact", async () => {
-  jest.mocked(useAccount).mockReturnValue({
-    user: { id: "parent", email: "parent@example.test" },
-    group: { id: "workspace", name: "School planning", ownerId: "parent" },
-    selectGroup: jest.fn(),
-    signOut: jest.fn(),
-  });
+test("current family parents cannot remove each other from this screen", async () => {
   jest.mocked(listGroupMembers).mockResolvedValue([
-    { id: "parent", email: "parent@example.test" },
-    { id: "other-parent", email: "other@example.test" },
+    { id: "parent", email: "parent@example.test", name: "Parent One" },
+    { id: "peer", email: "peer@example.test", name: "Parent Two" },
   ]);
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: 0 } },
-  });
-  render(
-    <QueryClientProvider client={client}>
-      <GroupsScreen />
-    </QueryClientProvider>,
-  );
-  fireEvent.press(
-    await screen.findByRole("button", { name: "Existing record areas" }),
-  );
-  fireEvent.press(screen.getByRole("button", { name: "View existing access" }));
-  fireEvent.press(
-    await screen.findByRole("button", { name: "Remove other@example.test" }),
-  );
-  expect(
-    screen.getByText(/Remove other@example.test from School planning/),
-  ).toBeVisible();
-  expect(
-    screen.getByText(/Care-swap decisions require exactly two current members/),
-  ).toBeVisible();
-  expect(removeMember).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByRole("button", { name: "Cancel removal" }));
+  const { client } = mountDocketFamily();
+  await screen.findByText("Parent Two");
+  expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
   expect(screen.queryByRole("button", { name: "Confirm removal" })).toBeNull();
   expect(removeMember).not.toHaveBeenCalled();
   client.clear();
@@ -312,97 +271,32 @@ test("family setup creation is explicit, restricted and retries the same family 
   client.clear();
 });
 
-test("restricted family members see review status without parent removal controls", async () => {
-  jest.mocked(useAccount).mockReturnValue({
-    user: { id: "parent", email: "parent@example.test" },
-    group: {
-      id: "family",
-      name: "Two homes",
-      ownerId: "parent",
-      kind: "family_setup",
-    },
-    selectGroup: jest.fn(),
-    signOut: jest.fn(),
-  });
-  jest.mocked(listGroupMembers).mockResolvedValue([
-    { id: "parent", email: "parent@example.test" },
-    { id: "other", email: "other@example.test" },
-  ]);
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: 0 } },
-  });
-  render(
-    <QueryClientProvider client={client}>
-      <GroupsScreen />
-    </QueryClientProvider>,
-  );
-  await screen.findByText("other@example.test");
+test("family details offer the docket separately from child-profile review", async () => {
+  const { client } = mountDocketFamily();
   expect(
-    screen.getAllByText(/Child profiles need a separate review/)[0],
+    await screen.findByRole("button", { name: "Family docket" }),
   ).toBeVisible();
   expect(
-    screen.queryByRole("button", { name: "Remove other@example.test" }),
-  ).toBeNull();
-  expect(
-    screen.queryByRole("button", { name: "Review invitation" }),
-  ).toBeNull();
-  fireEvent.press(
-    screen.getByRole("button", { name: "Existing record areas" }),
-  );
-  expect(
-    screen.queryByRole("button", {
-      name: "Reviewed documents in the current area",
-    }),
-  ).toBeNull();
+    screen.getByRole("button", { name: "Review child profile access" }),
+  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
   client.clear();
 });
 
-test("authorised directory names appear on the roster and stay attached to the reviewed removal target", async () => {
-  jest.mocked(useAccount).mockReturnValue({
-    user: { id: "parent", email: "parent@example.test" },
-    group: { id: "workspace", name: "School planning", ownerId: "parent" },
-    selectGroup: jest.fn(),
-    signOut: jest.fn(),
-  });
-  jest.mocked(listGroupMembers).mockResolvedValue([
-    { id: "parent", email: "parent@example.test", name: "Alex Provider" },
-    {
-      id: "opaque-parent-id",
-      email: "other@example.test",
-      name: "Taylor Provider",
-    },
-  ]);
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: 0 } },
-  });
-  const { unmount } = render(
-    <QueryClientProvider client={client}>
-      <GroupsScreen />
-    </QueryClientProvider>,
-  );
-  fireEvent.press(
-    await screen.findByRole("button", { name: "Existing record areas" }),
-  );
-  fireEvent.press(screen.getByRole("button", { name: "View existing access" }));
-  await screen.findByText("Taylor Provider");
+test("family roster names do not expose internal account identifiers", async () => {
+  jest
+    .mocked(listGroupMembers)
+    .mockResolvedValue([
+      {
+        id: "opaque-parent-id",
+        email: "peer@example.test",
+        name: "Parent Two",
+      },
+    ]);
+  const { client } = mountDocketFamily();
+  await screen.findByText("Parent Two");
   expect(screen.queryByText("opaque-parent-id")).toBeNull();
-  fireEvent.press(
-    screen.getByRole("button", { name: "Remove Taylor Provider" }),
-  );
-  expect(
-    screen.getByText(
-      /Remove Taylor Provider \(other@example.test\) from School planning/,
-    ),
-  ).toBeVisible();
-  fireEvent.press(screen.getByRole("button", { name: "Confirm removal" }));
-  await screen.findByText("Member removed.");
-  expect(removeMember).toHaveBeenCalledWith("workspace", "opaque-parent-id");
-  await waitFor(() =>
-    expect(
-      screen.getByRole("button", { name: "Back to my family" }),
-    ).toBeEnabled(),
-  );
-  unmount();
+  expect(removeMember).not.toHaveBeenCalled();
   client.clear();
 });
 
@@ -740,14 +634,37 @@ test("Families never classifies an existing record area as a family based on nam
   expect(
     screen.queryByRole("button", { name: "Open family Our family" }),
   ).toBeNull();
-  fireEvent.press(
-    screen.getByRole("button", { name: "Existing record areas" }),
-  );
   expect(
-    screen.getByRole("button", { name: "Open records Our family" }),
-  ).toBeVisible();
+    screen.queryByRole("button", { name: "Existing record areas" }),
+  ).toBeNull();
   expect(
     screen.queryByRole("button", { name: "Remove other@example.test" }),
   ).toBeNull();
   client.clear();
 });
+
+function mountDocketFamily() {
+  const selectGroup = jest.fn();
+  jest
+    .mocked(useAccount)
+    .mockReturnValue({
+      user: { id: "parent", email: "parent@example.test" },
+      group: {
+        id: "family",
+        name: "Two homes",
+        ownerId: "parent",
+        kind: "family_setup",
+      },
+      selectGroup,
+      signOut: jest.fn(),
+    });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <GroupsScreen />
+    </QueryClientProvider>,
+  );
+  return { client, selectGroup };
+}

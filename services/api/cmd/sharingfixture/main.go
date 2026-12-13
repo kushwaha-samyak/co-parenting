@@ -35,7 +35,7 @@ func main() {
 	ctx := context.Background()
 	// The fixed loopback test server and owned database prefix exclude live targets.
 	name := "co_parenting_native_sharing_" + time.Now().Format("150405")
-	admin, err := pgx.Connect(ctx, "postgres://postgres@127.0.0.1:55439/postgres?sslmode=disable")
+	admin, err := pgx.Connect(ctx, "postgres://postgres@127.0.0.1:55489/postgres?sslmode=disable")
 	must(err)
 	if resume := os.Getenv("CG_SHARING_DATABASE"); resume != "" {
 		if !regexp.MustCompile(`^co_parenting_native_sharing_[0-9]{6}$`).MatchString(resume) {
@@ -47,7 +47,7 @@ func main() {
 		must(err)
 	}
 	defer admin.Close(ctx)
-	pool, err := pgxpool.New(ctx, "postgres://postgres@127.0.0.1:55439/"+name+"?sslmode=disable")
+	pool, err := pgxpool.New(ctx, "postgres://postgres@127.0.0.1:55489/"+name+"?sslmode=disable")
 	must(err)
 	defer pool.Close()
 	conn, err := pool.Acquire(ctx)
@@ -74,7 +74,7 @@ func main() {
 	objects := storage.NewS3(awsConfig, "co-parenting-development-files-737498657979")
 	files := storage.New(runtime, objects)
 	digest := sha256.Sum256(fixtureBytes)
-	for _, platform := range []string{"ios", "android"} {
+	for _, platform := range []string{"ios"} {
 		for _, parent := range []string{"a", "b", "c"} {
 			user := platform + "-" + parent
 			p, err := users.Resolve(ctx, user, user+"@example.test", "")
@@ -109,6 +109,16 @@ func main() {
 			}
 		}
 	}
+	a, err := users.Resolve(ctx, "ios-a", "ios-a@example.test", "")
+	must(err)
+	b, err := users.Resolve(ctx, "ios-b", "ios-b@example.test", "")
+	must(err)
+	familyGroup, err := users.CreateFamilySetup(ctx, a.User.Id, "Synthetic family", "native-family")
+	must(err)
+	invite, err := users.Invite(ctx, a.User.Id, familyGroup.ID, b.User.Email, "native-invite")
+	must(err)
+	_, err = users.Accept(ctx, b.User.Id, invite.ID)
+	must(err)
 	router, err := httpapi.NewRouter(family.NewPostgres(runtime))
 	must(err)
 	must(httpapi.AddCloudRoutes(router, users, files))

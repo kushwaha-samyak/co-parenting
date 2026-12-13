@@ -25,7 +25,6 @@
       "package": "app.tesserix.coparenting",
       "versionCode": 1,
       "blockedPermissions": [
-        "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO",
@@ -56,8 +55,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose a photo to use for your Common Ground profile.",
-          "cameraPermission": false,
+          "photosPermission": "Choose photos for your profile, personal records or selected family docket.",
+          "cameraPermission": "Take a photo for your personal records or selected family docket.",
           "microphonePermission": false
         }
       ]

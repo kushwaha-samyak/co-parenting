@@ -92,15 +92,20 @@ The local JSON backend implements these commands. A backend without calendar per
 
 ## Private file sharing — 12 December 2026
 
-Uploaded source files are private to their owner until explicitly shared with a
-workspace’s current members. Default recipient access is view only; only the
-file owner can change sharing or grant rename/removal permissions. Workspace
-creation confers no ownership over another parent’s files. Current membership
-instances gate every disclosure, including download leases; rejoining does not
-restore old grants. Signed read URLs last ten minutes, and issued URLs survive
-revocation until expiry. File bytes, reviewed document versions and sent records
-remain immutable. App-library removal is not certified erasure of retained bytes
-or backups. See [the sharing contract](architecture/private-file-sharing.md).
+Personal uploads remain owner-private even while a family is selected. Choosing
+Family docket explicitly uploads into that family and automatically shares ready,
+verified files with its current parents, including a parent who joins later.
+Personal files can also be explicitly shared to a family. No further approval or
+permission toggles apply. Family access grants view/download; the source owner
+retains rename/removal. This file-specific exception grants no child-profile or
+legal authority and does not implement Moments consent/release.
+
+Legacy record-area grants retain membership-instance checks. All family file
+access rechecks current membership. Signed read URLs last ten minutes; issued
+leases and downloaded copies cannot be recalled. File bytes remain immutable.
+App-library removal is not certified erasure of retained bytes or backups. See
+[the sharing contract](architecture/private-file-sharing.md) and
+[family docket specification](specs/family-docket-files-v1.md).
 
 
 ## Restricted family setup — approved development boundary, 13 December 2026
