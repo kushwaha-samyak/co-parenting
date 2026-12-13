@@ -90,6 +90,322 @@
       }
     },
     "schemas": {
+      "AccessReviewActionInput": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "confirmed"
+        ],
+        "type": "object"
+      },
+      "AccessReviewAppealInput": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reason": {
+            "enum": [
+              "scope_disputed",
+              "process_error",
+              "new_information",
+              "safety_concern"
+            ],
+            "type": "string",
+            "x-go-type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "confirmed",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "AccessReviewClaimInput": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "type": "boolean"
+          },
+          "duty": {
+            "enum": [
+              "reviewer",
+              "approver"
+            ],
+            "type": "string",
+            "x-go-type": "string"
+          },
+          "expectedRevision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "policyHash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "policyVersion": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "confirmed",
+          "policyVersion",
+          "policyHash",
+          "duty"
+        ],
+        "type": "object"
+      },
+      "AccessReviewConsentInput": {
+        "additionalProperties": false,
+        "properties": {
+          "consented": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "policyHash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "policyVersion": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "consented",
+          "policyVersion",
+          "policyHash"
+        ],
+        "type": "object"
+      },
+      "AccessReviewDecisionInput": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "type": "boolean"
+          },
+          "expectedAccessRevision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "confirmed",
+          "expectedAccessRevision"
+        ],
+        "type": "object"
+      },
+      "AccessReviewProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "checksPassed": {
+            "type": "boolean"
+          },
+          "decision": {
+            "enum": [
+              "approve_access",
+              "deny_access",
+              "uphold"
+            ],
+            "type": "string",
+            "x-go-type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "ID",
+            "x-go-type": "string"
+          },
+          "reason": {
+            "enum": [
+              "scope_confirmed",
+              "evidence_incomplete",
+              "unsupported_scope",
+              "contact_restricted",
+              "not_authorised",
+              "uphold"
+            ],
+            "type": "string",
+            "x-go-type": "string"
+          },
+          "verificationReference": {
+            "maxLength": 80,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "decision",
+          "reason",
+          "verificationReference",
+          "checksPassed"
+        ],
+        "type": "object"
+      },
+      "AccessReviewProposalInput": {
+        "additionalProperties": false,
+        "properties": {
+          "authorityChecked": {
+            "type": "boolean"
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "contactChecked": {
+            "type": "boolean"
+          },
+          "decision": {
+            "enum": [
+              "approve_access",
+              "deny_access",
+              "uphold"
+            ],
+            "type": "string",
+            "x-go-type": "string"
+          },
+          "expectedRevision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "identityChecked": {
+            "type": "boolean"
+          },
+          "jurisdictionChecked": {
+            "type": "boolean"
+          },
+          "minimisationChecked": {
+            "type": "boolean"
+          },
+          "reason": {
+            "enum": [
+              "scope_confirmed",
+              "evidence_incomplete",
+              "unsupported_scope",
+              "contact_restricted",
+              "not_authorised",
+              "uphold"
+            ],
+            "type": "string",
+            "x-go-type": "string"
+          },
+          "verificationReference": {
+            "maxLength": 80,
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,79}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "confirmed",
+          "decision",
+          "reason",
+          "verificationReference",
+          "identityChecked",
+          "authorityChecked",
+          "contactChecked",
+          "jurisdictionChecked",
+          "minimisationChecked"
+        ],
+        "type": "object"
+      },
+      "AccessReviewReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "childId": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "ChildID",
+            "x-go-type": "string"
+          },
+          "reviewId": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "ReviewID",
+            "x-go-type": "string"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reviewId",
+          "childId",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "AccessReviewRequestInput": {
+        "additionalProperties": false,
+        "properties": {
+          "childId": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "ChildID",
+            "x-go-type": "string"
+          },
+          "consented": {
+            "type": "boolean"
+          },
+          "policyHash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "policyVersion": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "consented",
+          "policyVersion",
+          "policyHash"
+        ],
+        "type": "object"
+      },
       "ActivityEvent": {
         "additionalProperties": false,
         "properties": {
@@ -159,6 +475,50 @@
         "required": [
           "confirmed",
           "expectedRevision"
+        ],
+        "type": "object"
+      },
+      "AuthorityReviewPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "contentHash": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxGrantDays": {
+            "maximum": 90,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "rawEvidenceAccepted": {
+            "type": "boolean"
+          },
+          "retentionReviewDays": {
+            "maximum": 365,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 12000,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "contentHash",
+          "title",
+          "text",
+          "maxGrantDays",
+          "retentionReviewDays",
+          "rawEvidenceAccepted"
         ],
         "type": "object"
       },
@@ -626,6 +986,26 @@
           "issues",
           "suggestion",
           "leftOut"
+        ],
+        "type": "object"
+      },
+      "ChildProfileReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "childId": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "ChildID",
+            "x-go-type": "string"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "childId",
+          "revision"
         ],
         "type": "object"
       },
@@ -1513,6 +1893,120 @@
           "Jordan"
         ]
       },
+      "ParentAccessReview": {
+        "additionalProperties": false,
+        "properties": {
+          "accessExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "appealOf": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "AppealOf",
+            "x-go-type": "string"
+          },
+          "canAppeal": {
+            "type": "boolean"
+          },
+          "canCancel": {
+            "type": "boolean"
+          },
+          "canConsent": {
+            "type": "boolean"
+          },
+          "caseReference": {
+            "maxLength": 40,
+            "type": "string"
+          },
+          "childId": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "ChildID",
+            "x-go-type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approve_access",
+              "deny_access",
+              "uphold"
+            ],
+            "type": "string",
+            "x-go-type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "familyId": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "FamilyID",
+            "x-go-type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "ID",
+            "x-go-type": "string"
+          },
+          "otherConsented": {
+            "type": "boolean"
+          },
+          "requesterConsented": {
+            "type": "boolean"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "waiting_for_parent",
+              "queued",
+              "under_review",
+              "proposed",
+              "approved",
+              "denied",
+              "cancelled",
+              "expired"
+            ],
+            "type": "string",
+            "x-go-type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "familyId",
+          "childId",
+          "caseReference",
+          "revision",
+          "expiresAt",
+          "status",
+          "requesterConsented",
+          "otherConsented",
+          "canConsent",
+          "canCancel",
+          "canAppeal"
+        ],
+        "type": "object"
+      },
+      "ParentAccessReviewList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ParentAccessReview"
+            },
+            "maxItems": 50,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
       "ParentMatch": {
         "additionalProperties": false,
         "properties": {
@@ -1811,6 +2305,193 @@
         ],
         "type": "object"
       },
+      "ReviewedChildProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "accessExpiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "accessRevision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "familyId": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "FamilyID",
+            "x-go-type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "ID",
+            "x-go-type": "string"
+          },
+          "preferredName": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "familyId",
+          "revision",
+          "accessRevision",
+          "accessExpiresAt"
+        ],
+        "type": "object"
+      },
+      "ReviewedChildProfileInput": {
+        "additionalProperties": false,
+        "properties": {
+          "accessRevision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "confirmedShare": {
+            "type": "boolean"
+          },
+          "expectedRevision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "preferredName": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "accessRevision",
+          "preferredName",
+          "confirmedShare"
+        ],
+        "type": "object"
+      },
+      "ReviewedChildProfiles": {
+        "additionalProperties": false,
+        "properties": {
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewedChildProfile"
+            },
+            "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "type": "object"
+      },
+      "ReviewerAccess": {
+        "additionalProperties": false,
+        "properties": {
+          "canApprove": {
+            "type": "boolean"
+          },
+          "canReview": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canReview",
+          "canApprove"
+        ],
+        "type": "object"
+      },
+      "ReviewerQueue": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewerQueueItem"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "nextCursor": {
+            "maxLength": 80,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "ReviewerQueueItem": {
+        "additionalProperties": false,
+        "properties": {
+          "appeal": {
+            "type": "boolean"
+          },
+          "assignedToMe": {
+            "type": "boolean"
+          },
+          "canClaim": {
+            "type": "boolean"
+          },
+          "canDecide": {
+            "type": "boolean"
+          },
+          "caseReference": {
+            "maxLength": 40,
+            "type": "string"
+          },
+          "claimDuty": {
+            "enum": [
+              "reviewer",
+              "approver"
+            ],
+            "type": "string",
+            "x-go-type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-name": "ID",
+            "x-go-type": "string"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "waiting_for_parent",
+              "queued",
+              "under_review",
+              "proposed",
+              "approved",
+              "denied",
+              "cancelled",
+              "expired"
+            ],
+            "type": "string",
+            "x-go-type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "caseReference",
+          "status",
+          "revision",
+          "canClaim",
+          "assignedToMe",
+          "canDecide",
+          "appeal",
+          "claimDuty"
+        ],
+        "type": "object"
+      },
       "Session": {
         "properties": {
           "group": {
@@ -1825,6 +2506,54 @@
         },
         "required": [
           "parent"
+        ],
+        "type": "object"
+      },
+      "StaffAccessReview": {
+        "additionalProperties": false,
+        "properties": {
+          "accessRevision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "assignedApprover": {
+            "$ref": "#/components/schemas/User"
+          },
+          "assignedReviewer": {
+            "$ref": "#/components/schemas/User"
+          },
+          "canDecide": {
+            "type": "boolean"
+          },
+          "canPropose": {
+            "type": "boolean"
+          },
+          "familyName": {
+            "maxLength": 120,
+            "type": "string"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/User"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/AccessReviewProposal"
+          },
+          "review": {
+            "$ref": "#/components/schemas/ParentAccessReview"
+          }
+        },
+        "required": [
+          "review",
+          "familyName",
+          "participants",
+          "canPropose",
+          "canDecide",
+          "accessRevision"
         ],
         "type": "object"
       },
@@ -1993,6 +2722,665 @@
   },
   "openapi": "3.0.3",
   "paths": {
+    "/api/v1/access-reviews/{reviewId}": {
+      "get": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "getOwnAccessReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "ReviewID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParentAccessReview"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/access-reviews/{reviewId}/appeals": {
+      "post": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "appealChildAccessReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "ReviewID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessReviewAppealInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessReviewReceipt"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/access-reviews/{reviewId}/cancel": {
+      "post": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "cancelChildAccessReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "ReviewID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessReviewActionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessReviewReceipt"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/access-reviews/{reviewId}/consent": {
+      "post": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "consentToChildAccessReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "ReviewID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessReviewConsentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessReviewReceipt"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
     "/api/v1/activity": {
       "get": {
         "description": "Hosted-only workspace activity. Committed changes appear after durable background delivery; current membership is required.",
@@ -2090,6 +3478,144 @@
         ]
       }
     },
+    "/api/v1/authority-policy": {
+      "get": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "getAuthorityReviewPolicy",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorityReviewPolicy"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
     "/api/v1/care-calendar": {
       "get": {
         "description": "Week-about care from the reviewed anchor, family timezone and explicit override intervals. Overnight owner is evaluated at the end of the local calendar day. Handovers and calls are derived, never supplied as ordinary events.",
@@ -2180,6 +3706,323 @@
         "tags": [
           "Calendar"
         ]
+      }
+    },
+    "/api/v1/children/{childId}": {
+      "get": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "getReviewedChildProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "childId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "ChildID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewedChildProfile"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      },
+      "put": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "saveReviewedChildProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "childId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "ChildID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewedChildProfileInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildProfileReceipt"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
       }
     },
     "/api/v1/documents": {
@@ -2978,6 +4821,472 @@
         },
         "tags": [
           "Groups"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/families/{familyId}/access-reviews": {
+      "get": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "listOwnAccessReviews",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "familyId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "FamilyID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParentAccessReviewList"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      },
+      "post": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "requestChildAccessReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "familyId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "FamilyID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessReviewRequestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessReviewReceipt"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/families/{familyId}/children": {
+      "get": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "listReviewedChildProfiles",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "familyId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "FamilyID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewedChildProfiles"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
         ],
         "x-hosted-only": true
       }
@@ -6797,6 +9106,949 @@
         "x-hosted-only": true
       }
     },
+    "/api/v1/reviewer/access": {
+      "get": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "getOwnReviewerAccess",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewerAccess"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/reviewer/reviews": {
+      "get": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "listReviewerQueue",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewerQueue"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/reviewer/reviews/{reviewId}": {
+      "get": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "getAssignedAccessReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "ReviewID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAccessReview"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/reviewer/reviews/{reviewId}/claim": {
+      "post": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "claimAccessReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "ReviewID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessReviewClaimInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessReviewReceipt"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/reviewer/reviews/{reviewId}/decision": {
+      "post": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "confirmChildAccessDecision",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "ReviewID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessReviewDecisionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessReviewReceipt"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/reviewer/reviews/{reviewId}/proposal": {
+      "post": {
+        "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable.",
+        "operationId": "proposeChildAccessDecision",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reviewId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string",
+              "x-go-name": "ReviewID",
+              "x-go-type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessReviewProposalInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessReviewReceipt"
+                }
+              }
+            },
+            "description": "Scoped result; no legal status or care authority is implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          }
+        },
+        "tags": [
+          "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
     "/api/v1/session": {
       "get": {
         "description": "Returns the acting parent. Hosted identity replaces the local actor header.",
@@ -7405,6 +10657,10 @@
     }
   ],
   "tags": [
+    {
+      "description": "Explicit two-parent consent, separated human review and scoped child-profile access; no care/legal authority grant.",
+      "name": "Authority"
+    },
     {
       "description": "Private self-declarations; no legal authority or guidance is granted.",
       "name": "Governance"

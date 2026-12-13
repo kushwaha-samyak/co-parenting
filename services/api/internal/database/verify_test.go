@@ -8,7 +8,7 @@ import (
 )
 
 func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
-	for _, damage := range []string{"family-kind-update", "family-limit-disabled", "family-removal-disabled", "profile-missing-name-update", "profile-id-update", "missing-table", "excess-privilege", "changed-checksum", "missing-insert", "photo-owner-update", "photo-missing-insert", "file-audit-update", "file-owner-update", "missing-file-grants"} {
+	for _, damage := range []string{"authority-missing-insert", "authority-role-update", "authority-validation-disabled", "authority-worker-child-read", "family-kind-update", "family-limit-disabled", "family-removal-disabled", "profile-missing-name-update", "profile-id-update", "missing-table", "excess-privilege", "changed-checksum", "missing-insert", "photo-owner-update", "photo-missing-insert", "file-audit-update", "file-owner-update", "missing-file-grants"} {
 		t.Run(damage, func(t *testing.T) {
 			pool := testdb.New(t)
 			conn, err := pool.Acquire(t.Context())
@@ -20,10 +20,22 @@ func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
 				t.Fatal(err)
 			}
 			report, err := Verify(t.Context(), conn.Conn())
-			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 13 || len(report.Schemas) != 10 || !report.RuntimePermissionsVerified {
+			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 14 || len(report.Schemas) != 11 || !report.RuntimePermissionsVerified {
 				t.Fatalf("%+v %v", report, err)
 			}
 			sql := `DROP TABLE calendar.commands`
+			if damage == "authority-missing-insert" {
+				sql = `REVOKE INSERT ON authority.decisions FROM co_parenting_app`
+			}
+			if damage == "authority-role-update" {
+				sql = `GRANT UPDATE ON authority.reviewer_bindings TO co_parenting_app`
+			}
+			if damage == "authority-validation-disabled" {
+				sql = `ALTER TABLE authority.decisions DISABLE TRIGGER validate_decision`
+			}
+			if damage == "authority-worker-child-read" {
+				sql = `GRANT SELECT ON family.child_profiles TO co_parenting_worker`
+			}
 			if damage == "family-kind-update" {
 				sql = `GRANT UPDATE(kind) ON identity.groups TO co_parenting_app`
 			}

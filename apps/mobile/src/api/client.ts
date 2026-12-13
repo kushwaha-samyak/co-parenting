@@ -504,3 +504,21 @@ export function setCareDeclaration(groupId: string, input: Schemas["CareDeclarat
     method: "PUT", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(input),
   });
 }
+
+export const getAuthorityPolicy = (signal: AbortSignal) => request<Schemas["AuthorityReviewPolicy"]>("/api/v1/authority-policy", { signal });
+export const listAccessReviews = (family: string, signal: AbortSignal) => request<Schemas["ParentAccessReviewList"]>(`/api/v1/families/${encodeURIComponent(family)}/access-reviews`, { signal });
+export const listReviewedChildren = (family: string, signal: AbortSignal) => request<Schemas["ReviewedChildProfiles"]>(`/api/v1/families/${encodeURIComponent(family)}/children`, { signal });
+function reviewCommand<T>(path: string, input: unknown, key: string, method = "POST") {
+ return request<T>(path, { method, headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(input) });
+}
+export const requestAccessReview = (family: string, input: Schemas["AccessReviewRequestInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/families/${encodeURIComponent(family)}/access-reviews`, input, key);
+export const consentAccessReview = (id: string, input: Schemas["AccessReviewConsentInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/access-reviews/${encodeURIComponent(id)}/consent`, input, key);
+export const cancelAccessReview = (id: string, input: Schemas["AccessReviewActionInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/access-reviews/${encodeURIComponent(id)}/cancel`, input, key);
+export const appealAccessReview = (id: string, input: Schemas["AccessReviewAppealInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/access-reviews/${encodeURIComponent(id)}/appeals`, input, key);
+export const saveReviewedChild = (id: string, input: Schemas["ReviewedChildProfileInput"], key: string) => reviewCommand<Schemas["ChildProfileReceipt"]>(`/api/v1/children/${encodeURIComponent(id)}`, input, key, "PUT");
+export const getReviewerAccess = (signal: AbortSignal) => request<Schemas["ReviewerAccess"]>("/api/v1/reviewer/access", { signal });
+export const listReviewQueue = (cursor: string, signal: AbortSignal) => request<Schemas["ReviewerQueue"]>(`/api/v1/reviewer/reviews?cursor=${encodeURIComponent(cursor)}`, { signal });
+export const getStaffReview = (id: string, signal: AbortSignal) => request<Schemas["StaffAccessReview"]>(`/api/v1/reviewer/reviews/${encodeURIComponent(id)}`, { signal });
+export const claimAccessReview = (id: string, input: Schemas["AccessReviewClaimInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/reviewer/reviews/${encodeURIComponent(id)}/claim`, input, key);
+export const proposeAccessReview = (id: string, input: Schemas["AccessReviewProposalInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/reviewer/reviews/${encodeURIComponent(id)}/proposal`, input, key);
+export const decideAccessReview = (id: string, input: Schemas["AccessReviewDecisionInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/reviewer/reviews/${encodeURIComponent(id)}/decision`, input, key);

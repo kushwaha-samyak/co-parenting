@@ -73,6 +73,13 @@ No public endpoint accepts `actorId`, `verifiedParent`, `legalGuardian`,
 `isCompliant` or `authority=approved` as trusted authority. Client capability
 caches, provider callbacks and previously issued invitations are not permission.
 
+Development implementation: the [reviewed child-profile slice](../../specs/reviewed-child-access-v1.md)
+defines these safeguards, both parents' independent explicit consent, a 48-hour
+request deadline, immutable scoped review decisions and independent appeals.
+Roles start empty; qualified real-data operating/strong-auth, evidence, retention
+and residency approval remain required before real appointments/use. This does
+not approve migration 0013 or general parent-removal/care authority endpoints.
+
 ## Candidate data records
 
 | Record | Necessary fields and invariants | Privacy/lifecycle |

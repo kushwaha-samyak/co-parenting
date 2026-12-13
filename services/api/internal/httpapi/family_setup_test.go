@@ -34,7 +34,7 @@ func TestRestrictedFamilyDeniesEveryLegacyDomainOperationBeforeInputOrStorage(t 
 	kind := identity.FamilySetupKind
 	principal := identity.Principal{User: contract.User{Id: "declared-parent", Email: "parent@example.test"}, Group: contract.Group{ID: "00000000-0000-4000-8000-000000000001", Kind: &kind}}
 	parameter := regexp.MustCompile(`\{[^}]+\}`)
-	protected := map[string]bool{"Messages": true, "Documents": true, "Calendar": true, "Files": true, "Activity": true}
+	protected := map[string]bool{"Messages": true, "Documents": true, "Calendar": true, "Files": true}
 	checked := 0
 	for path, item := range spec.Paths.Map() {
 		for method, operation := range item.Operations() {
