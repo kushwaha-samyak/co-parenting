@@ -55,3 +55,26 @@ The user's minimum child fields remain preferred name and birth year with no
 child login. They are not collected or exposed while the owner-approved authority
 review gate is unresolved. This increment deliberately does not mark the entire
 child-profile/membership story Done.
+
+
+## Development release
+
+[PR #137](https://github.com/kushwaha-samyak/co-parenting/pull/137) merged as
+`0944e5b3096b15ffc43c831620ef8642acb13bd7`. Exact-main
+[Verify](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49079187559) and
+[Deploy development](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49079187418)
+passed. The local gate passed before merge; the exact branch and PR Verify checks
+also completed successfully. Development delivery ran its full checks/isolated SQL
+build before migration verification and API upload. No new migration was added.
+
+Independent read-only verification matched all five exact ZIP hashes, all 13
+unchanged migration checksums and narrow runtime permissions, health 200 and five
+protected anonymous/spoofed-header 401s. The new names capability was verified
+through actual HTTP/SQL fixtures, not a signed-in live-family probe.
+[Sanitised runtime metadata](epic3-delivery-2026-12-13/names-runtime.json).
+
+Exact-main [iOS build](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49079187422)
+passed. Android remains queued/running behind the preceding non-cancelled build
+under existing workflow concurrency. The owner explicitly authorised continuing
+development without waiting for builds. Native runtime acceptance is not claimed
+from these build results. No unattended polling or scheduled task was installed.

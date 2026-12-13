@@ -35,6 +35,15 @@ research, proposed end-to-end/API design and explicit legal/release review gates
   parental responsibility, legal standing or app access. Actual app admission,
   cross-border scope and complex cases require the approved support policy;
   residence, citizenship, family jurisdiction and hosting region are distinct.
+- Child profiles collect a preferred name only: no child login, birth year or date
+  of birth. For the development profile-access review, both current declared
+  parents independently consent to the versioned policy using their own verified
+  accounts before the case enters the staff queue. Every request/renewal/appeal
+  expires 48 hours after creation; a fresh request requires both consents again.
+  A distinct appointed reviewer and approver, neither parent, decide only an
+  expiring child-profile grant. Requests, appeals and expiry alone never change
+  an existing grant, parent membership or care. In-app status notifications carry
+  references, not child details or evidence. See the [scoped review contract](specs/reviewed-child-access-v1.md).
 - Self-declared location, an accepted workspace invitation or workspace ownership
   does not establish parentage, decision authority, lawful contact or verified
   legal jurisdiction. Recheck approved child/resource-specific authority and
