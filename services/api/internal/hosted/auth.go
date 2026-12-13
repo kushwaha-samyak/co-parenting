@@ -174,7 +174,9 @@ func (b *boundary) authenticate(r *http.Request) (identity.Principal, int) {
 		return identity.Principal{}, 0
 	}
 	group := ""
-	if !strings.HasPrefix(r.URL.Path, "/api/v1/groups") && !strings.HasPrefix(r.URL.Path, "/api/v1/invitations") && r.URL.Path != "/api/v1/profile" && r.URL.Path != "/api/v1/parents" {
+	accountScope := r.URL.Path == "/api/v1/profile" || r.URL.Path == "/api/v1/parents" ||
+		r.URL.Path == "/api/v1/profile/residence" || r.URL.Path == "/api/v1/location-options"
+	if !accountScope && !strings.HasPrefix(r.URL.Path, "/api/v1/groups") && !strings.HasPrefix(r.URL.Path, "/api/v1/invitations") {
 		values := r.Header.Values("X-Group-ID")
 		if len(values) > 1 {
 			return deny(400)
