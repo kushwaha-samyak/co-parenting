@@ -35,10 +35,10 @@ actual family/workspace name and recipient; accepting identifies the invitation'
 family and explains directory name/email disclosure and the child/care boundary.
 
 Unknown creation outcomes keep the original name/type/key and freeze editing.
-Unknown invitations likewise retry the same recipient/payload/key. A definitive
+Unknown invitations likewise retry the same recipient/payload/key using an explicit Retry same invitation action. A reviewed invitation can be cancelled before sending; cancellation and editing are disabled once the original result is uncertain. A definitive
 first rejection allows correction; a later rejection cannot erase an earlier
 unknown outcome. Unavailable acceptance retains the current context and does not
-show success. A Check for invitations action discovers newly received invitations
+show success. A failed refresh shows an actionable unavailable state, without presenting a cached empty inbox or stale invitation controls as current. A Check for invitations action discovers newly received invitations
 without leaving the screen. Completed two-parent setups show connected status,
 not instructions to wait for a nonexistent invitation.
 
@@ -70,7 +70,7 @@ before their implementations, then passed. Existing assertions were updated for
 intentional progressive disclosure and the new next-step action; same-command,
 no-premature-switch, target identity and parent-removal assertions remain.
 
-- `./scripts/check.sh`: passed; 41 mobile suites / 198 tests, Go format/race/vet/build/vulnerability checks, mobile typecheck/lint/dependency checks, Expo Doctor 21/21, scope/contracts and workflow checks.
+- `./scripts/check.sh`: passed; 41 mobile suites / 200 tests, Go format/race/vet/build/vulnerability checks, mobile typecheck/lint/dependency checks, Expo Doctor 21/21, scope/contracts and workflow checks.
 - `go test -race -tags integration ./internal/identity ./internal/httpapi` with
   Go 1.27.5 and the task-owned PostgreSQL 17.12 disposable fixture: passed. Shared
   development SQL was not used as a test fixture.
