@@ -11,6 +11,7 @@ import (
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/care"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/family"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/governance"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/identity"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/message"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/storage"
@@ -95,9 +96,10 @@ var localErrors = errorTable{
 var cloudErrors = errorTable{
 	fallback: rule(http.StatusServiceUnavailable, "cloud_unavailable", "This operation could not be confirmed. Retry with the same command identity."),
 	rules: []apiError{
-		rule(400, "invalid_input", "Check the required fields and file limits.", errBadRequest, identity.ErrInvalid),
+		rule(400, "invalid_input", "Check the required fields and limits.", errBadRequest, identity.ErrInvalid, governance.ErrInvalid),
 		rule(404, "resource_unavailable", "This group, invitation or file is unavailable. Refresh your workspace.", identity.ErrNotFound),
-		rule(409, "command_conflict", "This command conflicts with an existing action. Refresh before trying again.", identity.ErrConflict),
+		rule(409, "command_conflict", "This command conflicts with an existing action. Refresh before trying again.", identity.ErrConflict, governance.ErrConflict),
+		rule(409, "stale_revision", "Setup changed. Refresh the current details before submitting a new command.", governance.ErrStale),
 		rule(409, "development_limit", "The development account or workspace limit has been reached.", identity.ErrLimit),
 		rule(409, "upload_incomplete", "The file upload is not complete. Resume the upload or check again.", storage.ErrPending),
 		rule(409, "upload_mismatch", "The uploaded file does not match its declared size, type or checksum. Resume with the original file.", storage.ErrMismatch),

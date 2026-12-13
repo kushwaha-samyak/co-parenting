@@ -14,6 +14,16 @@ evidence of deployed controls.
 The [shared API and data design](api-and-data.md) applies to every country; each
 folder adds only its own deltas.
 
+## First implemented API slice
+
+The [governance declaration specification](../specs/governance-declarations-v1.md)
+and [scope manifest](../../api/scopes/governance.v1.json) bind the first five
+protected declaration operations to canonical OpenAPI, tests, migration and
+release evidence. It accepts geographic country labels worldwide, validates AU
+subdivisions and treats other regions as self-declared. It activates no country's
+legal pack and does not compare/share members' declarations or grant parent
+permissions. All broader candidate contracts below remain proposed.
+
 ## Shared rules every country follows
 
 1. **Two contexts, always.** Record the adult's usual residence (account-private)

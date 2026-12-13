@@ -70,6 +70,16 @@ claim that named staff or a legal review service already exist.
   be established. Keep safe help, sign-out, recovery and approved personal
   rights-request channels available; a dispute must not become a coercive lockout.
 
+## Governance API foundation — 13 December 2026
+
+The [scoped declaration specification](../../specs/governance-declarations-v1.md)
+and [dated evidence](../../verification/2026-12-13-governance-api.md) describe the
+first implemented API slice. It saves private adult residence and private
+membership-bound care declarations. It does not share/compare declarations,
+verify parental authority, enable legal guidance or complete native signup.
+The historical review below remains dated evidence; use the implementation
+reference for later delivered behaviour.
+
 ## Current implementation gaps
 
 Source review of `origin/main` at `0f576da`, with earlier review of `130c5d8`:

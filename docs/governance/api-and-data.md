@@ -7,6 +7,17 @@ update the canonical contract, and regenerate Go and TypeScript clients. Country
 folders ([India](india/api-and-data.md), [New Zealand](new-zealand/api-and-data.md))
 add only their own deltas.
 
+## Implemented declaration foundation
+
+Use [governance declarations v1](../specs/governance-declarations-v1.md) for the
+first implemented subset and its exact differences from these broader candidates:
+caller-private care declarations, no cross-member comparison/disclosure, explicit
+review-required/no-authority flags and bounded current-catalogue validation.
+Existing countries are geographic options, not activated legal coverage. Native
+onboarding, shared child/matter context, authority review, rights requests and
+legal-source activation remain future slices. No proposed route becomes live
+merely because it appears in this table.
+
 ## Ownership and architecture
 
 Keep the [modular monolith direction](../architecture/repository-layout.md): one

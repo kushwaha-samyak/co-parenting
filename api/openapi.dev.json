@@ -10,6 +10,17 @@
           "minLength": 1,
           "type": "string"
         }
+      },
+      "GovernanceCommandKey": {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+          "type": "string"
+        }
       }
     },
     "responses": {
@@ -196,6 +207,50 @@
         ],
         "type": "object"
       },
+      "CareContext": {
+        "additionalProperties": false,
+        "description": "Caller-only care setup status bound to the current membership instance. No other member declaration, comparison, count or legal authority is disclosed.",
+        "properties": {
+          "authorityVerified": {
+            "enum": [
+              false
+            ],
+            "type": "boolean"
+          },
+          "guidanceAvailable": {
+            "enum": [
+              false
+            ],
+            "type": "boolean"
+          },
+          "membershipId": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-type": "string"
+          },
+          "reviewRequired": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "unset",
+              "review_required"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "membershipId",
+          "authorityVerified",
+          "guidanceAvailable",
+          "reviewRequired"
+        ],
+        "type": "object"
+      },
       "CareDay": {
         "additionalProperties": false,
         "properties": {
@@ -210,6 +265,30 @@
         "required": [
           "date",
           "overnightParent"
+        ],
+        "type": "object"
+      },
+      "CareDeclarationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "maximum": 2147483646,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "location": {
+            "$ref": "#/components/schemas/GovernanceLocation"
+          },
+          "membershipId": {
+            "format": "uuid",
+            "type": "string",
+            "x-go-type": "string"
+          }
+        },
+        "required": [
+          "location",
+          "expectedRevision",
+          "membershipId"
         ],
         "type": "object"
       },
@@ -1057,6 +1136,80 @@
         ],
         "type": "object"
       },
+      "GovernanceLocation": {
+        "additionalProperties": false,
+        "description": "Self-declared usual location, not GPS, nationality or verified jurisdiction. AU requires a listed AU subdivision. Other countries require a region name or explicit not_applicable declaration; these are not validated foreign legal subdivisions.",
+        "properties": {
+          "countryCode": {
+            "maxLength": 2,
+            "minLength": 2,
+            "pattern": "^[A-Z]{2}$",
+            "type": "string"
+          },
+          "subdivision": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "countryCode",
+          "subdivision"
+        ],
+        "type": "object"
+      },
+      "GovernanceLocationRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "$ref": "#/components/schemas/GovernanceLocation"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "location",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "GovernanceOnboarding": {
+        "additionalProperties": false,
+        "properties": {
+          "careContext": {
+            "$ref": "#/components/schemas/CareContext"
+          },
+          "ownCareDeclaration": {
+            "$ref": "#/components/schemas/GovernanceLocationRecord"
+          },
+          "residence": {
+            "$ref": "#/components/schemas/GovernanceLocationRecord"
+          },
+          "setupRequired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "setupRequired",
+          "careContext"
+        ],
+        "type": "object"
+      },
+      "GovernanceReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "type": "object"
+      },
       "Group": {
         "additionalProperties": false,
         "properties": {
@@ -1221,6 +1374,65 @@
         },
         "required": [
           "confirmed"
+        ],
+        "type": "object"
+      },
+      "LocationCatalogue": {
+        "additionalProperties": false,
+        "properties": {
+          "australianSubdivisions": {
+            "items": {
+              "$ref": "#/components/schemas/LocationOption"
+            },
+            "maxItems": 8,
+            "minItems": 8,
+            "type": "array"
+          },
+          "countries": {
+            "items": {
+              "$ref": "#/components/schemas/LocationOption"
+            },
+            "maxItems": 300,
+            "type": "array"
+          },
+          "foreignSubdivisionMode": {
+            "enum": [
+              "self_declared"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "enum": [
+              "2026-12-13.1"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "countries",
+          "australianSubdivisions",
+          "foreignSubdivisionMode"
+        ],
+        "type": "object"
+      },
+      "LocationOption": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 16,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
         ],
         "type": "object"
       },
@@ -1437,6 +1649,24 @@
         },
         "required": [
           "source"
+        ],
+        "type": "object"
+      },
+      "ResidenceInput": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "maximum": 2147483646,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "location": {
+            "$ref": "#/components/schemas/GovernanceLocation"
+          }
+        },
+        "required": [
+          "location",
+          "expectedRevision"
         ],
         "type": "object"
       },
@@ -3739,6 +3969,303 @@
         "x-hosted-only": true
       }
     },
+    "/api/v1/groups/{groupId}/care-context": {
+      "get": {
+        "description": "Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached.",
+        "operationId": "getCareContext",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareContext"
+                }
+              }
+            },
+            "description": "Caller-only review state; no other member data or comparison signal."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          }
+        },
+        "tags": [
+          "Governance"
+        ],
+        "x-hosted-only": true
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "groupId",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/api/v1/groups/{groupId}/care-declaration": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "groupId",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "description": "Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached.",
+        "operationId": "setOwnCareDeclaration",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GovernanceCommandKey"
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CareDeclarationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GovernanceReceipt"
+                }
+              }
+            },
+            "description": "Authorised persisted result; a receipt revision is recovered with a separate current-state read."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          }
+        },
+        "tags": [
+          "Governance"
+        ],
+        "x-hosted-only": true
+      }
+    },
     "/api/v1/groups/{groupId}/invitations": {
       "get": {
         "description": "Current workspace owner can list pending outgoing invitations.",
@@ -4658,6 +5185,137 @@
         "x-hosted-only": true
       }
     },
+    "/api/v1/location-options": {
+      "get": {
+        "description": "Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached.",
+        "operationId": "getLocationOptions",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationCatalogue"
+                }
+              }
+            },
+            "description": "Read-only geographic catalogue; supported legal coverage is not implied."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          }
+        },
+        "tags": [
+          "Governance"
+        ],
+        "x-hosted-only": true
+      }
+    },
     "/api/v1/message-checks": {
       "post": {
         "description": "Preview checks. The server rechecks again when sending.",
@@ -4971,6 +5629,137 @@
         "tags": [
           "Messages"
         ]
+      }
+    },
+    "/api/v1/onboarding": {
+      "get": {
+        "description": "Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached.",
+        "operationId": "getGovernanceOnboarding",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GovernanceOnboarding"
+                }
+              }
+            },
+            "description": "Own persisted declarations and caller-only setup status."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          }
+        },
+        "tags": [
+          "Governance"
+        ],
+        "x-hosted-only": true
       }
     },
     "/api/v1/parents": {
@@ -5339,6 +6128,150 @@
         "tags": [
           "Session"
         ]
+      }
+    },
+    "/api/v1/profile/residence": {
+      "put": {
+        "description": "Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached.",
+        "operationId": "setOwnResidence",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GovernanceCommandKey"
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResidenceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GovernanceReceipt"
+                }
+              }
+            },
+            "description": "Authorised persisted result; a receipt revision is recovered with a separate current-state read."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unknown outcome; inspect the stable error code and recover with the original command."
+          }
+        },
+        "tags": [
+          "Governance"
+        ],
+        "x-hosted-only": true
       }
     },
     "/api/v1/session": {
@@ -5949,6 +6882,10 @@
     }
   ],
   "tags": [
+    {
+      "description": "Private self-declarations; no legal authority or guidance is granted.",
+      "name": "Governance"
+    },
     {
       "description": "Durable workspace change events delivered through the background workflow.",
       "name": "Activity"

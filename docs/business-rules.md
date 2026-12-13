@@ -18,8 +18,9 @@ All consequential writes use stable command identity and persist the result with
 
 ## Australian jurisdiction and family authority — 13 December 2026
 
-Confirmed product requirements; the new onboarding/authority controls are not
-claimed as implemented by the documentation increment. The
+Confirmed product requirements. The [first scoped API slice](specs/governance-declarations-v1.md)
+implements private residence and membership-bound private care declarations;
+full native onboarding, shared jurisdiction and reviewed authority remain pending. The
 [Australian governance reference](governance/australia/README.md) supplies the
 research, proposed end-to-end/API design and explicit legal/release review gates.
 
