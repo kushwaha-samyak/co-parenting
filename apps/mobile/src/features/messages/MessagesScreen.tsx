@@ -64,7 +64,7 @@ export function MessagesScreen() {
         getActiveGroup() !== activeGroup
       )
         throw new Error(
-          "Account or workspace changed. Return to the original workspace to resolve this message.",
+          "Account or records area changed. Return to the original area to resolve this message.",
         );
       await sendMessage(parent, draft, commandId);
       void queryClient.invalidateQueries({ queryKey: ["messages"] });
@@ -127,14 +127,14 @@ export function MessagesScreen() {
                 ) : (
                   <>
                     <Text className="text-sm leading-5 text-muted">
-                      Invite your co-parent to this workspace. They sign in with
+                      Create your family connection. Each parent signs in with
                       their own Google account and accept before you can message
                       each other.
                     </Text>
                     <Button
                       secondary
                       label="Connect your co-parent"
-                      onPress={() => router.push("/groups")}
+                      onPress={() => router.push("/family")}
                     />
                     <Button
                       secondary
@@ -182,7 +182,7 @@ export function MessagesScreen() {
         ListEmptyComponent={
           !messages.isPending && !messages.isError ? (
             <Text className="leading-6 text-muted">
-              No messages yet. Messages shared in this workspace will appear
+              No messages yet. Messages shared in this records area will appear
               here.
             </Text>
           ) : null

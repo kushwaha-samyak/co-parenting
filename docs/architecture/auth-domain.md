@@ -33,3 +33,13 @@ a parent in that case; independent appeals preserve existing access. Only a
 preferred name is collected after approval: no child login, birth year or care
 permission. Canonical endpoints and implementation are development source;
 0013 live migration, appointments and native runtime acceptance remain pending.
+
+## Parent navigation aliases — E01-05
+
+[Family-first navigation](../specs/family-first-navigation-v1.md) retires generic
+workspace creation from the parent UI. `identity.groups`, stable IDs, membership
+and legacy API compatibility remain unchanged. Only the server-owned family kind
+appears in Families; older record areas cannot become parents or private areas
+through a name/member-count heuristic. Explicit legacy revocation remains separate
+from family membership protections. My records waits for a verified records context
+before querying files from a family-selected session.

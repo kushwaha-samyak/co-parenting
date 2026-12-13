@@ -2,46 +2,37 @@ import { useRef, useState } from "react";
 import { Text, View } from "react-native";
 import * as Crypto from "expo-crypto";
 import type { components } from "@/api/openapi.gen";
-import { APIError, createFamilySetup, createGroup } from "@/api/client";
+import { APIError, createFamilySetup } from "@/api/client";
 import { Button } from "@/ui/Button";
-import { Choice } from "@/ui/Choice";
 import { FormField } from "@/ui/FormField";
 
-export type CreationKind = "workspace" | "family_setup";
 type Group = components["schemas"]["Group"];
-export function CreateWorkspaceForm({
-  initialKind,
+export function CreateFamilyForm({
   onCreated,
   onCancel,
 }: {
-  initialKind: CreationKind;
   onCreated: (group: Group) => void;
   onCancel: () => void;
 }) {
-  const [kind, setKind] = useState(initialKind),
-    [name, setName] = useState("");
+  const [name, setName] = useState("");
   const [key, setKey] = useState(() => Crypto.randomUUID());
   const [pending, setPending] = useState<{
     name: string;
-    kind: CreationKind;
     key: string;
   } | null>(null);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const running = useRef(false);
-  const subject =
-    (pending?.kind ?? kind) === "family_setup" ? "family setup" : "workspace";
+  const subject = "family setup";
   async function submit() {
     if (running.current) return;
     running.current = true;
     setBusy(true);
     setError("");
-    const command = pending ?? { name: name.trim(), kind, key };
+    const command = pending ?? { name: name.trim(), key };
     setPending(command);
     try {
-      const create =
-        command.kind === "family_setup" ? createFamilySetup : createGroup;
-      const group = await create(command.name, command.key);
+      const group = await createFamilySetup(command.name, command.key);
       setPending(null);
       onCreated(group);
     } catch (e) {
@@ -66,36 +57,14 @@ export function CreateWorkspaceForm({
       <Text accessibilityRole="header" className="text-xl font-semibold">
         Create your {subject}
       </Text>
-      <Choice
-        label="Family (two parents)"
-        selected={kind === "family_setup"}
-        disabled={busy || !!pending}
-        onPress={() => {
-          setKind("family_setup");
-          setKey(Crypto.randomUUID());
-        }}
-      />
-      <Choice
-        label="Workspace"
-        selected={kind === "workspace"}
-        disabled={busy || !!pending}
-        onPress={() => {
-          setKind("workspace");
-          setKey(Crypto.randomUUID());
-        }}
-      />
       <Text>
-        {kind === "family_setup"
-          ? "Each parent uses their own account. Child profiles need a separate review; care remains unavailable. Joining does not verify legal or contact rights, and neither parent can remove the other."
-          : "A workspace is for shared records. It does not establish a family or parental authority. Files stay private until explicitly shared."}
+        Each parent uses their own account. Child profiles need a separate
+        review; care remains unavailable. Joining does not verify legal or
+        contact rights, and neither parent can remove the other.
       </Text>
       <FormField
         label={`New ${subject} name`}
-        hint={
-          kind === "family_setup"
-            ? "Choose a short name you will both recognise. Do not include a child’s name or address."
-            : "Choose a short, recognisable name."
-        }
+        hint="Choose a short name you will both recognise. Do not include a child’s name or address."
         value={name}
         editable={!busy && !pending}
         maxLength={120}

@@ -17,14 +17,15 @@ import { Button } from "@/ui/Button";
 import { InviteParent } from "./InviteParent";
 import { FormScroll } from "@/ui/FormScroll";
 import type { components } from "@/api/openapi.gen";
-import { CreateWorkspaceForm, type CreationKind } from "./CreateWorkspaceForm";
+import { CreateFamilyForm } from "./CreateFamilyForm";
 
 type Group = components["schemas"]["Group"];
 type Invitation = components["schemas"]["Invitation"];
 type Panel =
   | { kind: "home" }
   | { kind: "invite" }
-  | { kind: "create"; creationKind: CreationKind }
+  | { kind: "legacy" }
+  | { kind: "create" }
   | { kind: "switch"; group: Group }
   | { kind: "join"; invitation: Invitation };
 
@@ -32,16 +33,16 @@ export function GroupsScreen() {
   const account = useAccount();
   if (!account)
     return (
-      <Screen title="Workspaces" onBack={() => router.back()}>
+      <Screen title="My family" onBack={() => router.back()}>
         <Text className="p-6">
-          Sign in with Google in a cloud-configured development build to share
-          workspaces and files.
+          Sign in with your own Google account to manage your family and
+          invitations.
         </Text>
       </Screen>
     );
-  return <Workspace key={`${account.user.id}:${account.group.id}`} />;
+  return <FamilyOverview key={`${account.user.id}:${account.group.id}`} />;
 }
-function Workspace() {
+function FamilyOverview() {
   const account = useAccount()!;
   const client = useQueryClient();
   const [panel, setPanel] = useState<Panel>({ kind: "home" });
@@ -68,13 +69,14 @@ function Workspace() {
   const members = useQuery({
     queryKey: ["group-members", account.group.id],
     queryFn: ({ signal }) => listGroupMembers(account.group.id, signal),
+    enabled: restricted || panel.kind === "legacy",
   });
   const owner = account.group.ownerId === account.user.id;
   const [revoke, setRevoke] = useState("");
   const sent = useQuery({
     queryKey: ["sent-invitations", account.group.id],
     queryFn: ({ signal }) => listSentInvitations(account.group.id, signal),
-    enabled: owner,
+    enabled: owner && (restricted || panel.kind === "legacy"),
   });
   async function run(operation: () => Promise<void>) {
     if (running.current) return;
@@ -94,9 +96,196 @@ function Workspace() {
       setBusy(false);
     }
   }
+  const accessContent = (
+    <>
+      {" "}
+      <Text accessibilityRole="header" className="text-2xl font-semibold">
+        People with access to {account.group.name}
+      </Text>
+      {members.isPending ? (
+        <ActivityIndicator accessibilityLabel="Loading members" />
+      ) : null}
+      {members.isError ? (
+        <>
+          <Text>Members could not be loaded.</Text>
+          <Button
+            secondary
+            label="Retry members"
+            onPress={() => {
+              void members.refetch();
+            }}
+          />
+        </>
+      ) : null}
+      {members.data?.map((member) => (
+        <View key={member.id} className="gap-2 rounded-2xl bg-white p-4">
+          <Text className="text-lg font-semibold">
+            {member.name || "Name unavailable"}
+          </Text>
+          <Text>
+            {member.email}
+            {!restricted && member.id === account.group.ownerId
+              ? " · owner"
+              : ""}
+          </Text>
+          {owner && !restricted && member.id !== account.user.id ? (
+            <Button
+              secondary
+              disabled={busy}
+              label={`Remove ${member.name || member.email}`}
+              onPress={() => setRemove(member)}
+            />
+          ) : null}
+        </View>
+      ))}
+      {remove ? (
+        <View className="gap-3 rounded-2xl bg-white p-4">
+          <Text>
+            Remove{" "}
+            {remove.name ? `${remove.name} (${remove.email})` : remove.email}{" "}
+            from {account.group.name}? New access is denied immediately; an
+            existing file download link can remain valid for up to 10 minutes. A
+            new invitation is needed to rejoin.
+          </Text>
+          <Text>
+            Care-swap decisions require exactly two current members. Removing a
+            member can make those decisions unavailable. This records access
+            change does not determine parental authority or change existing
+            care.
+          </Text>
+          <Button
+            disabled={busy}
+            label="Confirm removal"
+            onPress={() => {
+              void run(async () => {
+                await removeMember(account.group.id, remove.id);
+                setRemove(null);
+                await client.invalidateQueries({
+                  queryKey: ["group-members", account.group.id],
+                });
+                setNotice("Member removed.");
+              });
+            }}
+          />
+          <Button
+            secondary
+            label="Cancel removal"
+            onPress={() => setRemove(null)}
+          />
+        </View>
+      ) : null}
+      {owner ? (
+        <>
+          <Text accessibilityRole="header" className="text-2xl font-semibold">
+            Invitations you sent
+          </Text>
+          {sent.isPending ? (
+            <ActivityIndicator accessibilityLabel="Loading sent invitations" />
+          ) : null}
+          {sent.isError ? (
+            <>
+              <Text>Sent invitations could not be loaded.</Text>
+              <Button
+                secondary
+                label="Retry sent invitations"
+                onPress={() => {
+                  void sent.refetch();
+                }}
+              />
+            </>
+          ) : null}
+          {sent.data?.length === 0 ? (
+            <Text>No pending sent invitations.</Text>
+          ) : null}
+          {sent.data?.map((invite) => (
+            <View className="gap-2" key={invite.id}>
+              <Text>
+                {invite.email} · expires{" "}
+                {new Date(invite.expiresAt).toLocaleDateString()}
+              </Text>
+              {invite.emailDelivery ? (
+                <Text>
+                  Email:{" "}
+                  {invite.emailDelivery === "accepted"
+                    ? "accepted by email provider; inbox delivery unconfirmed"
+                    : invite.emailDelivery.replaceAll("_", " ")}
+                </Text>
+              ) : null}
+              <Button
+                secondary
+                label={`Revoke invitation to ${invite.email}`}
+                disabled={busy}
+                onPress={() => setRevoke(invite.id)}
+              />
+            </View>
+          ))}
+          {revoke ? (
+            <View className="gap-3">
+              <Text>
+                Revoke this pending invitation? It will no longer allow joining.
+                If it has already been accepted, review membership instead.
+              </Text>
+              <Button
+                label="Confirm invitation revocation"
+                disabled={busy}
+                onPress={() => {
+                  void run(async () => {
+                    await revokeInvitation(revoke);
+                    setRevoke("");
+                    await sent.refetch();
+                    setNotice("Invitation revoked.");
+                  });
+                }}
+              />
+              <Button
+                secondary
+                label="Keep invitation"
+                disabled={busy}
+                onPress={() => setRevoke("")}
+              />
+            </View>
+          ) : null}
+          {restricted &&
+          members.isSuccess &&
+          sent.isSuccess &&
+          members.data?.length === 1 &&
+          sent.data?.length === 0 ? (
+            <Button
+              label={
+                restricted
+                  ? "Invite the other parent"
+                  : "Invite to existing records"
+              }
+              disabled={busy}
+              onPress={() => {
+                setNotice("");
+                setPanel({ kind: "invite" });
+              }}
+            />
+          ) : restricted && members.data?.length === 2 ? (
+            <Text>
+              Both parents are connected. Neither can remove the other here.
+            </Text>
+          ) : restricted && sent.data && sent.data.length > 0 ? (
+            <Text>
+              Wait for the pending invitation, or revoke it before inviting
+              someone else. A family supports two parents; neither can remove
+              the other here.
+            </Text>
+          ) : null}
+        </>
+      ) : (
+        <Text>
+          {restricted
+            ? "Neither parent can remove the other here. Child profiles need a separate review; care remains unavailable."
+            : "Existing access can be managed by its records administrator. This does not establish family authority."}
+        </Text>
+      )}
+    </>
+  );
   return (
     <Screen
-      title="Family & workspaces"
+      title="My family"
       onBack={panel.kind === "home" ? () => router.back() : undefined}
     >
       <FormScroll
@@ -113,8 +302,7 @@ function Workspace() {
         }
       >
         {panel.kind === "create" ? (
-          <CreateWorkspaceForm
-            initialKind={panel.creationKind}
+          <CreateFamilyForm
             onCancel={() => setPanel({ kind: "home" })}
             onCreated={(group) => {
               setReady(group);
@@ -122,7 +310,7 @@ function Workspace() {
               setNotice(
                 group.kind === "family_setup"
                   ? "Family setup created. Continue when you are ready."
-                  : "Workspace created. Continue when you are ready.",
+                  : "Records access is ready. Continue when you are ready.",
               );
               void client.invalidateQueries({ queryKey: ["groups"] });
             }}
@@ -149,12 +337,16 @@ function Workspace() {
             </Text>
             <Text>
               Switch from {account.group.name} to {panel.group.name}? Unsent
-              changes in open screens will be cleared. Each family or workspace
-              keeps its records separate.
+              changes in open screens will be cleared. Each family or records
+              area keeps its records separate.
             </Text>
             {notice ? <Text accessibilityRole="alert">{notice}</Text> : null}
             <Button
-              label="Switch workspace"
+              label={
+                panel.group.kind === "family_setup"
+                  ? "Open selected family"
+                  : "Open selected records"
+              }
               disabled={busy}
               onPress={() => {
                 void run(async () => {
@@ -165,7 +357,7 @@ function Workspace() {
             />
             <Button
               secondary
-              label="Keep current workspace"
+              label="Stay here"
               disabled={busy}
               onPress={() => setPanel({ kind: "home" })}
             />
@@ -178,7 +370,7 @@ function Workspace() {
             <Text>
               Joining shares your directory name and email with current members.
               It does not grant child or care authority. Files stay private
-              until explicitly shared. Your other families and workspaces stay
+              until explicitly shared. Your other families and record areas stay
               separate.
             </Text>
             {notice ? <Text accessibilityRole="alert">{notice}</Text> : null}
@@ -207,29 +399,40 @@ function Workspace() {
               onPress={() => setPanel({ kind: "home" })}
             />
           </View>
+        ) : panel.kind === "legacy" && !restricted ? (
+          <>
+            <Text accessibilityRole="header" className="text-xl font-semibold">
+              Existing access · {account.group.name}
+            </Text>
+            <Text>
+              This is an existing records area, not a family connection.
+              Existing permissions stay in place. Access to these records does
+              not establish parent or care authority.
+            </Text>
+            {notice ? <Text accessibilityRole="alert">{notice}</Text> : null}
+            <Button
+              label="My records"
+              onPress={() => router.push("/gallery")}
+            />
+            <Button
+              secondary
+              label="Back to my family"
+              disabled={busy}
+              onPress={() => setPanel({ kind: "home" })}
+            />
+            {accessContent}
+          </>
         ) : (
           <>
-            <View className="gap-2 rounded-2xl bg-white p-4">
-              <Text className="text-sm text-muted">
-                CURRENT {restricted ? "FAMILY" : "WORKSPACE"}
-              </Text>
-              <Text
-                accessibilityRole="header"
-                className="text-2xl font-semibold"
-              >
-                {account.group.name}
-              </Text>
-              <Text>
-                Signed in as {account.user.email}. Each parent uses their own
-                account.
-              </Text>
+            <View className="gap-3 rounded-2xl bg-white p-4">
               {restricted ? (
                 <>
+                  <Text className="text-sm text-muted">CURRENT FAMILY</Text>
                   <Text
                     accessibilityRole="header"
-                    className="text-lg font-semibold"
+                    className="text-2xl font-semibold"
                   >
-                    Family setup requires authority review
+                    {account.group.name}
                   </Text>
                   <Text>
                     Child profiles need a separate review; care remains
@@ -239,24 +442,32 @@ function Workspace() {
                     label="Review child profile access"
                     onPress={() => router.push("/family-access")}
                   />
-                  <Button
-                    secondary
-                    label="Return to my private workspace"
-                    disabled={busy}
-                    onPress={() => {
-                      void run(async () => {
-                        account.selectGroup("");
-                      });
-                    }}
-                  />
                 </>
-              ) : null}
+              ) : (
+                <Text>
+                  Choose a family, create one, or accept an invitation. Family
+                  connections and existing records stay separate.
+                </Text>
+              )}
+              <Text>
+                Signed in as {account.user.email}. Each parent uses their own
+                account.
+              </Text>
+              <Button
+                secondary
+                label="My records"
+                disabled={busy}
+                onPress={() => router.push("/gallery")}
+              />
             </View>
             {notice ? <Text accessibilityRole="alert">{notice}</Text> : null}
             {ready ? (
               <View className="gap-3 rounded-2xl bg-white p-4">
                 <Text>
-                  {ready.name} is ready. Opening it changes your active context.
+                  {ready.name} is ready.{" "}
+                  {ready.kind === "family_setup"
+                    ? "Opening it changes your active family."
+                    : "This is access to existing records, not a family connection."}
                 </Text>
                 <Button
                   label={`Continue to ${ready.name}`}
@@ -316,11 +527,7 @@ function Workspace() {
               ))}
             <Button
               secondary
-              label={
-                showGroups
-                  ? "Hide families and workspaces"
-                  : "Change family or workspace"
-              }
+              label={showGroups ? "Hide families" : "Families"}
               disabled={busy}
               onPress={() => setShowGroups(!showGroups)}
             />
@@ -330,50 +537,55 @@ function Workspace() {
                   accessibilityRole="header"
                   className="text-xl font-semibold"
                 >
-                  Your families and workspaces
+                  Your families
                 </Text>
                 {groups.isPending ? (
-                  <ActivityIndicator accessibilityLabel="Loading workspaces" />
+                  <ActivityIndicator accessibilityLabel="Loading families" />
                 ) : null}
                 {groups.isError ? (
                   <>
-                    <Text>Workspaces could not be loaded.</Text>
+                    <Text>Families could not be loaded.</Text>
                     <Button
                       secondary
-                      label="Retry workspaces"
+                      label="Retry families"
                       onPress={() => {
                         void groups.refetch();
                       }}
                     />
                   </>
                 ) : null}
-                {groups.data?.map((group) => (
-                  <View
-                    key={group.id}
-                    className="gap-2 rounded-2xl bg-white p-4"
-                  >
-                    <Text className="text-lg font-semibold">
-                      {group.name}
-                      {group.id === account.group.id ? " · active" : ""}
-                    </Text>
-                    <Text>
-                      {group.kind === "family_setup"
-                        ? "Family · two parent accounts"
-                        : "Workspace"}
-                    </Text>
-                    {group.id !== account.group.id ? (
-                      <Button
-                        secondary
-                        disabled={busy}
-                        label={`Use ${group.name}`}
-                        onPress={() => {
-                          setNotice("");
-                          setPanel({ kind: "switch", group });
-                        }}
-                      />
-                    ) : null}
-                  </View>
-                ))}
+                {groups.isSuccess &&
+                groups.data.every((g) => g.kind !== "family_setup") ? (
+                  <Text>
+                    No family connections yet. Create a family or accept an
+                    invitation.
+                  </Text>
+                ) : null}
+                {!groups.isError &&
+                  groups.data
+                    ?.filter((g) => g.kind === "family_setup")
+                    .map((group) => (
+                      <View
+                        key={group.id}
+                        className="gap-2 rounded-2xl bg-white p-4"
+                      >
+                        <Text className="text-lg font-semibold">
+                          {group.name}
+                          {group.id === account.group.id ? " · current" : ""}
+                        </Text>
+                        {group.id !== account.group.id ? (
+                          <Button
+                            secondary
+                            label={`Open family ${group.name}`}
+                            disabled={busy}
+                            onPress={() => {
+                              setNotice("");
+                              setPanel({ kind: "switch", group });
+                            }}
+                          />
+                        ) : null}
+                      </View>
+                    ))}
               </View>
             ) : null}
             <Button
@@ -381,232 +593,77 @@ function Workspace() {
               disabled={busy}
               onPress={() => {
                 setNotice("");
-                setPanel({ kind: "create", creationKind: "family_setup" });
+                setPanel({ kind: "create" });
               }}
             />
-            <Text accessibilityRole="header" className="text-2xl font-semibold">
-              {account.group.name} members
-            </Text>
-            {members.isPending ? (
-              <ActivityIndicator accessibilityLabel="Loading members" />
-            ) : null}
-            {members.isError ? (
-              <>
-                <Text>Members could not be loaded.</Text>
-                <Button
-                  secondary
-                  label="Retry members"
-                  onPress={() => {
-                    void members.refetch();
-                  }}
-                />
-              </>
-            ) : null}
-            {members.data?.map((member) => (
-              <View key={member.id} className="gap-2 rounded-2xl bg-white p-4">
-                <Text className="text-lg font-semibold">
-                  {member.name || "Name unavailable"}
-                </Text>
-                <Text>
-                  {member.email}
-                  {!restricted && member.id === account.group.ownerId
-                    ? " · owner"
-                    : ""}
-                </Text>
-                {owner && !restricted && member.id !== account.user.id ? (
-                  <Button
-                    secondary
-                    disabled={busy}
-                    label={`Remove ${member.name || member.email}`}
-                    onPress={() => setRemove(member)}
-                  />
-                ) : null}
-              </View>
-            ))}
-            {remove ? (
-              <View className="gap-3 rounded-2xl bg-white p-4">
-                <Text>
-                  Remove{" "}
-                  {remove.name
-                    ? `${remove.name} (${remove.email})`
-                    : remove.email}{" "}
-                  from {account.group.name}? New access is denied immediately;
-                  an existing file download link can remain valid for up to 10
-                  minutes. A new invitation is needed to rejoin.
-                </Text>
-                <Text>
-                  Care-swap decisions require exactly two current members.
-                  Removing a member can make those decisions unavailable. This
-                  workspace action does not determine parental authority or
-                  change existing care.
-                </Text>
-                <Button
-                  disabled={busy}
-                  label="Confirm removal"
-                  onPress={() => {
-                    void run(async () => {
-                      await removeMember(account.group.id, remove.id);
-                      setRemove(null);
-                      await client.invalidateQueries({
-                        queryKey: ["group-members", account.group.id],
-                      });
-                      setNotice("Member removed.");
-                    });
-                  }}
-                />
-                <Button
-                  secondary
-                  label="Cancel removal"
-                  onPress={() => setRemove(null)}
-                />
-              </View>
-            ) : null}
-            {owner ? (
-              <>
-                <Text
-                  accessibilityRole="header"
-                  className="text-2xl font-semibold"
-                >
-                  Invitations you sent
-                </Text>
-                {sent.isPending ? (
-                  <ActivityIndicator accessibilityLabel="Loading sent invitations" />
-                ) : null}
-                {sent.isError ? (
-                  <>
-                    <Text>Sent invitations could not be loaded.</Text>
-                    <Button
-                      secondary
-                      label="Retry sent invitations"
-                      onPress={() => {
-                        void sent.refetch();
-                      }}
-                    />
-                  </>
-                ) : null}
-                {sent.data?.length === 0 ? (
-                  <Text>No pending sent invitations.</Text>
-                ) : null}
-                {sent.data?.map((invite) => (
-                  <View className="gap-2" key={invite.id}>
-                    <Text>
-                      {invite.email} · expires{" "}
-                      {new Date(invite.expiresAt).toLocaleDateString()}
-                    </Text>
-                    {invite.emailDelivery ? (
-                      <Text>
-                        Email:{" "}
-                        {invite.emailDelivery === "accepted"
-                          ? "accepted by email provider; inbox delivery unconfirmed"
-                          : invite.emailDelivery.replaceAll("_", " ")}
-                      </Text>
-                    ) : null}
-                    <Button
-                      secondary
-                      label={`Revoke invitation to ${invite.email}`}
-                      disabled={busy}
-                      onPress={() => setRevoke(invite.id)}
-                    />
-                  </View>
-                ))}
-                {revoke ? (
-                  <View className="gap-3">
-                    <Text>
-                      Revoke this pending invitation? It will no longer allow
-                      joining. If it has already been accepted, review
-                      membership instead.
-                    </Text>
-                    <Button
-                      label="Confirm invitation revocation"
-                      disabled={busy}
-                      onPress={() => {
-                        void run(async () => {
-                          await revokeInvitation(revoke);
-                          setRevoke("");
-                          await sent.refetch();
-                          setNotice("Invitation revoked.");
-                        });
-                      }}
-                    />
-                    <Button
-                      secondary
-                      label="Keep invitation"
-                      disabled={busy}
-                      onPress={() => setRevoke("")}
-                    />
-                  </View>
-                ) : null}
-                {restricted &&
-                members.data?.length === 1 &&
-                sent.data?.length === 0 ? (
-                  <Button
-                    label={
-                      restricted
-                        ? "Invite the other parent"
-                        : "Invite to this workspace"
-                    }
-                    disabled={busy}
-                    onPress={() => {
-                      setNotice("");
-                      setPanel({ kind: "invite" });
-                    }}
-                  />
-                ) : restricted && members.data?.length === 2 ? (
-                  <Text>
-                    Both parents are connected. Neither can remove the other
-                    here.
-                  </Text>
-                ) : restricted && sent.data && sent.data.length > 0 ? (
-                  <Text>
-                    Wait for the pending invitation, or revoke it before
-                    inviting someone else. A family supports two parents;
-                    neither can remove the other here.
-                  </Text>
-                ) : null}
-              </>
-            ) : (
-              <Text>
-                {restricted
-                  ? "Neither parent can remove the other here. Child profiles need a separate review; care remains unavailable."
-                  : "Only the workspace owner can invite or remove members."}
-              </Text>
-            )}
-
+            {restricted ? accessContent : null}
             <Button
               secondary
-              label={more ? "Fewer options" : "More options"}
+              label={
+                more ? "Hide existing record areas" : "Existing record areas"
+              }
               disabled={busy}
               onPress={() => setMore(!more)}
             />
             {more ? (
               <View className="gap-3">
-                {owner && !restricted ? (
+                <Text>
+                  Older record areas keep their existing names and permissions.
+                  They are not automatically converted into families.
+                </Text>
+                {groups.isPending ? (
+                  <ActivityIndicator accessibilityLabel="Loading existing records" />
+                ) : null}
+                {groups.isError ? (
+                  <>
+                    <Text>Existing records could not be loaded.</Text>
+                    <Button
+                      secondary
+                      label="Retry existing records"
+                      onPress={() => {
+                        void groups.refetch();
+                      }}
+                    />
+                  </>
+                ) : null}
+                {!groups.isError &&
+                  groups.data
+                    ?.filter((g) => g.kind !== "family_setup")
+                    .map((group) => (
+                      <View
+                        key={group.id}
+                        className="gap-2 rounded-2xl bg-white p-4"
+                      >
+                        <Text>
+                          {group.name}
+                          {group.id === account.group.id
+                            ? " · current records area"
+                            : ""}
+                        </Text>
+                        {group.id !== account.group.id ? (
+                          <Button
+                            secondary
+                            label={`Open records ${group.name}`}
+                            disabled={busy}
+                            onPress={() => setPanel({ kind: "switch", group })}
+                          />
+                        ) : null}
+                      </View>
+                    ))}
+                {!restricted ? (
                   <Button
                     secondary
-                    label="Invite to this workspace"
-                    onPress={() => {
-                      setNotice("");
-                      setPanel({ kind: "invite" });
-                    }}
+                    label="View existing access"
+                    onPress={() => setPanel({ kind: "legacy" })}
                   />
                 ) : null}
-                <Button
-                  secondary
-                  label="Create a workspace"
-                  onPress={() => {
-                    setNotice("");
-                    setPanel({ kind: "create", creationKind: "workspace" });
-                  }}
-                />
-                <Button
-                  secondary
-                  label="Staff review workspace"
-                  onPress={() => router.push("/reviewer")}
-                />
-                <Text className="text-sm">
-                  Development preview · use synthetic content. Workspaces
-                  support up to 100 members; family setup supports two parents.
-                </Text>
+                {!restricted ? (
+                  <Button
+                    secondary
+                    label="Reviewed documents in the current area"
+                    onPress={() => router.push("/documents")}
+                  />
+                ) : null}
               </View>
             ) : null}
           </>
