@@ -156,3 +156,45 @@ func TestRejectedOrFailedEventDoesNotPublishState(t *testing.T) {
 		t.Fatalf("published rejected event=%+v %v", events, err)
 	}
 }
+
+func TestSharedEventRejectsInvalidExplicitDuration(t *testing.T) {
+	store, err := Open(filepath.Join(t.TempDir(), "family.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, duration := range []int{0, 1441} {
+		input := schoolEvent()
+		input.DurationMinutes = &duration
+		if _, err = store.SaveEvent(t.Context(), "family-a", "alex", "invalid-duration", input); !errors.Is(err, ErrCalendarInput) {
+			t.Fatal("accepted invalid explicit duration", err)
+		}
+	}
+	duration := 30
+	input := schoolEvent()
+	input.Time = ""
+	input.DurationMinutes = &duration
+	if _, err = store.SaveEvent(t.Context(), "family-a", "alex", "all-day-duration", input); !errors.Is(err, ErrCalendarInput) {
+		t.Fatal("all-day event carried timed duration", err)
+	}
+}
+
+func TestEventInvitationBindsExactOtherParent(t *testing.T) {
+	store, err := Open(filepath.Join(t.TempDir(), "family.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	yes := true
+	recipient := "alex"
+	email := "parent@example.invalid"
+	input := schoolEvent()
+	input.InviteParents = &yes
+	input.InvitedParentId = &recipient
+	input.InvitedParentEmail = &email
+	if _, err = store.SaveEvent(t.Context(), "family-a", "alex", "self-invite", input); !errors.Is(err, ErrEventInvitation) {
+		t.Fatal("self invitation accepted", err)
+	}
+	recipient = "jordan"
+	if _, err = store.SaveEvent(t.Context(), "family-a", "alex", "other-invite", input); err != nil {
+		t.Fatal("reviewed other-parent event rejected", err)
+	}
+}

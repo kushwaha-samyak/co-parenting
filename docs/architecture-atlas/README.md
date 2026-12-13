@@ -1,5 +1,17 @@
 # Common Ground domain atlas
 
+## Calendar integration review — 13 December 2026
+
+For pages 06, 07, 12 and 13, the [calendar integration review](../architecture/calendar-integrations.md)
+records the owner's requirement: one event visible in Google Calendar and Apple
+Calendar without duplicates, including while Common Ground is closed. The
+proposal uses server Google export and Apple's Google-account display, with
+separate app reminders. The same-day [implementation follow-up](../architecture/calendar-delivery.md)
+implements creation delivery locally and adds explicit reviewed group-parent
+invitations. Provider/native acceptance is recorded separately; no live
+Google/Apple or push delivery is claimed. Android emulators are prohibited for this task; native acceptance
+gaps are explicit. Historical rendered pages and board content are unchanged.
+
 ## Declaration API implementation — 13 December 2026
 
 For pages 03, 12 and 13, the [scoped API specification](../specs/governance-declarations-v1.md)

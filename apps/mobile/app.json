@@ -59,6 +59,12 @@
           "cameraPermission": "Take a photo for your personal records or selected family docket.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "calendar"
+        }
       ]
     ],
     "experiments": {

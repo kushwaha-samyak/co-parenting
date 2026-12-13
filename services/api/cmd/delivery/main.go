@@ -3,12 +3,14 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/aws/aws-lambda-go/lambda"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 	"github.com/aws/aws-sdk-go-v2/service/sns"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/calendarlink"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/database"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/delivery"
 	mail "github.com/kushwaha-samyak/co-parenting/services/api/internal/email"
@@ -37,6 +39,11 @@ func main() {
 		os.Exit(1)
 	}
 	defer pool.Close()
+	calendarService, err := calendarlink.Configured(ctx, pool, secretsmanager.NewFromConfig(cfg), os.Getenv("CALENDAR_SECRET_ARN"), os.Getenv("BASE_URL"))
+	if err != nil {
+		slog.Error("calendar configuration unavailable")
+		os.Exit(1)
+	}
 	store := delivery.New(pool)
 	publisher := delivery.SNS{Client: sns.NewFromConfig(cfg), TopicARN: os.Getenv("TOPIC_ARN")}
 	lambda.Start(observability.SafeLambda("delivery", database.WithInvocationPool(pool, func(ctx context.Context, input json.RawMessage) (delivery.Outcome, error) {
@@ -63,6 +70,13 @@ func main() {
 		outcome, err := store.Handle(ctx, input, publisher)
 		var command delivery.Command
 		if json.Unmarshal(input, &command) == nil && command.Action == "dispatch" {
+			var calendarErr error
+			if calendarService != nil {
+				calendarCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
+				calendarErr = calendarService.Dispatch(calendarCtx, time.Now())
+				cancel()
+			}
+			err = errors.Join(err, calendarErr)
 			if stats, statsErr := store.Stats(ctx); statsErr == nil {
 				metric := map[string]any{"_aws": map[string]any{"Timestamp": time.Now().UnixMilli(), "CloudWatchMetrics": []any{map[string]any{"Namespace": "CoParenting/Development", "Dimensions": [][]string{{"Service"}}, "Metrics": []any{map[string]string{"Name": "OutboxPending", "Unit": "Count"}, map[string]string{"Name": "OutboxFailed", "Unit": "Count"}, map[string]string{"Name": "OutboxOldestSeconds", "Unit": "Seconds"}}}}}, "Service": "co-parenting", "OutboxPending": stats.Pending, "OutboxFailed": stats.Failed, "OutboxOldestSeconds": stats.OldestSeconds}
 				encoded, _ := json.Marshal(metric)

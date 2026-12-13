@@ -1,0 +1,16 @@
+{
+  "id": "calendar-connections",
+  "version": 1,
+  "owner": "services/api/internal/calendarlink",
+  "status": "development",
+  "canonicalContract": "api/openapi.yaml",
+  "specification": "docs/architecture/calendar-delivery.md",
+  "operationIds": ["getCalendarConnection", "saveCalendarPreferences", "disconnectCalendar", "startCalendarAuthorization", "completeCalendarAuthorization", "registerNotificationDevice", "unregisterNotificationDevice", "listCalendarExports"],
+  "authentication": "verified-session",
+  "accessScopes": ["own-account", "current-group-membership", "captured-membership-instance"],
+  "dataClassifications": ["authorised-event-projection", "reviewed-parent-email", "encrypted-provider-credential", "encrypted-device-token"],
+  "capabilitiesGranted": [],
+  "migration": "services/api/internal/database/migrations/0014_calendar_connections.sql",
+  "tests": ["services/api/internal/calendarlink/store_integration_test.go", "services/api/internal/httpapi/calendar_connection_integration_test.go", "services/api/internal/httpapi/calendar_connection_test.go", "apps/mobile/src/features/calendar/CalendarConnectionPanel.test.tsx", "apps/mobile/src/features/calendar/EventEditor.test.tsx"],
+  "evidence": "docs/verification/2026-12-13-calendar-delivery.md"
+}

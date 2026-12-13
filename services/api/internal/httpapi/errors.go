@@ -81,6 +81,7 @@ var localErrors = errorTable{
 		rule(409, "swap_expired", "This care period has already started. Choose a future period.", family.ErrSwapExpired),
 		rule(409, "care_plan_required", "Review and apply your parenting rules before requesting a care swap.", family.ErrCarePlanRequired),
 		rule(404, "swap_unavailable", "This care request is unavailable. Refresh the list.", family.ErrSwapNotFound),
+		rule(409, "event_invitation_review_required", "Connect your calendar, then review the current other parent and email before sending an invitation.", family.ErrEventInvitation),
 		rule(409, "event_review_required", "Review the event concerns and confirm before saving.", family.ErrEventReview),
 		rule(400, "invalid_input", "Check the required fields, dates and limits before trying again.", errBadRequest, family.ErrCalendarInput, message.ErrInvalid, family.ErrInvalidDocument, care.ErrInvalid),
 		rule(409, "document_review_required", "Check the terms against your document and confirm the review.", family.ErrReviewRequired),

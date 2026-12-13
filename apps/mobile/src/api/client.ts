@@ -26,7 +26,8 @@ export class APIError extends Error {
 async function request<T>(path: string, init: RequestInit): Promise<T> {
   const requestAccount = getAccountVersion();
   const requestGroup = getActiveGroup();
-  const scopeChanged = () => getAccountVersion() !== requestAccount || getActiveGroup() !== requestGroup;
+  const scopeChanged = () =>
+    getAccountVersion() !== requestAccount || getActiveGroup() !== requestGroup;
   const controller = new AbortController();
   const abort = () => controller.abort();
   if (init.signal?.aborted) controller.abort();
@@ -58,8 +59,12 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
         });
       } catch {
         if (controller.signal.aborted)
-          throw new Error("The request was cancelled or timed out. Retry the same action.");
-        throw new Error("This request could not be confirmed. Check your connection and retry the same action.");
+          throw new Error(
+            "The request was cancelled or timed out. Retry the same action.",
+          );
+        throw new Error(
+          "This request could not be confirmed. Check your connection and retry the same action.",
+        );
       }
     };
     let response = await fetchResponse();
@@ -79,7 +84,9 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
       try {
         return await response.json();
       } catch {
-        throw new Error("The server response could not be confirmed. Retry the same action.");
+        throw new Error(
+          "The server response could not be confirmed. Retry the same action.",
+        );
       }
     };
     if (!response.ok) {
@@ -245,14 +252,27 @@ export function inviteMember(
   );
 }
 export function searchParents(query: string, signal?: AbortSignal) {
-  return request<Schemas["ParentMatch"][]>(`/api/v1/parents?q=${encodeURIComponent(query)}`, { signal });
+  return request<Schemas["ParentMatch"][]>(
+    `/api/v1/parents?q=${encodeURIComponent(query)}`,
+    { signal },
+  );
 }
-export function inviteParent(groupId: string, input: Schemas["InvitationInput"], commandId: string) {
-  return request<Schemas["Invitation"]>(`/api/v1/groups/${encodeURIComponent(groupId)}/invitations`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Idempotency-Key": commandId },
-    body: JSON.stringify(input),
-  });
+export function inviteParent(
+  groupId: string,
+  input: Schemas["InvitationInput"],
+  commandId: string,
+) {
+  return request<Schemas["Invitation"]>(
+    `/api/v1/groups/${encodeURIComponent(groupId)}/invitations`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": commandId,
+      },
+      body: JSON.stringify(input),
+    },
+  );
 }
 export function listInvitations(signal?: AbortSignal) {
   return request<Schemas["Invitation"][]>("/api/v1/invitations", { signal });
@@ -323,7 +343,11 @@ export function completeUpload(groupId: string, id: string) {
     { method: "POST", headers: { "X-Group-ID": groupId } },
   );
 }
-export function fileDownload(groupId: string, id: string, disposition: "inline" | "attachment" = "attachment") {
+export function fileDownload(
+  groupId: string,
+  id: string,
+  disposition: "inline" | "attachment" = "attachment",
+) {
   return request<Schemas["FileLink"]>(
     `/api/v1/files/${encodeURIComponent(id)}/download?disposition=${disposition}`,
     { method: "POST", headers: { "X-Group-ID": groupId } },
@@ -444,8 +468,8 @@ export function updateProfileName(input: Schemas["ProfileNameInput"]) {
 }
 
 export function listActivity(cursor: string, signal: AbortSignal) {
-  return request<Schemas['ActivityPage']>(
-    `/api/v1/activity${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
+  return request<Schemas["ActivityPage"]>(
+    `/api/v1/activity${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`,
     { signal },
   );
 }
@@ -466,7 +490,11 @@ export function manageFile(
     `/api/v1/files/${encodeURIComponent(id)}/manage`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Group-ID": groupId, "Idempotency-Key": command },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Group-ID": groupId,
+        "Idempotency-Key": command,
+      },
       body: JSON.stringify(input),
     },
   );
@@ -479,48 +507,239 @@ export function listSentInvitations(groupId: string, signal: AbortSignal) {
   );
 }
 export function revokeInvitation(id: string) {
-  return request<void>(`/api/v1/invitations/${encodeURIComponent(id)}`, { method: "DELETE" });
+  return request<void>(`/api/v1/invitations/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
 }
 
 export function getOnboarding(signal: AbortSignal) {
-  return request<Schemas["GovernanceOnboarding"]>("/api/v1/onboarding", { signal });
+  return request<Schemas["GovernanceOnboarding"]>("/api/v1/onboarding", {
+    signal,
+  });
 }
 export function getLocationOptions(signal: AbortSignal) {
-  return request<Schemas["LocationCatalogue"]>("/api/v1/location-options", { signal });
+  return request<Schemas["LocationCatalogue"]>("/api/v1/location-options", {
+    signal,
+  });
 }
 export function getPolicyAcceptance(signal: AbortSignal) {
-  return request<Schemas["PolicyAcceptance"]>("/api/v1/profile/policy-acceptance", { signal });
+  return request<Schemas["PolicyAcceptance"]>(
+    "/api/v1/profile/policy-acceptance",
+    { signal },
+  );
 }
-export function acceptPolicies(input: Schemas["PolicyAcceptanceInput"], key: string) {
-  return request<Schemas["PolicyAcceptance"]>("/api/v1/profile/policy-acceptance", {
-    method: "PUT", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(input),
-  });
+export function acceptPolicies(
+  input: Schemas["PolicyAcceptanceInput"],
+  key: string,
+) {
+  return request<Schemas["PolicyAcceptance"]>(
+    "/api/v1/profile/policy-acceptance",
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify(input),
+    },
+  );
 }
 export function setResidence(input: Schemas["ResidenceInput"], key: string) {
   return request<Schemas["GovernanceReceipt"]>("/api/v1/profile/residence", {
-    method: "PUT", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(input),
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+    body: JSON.stringify(input),
   });
 }
-export function setCareDeclaration(groupId: string, input: Schemas["CareDeclarationInput"], key: string) {
-  return request<Schemas["GovernanceReceipt"]>(`/api/v1/groups/${encodeURIComponent(groupId)}/care-declaration`, {
-    method: "PUT", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(input),
-  });
+export function setCareDeclaration(
+  groupId: string,
+  input: Schemas["CareDeclarationInput"],
+  key: string,
+) {
+  return request<Schemas["GovernanceReceipt"]>(
+    `/api/v1/groups/${encodeURIComponent(groupId)}/care-declaration`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+      body: JSON.stringify(input),
+    },
+  );
 }
 
-export const getAuthorityPolicy = (signal: AbortSignal) => request<Schemas["AuthorityReviewPolicy"]>("/api/v1/authority-policy", { signal });
-export const listAccessReviews = (family: string, signal: AbortSignal) => request<Schemas["ParentAccessReviewList"]>(`/api/v1/families/${encodeURIComponent(family)}/access-reviews`, { signal });
-export const listReviewedChildren = (family: string, signal: AbortSignal) => request<Schemas["ReviewedChildProfiles"]>(`/api/v1/families/${encodeURIComponent(family)}/children`, { signal });
-function reviewCommand<T>(path: string, input: unknown, key: string, method = "POST") {
- return request<T>(path, { method, headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: JSON.stringify(input) });
+export const getAuthorityPolicy = (signal: AbortSignal) =>
+  request<Schemas["AuthorityReviewPolicy"]>("/api/v1/authority-policy", {
+    signal,
+  });
+export const listAccessReviews = (family: string, signal: AbortSignal) =>
+  request<Schemas["ParentAccessReviewList"]>(
+    `/api/v1/families/${encodeURIComponent(family)}/access-reviews`,
+    { signal },
+  );
+export const listReviewedChildren = (family: string, signal: AbortSignal) =>
+  request<Schemas["ReviewedChildProfiles"]>(
+    `/api/v1/families/${encodeURIComponent(family)}/children`,
+    { signal },
+  );
+function reviewCommand<T>(
+  path: string,
+  input: unknown,
+  key: string,
+  method = "POST",
+) {
+  return request<T>(path, {
+    method,
+    headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+    body: JSON.stringify(input),
+  });
 }
-export const requestAccessReview = (family: string, input: Schemas["AccessReviewRequestInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/families/${encodeURIComponent(family)}/access-reviews`, input, key);
-export const consentAccessReview = (id: string, input: Schemas["AccessReviewConsentInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/access-reviews/${encodeURIComponent(id)}/consent`, input, key);
-export const cancelAccessReview = (id: string, input: Schemas["AccessReviewActionInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/access-reviews/${encodeURIComponent(id)}/cancel`, input, key);
-export const appealAccessReview = (id: string, input: Schemas["AccessReviewAppealInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/access-reviews/${encodeURIComponent(id)}/appeals`, input, key);
-export const saveReviewedChild = (id: string, input: Schemas["ReviewedChildProfileInput"], key: string) => reviewCommand<Schemas["ChildProfileReceipt"]>(`/api/v1/children/${encodeURIComponent(id)}`, input, key, "PUT");
-export const getReviewerAccess = (signal: AbortSignal) => request<Schemas["ReviewerAccess"]>("/api/v1/reviewer/access", { signal });
-export const listReviewQueue = (cursor: string, signal: AbortSignal) => request<Schemas["ReviewerQueue"]>(`/api/v1/reviewer/reviews?cursor=${encodeURIComponent(cursor)}`, { signal });
-export const getStaffReview = (id: string, signal: AbortSignal) => request<Schemas["StaffAccessReview"]>(`/api/v1/reviewer/reviews/${encodeURIComponent(id)}`, { signal });
-export const claimAccessReview = (id: string, input: Schemas["AccessReviewClaimInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/reviewer/reviews/${encodeURIComponent(id)}/claim`, input, key);
-export const proposeAccessReview = (id: string, input: Schemas["AccessReviewProposalInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/reviewer/reviews/${encodeURIComponent(id)}/proposal`, input, key);
-export const decideAccessReview = (id: string, input: Schemas["AccessReviewDecisionInput"], key: string) => reviewCommand<Schemas["AccessReviewReceipt"]>(`/api/v1/reviewer/reviews/${encodeURIComponent(id)}/decision`, input, key);
+export const requestAccessReview = (
+  family: string,
+  input: Schemas["AccessReviewRequestInput"],
+  key: string,
+) =>
+  reviewCommand<Schemas["AccessReviewReceipt"]>(
+    `/api/v1/families/${encodeURIComponent(family)}/access-reviews`,
+    input,
+    key,
+  );
+export const consentAccessReview = (
+  id: string,
+  input: Schemas["AccessReviewConsentInput"],
+  key: string,
+) =>
+  reviewCommand<Schemas["AccessReviewReceipt"]>(
+    `/api/v1/access-reviews/${encodeURIComponent(id)}/consent`,
+    input,
+    key,
+  );
+export const cancelAccessReview = (
+  id: string,
+  input: Schemas["AccessReviewActionInput"],
+  key: string,
+) =>
+  reviewCommand<Schemas["AccessReviewReceipt"]>(
+    `/api/v1/access-reviews/${encodeURIComponent(id)}/cancel`,
+    input,
+    key,
+  );
+export const appealAccessReview = (
+  id: string,
+  input: Schemas["AccessReviewAppealInput"],
+  key: string,
+) =>
+  reviewCommand<Schemas["AccessReviewReceipt"]>(
+    `/api/v1/access-reviews/${encodeURIComponent(id)}/appeals`,
+    input,
+    key,
+  );
+export const saveReviewedChild = (
+  id: string,
+  input: Schemas["ReviewedChildProfileInput"],
+  key: string,
+) =>
+  reviewCommand<Schemas["ChildProfileReceipt"]>(
+    `/api/v1/children/${encodeURIComponent(id)}`,
+    input,
+    key,
+    "PUT",
+  );
+export const getReviewerAccess = (signal: AbortSignal) =>
+  request<Schemas["ReviewerAccess"]>("/api/v1/reviewer/access", { signal });
+export const listReviewQueue = (cursor: string, signal: AbortSignal) =>
+  request<Schemas["ReviewerQueue"]>(
+    `/api/v1/reviewer/reviews?cursor=${encodeURIComponent(cursor)}`,
+    { signal },
+  );
+export const getStaffReview = (id: string, signal: AbortSignal) =>
+  request<Schemas["StaffAccessReview"]>(
+    `/api/v1/reviewer/reviews/${encodeURIComponent(id)}`,
+    { signal },
+  );
+export const claimAccessReview = (
+  id: string,
+  input: Schemas["AccessReviewClaimInput"],
+  key: string,
+) =>
+  reviewCommand<Schemas["AccessReviewReceipt"]>(
+    `/api/v1/reviewer/reviews/${encodeURIComponent(id)}/claim`,
+    input,
+    key,
+  );
+export const proposeAccessReview = (
+  id: string,
+  input: Schemas["AccessReviewProposalInput"],
+  key: string,
+) =>
+  reviewCommand<Schemas["AccessReviewReceipt"]>(
+    `/api/v1/reviewer/reviews/${encodeURIComponent(id)}/proposal`,
+    input,
+    key,
+  );
+export const decideAccessReview = (
+  id: string,
+  input: Schemas["AccessReviewDecisionInput"],
+  key: string,
+) =>
+  reviewCommand<Schemas["AccessReviewReceipt"]>(
+    `/api/v1/reviewer/reviews/${encodeURIComponent(id)}/decision`,
+    input,
+    key,
+  );
+
+export function getCalendarConnection(signal?: AbortSignal) {
+  return request<Schemas["CalendarConnection"]>("/api/v1/calendar-connection", {
+    signal,
+  });
+}
+export function saveCalendarPreferences(input: Schemas["CalendarPreferences"]) {
+  return request<Schemas["CalendarConnection"]>("/api/v1/calendar-connection", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+export function startCalendarAuthorization() {
+  return request<Schemas["CalendarAuthorization"]>(
+    "/api/v1/calendar-connection/authorizations",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmed: true }),
+    },
+  );
+}
+export function completeCalendarAuthorization(
+  input: Schemas["CalendarAuthorizationComplete"],
+) {
+  return request<Schemas["CalendarConnection"]>(
+    "/api/v1/calendar-connection/authorizations/complete",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+  );
+}
+export function disconnectCalendar() {
+  return request<Schemas["CalendarConnection"]>("/api/v1/calendar-connection", {
+    method: "DELETE",
+  });
+}
+export function getCalendarExports(signal?: AbortSignal) {
+  return request<Schemas["CalendarExports"]>("/api/v1/calendar-exports", {
+    signal,
+  });
+}
+export function registerNotificationDevice(id: string, token: string) {
+  return request<void>(
+    `/api/v1/notification-devices/${encodeURIComponent(id)}`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    },
+  );
+}
+export function unregisterNotificationDevice(id: string) {
+  return request<void>(
+    `/api/v1/notification-devices/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+}

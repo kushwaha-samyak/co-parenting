@@ -10,6 +10,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 	"github.com/awslabs/aws-lambda-go-api-proxy/httpadapter"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/authority"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/calendarlink"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/database"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/delivery"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/family"
@@ -57,6 +58,13 @@ func main() {
 	}
 	if err := httpapi.AddAuthorityRoutes(router, authority.New(pool, time.Now)); err != nil {
 		fail("initialize authority routes")
+	}
+	calendarService, err := calendarlink.Configured(ctx, pool, secretsmanager.NewFromConfig(cfg), os.Getenv("CALENDAR_SECRET_ARN"), os.Getenv("BASE_URL"))
+	if err != nil {
+		fail("initialize calendar connection")
+	}
+	if err := httpapi.AddCalendarRoutes(router, calendarService); err != nil {
+		fail("initialize calendar routes")
 	}
 	httpapi.AddActivityRoutes(router, delivery.New(pool))
 	docs, err := hosted.WithDocs(os.Getenv("BASE_URL"), router)
