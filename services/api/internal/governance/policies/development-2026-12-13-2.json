@@ -1,0 +1,49 @@
+{
+  "version": "development-2026-12-13.2",
+  "privacy": {
+    "title": "Development Privacy Notice",
+    "sections": [
+      {
+        "title": "Who and what this covers",
+        "text": "Common Ground is a development preview maintained by the project owner. Use synthetic test information only, not real family, child, health or legal information. For privacy questions, correction, access or removal requests, contact samyak.rout@gmail.com."
+      },
+      {
+        "title": "What we collect and why",
+        "text": "Google and Amazon Cognito verify your sign-in. We receive your account identifier, email and available profile name/photo, never your Google password. We require your declared country and state/region of usual residence and, separately, the country and state/region where care usually takes place. This supports setup and future regional rules. We do not request GPS, precise address or citizenship. We record the version, content fingerprint and server time of your policy acknowledgement."
+      },
+      {
+        "title": "Privacy and sharing",
+        "text": "Your residence and your own care declaration are private to your account. They are not shown to another workspace member or compared to reveal agreement or disagreement. Messages you send and content you explicitly share in a workspace can be seen by its authorised members. Sharing does not verify parentage or permission to contact. Children have no login. Signed-in parent search currently lets other users find your account ID, display name and masked email hint by an exact email or name prefix, including outside your workspace. Profile photos remain account-private. Opt-in discoverability and protected-contact handling are not yet approved for real-family release."
+      },
+      {
+        "title": "Hosting and providers",
+        "text": "This development environment stores saved records and uploads with AWS in Mumbai, India. Google and AWS process sign-in and infrastructure information under their own policies. Invitation delivery can use AWS SES or Resend. Acknowledging this notice is not approval for optional AI, health, media sharing, marketing or other processing. This build has no advertising or sale of user data. Do not enter real family information in this environment."
+      },
+      {
+        "title": "Storage, rights and changes",
+        "text": "Credentials use protected device storage. Server records, policy receipts, sent messages and reviewed document versions can persist; some records are immutable. There is no automatic account deletion schedule or in-app certified erasure. Email the privacy contact for review; removal is subject to applicable preservation obligations and existing backup retention. Sign-out does not delete server records. Material notice changes require a new version and acknowledgement. You can reopen these notices in Location and policies. Profile-photo uploads are re-encoded to remove metadata. Generic file uploads preserve source bytes and can contain identifying metadata; do not upload real-family files."
+      }
+    ]
+  },
+  "terms": {
+    "title": "Development Terms of Use",
+    "sections": [
+      {
+        "title": "Preview use",
+        "text": "Use this preview only as an adult tester with synthetic information. Keep your own account secure, provide accurate setup declarations for the test scenario and use only information you are authorised to handle. Do not impersonate, threaten, harass, monitor another person or attempt unauthorised access."
+      },
+      {
+        "title": "Coordination, not legal authority",
+        "text": "Common Ground helps adults coordinate and keep records. It is not a lawyer, court, emergency service or medical adviser. App confirmations do not establish parentage, a court order, enforceability, travel permission or admissibility. An overseas move or claimed renunciation does not automatically end parental responsibility or remove access. Follow applicable law and operative orders; obtain qualified advice when needed."
+      },
+      {
+        "title": "Your choices and records",
+        "text": "Review messages, documents and declarations before saving or sharing. A workspace invitation is not proof of parental authority or lawful contact. Sent messages and reviewed versions can be immutable. Do not rely on this development preview as your sole record or for an urgent decision. Availability and features can change; do not use real-family information until the required release reviews are complete."
+      },
+      {
+        "title": "Agreement and help",
+        "text": "You may decline and sign out. Accepting these development terms and acknowledging the privacy notice enables this preview's setup; it does not waive statutory rights or provide blanket consent to optional processing. For support or privacy requests, email samyak.rout@gmail.com. In immediate danger in Australia call 000. Help and Quick exit remain available; Quick exit does not erase device or browser history."
+      }
+    ]
+  }
+}
