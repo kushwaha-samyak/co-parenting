@@ -22,3 +22,6 @@ routes or treat every roadmap operation as deployed.
 [Reviewed child access v1](reviewed-child-access-v1.md) implements independent
 parent consent, assigned human duties, 48-hour requests, scoped profile grants
 and durable status notifications for synthetic development.
+
+[Family-first navigation v1](family-first-navigation-v1.md) defines the parent-facing
+My family/Families/My records model while retaining old record access safely.

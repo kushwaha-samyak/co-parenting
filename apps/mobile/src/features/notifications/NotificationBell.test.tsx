@@ -171,10 +171,10 @@ test("shows an invitation sent to this parent before they join the workspace", a
     await screen.findByRole("button", { name: "Notifications, new activity" }),
   );
   expect(
-    await screen.findByText("1 pending workspace invitation"),
+    await screen.findByText("1 pending invitation"),
   ).toBeTruthy();
   expect(
-    screen.getByRole("button", { name: "Review workspace invitations" }),
+    screen.getByRole("button", { name: "Review invitations" }),
   ).toBeTruthy();
   dispose();
 });

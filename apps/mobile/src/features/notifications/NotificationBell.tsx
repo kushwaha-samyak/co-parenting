@@ -15,8 +15,14 @@ import { useAccount } from "@/features/auth/HostedGate";
 import { Button } from "@/ui/Button";
 
 const descriptions: Record<string, { title: string; href: Href }> = {
- "authority.review.changed": {title:"Child profile review updated",href:"/family-access"},
- "authority.review.deadline": {title:"Child profile review request expired",href:"/family-access"},
+  "authority.review.changed": {
+    title: "Child profile review updated",
+    href: "/family-access",
+  },
+  "authority.review.deadline": {
+    title: "Child profile review request expired",
+    href: "/family-access",
+  },
   "message.sent": {
     title: "Message added to your shared record",
     href: "/messages",
@@ -32,16 +38,16 @@ const descriptions: Record<string, { title: string; href: Href }> = {
   },
   "calendar.swap.requested": { title: "Care change requested", href: "/swaps" },
   "calendar.swap.decided": { title: "Care request updated", href: "/swaps" },
-  "group.member.joined": { title: "Workspace member joined", href: "/groups" },
+  "group.member.joined": { title: "Records access joined", href: "/family" },
   "group.member.removed": {
-    title: "Workspace membership changed",
-    href: "/groups",
+    title: "Records access changed",
+    href: "/family",
   },
   "group.invitation.created": {
-    title: "Workspace invitation created",
-    href: "/groups",
+    title: "Connection invitation created",
+    href: "/family",
   },
-  "file.ready": { title: "Workspace file ready", href: "/groups" },
+  "file.ready": { title: "File ready", href: "/family" },
 };
 const validId = (value: string) => /^[1-9][0-9]*$/.test(value);
 export function NotificationBell() {
@@ -190,17 +196,17 @@ function ScopedBell({
                 {account.group.name}
               </Text>
               <Text className="text-sm leading-5 text-muted">
-                Recent changes in this workspace. Updates may take a moment to
-                arrive.
+                Recent changes in this family or records area. Updates may take
+                a moment to arrive.
               </Text>
               {invitations.isError ? (
                 <>
                   <Text accessibilityRole="alert">
-                    Workspace invitations could not be loaded.
+                    Invitations could not be loaded.
                   </Text>
                   <Button
                     secondary
-                    label="Retry workspace invitations"
+                    label="Retry invitations"
                     onPress={() => {
                       void invitations.refetch();
                     }}
@@ -210,14 +216,14 @@ function ScopedBell({
               {hasInvitation ? (
                 <>
                   <Text>
-                    {invitations.data!.length} pending workspace invitation
+                    {invitations.data!.length} pending invitation
                     {invitations.data!.length === 1 ? "" : "s"}
                   </Text>
                   <Button
-                    label="Review workspace invitations"
+                    label="Review invitations"
                     onPress={() => {
                       setOpen(false);
-                      router.push("/groups");
+                      router.push("/family");
                     }}
                   />
                 </>
@@ -280,9 +286,8 @@ function ScopedBell({
                       You’re up to date
                     </Text>
                     <Text className="leading-6 text-muted">
-                      New messages, calendar changes, reviewed plans and
-                      workspace updates will appear here after they’re
-                      delivered.
+                      New messages, calendar changes, reviewed plans and updates
+                      will appear here after they’re delivered.
                     </Text>
                   </View>
                 )
@@ -293,12 +298,10 @@ function ScopedBell({
                 return (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={
-                      description?.title ?? "Workspace updated"
-                    }
+                    accessibilityLabel={description?.title ?? "Records updated"}
                     onPress={() => {
                       setOpen(false);
-                      router.push(description?.href ?? "/groups");
+                      router.push(description?.href ?? "/family");
                     }}
                     className="gap-2 rounded-3xl border border-forest/10 bg-white p-5"
                     style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
@@ -309,7 +312,7 @@ function ScopedBell({
                       </Text>
                     ) : null}
                     <Text className="text-base font-semibold text-ink">
-                      {description?.title ?? "Workspace updated"}
+                      {description?.title ?? "Records updated"}
                     </Text>
                     <Text className="text-sm text-muted">
                       {new Intl.DateTimeFormat("en-AU", {

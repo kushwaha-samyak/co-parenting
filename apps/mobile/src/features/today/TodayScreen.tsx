@@ -224,7 +224,11 @@ function Dashboard({ parent }: { parent: LocalParent }) {
   const attentionLoading =
     (swapsEnabled && swaps.some((query) => query.isPending)) ||
     (!!account && (invitations.isPending || members.isPending));
-  const connected = !account || (members.isSuccess && members.data.length > 1);
+  const connected =
+    !account ||
+    (account.group.kind === "family_setup" &&
+      members.isSuccess &&
+      members.data.length > 1);
   const attention = requests.length + invites.length;
   const parentLabels = account
     ? {
@@ -311,8 +315,8 @@ function Dashboard({ parent }: { parent: LocalParent }) {
               <View className="gap-2">
                 <Text className="font-semibold text-ink">
                   {invites.length === 1
-                    ? "A workspace invitation is waiting"
-                    : `${invites.length} workspace invitations are waiting`}
+                    ? "An invitation is waiting"
+                    : `${invites.length} invitations are waiting`}
                 </Text>
                 <Text className="leading-6 text-muted">
                   Review who invited you before joining. Nothing is shared until
@@ -321,7 +325,7 @@ function Dashboard({ parent }: { parent: LocalParent }) {
                 <Button
                   secondary
                   label="Review invitations"
-                  onPress={() => router.push("/groups")}
+                  onPress={() => router.push("/family")}
                 />
               </View>
             ) : null}
@@ -497,13 +501,13 @@ function Dashboard({ parent }: { parent: LocalParent }) {
                       Start with your co-parent
                     </Text>
                     <Text className="leading-6 text-muted">
-                      Invite them to a shared workspace. They’ll use their own
-                      account and choose whether to join.
+                      Create a family connection. They’ll use their own account
+                      and choose whether to join.
                     </Text>
                     <Button
                       secondary
                       label="Connect your co-parent"
-                      onPress={() => router.push("/groups")}
+                      onPress={() => router.push("/family")}
                     />
                   </>
                 )}
@@ -540,10 +544,10 @@ function Dashboard({ parent }: { parent: LocalParent }) {
               href="/documents"
             />
             <QuickAction
-              label="Your workspace"
-              detail="People and private files"
+              label="My family"
+              detail="Family connections and invitations"
               icon="workspace"
-              href="/groups"
+              href="/family"
             />
           </View>
         </View>

@@ -53,7 +53,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: "Today" }} />
       <Tabs.Screen name="messages" options={{ title: "Messages" }} />
       <Tabs.Screen name="calendar" options={{ title: "Calendar" }} />
-      <Tabs.Screen name="family" options={{ title: "Family" }} />
+      <Tabs.Screen name="family" options={{ title: "My family" }} />
       <Tabs.Screen name="support" options={{ title: "Support" }} />
     </Tabs>
   );
