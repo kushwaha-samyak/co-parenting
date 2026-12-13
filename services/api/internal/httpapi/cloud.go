@@ -45,6 +45,9 @@ func (c *cloud) registerProfile(group *gin.RouterGroup) {
 }
 
 func (c *cloud) registerGroups(group *gin.RouterGroup) {
+	group.POST("/families", replyToBody(c.endpoint, "GroupInput", 4096, http.StatusCreated, func(ctx *gin.Context, in contract.GroupInput) (contract.Group, error) {
+		return c.users.CreateFamilySetup(ctx.Request.Context(), principalOf(ctx).User.Id, in.Name, ctx.GetHeader("Idempotency-Key"))
+	}))
 	group.GET("/groups/:groupId/invitations", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) ([]contract.Invitation, error) {
 		return c.users.SentInvitations(ctx.Request.Context(), principalOf(ctx).User.Id, ctx.Param("groupId"))
 	}))

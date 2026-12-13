@@ -52,7 +52,7 @@ func NewRouter(store Backend, options ...RouterOption) (*gin.Engine, error) {
 	}
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.New()
-	router.Use(requestLog(), recoverRequest())
+	router.Use(requestLog(), recoverRequest(), restrictedFamilyRequests())
 	s := &server{endpoint{schemas, respondErr}, store}
 	actor, workspace := requesters(config.local, true), requesters(config.local, false)
 
