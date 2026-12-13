@@ -181,3 +181,52 @@ verified before publication. No private sender key is present in that file.
 The original main calendar iOS Simulator build (abb0594) passed and its archive
 checksum was verified before installation on the owned simulator. This artifact
 is for simulators, not an iPhone signing/APNs release.
+
+
+## Final verified development artifacts
+
+App main `35d370fb0ec337d50c0aba0f25a86c0137c7cd20` passed
+[Verify](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49160152936),
+[Deploy development](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49160152743)
+and the [iOS Simulator build](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49160152807).
+All five running Lambda hashes independently match the final source builds. The
+latest live migrator report (13 December 20:35 UTC) matches all 15 local canonical
+checksums and verifies runtime grants. Hosted liveness remains 200 and protected
+session/calendar routes remain anonymous 401 with no-store/no-referrer.
+
+The latest iOS archive checksum/source receipt was verified, then installed on the
+owned Calendar Review simulator. The complete standalone Maestro launch/sign-in
+screen check passed, using its embedded hosted bundle rather than Metro.
+[Latest standalone iOS screen](calendar-deployment-2026-12-14/standalone-sign-in.png).
+This is not authenticated Google Calendar or APNs acceptance.
+
+A local EAS `team-testing --local` build of the exact same main source succeeded
+in 4m07s, constrained to **arm64-v8a** for a development-phone review artifact.
+APK package `app.tesserix.coparenting`, version 1.0.0 (33), is non-debuggable;
+apksigner verified the expected existing certificate. Compiled resources match
+Firebase app ID, sender/project number and restricted client key; compiled
+manifest flags defer FCM auto-initialization and disable analytics collection.
+Existing camera permission from the current-main file/camera journey was
+preserved rather than treated as an FCM addition. No Android emulator was used.
+
+APK SHA-256: `f0794bd381c10a447f8638fe3bd90181ea79b9ff47213cb1a5982ee052adcac2`.
+APK size: 45410581 bytes. The owner-workspace file is
+`.local/calendar-deploy-20261214/common-ground-calendar-arm64.apk`.
+The universal APK run for superseded commit abb0594 was stopped so the final
+universal build can proceed; its independent status remains visible in
+[the final APK run](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49160152660).
+The verified local artifact does not establish Android runtime or physical-push
+acceptance, and no store submission was performed.
+
+Read-only Play Console review found three existing Play app-signing certificates
+separate from the direct APK/upload certificate. The Firebase registration key now
+allows exactly those four certificates for the one package; live restriction
+readback passed. Source is recorded in merged foundation PRs #22, #23 and #24.
+No Play signing key was changed, reset or rotated.
+
+Remaining acceptance is explicit: each parent connects their Google account;
+one real Google record displayed by both Google and Apple Calendar while this
+app is closed; reviewed invitation receipt/acceptance; physical Android push;
+and iPhone signing/APNs after the owner supplies the intended Apple team/account.
+Google still marks the sensitive scope unverified for public use. No elapsed wait
+was treated as Apple-team selection or provider consent. Issue #89 stays open.
