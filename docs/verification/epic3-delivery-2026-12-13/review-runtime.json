@@ -1,0 +1,188 @@
+{
+  "commit": "1321e279feb106b9a12d4aec8a63a787f1096d76",
+  "account": "737498657979",
+  "region": "ap-south-1",
+  "lambda": [
+    {
+      "FunctionName": "co-parenting-development-api",
+      "CodeSha256": "5RBPTQ90QN46NzW0KBJDnEZeyhR/0L6wbsnFAWUBcqI=",
+      "State": "Active",
+      "LastUpdateStatus": "Successful",
+      "LastModified": "2026-12-13T08:27:02.000+0000"
+    },
+    {
+      "FunctionName": "co-parenting-development-migrate",
+      "CodeSha256": "rrdkrwNSzKHtU/L+c+z8XPw2bwwZJINesQLd3UZNMBM=",
+      "State": "Active",
+      "LastUpdateStatus": "Successful",
+      "LastModified": "2026-12-13T08:26:23.000+0000"
+    },
+    {
+      "FunctionName": "co-parenting-development-google-signup",
+      "CodeSha256": "GF+fGg6A2hiq9lVeGeWUeUP+MyzxtfK6jdzOP983xaQ=",
+      "State": "Active",
+      "LastUpdateStatus": "Successful",
+      "LastModified": "2026-12-13T08:26:11.000+0000"
+    },
+    {
+      "FunctionName": "co-parenting-development-delivery",
+      "CodeSha256": "Xxy6+B1nypeUc8r7upFCAE/k40sLM2X5szasGYNKkb8=",
+      "State": "Active",
+      "LastUpdateStatus": "Successful",
+      "LastModified": "2026-12-13T08:26:37.000+0000"
+    },
+    {
+      "FunctionName": "co-parenting-development-workflow-start",
+      "CodeSha256": "/OrlfAn74LSAGzArB2SbUIA6dz5UKoH5Lc+8NVoTKUo=",
+      "State": "Active",
+      "LastUpdateStatus": "Successful",
+      "LastModified": "2026-12-13T08:26:49.000+0000"
+    }
+  ],
+  "schema": {
+    "database": "co_parenting",
+    "role": "co_parenting_migrator",
+    "schemas": [
+      "authority",
+      "governance",
+      "activity",
+      "reliability",
+      "calendar",
+      "communication",
+      "family",
+      "identity",
+      "migration",
+      "parenting",
+      "storage"
+    ],
+    "tables": [
+      "authority.reviewer_bindings",
+      "authority.reviewer_binding_events",
+      "authority.cases",
+      "authority.proposals",
+      "authority.decisions",
+      "authority.child_access",
+      "authority.commands",
+      "family.child_slots",
+      "family.child_profiles",
+      "governance.countries",
+      "governance.australian_subdivisions",
+      "governance.residences",
+      "governance.care_declarations",
+      "governance.commands",
+      "reliability.outbox",
+      "reliability.invitation_emails",
+      "activity.events",
+      "family.households",
+      "family.document_commands",
+      "communication.messages",
+      "parenting.documents",
+      "identity.users",
+      "identity.profile_photos",
+      "identity.groups",
+      "identity.memberships",
+      "identity.invitations",
+      "identity.membership_events",
+      "storage.files",
+      "storage.file_shares",
+      "storage.file_share_members",
+      "storage.file_commands",
+      "calendar.events",
+      "calendar.swaps",
+      "calendar.commands",
+      "migration.schema_versions"
+    ],
+    "migrations": {
+      "0001_core.sql": "94478ae460f5291787f81e2824169c450d1c5e3c286d2fdf99df88b6e8ee5a5f",
+      "0002_users_groups_files.sql": "50113c946244e62fddd277e759bca8ac7873f31f5b176cff3fa4c40964c87f21",
+      "0003_identity_row_locks.sql": "f6c977cd69ac8ea62b20665354f331252a4cebcd740c785a9e3bfd954a07d729",
+      "0004_calendar_events_swaps.sql": "869340a7b506d565bf1d346f29a2a199b3bc97b72f92589dd74a7d0748347391",
+      "0005_durable_delivery.sql": "822fafea083d95660311cf582b491682027bfa1b2792d5d2d2ab4bb5677b0f7b",
+      "0006_combined_document_delivery.sql": "d071085e52c45cdeb183908d98d2f9ab13ff8c96dc91235c7c10f5207cfc4aa3",
+      "0006_profile_photos.sql": "663ec141577a2fe76921d65441a9ef6c1b8343082c26e4ccd2faf4bbfcaf2934",
+      "0007_file_sharing.sql": "a557c2305b147067b8b68c22e7e7cbf4301609ef74fe620b79bee3bf694b732b",
+      "0008_invitation_revocation.sql": "dce39078c995b22d772b0b1d9e08970e90f6f3fbdfc192e4688f2ed50e5585be",
+      "0009_parent_directory_email.sql": "5cd2e381f604a8e49f79867dd6b62a93537de244149ed7639373a59cfb99ea9e",
+      "0010_profile_display_name.sql": "e54ff72ddcd5f6c692ab3ed4750d638207335230db913fa9345615f652a45c1b",
+      "0011_governance_declarations.sql": "e7ce865f3e9bf7e3dd7449393eccaca1bcd77210e8fd2a18e4e0790fcf8a540c",
+      "0012_restricted_family_setup.sql": "02c20ab7e28dc3b2d262041236ce730933fe50bcdcfaa14c0c89280433f90d23",
+      "0013_reviewed_child_access.sql": "fa43f2dab67892fce0800968eac873739bc08cb397fa5344ab823ea854b8ea49"
+    },
+    "runtimePermissionsVerified": true
+  },
+  "http": [
+    {
+      "method": "GET",
+      "path": "/healthz",
+      "spoofedLocalHeaders": false,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/session",
+      "spoofedLocalHeaders": false,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups",
+      "spoofedLocalHeaders": false,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/invitations",
+      "spoofedLocalHeaders": false,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/families",
+      "spoofedLocalHeaders": false,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups",
+      "spoofedLocalHeaders": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/authority-policy",
+      "spoofedLocalHeaders": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reviewer/access",
+      "spoofedLocalHeaders": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reviewer/reviews",
+      "spoofedLocalHeaders": true,
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/access-reviews/00000000-0000-4000-8000-000000000001/consent",
+      "spoofedLocalHeaders": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/children/00000000-0000-4000-8000-000000000001",
+      "spoofedLocalHeaders": true,
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/families/00000000-0000-4000-8000-000000000001/children",
+      "spoofedLocalHeaders": true,
+      "status": 401
+    }
+  ],
+  "verificationRecordedAt": "2026-12-13T08:30:34+00:00"
+}
