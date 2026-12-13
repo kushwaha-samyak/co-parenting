@@ -126,7 +126,7 @@ function SignedInAccountMenu({
               />
               <Button
                 secondary
-                label="Workspaces and files"
+                label="Family & workspaces"
                 onPress={() => {
                   close();
                   router.push("/groups");

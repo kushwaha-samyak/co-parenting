@@ -1,7 +1,17 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Text } from "react-native";
-import { currentSession, getOnboarding, getPolicyAcceptance, getLocationOptions } from "@/api/client";
+import {
+  currentSession,
+  getOnboarding,
+  getPolicyAcceptance,
+  getLocationOptions,
+} from "@/api/client";
 import { HostedGate } from "./HostedGate";
 import { Screen } from "@/ui/Screen";
 import { router } from "expo-router";
@@ -26,13 +36,54 @@ jest.mock("./session", () => ({
   signOut: jest.fn().mockResolvedValue(undefined),
   clearSession: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock("@/api/client", () => ({ currentSession: jest.fn(), getOnboarding:jest.fn(), getPolicyAcceptance:jest.fn(), getLocationOptions:jest.fn() }));
+jest.mock("@/api/client", () => ({
+  currentSession: jest.fn(),
+  getOnboarding: jest.fn(),
+  getPolicyAcceptance: jest.fn(),
+  getLocationOptions: jest.fn(),
+}));
 
 beforeEach(() => {
   jest.mocked(hasSession).mockReturnValue(true);
-  jest.mocked(getOnboarding).mockResolvedValue({setupRequired:false,residence:{location:{countryCode:"AU",subdivision:"AU-VIC"},revision:1},ownCareDeclaration:{location:{countryCode:"AU",subdivision:"AU-VIC"},revision:1},careContext:{membershipId:"instance",status:"review_required",authorityVerified:false,guidanceAvailable:false,reviewRequired:true}});
-  jest.mocked(getPolicyAcceptance).mockResolvedValue({acceptedAt:"2026-12-13T00:00:00Z",policy:{version:"test",contentHash:"a".repeat(64),privacy:{title:"Privacy",sections:[]},terms:{title:"Terms",sections:[]}}});
-  jest.mocked(getLocationOptions).mockResolvedValue({version:"2026-12-13.1",countries:[],australianSubdivisions:[],foreignSubdivisionMode:"self_declared"});
+  jest
+    .mocked(getOnboarding)
+    .mockResolvedValue({
+      setupRequired: false,
+      residence: {
+        location: { countryCode: "AU", subdivision: "AU-VIC" },
+        revision: 1,
+      },
+      ownCareDeclaration: {
+        location: { countryCode: "AU", subdivision: "AU-VIC" },
+        revision: 1,
+      },
+      careContext: {
+        membershipId: "instance",
+        status: "review_required",
+        authorityVerified: false,
+        guidanceAvailable: false,
+        reviewRequired: true,
+      },
+    });
+  jest
+    .mocked(getPolicyAcceptance)
+    .mockResolvedValue({
+      acceptedAt: "2026-12-13T00:00:00Z",
+      policy: {
+        version: "test",
+        contentHash: "a".repeat(64),
+        privacy: { title: "Privacy", sections: [] },
+        terms: { title: "Terms", sections: [] },
+      },
+    });
+  jest
+    .mocked(getLocationOptions)
+    .mockResolvedValue({
+      version: "2026-12-13.1",
+      countries: [],
+      australianSubdivisions: [],
+      foreignSubdivisionMode: "self_declared",
+    });
 });
 
 function view() {
@@ -62,17 +113,15 @@ test("does not render family content until the server verifies the session", asy
   client.clear();
 });
 test("keeps verified account details behind the menu and preserves account actions", async () => {
-  jest
-    .mocked(currentSession)
-    .mockResolvedValue({
-      parent: "jordan",
-      user: { id: "user-jordan", email: "jordan@example.invalid" },
-      group: {
-        id: "private-jordan",
-        name: "Jordan workspace",
-        ownerId: "user-jordan",
-      },
-    });
+  jest.mocked(currentSession).mockResolvedValue({
+    parent: "jordan",
+    user: { id: "user-jordan", email: "jordan@example.invalid" },
+    group: {
+      id: "private-jordan",
+      name: "Jordan workspace",
+      ownerId: "user-jordan",
+    },
+  });
   const client = view();
   await waitFor(() =>
     expect(screen.getByText("Private family screen")).toBeTruthy(),
@@ -86,7 +135,7 @@ test("keeps verified account details behind the menu and preserves account actio
   expect(router.push).toHaveBeenCalledWith("/profile");
   expect(screen.queryByText("jordan@example.invalid")).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
-  fireEvent.press(screen.getByRole("button", { name: "Workspaces and files" }));
+  fireEvent.press(screen.getByRole("button", { name: "Family & workspaces" }));
   expect(router.push).toHaveBeenCalledWith("/groups");
   fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
   fireEvent.press(screen.getByRole("button", { name: "Dismiss account menu" }));
@@ -104,7 +153,11 @@ test("failed sign-out offers saved-credential removal without claiming remote re
   jest.mocked(currentSession).mockResolvedValue({
     parent: "jordan",
     user: { id: "user-jordan", email: "jordan@example.invalid" },
-    group: { id: "private-jordan", name: "Jordan workspace", ownerId: "user-jordan" },
+    group: {
+      id: "private-jordan",
+      name: "Jordan workspace",
+      ownerId: "user-jordan",
+    },
   });
   jest.mocked(signOut).mockImplementationOnce(async () => {
     jest.mocked(hasSession).mockReturnValue(false);
@@ -118,7 +171,9 @@ test("failed sign-out offers saved-credential removal without claiming remote re
     "Sign-out could not be fully confirmed. Remove saved sign-in to finish on this device.",
   );
   expect(screen.queryByText("Private family screen")).toBeNull();
-  jest.mocked(clearSession).mockRejectedValueOnce(new Error("Storage still unavailable"));
+  jest
+    .mocked(clearSession)
+    .mockRejectedValueOnce(new Error("Storage still unavailable"));
   fireEvent.press(screen.getByRole("button", { name: "Remove saved sign-in" }));
   await screen.findByText(
     "Saved sign-in could not be removed. Retry before closing the app.",
@@ -129,14 +184,38 @@ test("failed sign-out offers saved-credential removal without claiming remote re
     "Saved sign-in removed from this device. Remote session revocation was not confirmed.",
   );
   expect(clearSession).toHaveBeenCalledTimes(2);
-  expect(screen.queryByRole("button", { name: "Remove saved sign-in" })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Remove saved sign-in" }),
+  ).toBeNull();
   expect(screen.queryByText("Private family screen")).toBeNull();
   client.clear();
 });
 
-
-test("verified sign-in cannot bypass required policy setup", async()=>{
- jest.mocked(currentSession).mockResolvedValue({parent:"jordan",user:{id:"user-jordan",email:"jordan@example.invalid"},group:{id:"private-jordan",name:"Jordan workspace",ownerId:"user-jordan"}});
- jest.mocked(getPolicyAcceptance).mockResolvedValue({acceptedAt:null,policy:{version:"test",contentHash:"a".repeat(64),privacy:{title:"Privacy",sections:[]},terms:{title:"Terms",sections:[]}}});
- const client=view();await screen.findByText("Privacy and your agreement");expect(screen.queryByText("Private family screen")).toBeNull();client.clear();
+test("verified sign-in cannot bypass required policy setup", async () => {
+  jest
+    .mocked(currentSession)
+    .mockResolvedValue({
+      parent: "jordan",
+      user: { id: "user-jordan", email: "jordan@example.invalid" },
+      group: {
+        id: "private-jordan",
+        name: "Jordan workspace",
+        ownerId: "user-jordan",
+      },
+    });
+  jest
+    .mocked(getPolicyAcceptance)
+    .mockResolvedValue({
+      acceptedAt: null,
+      policy: {
+        version: "test",
+        contentHash: "a".repeat(64),
+        privacy: { title: "Privacy", sections: [] },
+        terms: { title: "Terms", sections: [] },
+      },
+    });
+  const client = view();
+  await screen.findByText("Privacy and your agreement");
+  expect(screen.queryByText("Private family screen")).toBeNull();
+  client.clear();
 });

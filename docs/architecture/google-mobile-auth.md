@@ -85,3 +85,13 @@ name/email/workspace and keeps the original ID as its target. Restricted familie
 retain the no-removal and no-child/care-authority boundary.
 [Verification](../verification/2026-12-13-member-names.md) distinguishes source/SQL
 acceptance from native runtime and qualified real-data review.
+
+## Focused family setup and invitation flow — 13 December 2026
+
+Family & workspaces now prioritises active context, incoming invitations with
+explicit refresh, and Create a family. Workspace/staff options are secondary.
+Feature-owned creation and invitation steps preserve exact command recovery;
+server-confirmed creation/acceptance exposes Continue, then a reviewed context
+switch. This changes no verified identity or server authorization. The
+[dated #25 evidence](../verification/2026-12-13-issue-25-simple-family-ux.md)
+records automated checks and the owner's explicit deferral of on-device testing.
