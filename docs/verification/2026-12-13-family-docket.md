@@ -104,3 +104,52 @@ passed. A local EAS 28.2.0 team-testing signed APK build uses the existing dev
 backend/auth and signing credentials; release outcome is recorded separately.
 Permission-purpose text changes are copy-only configuration changes, verified in
 the packaged Info.plist rather than with an artificial behavioral test.
+
+## Delivery result
+
+Implementation committed as `135b9474f8a51ecd4f1dfcfa06f15b2152ecd529` and merged
+via [PR #145](https://github.com/kushwaha-samyak/co-parenting/pull/145) into main
+as `c895639a0c9d37ea356cad15dc82d3ee82a7d35c`. The merged mobile/API/contracts tree
+matches the locally tested source. Main Verify, development deploy, iOS build and
+Android build runs all completed before any steps due to the same account billing
+runner restriction. No billing, spending, protections or visibility was changed;
+the repository remains private, preserving the supplied real-account screenshots.
+
+Used the owning deployment script's account-scoped update/hash/boundary functions
+to release only the tested API ZIP to co-parenting-development-api, AWS account
+737498657979 / ap-south-1. No migration or other function was invoked. Lambda
+readback: Active / Successful, code SHA256
+`VEmuZ0bth3fWW4NHxDaHKsqkKB5DwBef91Hp214dREU=`. Hosted health returned 200 and
+unauthenticated session access returned 401. Synthetic hosted account creation was
+rejected by the existing PreSignUp policy; it was not weakened. Authenticated
+hosted file acceptance remains open; isolated SQL/HTTP/S3 and synthetic iOS
+acceptance above must not be described as real-provider E2E.
+
+Local EAS CLI 28.2.0 `team-testing` signed APK build succeeded, versionCode 31,
+package app.tesserix.coparenting, non-debuggable. Independently verified with
+`apksigner verify --verbose`, `aapt dump badging` and `aapt dump permissions`.
+Camera is enabled; microphone, broad photo/video/media and external storage
+permissions are absent. No Android emulator/device was run. APK SHA256:
+`99be08cb52e27ffd3fd1981e9d229342a59f2e67abb7aa15d325e1266da181af`.
+
+The [private pilot release](https://github.com/kushwaha-samyak/co-parenting/releases/tag/pilot-family-docket-20261213)
+contains the installable APK, checksum and source/build receipt. Downloaded the
+published APK again and verified its checksum against the signed local artifact.
+The local APK was built from the working mobile tree subsequently committed as
+135b947; its metadata is not misrepresented as a hosted CI artifact.
+
+Additional native checks passed after the corrected rebuild: cancel the system
+file picker without changing the library; long-press Delete opens explicit
+confirmation; confirming removes the synthetic file and reopens the empty library;
+Help displays correctly and Quick exit replaces private content with Notes.
+The genuine AWS build is restored on Common Ground Dev; installed JS SHA256
+matches the final build (`d8450af89110db1bc314f38c03fea56dd0582007d7753db0c7e81b4f5b11cc9e`).
+No temporary auth provider is included in either final native artifact.
+
+Removed seven owned superseded build/fixture directories, retaining the final
+iOS/APK artifacts, encrypted pilot recovery and unrelated calendar/profile work.
+The owned local fixture server/database container was stopped, and three owned
+synthetic S3 fixtures received reversible delete markers; exact source versions
+and markers are captured in ignored local verification evidence. Existing S3
+versions follow normal retention. Remaining real-device checks include physical
+camera capture, Android runtime and authenticated hosted gallery use.
