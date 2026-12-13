@@ -163,6 +163,16 @@ func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
  `).Scan(&governanceProtected); err != nil || !governanceProtected {
 		return report, fmt.Errorf("governance constraints or runtime grants not verified")
 	}
+	var familyProtected bool
+	if err := conn.QueryRow(ctx, `SELECT
+ NOT has_column_privilege('co_parenting_app','identity.groups','kind','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','identity.groups','DELETE') AND
+ NOT has_function_privilege('co_parenting_app','identity.limit_family_setup_members()','EXECUTE') AND
+ NOT has_function_privilege('co_parenting_app','identity.protect_family_setup_members()','EXECUTE') AND
+ (SELECT count(*) FROM pg_trigger WHERE tgrelid='identity.memberships'::regclass AND NOT tgisinternal AND tgenabled='O' AND ((tgname='family_setup_member_limit' AND tgfoid='identity.limit_family_setup_members()'::regprocedure) OR (tgname='family_setup_member_protection' AND tgfoid='identity.protect_family_setup_members()'::regprocedure)))=2 AND
+ EXISTS(SELECT 1 FROM pg_attribute WHERE attrelid='identity.groups'::regclass AND attname='kind' AND attnotnull AND atttypid='text'::regtype)`).Scan(&familyProtected); err != nil || !familyProtected {
+		return report, fmt.Errorf("restricted family setup protections not verified")
+	}
 	report.RuntimePermissionsVerified = true
 	return report, nil
 }

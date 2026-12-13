@@ -135,7 +135,7 @@ func (s *Service) Manage(ctx context.Context, p identity.Principal, id string, i
 			if f.Status != "ready" {
 				return ErrPending
 			}
-			if err := identity.LockMembership(ctx, tx, p.User.Id, *in.GroupId); err != nil {
+			if err := identity.LockCollaboration(ctx, tx, p.User.Id, *in.GroupId); err != nil {
 				return err
 			}
 			edit, remove := in.CanEdit != nil && *in.CanEdit, in.CanDelete != nil && *in.CanDelete

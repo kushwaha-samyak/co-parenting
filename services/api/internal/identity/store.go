@@ -54,12 +54,12 @@ func emailAddress(email string) (string, error) {
 }
 func newID() (string, error) { v, err := uuid.NewV7(); return v.String(), err }
 func transaction(ctx context.Context, pool *pgxpool.Pool, run func(pgx.Tx) error) error {
-	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
+	return familySetupError(pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, `SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='8s'`); err != nil {
 			return err
 		}
 		return run(tx)
-	})
+	}))
 }
 
 // LockMembership keeps revocation from racing an authorized database commit.
@@ -87,7 +87,9 @@ func groupFor(ctx context.Context, tx pgx.Tx, user, id string) (g contract.Group
 	if err = LockMembership(ctx, tx, user, id); err != nil {
 		return g, err
 	}
-	err = tx.QueryRow(ctx, `SELECT id::text,name,owner_id FROM identity.groups WHERE id=$1::uuid`, id).Scan(&g.ID, &g.Name, &g.OwnerID)
+	var kind string
+	err = tx.QueryRow(ctx, `SELECT id::text,name,owner_id,kind FROM identity.groups WHERE id=$1::uuid`, id).Scan(&g.ID, &g.Name, &g.OwnerID, &kind)
+	setGroupKind(&g, kind)
 	return
 }
 func groupOwner(ctx context.Context, tx pgx.Tx, user, id string) (name string, err error) {
@@ -134,9 +136,9 @@ func (s *Store) Resolve(ctx context.Context, subject, email, requested string) (
 // lookup is the read-only path for the common case of an already registered user.
 func (s *Store) lookup(ctx context.Context, subject, email, requested string) (p Principal, err error) {
 	var storedEmail string
-	var groupID, groupName, ownerID *string
+	var groupID, groupName, ownerID, kind *string
 	var member bool
-	err = s.pool.QueryRow(ctx, `SELECT u.id,u.email,g.id::text,g.name,g.owner_id,m.user_id IS NOT NULL FROM identity.users u LEFT JOIN identity.groups g ON g.id=COALESCE(NULLIF($2,'')::uuid,u.default_group_id) LEFT JOIN identity.memberships m ON m.group_id=g.id AND m.user_id=u.id WHERE u.id=$1`, subject, requested).Scan(&p.User.Id, &storedEmail, &groupID, &groupName, &ownerID, &member)
+	err = s.pool.QueryRow(ctx, `SELECT u.id,u.email,g.id::text,g.name,g.owner_id,m.user_id IS NOT NULL,g.kind FROM identity.users u LEFT JOIN identity.groups g ON g.id=COALESCE(NULLIF($2,'')::uuid,u.default_group_id) LEFT JOIN identity.memberships m ON m.group_id=g.id AND m.user_id=u.id WHERE u.id=$1`, subject, requested).Scan(&p.User.Id, &storedEmail, &groupID, &groupName, &ownerID, &member, &kind)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		return p, errNeedsRegistration
@@ -149,6 +151,7 @@ func (s *Store) lookup(ctx context.Context, subject, email, requested string) (p
 	}
 	p.User.Email = storedEmail
 	p.Group = contract.Group{ID: *groupID, Name: *groupName, OwnerID: *ownerID}
+	setGroupKind(&p.Group, *kind)
 	return p, nil
 }
 
@@ -192,18 +195,33 @@ func (s *Store) register(ctx context.Context, subject, email, requested string) 
 
 // Groups returns the caller's groups, never another user's directory.
 func (s *Store) Groups(ctx context.Context, user string) ([]contract.Group, error) {
-	rows, err := s.pool.Query(ctx, `SELECT g.id::text,g.name,g.owner_id FROM identity.groups g JOIN identity.memberships m ON m.group_id=g.id WHERE m.user_id=$1 ORDER BY g.created_at,g.id LIMIT 100`, user)
+	rows, err := s.pool.Query(ctx, `SELECT g.id::text,g.name,g.owner_id,g.kind FROM identity.groups g JOIN identity.memberships m ON m.group_id=g.id WHERE m.user_id=$1 ORDER BY g.created_at,g.id LIMIT 100`, user)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (g contract.Group, err error) {
-		err = row.Scan(&g.ID, &g.Name, &g.OwnerID)
+		var kind string
+		err = row.Scan(&g.ID, &g.Name, &g.OwnerID, &kind)
+		setGroupKind(&g, kind)
 		return
 	})
 }
 
 // CreateGroup creates one owned workspace per stable command key.
-func (s *Store) CreateGroup(ctx context.Context, user, name, key string) (g contract.Group, err error) {
+func (s *Store) CreateGroup(ctx context.Context, user, name, key string) (contract.Group, error) {
+	return s.createGroup(ctx, user, name, key, "workspace")
+}
+
+// CreateFamilySetup records a separate restricted two-parent setup, without granting authority.
+func (s *Store) CreateFamilySetup(ctx context.Context, user, name, key string) (contract.Group, error) {
+	return s.createGroup(ctx, user, name, key, FamilySetupKind)
+}
+
+func (s *Store) createGroup(ctx context.Context, user, name, key, kind string) (g contract.Group, err error) {
+	prefix := "create:"
+	if kind == FamilySetupKind {
+		prefix = "family:"
+	}
 	name = strings.TrimSpace(name)
 	if name == "" || len([]rune(name)) > 120 || key == "" || len(key) > 128 {
 		return g, ErrInvalid
@@ -213,8 +231,9 @@ func (s *Store) CreateGroup(ctx context.Context, user, name, key string) (g cont
 		if err := tx.QueryRow(ctx, `SELECT id FROM identity.users WHERE id=$1 FOR UPDATE`, user).Scan(&found); err != nil {
 			return err
 		}
-		err := tx.QueryRow(ctx, `SELECT id::text,name,owner_id FROM identity.groups WHERE owner_id=$1 AND command_key=$2`, user, "create:"+key).Scan(&g.ID, &g.Name, &g.OwnerID)
+		err := tx.QueryRow(ctx, `SELECT id::text,name,owner_id FROM identity.groups WHERE owner_id=$1 AND command_key=$2`, user, prefix+key).Scan(&g.ID, &g.Name, &g.OwnerID)
 		if err == nil {
+			setGroupKind(&g, kind)
 			if g.Name != name {
 				return ErrConflict
 			}
@@ -235,7 +254,8 @@ func (s *Store) CreateGroup(ctx context.Context, user, name, key string) (g cont
 			return err
 		}
 		g = contract.Group{ID: id, Name: name, OwnerID: user}
-		if _, err := tx.Exec(ctx, `INSERT INTO identity.groups(id,owner_id,name,command_key) VALUES($1::uuid,$2,$3,$4)`, id, user, name, "create:"+key); err != nil {
+		setGroupKind(&g, kind)
+		if _, err := tx.Exec(ctx, `INSERT INTO identity.groups(id,owner_id,name,command_key,kind) VALUES($1::uuid,$2,$3,$4,$5)`, id, user, name, prefix+key, kind); err != nil {
 			return err
 		}
 		return addMember(ctx, tx, id, user, user)
@@ -288,6 +308,9 @@ func (s *Store) invite(ctx context.Context, user, group, email, key string, send
 			return nil
 		}
 		if !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+		if err := familyInvitationPolicy(ctx, tx, user, group, email); err != nil {
 			return err
 		}
 		if send {
@@ -371,12 +394,17 @@ func (s *Store) Accept(ctx context.Context, user, id string) (g contract.Group, 
 			g, err = groupFor(ctx, tx, user, group)
 			return err
 		}
-		if err := tx.QueryRow(ctx, `SELECT id::text,name,owner_id FROM identity.groups WHERE id=$1::uuid FOR UPDATE`, group).Scan(&g.ID, &g.Name, &g.OwnerID); err != nil {
+		var kind string
+		if err := tx.QueryRow(ctx, `SELECT id::text,name,owner_id,kind FROM identity.groups WHERE id=$1::uuid FOR UPDATE`, group).Scan(&g.ID, &g.Name, &g.OwnerID, &kind); err != nil {
 			return err
 		}
+		setGroupKind(&g, kind)
 		var count int
 		if err := tx.QueryRow(ctx, `SELECT count(*) FROM identity.memberships WHERE group_id=$1::uuid`, group).Scan(&count); err != nil {
 			return err
+		}
+		if RestrictedFamily(g) && count >= 2 {
+			return ErrFamilyFull
 		}
 		if count >= 100 {
 			return ErrLimit

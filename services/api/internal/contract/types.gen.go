@@ -526,9 +526,12 @@ type GovernanceReceipt struct {
 
 // Group defines model for Group.
 type Group struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	OwnerID string `json:"ownerId"`
+	ID string `json:"id"`
+
+	// Kind Server-owned classification. Omitted on legacy generic workspaces. family_setup grants no child or care authority.
+	Kind    *string `json:"kind,omitempty"`
+	Name    string  `json:"name"`
+	OwnerID string  `json:"ownerId"`
 }
 
 // GroupInput defines model for GroupInput.
@@ -789,6 +792,9 @@ type LocalParent = Parent
 // Conflict defines model for Conflict.
 type Conflict = Error
 
+// FamilyAuthorityReviewRequired defines model for FamilyAuthorityReviewRequired.
+type FamilyAuthorityReviewRequired = Error
+
 // InternalError defines model for InternalError.
 type InternalError = Error
 
@@ -851,6 +857,11 @@ type ListEventsParams struct {
 type CreateEventParams struct {
 	XLocalParent   LocalParent `json:"X-Local-Parent"`
 	IdempotencyKey CommandKey  `json:"Idempotency-Key"`
+}
+
+// CreateFamilySetupParams defines parameters for CreateFamilySetup.
+type CreateFamilySetupParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // ListFilesParams defines parameters for ListFiles.
@@ -981,6 +992,9 @@ type PreviewEventJSONRequestBody = EventInput
 
 // CreateEventJSONRequestBody defines body for CreateEvent for application/json ContentType.
 type CreateEventJSONRequestBody = EventInput
+
+// CreateFamilySetupJSONRequestBody defines body for CreateFamilySetup for application/json ContentType.
+type CreateFamilySetupJSONRequestBody = GroupInput
 
 // PrepareFileUploadJSONRequestBody defines body for PrepareFileUpload for application/json ContentType.
 type PrepareFileUploadJSONRequestBody = FileInput

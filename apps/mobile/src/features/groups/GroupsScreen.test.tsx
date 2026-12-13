@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useAccount } from "@/features/auth/HostedGate";
 import { GroupsScreen } from "./GroupsScreen";
-import { APIError, createGroup, listGroups, listGroupMembers, removeMember } from "@/api/client";
+import { APIError, createFamilySetup, createGroup, listGroups, listGroupMembers, removeMember } from "@/api/client";
 
 jest.mock("expo-router", () => ({ router: { back: jest.fn() } }));
 jest.mock("expo-crypto", () => {
@@ -18,6 +18,7 @@ jest.mock("@/api/client", () => ({
   APIError: jest.requireActual("@/api/client").APIError,
   acceptInvitation: jest.fn(),
   createGroup: jest.fn(),
+  createFamilySetup: jest.fn(),
   inviteMember: jest.fn(),
   listGroupMembers: jest.fn().mockResolvedValue([]),
   listGroups: jest.fn().mockResolvedValue([]),
@@ -134,5 +135,50 @@ test("a later validation rejection does not erase an earlier unknown creation ou
   await screen.findByText("Request rejected.");
   expect(screen.getByLabelText("New workspace name")).toHaveProp("editable", false);
   expect(screen.getByRole("button", { name: "Retry workspace creation" })).toBeVisible();
+  client.clear();
+});
+
+test("family setup creation is explicit, restricted and retries the same family command", async () => {
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "parent", email: "parent@example.test" },
+    group: { id: "workspace", name: "My workspace", ownerId: "parent" },
+    selectGroup: jest.fn(), signOut: jest.fn(),
+  });
+  jest.mocked(createFamilySetup)
+    .mockRejectedValueOnce(new Error("Family setup could not be confirmed."))
+    .mockResolvedValueOnce({ id: "family", name: "Two homes", ownerId: "parent", kind: "family_setup" });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  render(<QueryClientProvider client={client}><GroupsScreen /></QueryClientProvider>);
+  await screen.findByText("No pending invitations.");
+  fireEvent.press(screen.getByRole("radio", { name: "Restricted family setup" }));
+  expect(screen.getByText(/Child and care access stays unavailable/)).toBeVisible();
+  fireEvent.changeText(screen.getByLabelText("New family setup name"), "Two homes");
+  fireEvent.press(screen.getByRole("button", { name: "Create family setup" }));
+  await screen.findByText("Family setup could not be confirmed.");
+  expect(screen.getByRole("radio", { name: "Generic workspace" })).toBeDisabled();
+  fireEvent.press(screen.getByRole("button", { name: "Retry family setup creation" }));
+  await screen.findByText(/Family setup created. Select it above/);
+  const first = jest.mocked(createFamilySetup).mock.calls[0];
+  expect(createFamilySetup).toHaveBeenNthCalledWith(2, first[0], first[1]);
+  expect(createGroup).not.toHaveBeenCalled();
+  client.clear();
+});
+
+test("restricted family members see review status without parent removal controls", async () => {
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "parent", email: "parent@example.test" },
+    group: { id: "family", name: "Two homes", ownerId: "parent", kind: "family_setup" },
+    selectGroup: jest.fn(), signOut: jest.fn(),
+  });
+  jest.mocked(listGroupMembers).mockResolvedValue([
+    { id: "parent", email: "parent@example.test" },
+    { id: "other", email: "other@example.test" },
+  ]);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  render(<QueryClientProvider client={client}><GroupsScreen /></QueryClientProvider>);
+  await screen.findByText("other@example.test");
+  expect(screen.getByText(/Family setup requires authority review/)).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Remove other@example.test" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Review invitation" })).toBeNull();
   client.clear();
 });

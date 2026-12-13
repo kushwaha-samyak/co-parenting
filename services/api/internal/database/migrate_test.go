@@ -22,7 +22,7 @@ func TestMigrationsAreRepeatableAndDetectChangedHistory(t *testing.T) {
 		t.Fatal(err)
 	}
 	var count int
-	if err := conn.QueryRow(t.Context(), "select count(*) from migration.schema_versions").Scan(&count); err != nil || count != 12 {
+	if err := conn.QueryRow(t.Context(), "select count(*) from migration.schema_versions").Scan(&count); err != nil || count != 13 {
 		t.Fatalf("versions=%d err=%v", count, err)
 	}
 	if _, err := conn.Exec(t.Context(), "update migration.schema_versions set checksum='changed'"); err != nil {

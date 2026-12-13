@@ -73,6 +73,7 @@ func (t errorTable) fail(c *gin.Context, err error) {
 var localErrors = errorTable{
 	fallback: rule(http.StatusServiceUnavailable, "store_unavailable", "This change could not be saved. Retry with the same command identity."),
 	rules: []apiError{
+		rule(403, "family_authority_review_required", "Family authority needs review. Use personal setup or return to your private workspace.", identity.ErrFamilyReview),
 		rule(403, "swap_decision_forbidden", "Only the recipient can agree or decline this request.", family.ErrSwapRecipient),
 		rule(409, "calendar_participants_required", "Care requests need exactly two current workspace members. Review workspace sharing before continuing.", family.ErrCalendarParticipants),
 		rule(409, "swap_changed", "This request has already changed. Refresh its current decision.", family.ErrSwapChanged),
