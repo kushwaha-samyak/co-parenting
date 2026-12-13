@@ -114,7 +114,11 @@ function SignedInAccountMenu({
               <Text selectable className="text-base text-ink">
                 {account.user.email}
               </Text>
-              <Text className="text-sm text-muted">{account.group.name}</Text>
+              <Text className="text-sm text-muted">
+                {account.group.kind === "family_setup"
+                  ? account.group.name
+                  : `Records area · ${account.group.name}`}
+              </Text>
               <View className="my-1 h-px bg-paper" />
               <Button
                 secondary
@@ -126,16 +130,27 @@ function SignedInAccountMenu({
               />
               <Button
                 secondary
-                label="Family & workspaces"
+                label="My family"
                 onPress={() => {
                   close();
-                  router.push("/groups");
+                  router.push("/family");
                 }}
               />
               <Button
                 secondary
                 label="Location and policies"
-                onPress={() => { close(); router.push("/setup"); }}
+                onPress={() => {
+                  close();
+                  router.push("/setup");
+                }}
+              />
+              <Button
+                secondary
+                label="My records"
+                onPress={() => {
+                  close();
+                  router.push("/gallery");
+                }}
               />
               <Button
                 label="Sign out"

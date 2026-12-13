@@ -12,6 +12,7 @@ import {
   APIError,
   acceptInvitation,
   listInvitations,
+  listSentInvitations,
   createFamilySetup,
   createGroup,
   listGroups,
@@ -46,8 +47,18 @@ jest.mock("@/api/client", () => ({
   revokeInvitation: jest.fn(),
 }));
 
+beforeEach(() => {
+  jest.mocked(listInvitations).mockReset().mockResolvedValue([]);
+  jest.mocked(listGroups).mockReset().mockResolvedValue([]);
+  jest.mocked(listGroupMembers).mockReset().mockResolvedValue([]);
+  jest.mocked(listSentInvitations).mockReset().mockResolvedValue([]);
+  jest.mocked(createFamilySetup).mockReset();
+  jest.mocked(createGroup).mockReset();
+  jest.mocked(acceptInvitation).mockReset();
+  jest.mocked(removeMember).mockReset();
+});
 test.each([true, false])(
-  "workspace details offer compact back navigation when signed in=%s",
+  "family details offer compact back navigation when signed in=%s",
   async (signedIn) => {
     jest.mocked(useAccount).mockReturnValue(
       signedIn
@@ -79,7 +90,7 @@ test.each([true, false])(
   },
 );
 
-test("workspace switching identifies the current and destination workspaces before confirmation", async () => {
+test("legacy records switching identifies the current and destination areas before confirmation", async () => {
   const selectGroup = jest.fn();
   jest.mocked(useAccount).mockReturnValue({
     user: { id: "parent", email: "parent@example.test" },
@@ -100,20 +111,24 @@ test("workspace switching identifies the current and destination workspaces befo
     </QueryClientProvider>,
   );
   fireEvent.press(
-    await screen.findByRole("button", { name: "Change family or workspace" }),
+    await screen.findByRole("button", { name: "Existing record areas" }),
   );
   fireEvent.press(
-    await screen.findByRole("button", { name: "Use Holiday planning" }),
+    await screen.findByRole("button", {
+      name: "Open records Holiday planning",
+    }),
   );
   expect(
     screen.getByText(/Switch from School planning to Holiday planning/),
   ).toBeVisible();
   expect(selectGroup).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByRole("button", { name: "Switch workspace" }));
+  fireEvent.press(
+    screen.getByRole("button", { name: "Open selected records" }),
+  );
   await waitFor(() => expect(selectGroup).toHaveBeenCalledWith("other"));
   await waitFor(() =>
     expect(
-      screen.getByRole("button", { name: "Hide families and workspaces" }),
+      screen.getByRole("button", { name: "Hide existing record areas" }),
     ).toBeEnabled(),
   );
   client.clear();
@@ -139,6 +154,10 @@ test("membership removal identifies the workspace and member and explains two-pa
     </QueryClientProvider>,
   );
   fireEvent.press(
+    await screen.findByRole("button", { name: "Existing record areas" }),
+  );
+  fireEvent.press(screen.getByRole("button", { name: "View existing access" }));
+  fireEvent.press(
     await screen.findByRole("button", { name: "Remove other@example.test" }),
   );
   expect(
@@ -154,7 +173,7 @@ test("membership removal identifies the workspace and member and explains two-pa
   client.clear();
 });
 
-test("an unknown workspace creation keeps its reviewed name and command fixed until confirmed", async () => {
+test("an unknown family creation keeps its reviewed name and command fixed until confirmed", async () => {
   jest.mocked(useAccount).mockReturnValue({
     user: { id: "parent", email: "parent@example.test" },
     group: { id: "workspace", name: "School planning", ownerId: "parent" },
@@ -162,12 +181,13 @@ test("an unknown workspace creation keeps its reviewed name and command fixed un
     signOut: jest.fn(),
   });
   jest
-    .mocked(createGroup)
+    .mocked(createFamilySetup)
     .mockRejectedValueOnce(new Error("Creation could not be confirmed."))
     .mockResolvedValueOnce({
       id: "created",
       name: "Two homes",
       ownerId: "parent",
+      kind: "family_setup",
     });
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
@@ -178,26 +198,25 @@ test("an unknown workspace creation keeps its reviewed name and command fixed un
     </QueryClientProvider>,
   );
   await screen.findByText("No pending invitations.");
-  fireEvent.press(screen.getByRole("button", { name: "More options" }));
-  fireEvent.press(screen.getByRole("button", { name: "Create a workspace" }));
+  fireEvent.press(screen.getByRole("button", { name: "Create a family" }));
   fireEvent.changeText(
-    screen.getByLabelText("New workspace name"),
+    screen.getByLabelText("New family setup name"),
     "Two homes",
   );
-  fireEvent.press(screen.getByRole("button", { name: "Create workspace" }));
+  fireEvent.press(screen.getByRole("button", { name: "Create family setup" }));
   await screen.findByText("Creation could not be confirmed.");
-  expect(screen.getByLabelText("New workspace name")).toHaveProp(
+  expect(screen.getByLabelText("New family setup name")).toHaveProp(
     "editable",
     false,
   );
   expect(screen.getByText(/Retry before leaving this screen/)).toBeVisible();
-  const first = jest.mocked(createGroup).mock.calls[0];
+  const first = jest.mocked(createFamilySetup).mock.calls[0];
   fireEvent.press(
-    screen.getByRole("button", { name: "Retry workspace creation" }),
+    screen.getByRole("button", { name: "Retry family setup creation" }),
   );
-  await screen.findByText("Workspace created. Continue when you are ready.");
-  expect(createGroup).toHaveBeenNthCalledWith(2, first[0], first[1]);
-  expect(screen.queryByLabelText("New workspace name")).toBeNull();
+  await screen.findByText("Family setup created. Continue when you are ready.");
+  expect(createFamilySetup).toHaveBeenNthCalledWith(2, first[0], first[1]);
+  expect(screen.queryByLabelText("New family setup name")).toBeNull();
   expect(
     screen.getByRole("button", { name: "Continue to Two homes" }),
   ).toBeVisible();
@@ -212,7 +231,7 @@ test("a later validation rejection does not erase an earlier unknown creation ou
     signOut: jest.fn(),
   });
   jest
-    .mocked(createGroup)
+    .mocked(createFamilySetup)
     .mockRejectedValueOnce(new Error("Creation could not be confirmed."))
     .mockRejectedValueOnce(
       new APIError("Request rejected.", 400, "invalid_input"),
@@ -226,24 +245,23 @@ test("a later validation rejection does not erase an earlier unknown creation ou
     </QueryClientProvider>,
   );
   await screen.findByText("No pending invitations.");
-  fireEvent.press(screen.getByRole("button", { name: "More options" }));
-  fireEvent.press(screen.getByRole("button", { name: "Create a workspace" }));
+  fireEvent.press(screen.getByRole("button", { name: "Create a family" }));
   fireEvent.changeText(
-    screen.getByLabelText("New workspace name"),
+    screen.getByLabelText("New family setup name"),
     "Two homes",
   );
-  fireEvent.press(screen.getByRole("button", { name: "Create workspace" }));
+  fireEvent.press(screen.getByRole("button", { name: "Create family setup" }));
   await screen.findByText("Creation could not be confirmed.");
   fireEvent.press(
-    screen.getByRole("button", { name: "Retry workspace creation" }),
+    screen.getByRole("button", { name: "Retry family setup creation" }),
   );
   await screen.findByText("Request rejected.");
-  expect(screen.getByLabelText("New workspace name")).toHaveProp(
+  expect(screen.getByLabelText("New family setup name")).toHaveProp(
     "editable",
     false,
   );
   expect(
-    screen.getByRole("button", { name: "Retry workspace creation" }),
+    screen.getByRole("button", { name: "Retry family setup creation" }),
   ).toBeVisible();
   client.clear();
 });
@@ -283,7 +301,7 @@ test("family setup creation is explicit, restricted and retries the same family 
   );
   fireEvent.press(screen.getByRole("button", { name: "Create family setup" }));
   await screen.findByText("Family setup could not be confirmed.");
-  expect(screen.getByRole("radio", { name: "Workspace" })).toBeDisabled();
+  expect(screen.queryByRole("radio", { name: "Workspace" })).toBeNull();
   fireEvent.press(
     screen.getByRole("button", { name: "Retry family setup creation" }),
   );
@@ -320,13 +338,21 @@ test("restricted family members see review status without parent removal control
   );
   await screen.findByText("other@example.test");
   expect(
-    screen.getByText(/Family setup requires authority review/),
+    screen.getAllByText(/Child profiles need a separate review/)[0],
   ).toBeVisible();
   expect(
     screen.queryByRole("button", { name: "Remove other@example.test" }),
   ).toBeNull();
   expect(
     screen.queryByRole("button", { name: "Review invitation" }),
+  ).toBeNull();
+  fireEvent.press(
+    screen.getByRole("button", { name: "Existing record areas" }),
+  );
+  expect(
+    screen.queryByRole("button", {
+      name: "Reviewed documents in the current area",
+    }),
   ).toBeNull();
   client.clear();
 });
@@ -354,6 +380,10 @@ test("authorised directory names appear on the roster and stay attached to the r
       <GroupsScreen />
     </QueryClientProvider>,
   );
+  fireEvent.press(
+    await screen.findByRole("button", { name: "Existing record areas" }),
+  );
+  fireEvent.press(screen.getByRole("button", { name: "View existing access" }));
   await screen.findByText("Taylor Provider");
   expect(screen.queryByText("opaque-parent-id")).toBeNull();
   fireEvent.press(
@@ -369,7 +399,7 @@ test("authorised directory names appear on the roster and stay attached to the r
   expect(removeMember).toHaveBeenCalledWith("workspace", "opaque-parent-id");
   await waitFor(() =>
     expect(
-      screen.getByRole("button", { name: "Create a family" }),
+      screen.getByRole("button", { name: "Back to my family" }),
     ).toBeEnabled(),
   );
   unmount();
@@ -404,7 +434,7 @@ test("family setup opens a focused form while workspace and staff options stay o
   expect(screen.queryByRole("button", { name: "Go back" })).toBeNull();
   expect(screen.getByRole("button", { name: "Quick exit" })).toBeVisible();
   expect(
-    screen.queryByRole("button", { name: "Change family or workspace" }),
+    screen.queryByRole("button", { name: "Existing record areas" }),
   ).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "Cancel creation" }));
   expect(screen.queryByLabelText("New family setup name")).toBeNull();
@@ -513,11 +543,9 @@ test("invitation recovery retains the reviewed family and only changes context a
   expect(
     screen.getByText(/Switch from My workspace to Two homes/),
   ).toBeVisible();
-  fireEvent.press(screen.getByRole("button", { name: "Switch workspace" }));
+  fireEvent.press(screen.getByRole("button", { name: "Open selected family" }));
   await waitFor(() =>
-    expect(
-      screen.getByRole("button", { name: "Change family or workspace" }),
-    ).toBeEnabled(),
+    expect(screen.getByRole("button", { name: "Families" })).toBeEnabled(),
   );
   expect(selectGroup).toHaveBeenCalledWith("family");
   client.clear();
@@ -617,14 +645,12 @@ test("a parent can discover a newly received invitation without leaving the scre
 });
 
 test("failed invitation refresh does not present a cached empty inbox as current", async () => {
-  jest
-    .mocked(useAccount)
-    .mockReturnValue({
-      user: { id: "recipient", email: "recipient@example.test" },
-      group: { id: "private", name: "My workspace", ownerId: "recipient" },
-      selectGroup: jest.fn(),
-      signOut: jest.fn(),
-    });
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "recipient", email: "recipient@example.test" },
+    group: { id: "private", name: "My workspace", ownerId: "recipient" },
+    selectGroup: jest.fn(),
+    signOut: jest.fn(),
+  });
   jest
     .mocked(listInvitations)
     .mockReset()
@@ -649,5 +675,79 @@ test("failed invitation refresh does not present a cached empty inbox as current
   expect(
     screen.getByRole("button", { name: "Retry invitations" }),
   ).toBeEnabled();
+  client.clear();
+});
+
+test("parent navigation creates families only and keeps existing record areas distinct", async () => {
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "parent", email: "parent@example.test" },
+    group: { id: "records", name: "Saved records", ownerId: "parent" },
+    selectGroup: jest.fn(),
+    signOut: jest.fn(),
+  });
+  jest
+    .mocked(listGroupMembers)
+    .mockResolvedValue([{ id: "parent", email: "parent@example.test" }]);
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <GroupsScreen />
+    </QueryClientProvider>,
+  );
+  await screen.findByText("No pending invitations.");
+  expect(screen.getByRole("header", { name: "My family" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "My records" })).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Create a workspace" }),
+  ).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Create a family" }));
+  expect(screen.queryByRole("radio", { name: "Workspace" })).toBeNull();
+  expect(screen.getByLabelText("New family setup name")).toBeVisible();
+  client.clear();
+});
+
+test("Families never classifies an existing record area as a family based on name or members", async () => {
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "parent", email: "parent@example.test" },
+    group: { id: "current", name: "Saved records", ownerId: "parent" },
+    selectGroup: jest.fn(),
+    signOut: jest.fn(),
+  });
+  jest.mocked(listGroups).mockResolvedValue([
+    { id: "legacy", name: "Our family", ownerId: "parent" },
+    { id: "real", name: "Two homes", ownerId: "parent", kind: "family_setup" },
+  ]);
+  jest.mocked(listGroupMembers).mockResolvedValue([
+    { id: "parent", email: "parent@example.test" },
+    { id: "other", email: "other@example.test" },
+  ]);
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <GroupsScreen />
+    </QueryClientProvider>,
+  );
+  await screen.findByText("No pending invitations.");
+  expect(listGroupMembers).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByRole("button", { name: "Families" }));
+  expect(
+    await screen.findByRole("button", { name: "Open family Two homes" }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Open family Our family" }),
+  ).toBeNull();
+  fireEvent.press(
+    screen.getByRole("button", { name: "Existing record areas" }),
+  );
+  expect(
+    screen.getByRole("button", { name: "Open records Our family" }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Remove other@example.test" }),
+  ).toBeNull();
   client.clear();
 });

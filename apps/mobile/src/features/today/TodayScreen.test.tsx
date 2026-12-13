@@ -86,7 +86,7 @@ test("first login explains setup and honest empty reminders, with working destin
   fireEvent.press(
     screen.getByRole("button", { name: "Connect your co-parent" }),
   );
-  expect(router.push).toHaveBeenCalledWith("/groups");
+  expect(router.push).toHaveBeenCalledWith("/family");
   fireEvent.press(
     screen.getByRole("button", { name: "Add event or reminder" }),
   );
@@ -168,7 +168,7 @@ test("shows actual invitations, reminders and recipient-only care requests", asy
   ] as Awaited<ReturnType<typeof api.listSwaps>>);
   const dispose = view();
   await screen.findByText("Pack the school hat");
-  expect(screen.getByText("A workspace invitation is waiting")).toBeTruthy();
+  expect(screen.getByText("An invitation is waiting")).toBeTruthy();
   expect(
     await screen.findByText("1 care request needs your review"),
   ).toBeTruthy();

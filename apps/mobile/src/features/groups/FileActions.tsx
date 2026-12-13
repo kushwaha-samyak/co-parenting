@@ -136,8 +136,10 @@ export function FileActions({ record }: { record: Record }) {
                   />
                 </>
               ) : null}
-              {grants.data?.length === 0 ? (
-                <Text>Private · no workspaces have access.</Text>
+              {grants.isSuccess &&
+              !grants.isFetching &&
+              grants.data?.length === 0 ? (
+                <Text>Not currently shared.</Text>
               ) : null}
               {grants.data?.map((grant) => (
                 <View key={grant.groupId} className="gap-2">
@@ -157,20 +159,32 @@ export function FileActions({ record }: { record: Record }) {
                   />
                 </View>
               ))}
-              {groups.data?.map((group) => (
-                <Button
-                  key={group.id}
-                  secondary
-                  label={`Share with ${group.name}`}
-                  disabled={locked || grants.isError}
-                  onPress={() => {
-                    setTarget(group.id);
-                    setEdit(false);
-                    setRemove(false);
-                    review("share");
-                  }}
-                />
-              ))}
+              {groups.data?.some((group) => group.kind === "family_setup") ? (
+                <Text>
+                  Family file sharing needs its own reviewed access. Existing
+                  record areas keep their current permissions.
+                </Text>
+              ) : null}
+              {groups.data?.some((group) => group.kind !== "family_setup") ? (
+                <Text accessibilityRole="header">Existing record areas</Text>
+              ) : null}
+              {!groups.isError &&
+                groups.data
+                  ?.filter((group) => group.kind !== "family_setup")
+                  .map((group) => (
+                    <Button
+                      key={group.id}
+                      secondary
+                      label={`Share with ${group.name}`}
+                      disabled={locked || grants.isError || groups.isError}
+                      onPress={() => {
+                        setTarget(group.id);
+                        setEdit(false);
+                        setRemove(false);
+                        review("share");
+                      }}
+                    />
+                  ))}
             </>
           ) : null}
           {record.canEdit ? (
@@ -252,7 +266,7 @@ export function FileActions({ record }: { record: Record }) {
           {mode === "revoke" ? (
             <>
               <Text>
-                Stop future access for this workspace? Existing links expire
+                Stop future access for this records area? Existing links expire
                 within 10 minutes.
               </Text>
               <Button
