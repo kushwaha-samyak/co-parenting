@@ -8,7 +8,7 @@ import (
 )
 
 func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
-	for _, damage := range []string{"authority-missing-insert", "authority-role-update", "authority-validation-disabled", "authority-worker-child-read", "family-kind-update", "family-limit-disabled", "family-removal-disabled", "profile-missing-name-update", "profile-id-update", "missing-table", "excess-privilege", "changed-checksum", "missing-insert", "photo-owner-update", "photo-missing-insert", "file-audit-update", "file-owner-update", "missing-file-grants"} {
+	for _, damage := range []string{"extra-ledger-entry", "calendar-app-queue-insert", "calendar-trigger-disabled", "calendar-worker-token-read", "authority-missing-insert", "authority-role-update", "authority-validation-disabled", "authority-worker-child-read", "family-kind-update", "family-limit-disabled", "family-removal-disabled", "profile-missing-name-update", "profile-id-update", "missing-table", "excess-privilege", "changed-checksum", "missing-insert", "photo-owner-update", "photo-missing-insert", "file-audit-update", "file-owner-update", "missing-file-grants"} {
 		t.Run(damage, func(t *testing.T) {
 			pool := testdb.New(t)
 			conn, err := pool.Acquire(t.Context())
@@ -20,10 +20,23 @@ func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
 				t.Fatal(err)
 			}
 			report, err := Verify(t.Context(), conn.Conn())
-			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 14 || len(report.Schemas) != 11 || !report.RuntimePermissionsVerified {
+			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 15 || len(report.Schemas) != 12 || !report.RuntimePermissionsVerified {
 				t.Fatalf("%+v %v", report, err)
 			}
 			sql := `DROP TABLE calendar.commands`
+			if damage == "extra-ledger-entry" {
+				sql = `INSERT INTO migration.schema_versions(name,checksum) VALUES('9999_foreign.sql','not-canonical')`
+			}
+			if damage == "calendar-app-queue-insert" {
+				sql = `GRANT INSERT ON calendar_link.jobs TO co_parenting_app`
+			}
+			if damage == "calendar-trigger-disabled" {
+				sql = `ALTER TABLE calendar.events DISABLE TRIGGER calendar_external_effects`
+			}
+
+			if damage == "calendar-worker-token-read" {
+				sql = `GRANT SELECT ON calendar_link.connections TO co_parenting_worker`
+			}
 			if damage == "authority-missing-insert" {
 				sql = `REVOKE INSERT ON authority.decisions FROM co_parenting_app`
 			}
@@ -83,5 +96,35 @@ func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
 				t.Fatal("accepted", damage)
 			}
 		})
+	}
+}
+
+func TestCanonicalVerificationIncludesAppliedCalendarConnectionSchema(t *testing.T) {
+	pool := testdb.New(t)
+	conn, err := pool.Acquire(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Release()
+	if err := Migrate(t.Context(), conn.Conn()); err != nil {
+		t.Fatal(err)
+	}
+	report, err := Verify(t.Context(), conn.Conn())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := report.Migrations["0014_calendar_connections.sql"]; !ok {
+		t.Fatal("already-applied calendar migration absent from canonical verification")
+	}
+	for _, table := range []string{"calendar_link.connections", "calendar_link.devices", "calendar_link.jobs"} {
+		found := false
+		for _, actual := range report.Tables {
+			if actual == table {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("canonical verification omits %s", table)
+		}
 	}
 }

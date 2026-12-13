@@ -38,3 +38,19 @@ replay and retention/release limits. No existing column is backfilled or removed
 new declaration records do not establish legal parentage or jurisdiction. The
 runtime has only selected column updates and cannot rewrite identifiers/receipts
 or delete these records; delivery workers receive no schema access.
+
+
+## Already-applied calendar schema reconciliation — 14 December 2026
+
+Development contained `0014_calendar_connections.sql` before that migration was
+included in main. Strict deployment verification correctly stopped on the extra
+ledger entry. The exact already-applied SQL is now canonical in this repository;
+its SHA256 matches the development ledger. This restores 15 ledger entries
+(including the two historical 0006 files); it applies no new development schema
+change and does not enable calendar connection endpoints or provider delivery.
+
+`calendar_link` owns connections, devices and jobs, with credentials stored as
+ciphertext. The worker gets guarded projections rather than direct credential
+reads; app jobs cannot be inserted directly. Verification retains exact ledger
+and checksum matching, and checks the schema's required tables, restricted
+privileges and enabled triggers. Unrelated calendar implementation remains separate.
