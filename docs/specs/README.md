@@ -18,3 +18,7 @@ requests and legal-content slices separately reviewable; do not introduce empty
 routes or treat every roadmap operation as deployed.
 
 [Restricted family setup v1](restricted-family-setup-v1.md) records the separate setup-only relationship, replay and default-deny authority boundary.
+
+[Reviewed child access v1](reviewed-child-access-v1.md) implements independent
+parent consent, assigned human duties, 48-hour requests, scoped profile grants
+and durable status notifications for synthetic development.

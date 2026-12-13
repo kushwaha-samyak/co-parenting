@@ -10,6 +10,8 @@ info:
 servers:
   - url: http://127.0.0.1:8080
 tags:
+  - name: Authority
+    description: Explicit two-parent consent, separated human review and scoped child-profile access; no care/legal authority grant.
   - name: Governance
     description: Private self-declarations; no legal authority or guidance is granted.
   - name: Activity
@@ -744,6 +746,1254 @@ paths:
                 $ref: "#/components/schemas/CareMonth"
         "400":
           $ref: "#/components/responses/Invalid"
+  "/api/v1/authority-policy":
+    "get":
+      "operationId": "getAuthorityReviewPolicy"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AuthorityReviewPolicy"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+  "/api/v1/families/{familyId}/access-reviews":
+    "get":
+      "operationId": "listOwnAccessReviews"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ParentAccessReviewList"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "familyId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "FamilyID"
+    "post":
+      "operationId": "requestChildAccessReview"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "201":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AccessReviewReceipt"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "familyId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "FamilyID"
+        -
+          "name": "Idempotency-Key"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "maxLength": 128
+            "minLength": 1
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/AccessReviewRequestInput"
+  "/api/v1/access-reviews/{reviewId}":
+    "get":
+      "operationId": "getOwnAccessReview"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ParentAccessReview"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "reviewId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "ReviewID"
+  "/api/v1/access-reviews/{reviewId}/consent":
+    "post":
+      "operationId": "consentToChildAccessReview"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AccessReviewReceipt"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "reviewId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "ReviewID"
+        -
+          "name": "Idempotency-Key"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "maxLength": 128
+            "minLength": 1
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/AccessReviewConsentInput"
+  "/api/v1/access-reviews/{reviewId}/cancel":
+    "post":
+      "operationId": "cancelChildAccessReview"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AccessReviewReceipt"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "reviewId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "ReviewID"
+        -
+          "name": "Idempotency-Key"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "maxLength": 128
+            "minLength": 1
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/AccessReviewActionInput"
+  "/api/v1/access-reviews/{reviewId}/appeals":
+    "post":
+      "operationId": "appealChildAccessReview"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "201":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AccessReviewReceipt"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "reviewId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "ReviewID"
+        -
+          "name": "Idempotency-Key"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "maxLength": 128
+            "minLength": 1
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/AccessReviewAppealInput"
+  "/api/v1/reviewer/access":
+    "get":
+      "operationId": "getOwnReviewerAccess"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ReviewerAccess"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+  "/api/v1/reviewer/reviews":
+    "get":
+      "operationId": "listReviewerQueue"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ReviewerQueue"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "cursor"
+          "in": "query"
+          "required": false
+          "schema":
+            "type": "string"
+            "maxLength": 80
+  "/api/v1/reviewer/reviews/{reviewId}":
+    "get":
+      "operationId": "getAssignedAccessReview"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/StaffAccessReview"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "reviewId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "ReviewID"
+  "/api/v1/reviewer/reviews/{reviewId}/claim":
+    "post":
+      "operationId": "claimAccessReview"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AccessReviewReceipt"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "reviewId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "ReviewID"
+        -
+          "name": "Idempotency-Key"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "maxLength": 128
+            "minLength": 1
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/AccessReviewClaimInput"
+  "/api/v1/reviewer/reviews/{reviewId}/proposal":
+    "post":
+      "operationId": "proposeChildAccessDecision"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AccessReviewReceipt"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "reviewId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "ReviewID"
+        -
+          "name": "Idempotency-Key"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "maxLength": 128
+            "minLength": 1
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/AccessReviewProposalInput"
+  "/api/v1/reviewer/reviews/{reviewId}/decision":
+    "post":
+      "operationId": "confirmChildAccessDecision"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/AccessReviewReceipt"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "reviewId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "ReviewID"
+        -
+          "name": "Idempotency-Key"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "maxLength": 128
+            "minLength": 1
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/AccessReviewDecisionInput"
+  "/api/v1/families/{familyId}/children":
+    "get":
+      "operationId": "listReviewedChildProfiles"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ReviewedChildProfiles"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "familyId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "FamilyID"
+  "/api/v1/children/{childId}":
+    "get":
+      "operationId": "getReviewedChildProfile"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ReviewedChildProfile"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "childId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "ChildID"
+    "put":
+      "operationId": "saveReviewedChildProfile"
+      "tags":
+        - "Authority"
+      "x-hosted-only": true
+      "description": "Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable."
+      "responses":
+        "200":
+          "description": "Scoped result; no legal status or care authority is implied."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/ChildProfileReceipt"
+        "400":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "401":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "403":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "404":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "409":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "413":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "503":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+        "500":
+          "description": "Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery."
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Error"
+      "parameters":
+        -
+          "name": "childId"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+            "x-go-type": "string"
+            "x-go-name": "ChildID"
+        -
+          "name": "Idempotency-Key"
+          "in": "header"
+          "required": true
+          "schema":
+            "type": "string"
+            "maxLength": 128
+            "minLength": 1
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/ReviewedChildProfileInput"
   /api/v1/families:
     post:
       operationId: createFamilySetup
@@ -3348,3 +4598,559 @@ components:
       minLength: 1
       maxLength: 128
       description: Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.
+    "AuthorityReviewPolicy":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "version"
+        - "contentHash"
+        - "title"
+        - "text"
+        - "maxGrantDays"
+        - "retentionReviewDays"
+        - "rawEvidenceAccepted"
+      "properties":
+        "version":
+          "type": "string"
+          "maxLength": 100
+        "contentHash":
+          "type": "string"
+          "maxLength": 64
+        "title":
+          "type": "string"
+          "maxLength": 120
+        "text":
+          "type": "string"
+          "maxLength": 12000
+        "maxGrantDays":
+          "type": "integer"
+          "minimum": 1
+          "maximum": 90
+        "retentionReviewDays":
+          "type": "integer"
+          "minimum": 1
+          "maximum": 365
+        "rawEvidenceAccepted":
+          "type": "boolean"
+    "AccessReviewRequestInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "consented"
+        - "policyVersion"
+        - "policyHash"
+      "properties":
+        "consented":
+          "type": "boolean"
+        "policyVersion":
+          "type": "string"
+          "maxLength": 100
+          "minLength": 1
+        "policyHash":
+          "type": "string"
+          "maxLength": 64
+          "minLength": 64
+          "pattern": "^[a-f0-9]{64}$"
+        "childId":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "ChildID"
+    "AccessReviewConsentInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "expectedRevision"
+        - "consented"
+        - "policyVersion"
+        - "policyHash"
+      "properties":
+        "expectedRevision":
+          "type": "integer"
+          "minimum": 0
+        "consented":
+          "type": "boolean"
+        "policyVersion":
+          "type": "string"
+          "maxLength": 100
+          "minLength": 1
+        "policyHash":
+          "type": "string"
+          "maxLength": 64
+          "minLength": 64
+          "pattern": "^[a-f0-9]{64}$"
+    "AccessReviewActionInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "expectedRevision"
+        - "confirmed"
+      "properties":
+        "expectedRevision":
+          "type": "integer"
+          "minimum": 0
+        "confirmed":
+          "type": "boolean"
+    "AccessReviewClaimInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "expectedRevision"
+        - "confirmed"
+        - "policyVersion"
+        - "policyHash"
+        - "duty"
+      "properties":
+        "expectedRevision":
+          "type": "integer"
+          "minimum": 0
+        "confirmed":
+          "type": "boolean"
+        "policyVersion":
+          "type": "string"
+          "maxLength": 100
+          "minLength": 1
+        "policyHash":
+          "type": "string"
+          "maxLength": 64
+          "minLength": 64
+          "pattern": "^[a-f0-9]{64}$"
+        "duty":
+          "type": "string"
+          "enum":
+            - "reviewer"
+            - "approver"
+          "x-go-type": "string"
+    "AccessReviewDecisionInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "expectedRevision"
+        - "confirmed"
+        - "expectedAccessRevision"
+      "properties":
+        "expectedRevision":
+          "type": "integer"
+          "minimum": 0
+        "confirmed":
+          "type": "boolean"
+        "expectedAccessRevision":
+          "type": "integer"
+          "minimum": 0
+    "ChildProfileReceipt":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "childId"
+        - "revision"
+      "properties":
+        "childId":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "ChildID"
+        "revision":
+          "type": "integer"
+          "minimum": 1
+    "AccessReviewReceipt":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "reviewId"
+        - "childId"
+        - "revision"
+      "properties":
+        "reviewId":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "ReviewID"
+        "childId":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "ChildID"
+        "revision":
+          "type": "integer"
+          "minimum": 1
+    "ParentAccessReview":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "id"
+        - "familyId"
+        - "childId"
+        - "caseReference"
+        - "revision"
+        - "expiresAt"
+        - "status"
+        - "requesterConsented"
+        - "otherConsented"
+        - "canConsent"
+        - "canCancel"
+        - "canAppeal"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "ID"
+        "familyId":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "FamilyID"
+        "childId":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "ChildID"
+        "caseReference":
+          "type": "string"
+          "maxLength": 40
+        "revision":
+          "type": "integer"
+          "minimum": 1
+        "expiresAt":
+          "type": "string"
+          "format": "date-time"
+        "status":
+          "type": "string"
+          "enum":
+            - "waiting_for_parent"
+            - "queued"
+            - "under_review"
+            - "proposed"
+            - "approved"
+            - "denied"
+            - "cancelled"
+            - "expired"
+          "x-go-type": "string"
+        "requesterConsented":
+          "type": "boolean"
+        "otherConsented":
+          "type": "boolean"
+        "canConsent":
+          "type": "boolean"
+        "canCancel":
+          "type": "boolean"
+        "canAppeal":
+          "type": "boolean"
+        "appealOf":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "AppealOf"
+        "decision":
+          "type": "string"
+          "enum":
+            - "approve_access"
+            - "deny_access"
+            - "uphold"
+          "x-go-type": "string"
+        "accessExpiresAt":
+          "type": "string"
+          "format": "date-time"
+    "ReviewerAccess":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "canReview"
+        - "canApprove"
+      "properties":
+        "canReview":
+          "type": "boolean"
+        "canApprove":
+          "type": "boolean"
+    "ReviewerQueueItem":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "id"
+        - "caseReference"
+        - "status"
+        - "revision"
+        - "canClaim"
+        - "assignedToMe"
+        - "canDecide"
+        - "appeal"
+        - "claimDuty"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "ID"
+        "caseReference":
+          "type": "string"
+          "maxLength": 40
+        "status":
+          "type": "string"
+          "enum":
+            - "waiting_for_parent"
+            - "queued"
+            - "under_review"
+            - "proposed"
+            - "approved"
+            - "denied"
+            - "cancelled"
+            - "expired"
+          "x-go-type": "string"
+        "revision":
+          "type": "integer"
+          "minimum": 1
+        "canClaim":
+          "type": "boolean"
+        "assignedToMe":
+          "type": "boolean"
+        "canDecide":
+          "type": "boolean"
+        "appeal":
+          "type": "boolean"
+        "claimDuty":
+          "type": "string"
+          "enum":
+            - "reviewer"
+            - "approver"
+          "x-go-type": "string"
+    "ReviewerQueue":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "items"
+      "properties":
+        "items":
+          "type": "array"
+          "maxItems": 50
+          "items":
+            "$ref": "#/components/schemas/ReviewerQueueItem"
+        "nextCursor":
+          "type": "string"
+          "maxLength": 80
+    "AccessReviewProposalInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "expectedRevision"
+        - "confirmed"
+        - "decision"
+        - "reason"
+        - "verificationReference"
+        - "identityChecked"
+        - "authorityChecked"
+        - "contactChecked"
+        - "jurisdictionChecked"
+        - "minimisationChecked"
+      "properties":
+        "expectedRevision":
+          "type": "integer"
+          "minimum": 0
+        "confirmed":
+          "type": "boolean"
+        "decision":
+          "type": "string"
+          "enum":
+            - "approve_access"
+            - "deny_access"
+            - "uphold"
+          "x-go-type": "string"
+        "reason":
+          "type": "string"
+          "enum":
+            - "scope_confirmed"
+            - "evidence_incomplete"
+            - "unsupported_scope"
+            - "contact_restricted"
+            - "not_authorised"
+            - "uphold"
+          "x-go-type": "string"
+        "expiresAt":
+          "type": "string"
+          "format": "date-time"
+        "verificationReference":
+          "type": "string"
+          "maxLength": 80
+          "minLength": 3
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,79}$"
+        "identityChecked":
+          "type": "boolean"
+        "authorityChecked":
+          "type": "boolean"
+        "contactChecked":
+          "type": "boolean"
+        "jurisdictionChecked":
+          "type": "boolean"
+        "minimisationChecked":
+          "type": "boolean"
+    "AccessReviewProposal":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "id"
+        - "decision"
+        - "reason"
+        - "verificationReference"
+        - "checksPassed"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "ID"
+        "decision":
+          "type": "string"
+          "enum":
+            - "approve_access"
+            - "deny_access"
+            - "uphold"
+          "x-go-type": "string"
+        "reason":
+          "type": "string"
+          "enum":
+            - "scope_confirmed"
+            - "evidence_incomplete"
+            - "unsupported_scope"
+            - "contact_restricted"
+            - "not_authorised"
+            - "uphold"
+          "x-go-type": "string"
+        "verificationReference":
+          "type": "string"
+          "maxLength": 80
+        "checksPassed":
+          "type": "boolean"
+        "expiresAt":
+          "type": "string"
+          "format": "date-time"
+    "StaffAccessReview":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "review"
+        - "familyName"
+        - "participants"
+        - "canPropose"
+        - "canDecide"
+        - "accessRevision"
+      "properties":
+        "review":
+          "$ref": "#/components/schemas/ParentAccessReview"
+        "familyName":
+          "type": "string"
+          "maxLength": 120
+        "participants":
+          "type": "array"
+          "minItems": 2
+          "maxItems": 2
+          "items":
+            "$ref": "#/components/schemas/User"
+        "canPropose":
+          "type": "boolean"
+        "canDecide":
+          "type": "boolean"
+        "assignedReviewer":
+          "$ref": "#/components/schemas/User"
+        "assignedApprover":
+          "$ref": "#/components/schemas/User"
+        "accessRevision":
+          "type": "integer"
+          "minimum": 0
+        "proposal":
+          "$ref": "#/components/schemas/AccessReviewProposal"
+    "AccessReviewAppealInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "expectedRevision"
+        - "confirmed"
+        - "reason"
+      "properties":
+        "expectedRevision":
+          "type": "integer"
+          "minimum": 0
+        "confirmed":
+          "type": "boolean"
+        "reason":
+          "type": "string"
+          "enum":
+            - "scope_disputed"
+            - "process_error"
+            - "new_information"
+            - "safety_concern"
+          "x-go-type": "string"
+    "ReviewedChildProfile":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "id"
+        - "familyId"
+        - "revision"
+        - "accessRevision"
+        - "accessExpiresAt"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "ID"
+        "familyId":
+          "type": "string"
+          "format": "uuid"
+          "x-go-type": "string"
+          "x-go-name": "FamilyID"
+        "revision":
+          "type": "integer"
+          "minimum": 0
+        "accessRevision":
+          "type": "integer"
+          "minimum": 1
+        "accessExpiresAt":
+          "type": "string"
+          "format": "date-time"
+        "preferredName":
+          "type": "string"
+          "maxLength": 80
+          "minLength": 1
+    "ReviewedChildProfileInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "expectedRevision"
+        - "accessRevision"
+        - "preferredName"
+        - "confirmedShare"
+      "properties":
+        "expectedRevision":
+          "type": "integer"
+          "minimum": 0
+        "accessRevision":
+          "type": "integer"
+          "minimum": 1
+        "preferredName":
+          "type": "string"
+          "maxLength": 80
+          "minLength": 1
+        "confirmedShare":
+          "type": "boolean"
+    "ReviewedChildProfiles":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "children"
+      "properties":
+        "children":
+          "type": "array"
+          "maxItems": 20
+          "items":
+            "$ref": "#/components/schemas/ReviewedChildProfile"
+    "ParentAccessReviewList":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "items"
+      "properties":
+        "items":
+          "type": "array"
+          "maxItems": 50
+          "items":
+            "$ref": "#/components/schemas/ParentAccessReview"

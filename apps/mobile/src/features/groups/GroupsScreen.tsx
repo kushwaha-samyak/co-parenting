@@ -107,6 +107,7 @@ function Workspace() {
           <View className="gap-3 rounded-2xl bg-white p-4">
             <Text accessibilityRole="header" className="text-xl font-semibold">Family setup requires authority review</Text>
             <Text>This setup records up to two declared parents. It does not verify parentage, legal authority or contact rights. Child and care access stays unavailable until reviewed. Neither parent can remove the other through workspace administration.</Text>
+            <Button label="Review child profile access" onPress={() => router.push("/family-access")} />
             <Button secondary label="Return to my private workspace" onPress={() => account.selectGroup("")} />
           </View>
         ) : null}
@@ -115,6 +116,7 @@ function Workspace() {
             {notice}
           </Text>
         ) : null}
+        <Button secondary label="Staff review workspace" onPress={()=>router.push("/reviewer")} />
         <Text accessibilityRole="header" className="text-2xl font-semibold">
           Your workspaces
         </Text>

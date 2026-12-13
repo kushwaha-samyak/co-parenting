@@ -21,7 +21,7 @@ type Report struct {
 // Verify proves the canonical migration ledger, required tables and runtime grants.
 // It is read-only and runs through the migration role, not the application role.
 func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
-	report := Report{Schemas: []string{"governance", "activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"governance.countries", "governance.australian_subdivisions", "governance.residences", "governance.care_declarations", "governance.commands", "reliability.outbox", "reliability.invitation_emails", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.profile_photos", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "storage.file_shares", "storage.file_share_members", "storage.file_commands", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
+	report := Report{Schemas: []string{"authority", "governance", "activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"authority.reviewer_bindings", "authority.reviewer_binding_events", "authority.cases", "authority.proposals", "authority.decisions", "authority.child_access", "authority.commands", "family.child_slots", "family.child_profiles", "governance.countries", "governance.australian_subdivisions", "governance.residences", "governance.care_declarations", "governance.commands", "reliability.outbox", "reliability.invitation_emails", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.profile_photos", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "storage.file_shares", "storage.file_share_members", "storage.file_commands", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
 	if err := conn.QueryRow(ctx, `SELECT current_database(),current_user`).Scan(&report.Database, &report.Role); err != nil {
 		return report, fmt.Errorf("read database identity")
 	}
@@ -172,6 +172,42 @@ func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
  (SELECT count(*) FROM pg_trigger WHERE tgrelid='identity.memberships'::regclass AND NOT tgisinternal AND tgenabled='O' AND ((tgname='family_setup_member_limit' AND tgfoid='identity.limit_family_setup_members()'::regprocedure) OR (tgname='family_setup_member_protection' AND tgfoid='identity.protect_family_setup_members()'::regprocedure)))=2 AND
  EXISTS(SELECT 1 FROM pg_attribute WHERE attrelid='identity.groups'::regclass AND attname='kind' AND attnotnull AND atttypid='text'::regtype)`).Scan(&familyProtected); err != nil || !familyProtected {
 		return report, fmt.Errorf("restricted family setup protections not verified")
+	}
+	var authorityProtected bool
+	if err := conn.QueryRow(ctx, `SELECT
+ has_column_privilege('co_parenting_app','authority.reviewer_bindings','active','SELECT') AND
+ has_table_privilege('co_parenting_app','authority.cases','SELECT') AND has_table_privilege('co_parenting_app','authority.cases','INSERT') AND
+ has_table_privilege('co_parenting_app','authority.decisions','INSERT') AND
+ has_table_privilege('co_parenting_app','family.child_profiles','INSERT') AND
+ has_column_privilege('co_parenting_app','family.child_profiles','preferred_name','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','authority.reviewer_bindings','INSERT') AND
+ NOT has_table_privilege('co_parenting_app','authority.reviewer_bindings','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','authority.reviewer_bindings','DELETE') AND
+ NOT has_column_privilege('co_parenting_app','authority.reviewer_bindings','appointment_reference','SELECT') AND
+ NOT has_table_privilege('co_parenting_app','authority.reviewer_binding_events','SELECT') AND
+ NOT has_table_privilege('co_parenting_app','authority.reviewer_binding_events','INSERT') AND
+ NOT has_table_privilege('co_parenting_app','authority.decisions','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','authority.proposals','UPDATE') AND
+ NOT has_column_privilege('co_parenting_app','authority.cases','policy_hash','UPDATE') AND
+ NOT has_column_privilege('co_parenting_app','authority.cases','expires_at','UPDATE') AND
+ NOT has_column_privilege('co_parenting_app','authority.cases','member_a','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','authority.commands','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','authority.commands','DELETE') AND
+ NOT has_schema_privilege('co_parenting_app','authority','CREATE') AND
+ NOT has_schema_privilege('co_parenting_worker','authority','USAGE') AND
+ NOT has_table_privilege('co_parenting_worker','family.child_profiles','SELECT') AND
+ NOT has_function_privilege('co_parenting_app','reliability.advance_review_deadline(bigint)','EXECUTE') AND
+ has_function_privilege('co_parenting_worker','reliability.advance_review_deadline(bigint)','EXECUTE') AND
+ (SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgenabled='O' AND (
+ (tgname='validate_review' AND tgrelid='authority.cases'::regclass AND tgfoid='authority.validate_review_write()'::regprocedure) OR
+ (tgname='validate_proposal' AND tgrelid='authority.proposals'::regclass AND tgfoid='authority.validate_review_write()'::regprocedure) OR
+ (tgname='validate_decision' AND tgrelid='authority.decisions'::regclass AND tgfoid='authority.validate_review_write()'::regprocedure) OR
+ (tgname='validate_access' AND tgrelid='authority.child_access'::regclass AND tgfoid='authority.validate_review_write()'::regprocedure) OR
+ (tgname='review_delivery' AND tgrelid='authority.cases'::regclass AND tgfoid='authority.capture_review_change()'::regprocedure)))=5 AND
+ (SELECT prosecdef AND proconfig=ARRAY['search_path=pg_catalog'] FROM pg_proc WHERE oid='reliability.advance_review_deadline(bigint)'::regprocedure)
+
+ `).Scan(&authorityProtected); err != nil || !authorityProtected {
+		return report, fmt.Errorf("authority protections not verified")
 	}
 	report.RuntimePermissionsVerified = true
 	return report, nil

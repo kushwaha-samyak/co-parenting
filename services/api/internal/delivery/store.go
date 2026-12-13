@@ -77,7 +77,10 @@ func (s *Store) Deliver(ctx context.Context, w Work) (active bool, err error) {
 		if state != "leased" || attempt != w.Attempt {
 			return nil
 		}
-		_, err := tx.Exec(ctx, `INSERT INTO activity.events(event_id,group_id,actor_id,event_type,entity_type,entity_id,occurred_at) SELECT id,group_id,actor_id,event_type,entity_type,entity_id,created_at FROM reliability.outbox WHERE id=$1::bigint ON CONFLICT(event_id) DO NOTHING`, w.EventID)
+		if _, err := tx.Exec(ctx, `SELECT reliability.advance_review_deadline($1::bigint)`, w.EventID); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `INSERT INTO activity.events(event_id,group_id,actor_id,event_type,entity_type,entity_id,occurred_at) SELECT id,group_id,actor_id,event_type,entity_type,entity_id,CASE WHEN event_type='authority.review.deadline' THEN clock_timestamp() ELSE created_at END FROM reliability.outbox WHERE id=$1::bigint ON CONFLICT(event_id) DO NOTHING`, w.EventID)
 		active = err == nil
 		return err
 	})
@@ -156,7 +159,7 @@ func (s *Store) List(ctx context.Context, p identity.Principal, cursor string) (
 		if err := identity.LockMembership(ctx, tx, p.User.Id, p.Group.ID); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT event_id::text,event_type,entity_type,entity_id,actor_id,occurred_at FROM activity.events WHERE group_id=$1::uuid AND (event_type<>'file.ready' OR actor_id=$3) AND ($2::bigint IS NULL OR event_id<$2::bigint) ORDER BY event_id DESC LIMIT 51`, p.Group.ID, before, p.User.Id)
+		rows, err := tx.Query(ctx, `SELECT event_id::text,event_type,entity_type,entity_id,actor_id,occurred_at FROM activity.events WHERE group_id=$1::uuid AND (NOT EXISTS(SELECT 1 FROM identity.groups WHERE id=$1::uuid AND kind='family_setup') OR entity_type IN('access_review','membership','invitation')) AND (event_type<>'file.ready' OR actor_id=$3) AND (entity_type<>'access_review' OR EXISTS(SELECT 1 FROM authority.cases c WHERE c.id::text=entity_id AND c.family_id=$1::uuid AND $3 IN(c.parent_a,c.parent_b) AND EXISTS(SELECT 1 FROM identity.memberships WHERE group_id=c.family_id AND user_id=c.parent_a AND instance_id=c.member_a) AND EXISTS(SELECT 1 FROM identity.memberships WHERE group_id=c.family_id AND user_id=c.parent_b AND instance_id=c.member_b) AND (event_type<>'authority.review.deadline' OR c.status='expired'))) AND ($2::bigint IS NULL OR event_id<$2::bigint) ORDER BY event_id DESC LIMIT 51`, p.Group.ID, before, p.User.Id)
 		if err != nil {
 			return err
 		}

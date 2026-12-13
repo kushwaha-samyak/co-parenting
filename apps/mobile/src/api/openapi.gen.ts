@@ -281,6 +281,246 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/authority-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        get: operations["getAuthorityReviewPolicy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/families/{familyId}/access-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        get: operations["listOwnAccessReviews"];
+        put?: never;
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        post: operations["requestChildAccessReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access-reviews/{reviewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        get: operations["getOwnAccessReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access-reviews/{reviewId}/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        post: operations["consentToChildAccessReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access-reviews/{reviewId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        post: operations["cancelChildAccessReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/access-reviews/{reviewId}/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        post: operations["appealChildAccessReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviewer/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        get: operations["getOwnReviewerAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviewer/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        get: operations["listReviewerQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviewer/reviews/{reviewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        get: operations["getAssignedAccessReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviewer/reviews/{reviewId}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        post: operations["claimAccessReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviewer/reviews/{reviewId}/proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        post: operations["proposeChildAccessDecision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviewer/reviews/{reviewId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        post: operations["confirmChildAccessDecision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/families/{familyId}/children": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        get: operations["listReviewedChildProfiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/children/{childId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        get: operations["getReviewedChildProfile"];
+        /** @description Verified identity and current case/member/reviewer scope are checked by the server. No request field grants authority. Child-profile access only; care authority is unavailable. */
+        put: operations["saveReviewedChildProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/families": {
         parameters: {
             query?: never;
@@ -1115,6 +1355,172 @@ export interface components {
         };
         /** @description Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority. */
         CalendarActor: string;
+        AuthorityReviewPolicy: {
+            version: string;
+            contentHash: string;
+            title: string;
+            text: string;
+            maxGrantDays: number;
+            retentionReviewDays: number;
+            rawEvidenceAccepted: boolean;
+        };
+        AccessReviewRequestInput: {
+            consented: boolean;
+            policyVersion: string;
+            policyHash: string;
+            /** Format: uuid */
+            childId?: string;
+        };
+        AccessReviewConsentInput: {
+            expectedRevision: number;
+            consented: boolean;
+            policyVersion: string;
+            policyHash: string;
+        };
+        AccessReviewActionInput: {
+            expectedRevision: number;
+            confirmed: boolean;
+        };
+        AccessReviewClaimInput: {
+            expectedRevision: number;
+            confirmed: boolean;
+            policyVersion: string;
+            policyHash: string;
+            /** @enum {string} */
+            duty: "reviewer" | "approver";
+        };
+        AccessReviewDecisionInput: {
+            expectedRevision: number;
+            confirmed: boolean;
+            expectedAccessRevision: number;
+        };
+        ChildProfileReceipt: {
+            /** Format: uuid */
+            childId: string;
+            revision: number;
+        };
+        AccessReviewReceipt: {
+            /** Format: uuid */
+            reviewId: string;
+            /** Format: uuid */
+            childId: string;
+            revision: number;
+        };
+        ParentAccessReview: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            familyId: string;
+            /** Format: uuid */
+            childId: string;
+            caseReference: string;
+            revision: number;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @enum {string} */
+            status: "waiting_for_parent" | "queued" | "under_review" | "proposed" | "approved" | "denied" | "cancelled" | "expired";
+            requesterConsented: boolean;
+            otherConsented: boolean;
+            canConsent: boolean;
+            canCancel: boolean;
+            canAppeal: boolean;
+            /** Format: uuid */
+            appealOf?: string;
+            /** @enum {string} */
+            decision?: "approve_access" | "deny_access" | "uphold";
+            /** Format: date-time */
+            accessExpiresAt?: string;
+        };
+        ReviewerAccess: {
+            canReview: boolean;
+            canApprove: boolean;
+        };
+        ReviewerQueueItem: {
+            /** Format: uuid */
+            id: string;
+            caseReference: string;
+            /** @enum {string} */
+            status: "waiting_for_parent" | "queued" | "under_review" | "proposed" | "approved" | "denied" | "cancelled" | "expired";
+            revision: number;
+            canClaim: boolean;
+            assignedToMe: boolean;
+            canDecide: boolean;
+            appeal: boolean;
+            /** @enum {string} */
+            claimDuty: "reviewer" | "approver";
+        };
+        ReviewerQueue: {
+            items: components["schemas"]["ReviewerQueueItem"][];
+            nextCursor?: string;
+        };
+        AccessReviewProposalInput: {
+            expectedRevision: number;
+            confirmed: boolean;
+            /** @enum {string} */
+            decision: "approve_access" | "deny_access" | "uphold";
+            /** @enum {string} */
+            reason: "scope_confirmed" | "evidence_incomplete" | "unsupported_scope" | "contact_restricted" | "not_authorised" | "uphold";
+            /** Format: date-time */
+            expiresAt?: string;
+            verificationReference: string;
+            identityChecked: boolean;
+            authorityChecked: boolean;
+            contactChecked: boolean;
+            jurisdictionChecked: boolean;
+            minimisationChecked: boolean;
+        };
+        AccessReviewProposal: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            decision: "approve_access" | "deny_access" | "uphold";
+            /** @enum {string} */
+            reason: "scope_confirmed" | "evidence_incomplete" | "unsupported_scope" | "contact_restricted" | "not_authorised" | "uphold";
+            verificationReference: string;
+            checksPassed: boolean;
+            /** Format: date-time */
+            expiresAt?: string;
+        };
+        StaffAccessReview: {
+            review: components["schemas"]["ParentAccessReview"];
+            familyName: string;
+            participants: components["schemas"]["User"][];
+            canPropose: boolean;
+            canDecide: boolean;
+            assignedReviewer?: components["schemas"]["User"];
+            assignedApprover?: components["schemas"]["User"];
+            accessRevision: number;
+            proposal?: components["schemas"]["AccessReviewProposal"];
+        };
+        AccessReviewAppealInput: {
+            expectedRevision: number;
+            confirmed: boolean;
+            /** @enum {string} */
+            reason: "scope_disputed" | "process_error" | "new_information" | "safety_concern";
+        };
+        ReviewedChildProfile: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            familyId: string;
+            revision: number;
+            accessRevision: number;
+            /** Format: date-time */
+            accessExpiresAt: string;
+            preferredName?: string;
+        };
+        ReviewedChildProfileInput: {
+            expectedRevision: number;
+            accessRevision: number;
+            preferredName: string;
+            confirmedShare: boolean;
+        };
+        ReviewedChildProfiles: {
+            children: components["schemas"]["ReviewedChildProfile"][];
+        };
+        ParentAccessReviewList: {
+            items: components["schemas"]["ParentAccessReview"][];
+        };
     };
     responses: {
         /** @description Restricted family setup has no child or care authority. Return to personal setup or a private workspace. */
@@ -1961,6 +2367,1554 @@ export interface operations {
             400: components["responses"]["Invalid"];
             403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
+        };
+    };
+    getAuthorityReviewPolicy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthorityReviewPolicy"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listOwnAccessReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                familyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParentAccessReviewList"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    requestChildAccessReview: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                familyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessReviewRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewReceipt"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnAccessReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParentAccessReview"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    consentToChildAccessReview: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessReviewConsentInput"];
+            };
+        };
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewReceipt"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    cancelChildAccessReview: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessReviewActionInput"];
+            };
+        };
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewReceipt"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    appealChildAccessReview: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessReviewAppealInput"];
+            };
+        };
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewReceipt"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnReviewerAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewerAccess"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listReviewerQueue: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewerQueue"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAssignedAccessReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAccessReview"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    claimAccessReview: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessReviewClaimInput"];
+            };
+        };
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewReceipt"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    proposeChildAccessDecision: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessReviewProposalInput"];
+            };
+        };
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewReceipt"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    confirmChildAccessDecision: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessReviewDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewReceipt"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listReviewedChildProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                familyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedChildProfiles"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getReviewedChildProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                childId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedChildProfile"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    saveReviewedChildProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                childId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewedChildProfileInput"];
+            };
+        };
+        responses: {
+            /** @description Scoped result; no legal status or care authority is implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildProfileReceipt"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request denied, stale, invalid or unavailable; use the stable error code and original command identity for recovery. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     createFamilySetup: {
