@@ -281,6 +281,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/families": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Create a separate two-declared-parent family setup. Authority remains under review; no child or care capability is granted. */
+        post: operations["createFamilySetup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/groups": {
         parameters: {
             query?: never;
@@ -914,6 +931,11 @@ export interface components {
             email: string;
         };
         Group: {
+            /**
+             * @description Server-owned classification. Omitted on legacy generic workspaces. family_setup grants no child or care authority.
+             * @enum {string}
+             */
+            readonly kind?: "workspace" | "family_setup";
             id: string;
             name: string;
             ownerId: string;
@@ -1093,6 +1115,15 @@ export interface components {
         CalendarActor: string;
     };
     responses: {
+        /** @description Restricted family setup has no child or care authority. Return to personal setup or a private workspace. */
+        FamilyAuthorityReviewRequired: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
         /** @description Unexpected failure; outcome may be unknown. Retry only with the original command identity and payload. */
         InternalError: {
             headers: {
@@ -1177,6 +1208,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Workspace unavailable */
             404: {
                 headers: {
@@ -1209,6 +1241,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
@@ -1231,6 +1264,7 @@ export interface operations {
                     "application/json": components["schemas"]["Profile"];
                 };
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1265,6 +1299,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1297,6 +1332,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1381,6 +1417,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
@@ -1530,6 +1567,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             413: components["responses"]["TooLarge"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
@@ -1558,6 +1596,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };
@@ -1588,6 +1627,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
             500: components["responses"]["InternalError"];
@@ -1615,6 +1655,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1665,6 +1706,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             413: components["responses"]["TooLarge"];
             500: components["responses"]["InternalError"];
         };
@@ -1691,6 +1733,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1721,6 +1764,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Confirmation required, stale applied document preview, or command identity conflict. */
             409: {
                 headers: {
@@ -1774,6 +1818,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -1804,6 +1849,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Stale family revision, missing review confirmation, or reused command key with different input. */
             409: {
                 headers: {
@@ -1855,6 +1901,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Document unavailable in this family. */
             404: {
                 headers: {
@@ -1910,7 +1957,98 @@ export interface operations {
                 };
             };
             400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
+        };
+    };
+    createFamilySetup: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupInput"];
+            };
+        };
+        responses: {
+            /** @description Successful operation */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Group"];
+                };
+            };
+            /** @description Request rejected; use the stable error code to recover. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected; use the stable error code to recover. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected; use the stable error code to recover. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected; use the stable error code to recover. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected; use the stable error code to recover. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected; use the stable error code to recover. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            /** @description Request rejected; use the stable error code to recover. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     listGroups: {
@@ -2278,6 +2416,7 @@ export interface operations {
                     "application/json": components["schemas"]["Invitation"][];
                 };
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Workspace unavailable. */
             404: {
                 headers: {
@@ -2482,6 +2621,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Invitation unavailable. */
             404: {
                 headers: {
@@ -2723,6 +2863,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description File or permission unavailable. */
             404: {
                 headers: {
@@ -2774,6 +2915,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description File or permission unavailable. */
             404: {
                 headers: {
@@ -3162,6 +3304,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Notice acceptance cannot be checked. */
             503: {
                 headers: {
@@ -3215,6 +3358,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome. */
             409: {
                 headers: {
@@ -3280,6 +3424,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
             404: {
                 headers: {
@@ -3355,6 +3500,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
             404: {
                 headers: {
@@ -3436,6 +3582,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
             404: {
                 headers: {
@@ -3513,6 +3660,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
             404: {
                 headers: {
@@ -3596,6 +3744,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
             404: {
                 headers: {

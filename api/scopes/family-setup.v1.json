@@ -1,0 +1,29 @@
+{
+  "id": "restricted-family-setup",
+  "version": 1,
+  "owner": "services/api/internal/identity",
+  "status": "development",
+  "canonicalContract": "api/openapi.yaml",
+  "specification": "docs/specs/restricted-family-setup-v1.md",
+  "operationIds": [
+    "createFamilySetup"
+  ],
+  "authentication": "verified-session",
+  "accessScopes": [
+    "own-account",
+    "current-family-setup-membership"
+  ],
+  "dataClassifications": [
+    "declared-family-metadata",
+    "account-membership",
+    "personal-command-metadata"
+  ],
+  "capabilitiesGranted": [],
+  "migration": "services/api/internal/database/migrations/0012_restricted_family_setup.sql",
+  "tests": [
+    "services/api/internal/identity/family_setup_integration_test.go",
+    "services/api/internal/httpapi/family_setup_integration_test.go",
+    "services/api/internal/httpapi/security_guardrails_test.go"
+  ],
+  "evidence": "docs/verification/2026-12-13-restricted-family-setup.md"
+}

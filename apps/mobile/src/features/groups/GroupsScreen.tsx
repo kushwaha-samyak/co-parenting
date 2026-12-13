@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
@@ -7,6 +7,7 @@ import {
   APIError,
   acceptInvitation,
   createGroup,
+  createFamilySetup,
   listGroupMembers,
   listGroups,
   listInvitations,
@@ -18,7 +19,10 @@ import { useAccount } from "@/features/auth/HostedGate";
 import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
 import { InviteParent } from "./InviteParent";
+import { Choice } from "@/ui/Choice";
 import { FormField } from "@/ui/FormField";
+
+type CreationKind = "workspace" | "family_setup";
 
 export function GroupsScreen() {
   const account = useAccount();
@@ -37,13 +41,22 @@ function Workspace() {
   const account = useAccount()!;
   const client = useQueryClient();
   const [name, setName] = useState("");
-  const [pendingCreate, setPendingCreate] = useState<{ name: string; key: string } | null>(null);
+  const [createKey, setCreateKey] = useState(() => Crypto.randomUUID());
+  const [createKind, setCreateKind] = useState<CreationKind>("workspace");
+  const [pendingCreate, setPendingCreate] = useState<{ name: string; key: string; kind: CreationKind } | null>(null);
+  const familyCreation = (pendingCreate?.kind ?? createKind) === "family_setup";
+  const restricted = account.group.kind === "family_setup";
+  const creationSubject = familyCreation ? "family setup" : "workspace";
+  function chooseCreationKind(kind: CreationKind) {
+    if (pendingCreate) return;
+    setCreateKind(kind);
+    setCreateKey(Crypto.randomUUID());
+  }
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [switchTo, setSwitchTo] = useState<{ id: string; name: string } | null>(null);
   const [join, setJoin] = useState("");
   const [remove, setRemove] = useState<{ id: string; email: string } | null>(null);
-  const createKey = useRef(Crypto.randomUUID());
   const groups = useQuery({
     queryKey: ["groups"],
     queryFn: ({ signal }) => listGroups(signal),
@@ -90,6 +103,13 @@ function Workspace() {
           After acceptance, select the same workspace to share messages and
           records.
         </Text>
+        {restricted ? (
+          <View className="gap-3 rounded-2xl bg-white p-4">
+            <Text accessibilityRole="header" className="text-xl font-semibold">Family setup requires authority review</Text>
+            <Text>This setup records up to two declared parents. It does not verify parentage, legal authority or contact rights. Child and care access stays unavailable until reviewed. Neither parent can remove the other through workspace administration.</Text>
+            <Button secondary label="Return to my private workspace" onPress={() => account.selectGroup("")} />
+          </View>
+        ) : null}
         {notice ? (
           <Text accessibilityRole="alert" className="text-base">
             {notice}
@@ -117,6 +137,7 @@ function Workspace() {
           <View key={group.id} className="gap-2 rounded-2xl bg-white p-4">
             <Text className="text-lg font-semibold">
               {group.name}
+              {group.kind === "family_setup" ? " · family setup, review required" : ""}
               {group.id === account.group.id ? " · active" : ""}
             </Text>
             {group.id !== account.group.id ? (
@@ -146,26 +167,33 @@ function Workspace() {
             />
           </View>
         ) : null}
+        <View className="gap-3">
+          <Text accessibilityRole="header" className="text-xl font-semibold">Choose what to create</Text>
+          <Choice label="Generic workspace" selected={createKind === "workspace"} disabled={busy || !!pendingCreate} onPress={() => chooseCreationKind("workspace")} />
+          <Choice label="Restricted family setup" selected={createKind === "family_setup"} disabled={busy || !!pendingCreate} onPress={() => chooseCreationKind("family_setup")} />
+          {familyCreation ? <Text>Family setup supports exactly two declared parent accounts. Child and care access stays unavailable until reviewed. Creating or joining does not verify legal authority or contact rights, and neither parent can remove the other.</Text> : null}
+        </View>
         <FormField
-          label="New workspace name"
+          label={`New ${creationSubject} name`}
           value={name}
           editable={!busy && !pendingCreate}
           onChangeText={(value) => {
             if (pendingCreate) return;
             setName(value);
-            createKey.current = Crypto.randomUUID();
+            setCreateKey(Crypto.randomUUID());
           }}
           maxLength={120}
         />
         <Button
-          label={pendingCreate ? "Retry workspace creation" : "Create workspace"}
+          label={pendingCreate ? `Retry ${creationSubject} creation` : `Create ${creationSubject}`}
           disabled={busy || !name.trim()}
           onPress={() => {
             void run(async () => {
-              const command = pendingCreate ?? { name: name.trim(), key: createKey.current };
+              const command = pendingCreate ?? { name: name.trim(), key: createKey, kind: createKind };
               setPendingCreate(command);
               try {
-                await createGroup(command.name, command.key);
+                const create = command.kind === "family_setup" ? createFamilySetup : createGroup;
+                await create(command.name, command.key);
               } catch (error) {
                 if (!pendingCreate && error instanceof APIError && [400, 401, 403, 404, 413, 422].includes(error.status))
                   setPendingCreate(null);
@@ -173,10 +201,10 @@ function Workspace() {
               }
               setPendingCreate(null);
               setName("");
-              createKey.current = Crypto.randomUUID();
+              setCreateKey(Crypto.randomUUID());
               await client.invalidateQueries({ queryKey: ["groups"] });
               setNotice(
-                "Workspace created. Select it above when you are ready to switch.",
+                command.kind === "family_setup" ? "Family setup created. Select it above to continue. No child or care authority has been granted." : "Workspace created. Select it above when you are ready to switch.",
               );
             });
           }}
@@ -279,7 +307,7 @@ function Workspace() {
               {member.email}
               {member.id === account.group.ownerId ? " · owner" : ""}
             </Text>
-            {owner && member.id !== account.user.id ? (
+            {owner && !restricted && member.id !== account.user.id ? (
               <Button
                 secondary
                 disabled={busy}
@@ -394,7 +422,7 @@ function Workspace() {
                 />
               </View>
             ) : null}
-            <InviteParent
+            {(!restricted || (members.data?.length === 1 && sent.data?.length === 0)) ? <InviteParent
               groupId={account.group.id}
               onInvited={async (invitation) => {
                 await sent.refetch();
@@ -404,10 +432,10 @@ function Workspace() {
                     : `This invitation is ${invitation.status}. No new access was granted.`,
                 );
               }}
-            />
+            /> : restricted ? <Text>Resolve any pending invitation first. A family setup has only two declared parent slots; neither parent can be removed here.</Text> : null}
           </>
         ) : (
-          <Text>Only the workspace owner can invite or remove members.</Text>
+          <Text>{restricted ? "Both accounts remain declared parents; neither can remove the other here. Child and care authority remains under review." : "Only the workspace owner can invite or remove members."}</Text>
         )}
         <Text className="text-sm">
           Development limits: 100 workspaces per user, 100 members per

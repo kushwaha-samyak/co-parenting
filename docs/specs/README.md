@@ -16,3 +16,5 @@ The first applied slice is [governance declarations v1](governance-declarations-
 Keep later legal-authority, protection-review, jurisdiction agreement, rights
 requests and legal-content slices separately reviewable; do not introduce empty
 routes or treat every roadmap operation as deployed.
+
+[Restricted family setup v1](restricted-family-setup-v1.md) records the separate setup-only relationship, replay and default-deny authority boundary.

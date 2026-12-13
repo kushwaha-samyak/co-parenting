@@ -49,9 +49,9 @@ func authorize(ctx context.Context, tx pgx.Tx, family string, lock bool) error {
 		return identity.ErrNotFound
 	}
 	if lock {
-		return identity.LockMembership(ctx, tx, principal.User.Id, family)
+		return identity.LockCollaboration(ctx, tx, principal.User.Id, family)
 	}
-	return identity.CheckMembership(ctx, tx, principal.User.Id, family)
+	return identity.CheckCollaboration(ctx, tx, principal.User.Id, family)
 }
 
 // writePostgres loads the whole locked household, applies one command and commits only what it appended.

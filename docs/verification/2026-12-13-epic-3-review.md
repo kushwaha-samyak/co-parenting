@@ -79,3 +79,21 @@ onboarding is delivered by PRs #131/#132; that source explicitly leaves family
 authority unresolved and does not supersede this review's authority findings.
 The new text refers specifically to care-swap decisions, matching the existing
 exactly-two-member server contract. Publication and exact build results follow.
+
+
+## Subsequent owner decision and delivery
+
+The owner approved a separate restricted setup with exactly two declared parent
+accounts, no child/care capability until review, and no creator removal of either
+parent. The [restricted setup contract](../specs/restricted-family-setup-v1.md)
+and [local evidence](2026-12-13-restricted-family-setup.md) supersede the earlier
+pending product question for this development boundary. They do not invent a
+qualified reviewer or enable shared child data.
+
+PR #134 merged as `130339af4f2813c93b27688acd83800a50252d25`: exact-main Verify,
+Deploy development and iOS build passed. All five independently built Lambda hashes,
+12 canonical migration checksums/runtime grants and five live liveness/auth probes
+matched. PR #135 merged as `afab9f24215c709f432a903aa5f9bae9c653030c`: exact-main
+Verify, development deployment and iOS build passed. Android builds are queued/running
+sequentially; the owner explicitly authorised continuing without blocking on builds.
+No story was closed from those build results. No new live migration ran in #134/#135.

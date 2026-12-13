@@ -211,6 +211,16 @@ export function createGroup(name: string, commandId: string) {
     body: JSON.stringify({ name }),
   });
 }
+export function createFamilySetup(name: string, commandId: string) {
+  return request<Schemas["Group"]>("/api/v1/families", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": commandId,
+    },
+    body: JSON.stringify({ name }),
+  });
+}
 export function listGroupMembers(groupId: string, signal?: AbortSignal) {
   return request<Schemas["User"][]>(
     `/api/v1/groups/${encodeURIComponent(groupId)}/members`,
