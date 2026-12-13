@@ -1,12 +1,31 @@
+import { Alert } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { fileDownload, listFiles } from "@/api/client";
+import {
+  fileDownload,
+  fileShares,
+  listFiles,
+  listGroups,
+  manageFile,
+} from "@/api/client";
 import type { components } from "@/api/openapi.gen";
 import { useAccount } from "@/features/auth/HostedGate";
 import { GalleryScreen } from "./GalleryScreen";
+import { pickGalleryFile } from "./pickGalleryFile";
 import { nextSort } from "./GalleryControls";
 
+jest.mock("./pickGalleryFile", () => ({
+  pickGalleryFile: jest.fn(),
+  removePickerCopy: jest.fn(),
+  supportedFileTypes: [],
+  FileSelectionError: class extends Error {},
+  CameraPermissionError: class extends Error {},
+}));
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("expo-router", () => ({
   router: { back: jest.fn(), push: jest.fn() },
 }));
@@ -23,7 +42,6 @@ jest.mock("@/features/notifications/NotificationBell", () => ({
 jest.mock("@/features/profile/AccountMenu", () => ({
   AccountMenu: () => null,
 }));
-jest.mock("@/features/groups/FileActions", () => ({ FileActions: () => null }));
 jest.mock("@/features/groups/usePersonLabel", () => ({
   usePersonLabel: () => () => "Parent One",
 }));
@@ -37,6 +55,9 @@ jest.mock("@/features/auth/HostedGate", () => ({
 }));
 jest.mock("@/api/client", () => ({
   listFiles: jest.fn(),
+  fileShares: jest.fn(),
+  listGroups: jest.fn(),
+  manageFile: jest.fn(),
   fileDownload: jest.fn(),
   completeUpload: jest.fn(),
   prepareUpload: jest.fn(),
@@ -65,13 +86,13 @@ const record = (
 });
 
 let client: QueryClient;
-function mount() {
+function mount(destination: "personal" | "family" = "personal") {
   client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
   render(
     <QueryClientProvider client={client}>
-      <GalleryScreen />
+      <GalleryScreen destination={destination} />
     </QueryClientProvider>,
   );
 }
@@ -85,6 +106,22 @@ beforeEach(() => {
     selectGroup: jest.fn(),
     signOut: jest.fn(),
   });
+  jest.mocked(listFiles).mockResolvedValue({
+    files: [record("1", "plan.pdf"), record("2", "beach.png", "image/png")],
+    nextCursor: "",
+  });
+  jest
+    .mocked(fileDownload)
+    .mockResolvedValue({ url: "https://files.example.test/x", expiresIn: 600 });
+  jest.mocked(fileShares).mockResolvedValue([]);
+  jest.mocked(listGroups).mockResolvedValue([
+    {
+      id: "family",
+      name: "Our family",
+      ownerId: "parent",
+      kind: "family_setup",
+    },
+  ]);
   jest.mocked(listFiles).mockResolvedValue({
     files: [record("1", "plan.pdf"), record("2", "beach.png", "image/png")],
     nextCursor: "",
@@ -113,6 +150,7 @@ test("shows every file with its name and details, newest first", async () => {
 test("choosing a sort asks the server, and choosing it again reverses the order", async () => {
   mount();
   await screen.findByText("plan.pdf");
+  fireEvent.press(screen.getByRole("button", { name: "Sort · Newest first" }));
   fireEvent.press(screen.getByRole("radio", { name: "Size" }));
   await screen.findByRole("radio", { name: "Largest first" });
   expect(lastQuery()).toMatchObject({ sort: "size", order: "desc" });
@@ -181,7 +219,7 @@ test("a failed load is an error with retry, not an empty gallery", async () => {
 test("opening a file shows who added it and offers Open and Download", async () => {
   mount();
   fireEvent.press(await screen.findByRole("button", { name: /^plan\.pdf/ }));
-  expect(await screen.findByText("Added by Parent One")).toBeTruthy();
+  expect(await screen.findByText("Added by you")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Open" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Download" })).toBeTruthy();
 });
@@ -216,7 +254,7 @@ test.each([
   expect(nextSort({ ...current }, pressed)).toEqual(expected);
 });
 
-test("My records waits for an explicit records-context change before loading files from a family", async () => {
+test("personal records do not require leaving or approving the active family", async () => {
   const selectGroup = jest.fn();
   jest.mocked(useAccount).mockReturnValue({
     user: { id: "parent", email: "p@example.test" },
@@ -230,10 +268,180 @@ test("My records waits for an explicit records-context change before loading fil
     signOut: jest.fn(),
   });
   mount();
-  const open = await screen.findByRole("button", { name: "Open my records" });
-  expect(screen.getByText(/Leave Two homes/)).toBeVisible();
-  expect(listFiles).not.toHaveBeenCalled();
-  fireEvent.press(open);
-  expect(selectGroup).toHaveBeenCalledWith("");
-  expect(listFiles).not.toHaveBeenCalled();
+  await screen.findByText("plan.pdf");
+  expect(lastQuery()).toMatchObject({ scope: "personal" });
+  expect(selectGroup).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button", { name: "Open my records" })).toBeNull();
+});
+
+test("offers camera, photo albums and files separately", async () => {
+  mount();
+  await screen.findByText("plan.pdf");
+  fireEvent.press(screen.getByRole("button", { name: "Add photo or file" }));
+  expect(screen.getByRole("button", { name: "Take a photo" })).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Choose from photos" }),
+  ).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Choose a file" })).toBeTruthy();
+});
+
+test.each([
+  ["Take a photo", "camera"],
+  ["Choose from photos", "photos"],
+  ["Choose a file", "files"],
+] as const)("%s opens its own source", async (label, source) => {
+  mount();
+  await screen.findByText("plan.pdf");
+  fireEvent.press(screen.getByRole("button", { name: "Add photo or file" }));
+  await act(async () => {
+    fireEvent.press(screen.getByRole("button", { name: label }));
+  });
+  expect(pickGalleryFile).toHaveBeenLastCalledWith(source);
+});
+
+test("long-press offers Share and Delete, and Share opens group review", async () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  mount();
+  fireEvent(
+    await screen.findByRole("button", { name: /^plan\.pdf, PDF/ }),
+    "longPress",
+  );
+  const buttons = alert.mock.calls.at(-1)?.[2];
+  expect(buttons?.map((button) => button.text)).toEqual([
+    "Share",
+    "Delete",
+    "Cancel",
+  ]);
+  await act(async () => {
+    buttons?.find((button) => button.text === "Share")?.onPress?.();
+  });
+  expect(
+    await screen.findByRole("button", { name: "Share with Our family" }),
+  ).toBeTruthy();
+  expect(manageFile).not.toHaveBeenCalled();
+  alert.mockRestore();
+});
+
+test("the Delete shortcut opens confirmation without deleting immediately", async () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  mount();
+  fireEvent(
+    await screen.findByRole("button", { name: /^plan\.pdf, PDF/ }),
+    "longPress",
+  );
+  const buttons = alert.mock.calls.at(-1)?.[2];
+  await act(async () => {
+    buttons?.find((button) => button.text === "Delete")?.onPress?.();
+  });
+  expect(
+    await screen.findByRole("button", { name: "Confirm file removal" }),
+  ).toBeTruthy();
+  expect(manageFile).not.toHaveBeenCalled();
+  alert.mockRestore();
+});
+
+test.each([
+  {
+    ownerId: "other",
+    canEdit: false,
+    canDelete: false,
+    status: "ready" as const,
+  },
+  {
+    ownerId: "parent",
+    canEdit: true,
+    canDelete: true,
+    status: "pending" as const,
+  },
+])(
+  "does not offer shortcuts without current file permissions or a finished upload: %j",
+  async (access) => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    jest.mocked(listFiles).mockResolvedValue({
+      files: [{ ...record("1", "plan.pdf"), ...access }],
+      nextCursor: "",
+    });
+    mount();
+    fireEvent(
+      await screen.findByRole("button", { name: /^plan\.pdf, PDF/ }),
+      "longPress",
+    );
+    expect(alert).not.toHaveBeenCalled();
+    alert.mockRestore();
+  },
+);
+
+test("a recipient with removal permission can delete but cannot share", async () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  jest.mocked(listFiles).mockResolvedValue({
+    files: [
+      {
+        ...record("1", "plan.pdf"),
+        ownerId: "other",
+        canEdit: false,
+        canDelete: true,
+      },
+    ],
+    nextCursor: "",
+  });
+  mount();
+  fireEvent(
+    await screen.findByRole("button", { name: /^plan\.pdf, PDF/ }),
+    "longPress",
+  );
+  expect(alert.mock.calls.at(-1)?.[2]?.map((button) => button.text)).toEqual([
+    "Delete",
+    "Cancel",
+  ]);
+  alert.mockRestore();
+});
+
+test("screen-reader actions open the same sharing review without a long press", async () => {
+  mount();
+  fireEvent(
+    await screen.findByRole("button", { name: /^plan\.pdf, PDF/ }),
+    "accessibilityAction",
+    { nativeEvent: { actionName: "share" } },
+  );
+  expect(
+    await screen.findByRole("button", { name: "Share with Our family" }),
+  ).toBeTruthy();
+  expect(manageFile).not.toHaveBeenCalled();
+});
+
+test("upload choices stay collapsed until Add is opened", async () => {
+  mount();
+  await screen.findByText("plan.pdf");
+  expect(screen.queryByRole("button", { name: "Take a photo" })).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Add photo or file" }));
+  expect(screen.getByRole("button", { name: "Take a photo" })).toBeTruthy();
+});
+
+test("family docket queries only the selected family and explains automatic sharing", async () => {
+  jest
+    .mocked(useAccount)
+    .mockReturnValue({
+      user: { id: "parent", email: "p@example.test" },
+      group: {
+        id: "family",
+        name: "Two homes",
+        ownerId: "parent",
+        kind: "family_setup",
+      },
+      selectGroup: jest.fn(),
+      signOut: jest.fn(),
+    });
+  mount("family");
+  await screen.findByText("plan.pdf");
+  expect(lastQuery()).toMatchObject({ familyId: "family" });
+  expect(lastQuery()).not.toHaveProperty("scope");
+  expect(screen.getByText(/automatically shared/i)).toBeTruthy();
+});
+
+test("secondary sorting stays collapsed until requested", async () => {
+  mount();
+  await screen.findByText("plan.pdf");
+  expect(screen.queryByRole("radio", { name: "Size" })).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Sort · Newest first" }));
+  expect(screen.getByRole("radio", { name: "Size" })).toBeVisible();
 });

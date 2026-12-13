@@ -8,10 +8,11 @@ import {
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { AppState, Linking, Modal, Text } from "react-native";
+import { AppState, Linking, ScrollView, Text } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { PrivacyCover } from "@/features/safety/PrivacyCover";
 import { SafetyContext } from "@/ui/Screen";
+import { ModalFrame } from "@/ui/ModalFrame";
 import { Button } from "@/ui/Button";
 
 export default function RootLayout() {
@@ -56,12 +57,8 @@ export default function RootLayout() {
             </HostedGate>
           </SafetyContext.Provider>
         )}
-        <Modal
-          visible={help}
-          animationType="slide"
-          onRequestClose={() => setHelp(false)}
-        >
-          <SafeAreaView className="flex-1 gap-5 bg-paper p-6">
+        <ModalFrame visible={help} onClose={() => setHelp(false)}>
+          <ScrollView contentContainerStyle={{ padding: 24, gap: 20 }}>
             <Text
               accessibilityRole="header"
               className="text-3xl font-semibold text-ink"
@@ -103,8 +100,8 @@ export default function RootLayout() {
                 client.clear();
               }}
             />
-          </SafeAreaView>
-        </Modal>
+          </ScrollView>
+        </ModalFrame>
       </QueryClientProvider>
     </SafeAreaProvider>
   );

@@ -5,54 +5,86 @@ import * as Crypto from "expo-crypto";
 import type { components } from "@/api/openapi.gen";
 import { APIError, fileShares, listGroups, manageFile } from "@/api/client";
 import { useAccount } from "@/features/auth/HostedGate";
+import { ActionRow } from "@/ui/ActionRow";
 import { Button } from "@/ui/Button";
-import { Checkbox } from "@/ui/Checkbox";
 import { FormField } from "@/ui/FormField";
 
 type Command = components["schemas"]["FileCommand"];
 type Record = components["schemas"]["FileRecord"];
-export function FileActions({ record }: { record: Record }) {
+export type FileShortcut = "share" | "remove";
+type Panel = "closed" | "sharing" | "rename" | "remove" | "revoke";
+
+export function FileActions({
+  record,
+  initialAction,
+  onShare,
+}: {
+  record: Record;
+  initialAction?: FileShortcut;
+  onShare?: () => void;
+}) {
   const account = useAccount()!;
   const client = useQueryClient();
   const owner = account.user.id === record.ownerId;
-  const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<Command["action"] | "">("");
+  const [panel, setPanel] = useState<Panel>(
+    initialAction === "share" ? "sharing" : (initialAction ?? "closed"),
+  );
   const [target, setTarget] = useState("");
   const [name, setName] = useState(record.name);
   const [reviewedRevision, setReviewedRevision] = useState(record.revision);
-  const [edit, setEdit] = useState(false);
-  const [remove, setRemove] = useState(false);
+  const [about, setAbout] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const pending = useRef<{ input: Command; key: string } | null>(null);
   const [unknown, setUnknown] = useState(false);
+  const running = useRef(false);
+  const pending = useRef<{ input: Command; key: string } | null>(null);
   const grants = useQuery({
     queryKey: ["file-shares", account.user.id, record.id],
     queryFn: ({ signal }) => fileShares(account.group.id, record.id, signal),
-    enabled: open && owner,
+    enabled: owner && panel === "sharing",
   });
   const groups = useQuery({
-    queryKey: ["groups"],
+    queryKey: ["groups", account.user.id],
     queryFn: ({ signal }) => listGroups(signal),
-    enabled: open && owner,
+    enabled: owner && panel === "sharing",
   });
-  function review(action: Command["action"]) {
+  const locked = busy || unknown;
+  const families =
+    groups.data?.filter(
+      (group) =>
+        group.kind === "family_setup" &&
+        group.id !== record.familyId &&
+        !grants.data?.some((grant) => grant.groupId === group.id),
+    ) ?? [];
+  function review(next: Panel) {
     setReviewedRevision(record.revision);
-    setMode(action);
+    setPanel(next);
   }
   async function submit(input?: Command) {
-    if (input && !pending.current)
-      pending.current = { input, key: Crypto.randomUUID() };
+    if (running.current || (input && pending.current)) return;
+    if (input) pending.current = { input, key: Crypto.randomUUID() };
     const command = pending.current;
-    if (!command || busy) return;
+    if (!command) return;
+    running.current = true;
     setBusy(true);
     setMessage("");
     try {
       await manageFile(account.group.id, record.id, command.input, command.key);
       pending.current = null;
       setUnknown(false);
-      setMode("");
-      setMessage("File action saved.");
+      const action = command.input.action;
+      setPanel(
+        action === "share" || action === "revoke" ? "sharing" : "closed",
+      );
+      setMessage(
+        action === "share"
+          ? "Shared with your family."
+          : action === "revoke"
+            ? "Sharing stopped."
+            : action === "rename"
+              ? "Name updated."
+              : "File deleted.",
+      );
       await Promise.all([
         client.invalidateQueries({ queryKey: ["files"] }),
         client.invalidateQueries({
@@ -66,12 +98,9 @@ export function FileActions({ record }: { record: Record }) {
       ) {
         pending.current = null;
         setUnknown(false);
-        setMode("");
-        setMessage(
-          "The file or its permissions changed. Refresh and review before trying again.",
-        );
+        setPanel("closed");
+        setMessage("The file or family changed. Refresh and try again.");
         await client.invalidateQueries({ queryKey: ["files"] });
-        await grants.refetch();
       } else {
         setUnknown(true);
         setMessage(
@@ -79,25 +108,58 @@ export function FileActions({ record }: { record: Record }) {
         );
       }
     } finally {
+      running.current = false;
       setBusy(false);
     }
   }
   if (!owner && !record.canEdit && !record.canDelete)
-    return <Text>View only · shared by the file owner</Text>;
-  const locked = busy || unknown;
+    return (
+      <Text className="text-sm text-muted">
+        {record.familyId
+          ? "Shared in your family docket"
+          : "Shared by the uploader"}
+      </Text>
+    );
   return (
     <View className="gap-3">
-      <Text>
-        {owner
-          ? "You own this file · sharing is controlled by you"
-          : `Shared with you${record.canEdit ? " · can rename" : ""}${record.canDelete ? " · can remove" : ""}`}
-      </Text>
-      <Button
-        secondary
-        label={`Manage ${record.name}`}
-        disabled={locked}
-        onPress={() => setOpen(!open)}
-      />
+      {panel === "closed" ? (
+        <>
+          {owner && record.status === "ready" && !record.familyId ? (
+            <Button
+              secondary
+              label="Share"
+              disabled={locked}
+              onPress={onShare ?? (() => setPanel("sharing"))}
+            />
+          ) : null}
+          {record.familyId ? (
+            <Text className="text-sm text-muted">
+              Family docket · shared with this family’s parents
+            </Text>
+          ) : null}
+          <View className="flex-row justify-between">
+            {record.canEdit ? (
+              <Button
+                variant="text"
+                label="Rename"
+                disabled={locked}
+                onPress={() => {
+                  setName(record.name);
+                  review("rename");
+                }}
+              />
+            ) : null}
+            {record.canDelete ? (
+              <Button
+                variant="text"
+                label="Delete"
+                disabled={locked}
+                onPress={() => review("remove")}
+              />
+            ) : null}
+          </View>
+        </>
+      ) : null}
       {message ? <Text accessibilityRole="alert">{message}</Text> : null}
       {busy ? (
         <ActivityIndicator accessibilityLabel="Saving file action" />
@@ -106,210 +168,165 @@ export function FileActions({ record }: { record: Record }) {
         <Button
           label="Retry same file action"
           disabled={busy}
-          onPress={() => {
-            void submit();
-          }}
+          onPress={() => void submit()}
         />
       ) : null}
-      {open && !unknown ? (
-        <View className="gap-3">
-          <Text>
-            Sharing never transfers ownership. Existing download links can
-            remain usable for up to 10 minutes after access changes. Already
-            downloaded copies cannot be recalled.
-          </Text>
-          {owner ? (
+      {!unknown && panel === "sharing" && owner ? (
+        <>
+          {record.familyId ? (
+            <Text className="text-sm text-muted">
+              Already shared in its family docket.
+            </Text>
+          ) : null}
+          {grants.isPending || groups.isPending ? (
+            <ActivityIndicator accessibilityLabel="Loading families" />
+          ) : null}
+          {grants.isError || groups.isError ? (
             <>
-              {grants.isPending || groups.isPending ? (
-                <ActivityIndicator accessibilityLabel="Loading sharing options" />
-              ) : null}
-              {grants.isError || groups.isError ? (
-                <>
-                  <Text>Sharing options could not be loaded.</Text>
-                  <Button
-                    secondary
-                    label="Retry sharing options"
-                    onPress={() => {
-                      void grants.refetch();
-                      void groups.refetch();
-                    }}
-                  />
-                </>
-              ) : null}
-              {grants.isSuccess &&
-              !grants.isFetching &&
-              grants.data?.length === 0 ? (
-                <Text>Not currently shared.</Text>
-              ) : null}
-              {grants.data?.map((grant) => (
-                <View key={grant.groupId} className="gap-2">
-                  <Text>
-                    Shared with {grant.groupName} · view
-                    {grant.canEdit ? ", rename" : ""}
-                    {grant.canDelete ? ", remove" : ""}
-                  </Text>
-                  <Button
-                    secondary
-                    label={`Stop sharing with ${grant.groupName}`}
-                    disabled={locked}
-                    onPress={() => {
-                      setTarget(grant.groupId);
-                      review("revoke");
-                    }}
-                  />
-                </View>
-              ))}
-              {groups.data?.some((group) => group.kind === "family_setup") ? (
-                <Text>
-                  Family file sharing needs its own reviewed access. Existing
-                  record areas keep their current permissions.
+              <Text>Sharing options could not be loaded.</Text>
+              <Button
+                variant="text"
+                label="Retry sharing options"
+                onPress={() => {
+                  void grants.refetch();
+                  void groups.refetch();
+                }}
+              />
+            </>
+          ) : null}
+          {grants.isSuccess &&
+          !grants.isFetching &&
+          !grants.data.length &&
+          !record.familyId ? (
+            <Text className="text-sm text-muted">Not currently shared.</Text>
+          ) : null}
+          {grants.data
+            ?.filter((grant) => grant.groupId !== record.familyId)
+            .map((grant) => (
+              <View key={grant.groupId} className="gap-1">
+                <Text className="font-medium text-ink">
+                  Shared with {grant.groupName}
                 </Text>
-              ) : null}
-              {groups.data?.some((group) => group.kind !== "family_setup") ? (
-                <Text accessibilityRole="header">Existing record areas</Text>
-              ) : null}
-              {!groups.isError &&
-                groups.data
-                  ?.filter((group) => group.kind !== "family_setup")
-                  .map((group) => (
-                    <Button
-                      key={group.id}
-                      secondary
-                      label={`Share with ${group.name}`}
-                      disabled={locked || grants.isError || groups.isError}
-                      onPress={() => {
-                        setTarget(group.id);
-                        setEdit(false);
-                        setRemove(false);
-                        review("share");
-                      }}
-                    />
-                  ))}
-            </>
+                <Button
+                  variant="text"
+                  label={`Stop sharing with ${grant.groupName}`}
+                  disabled={locked}
+                  onPress={() => {
+                    setTarget(grant.groupId);
+                    review("revoke");
+                  }}
+                />
+              </View>
+            ))}
+          {!groups.isError && !grants.isError
+            ? families.map((family) => (
+                <ActionRow
+                  key={family.id}
+                  label={family.name}
+                  accessibilityLabel={`Share with ${family.name}`}
+                  disabled={locked || grants.isFetching}
+                  onPress={() =>
+                    void submit({
+                      action: "share",
+                      expectedRevision: record.revision,
+                      groupId: family.id,
+                    })
+                  }
+                />
+              ))
+            : null}
+          {groups.isSuccess &&
+          grants.isSuccess &&
+          !families.length &&
+          !record.familyId &&
+          !grants.data.length ? (
+            <Text className="text-base text-muted">
+              Create or join a family in My family to share this file.
+            </Text>
           ) : null}
-          {record.canEdit ? (
-            <Button
-              secondary
-              label="Rename file"
-              disabled={locked}
-              onPress={() => {
-                setName(record.name);
-                review("rename");
-              }}
-            />
+          <Button
+            variant="text"
+            label={about ? "Hide sharing details" : "About sharing"}
+            onPress={() => setAbout(!about)}
+          />
+          {about ? (
+            <Text className="text-sm leading-5 text-muted">
+              Family parents can view and download. You keep ownership. Existing
+              download links may work for up to 10 minutes after sharing stops;
+              saved copies cannot be recalled.
+            </Text>
           ) : null}
-          {record.canDelete ? (
-            <Button
-              secondary
-              label="Remove file"
-              disabled={locked}
-              onPress={() => review("remove")}
-            />
-          ) : null}
-          {mode === "share" ? (
-            <>
-              <Text>
-                Share with current members of{" "}
-                {groups.data?.find((group) => group.id === target)?.name}? View
-                only is the default. New members need a fresh sharing
-                confirmation.
-              </Text>
-              <Checkbox
-                label="Allow renaming"
-                checked={edit}
-                disabled={busy}
-                onChange={setEdit}
-              />
-              <Checkbox
-                label="Allow removal"
-                checked={remove}
-                disabled={busy}
-                onChange={setRemove}
-              />
-              <Button
-                label="Confirm sharing"
-                disabled={locked}
-                onPress={() => {
-                  void submit({
-                    action: "share",
-                    expectedRevision: reviewedRevision,
-                    groupId: target,
-                    canEdit: edit,
-                    canDelete: remove,
-                  });
-                }}
-              />
-            </>
-          ) : null}
-          {mode === "rename" ? (
-            <>
-              <FormField
-                label="File name"
-                value={name}
-                editable={!locked}
-                onChangeText={setName}
-                maxLength={200}
-              />
-              <Button
-                label="Save file name"
-                disabled={locked || !name.trim()}
-                onPress={() => {
-                  void submit({
-                    action: "rename",
-                    expectedRevision: reviewedRevision,
-                    name: name.trim(),
-                  });
-                }}
-              />
-            </>
-          ) : null}
-          {mode === "revoke" ? (
-            <>
-              <Text>
-                Stop future access for this records area? Existing links expire
-                within 10 minutes.
-              </Text>
-              <Button
-                label="Confirm stop sharing"
-                disabled={locked}
-                onPress={() => {
-                  void submit({
-                    action: "revoke",
-                    expectedRevision: reviewedRevision,
-                    groupId: target,
-                  });
-                }}
-              />
-            </>
-          ) : null}
-          {mode === "remove" ? (
-            <>
-              <Text>
-                Remove this file from all app libraries? New access will stop.
-                Stored bytes and backups follow retention rules; this action
-                does not certify permanent erasure.
-              </Text>
-              <Button
-                label="Confirm file removal"
-                disabled={locked}
-                onPress={() => {
-                  void submit({
-                    action: "remove",
-                    expectedRevision: reviewedRevision,
-                  });
-                }}
-              />
-            </>
-          ) : null}
-          {mode ? (
-            <Button
-              secondary
-              label="Cancel file action"
-              disabled={locked}
-              onPress={() => setMode("")}
-            />
-          ) : null}
-        </View>
+        </>
+      ) : null}
+      {!unknown && panel === "rename" ? (
+        <>
+          <FormField
+            label="File name"
+            value={name}
+            editable={!locked}
+            maxLength={200}
+            onChangeText={setName}
+          />
+          <Button
+            label="Save file name"
+            disabled={locked || !name.trim()}
+            onPress={() =>
+              void submit({
+                action: "rename",
+                expectedRevision: reviewedRevision,
+                name: name.trim(),
+              })
+            }
+          />
+        </>
+      ) : null}
+      {!unknown && panel === "remove" ? (
+        <>
+          <Text className="text-base leading-6 text-ink">
+            Delete this file from the app for everyone? Saved copies and backups
+            follow retention rules. Existing download links may work for up to
+            10 minutes.
+          </Text>
+          <Button
+            label="Confirm file removal"
+            disabled={locked}
+            onPress={() =>
+              void submit({
+                action: "remove",
+                expectedRevision: reviewedRevision,
+              })
+            }
+          />
+        </>
+      ) : null}
+      {!unknown && panel === "revoke" ? (
+        <>
+          <Text className="text-base leading-6 text-ink">
+            Stop this family’s access? Existing download links may work for up
+            to 10 minutes.
+          </Text>
+          <Button
+            label="Confirm stop sharing"
+            disabled={locked}
+            onPress={() =>
+              void submit({
+                action: "revoke",
+                expectedRevision: reviewedRevision,
+                groupId: target,
+              })
+            }
+          />
+        </>
+      ) : null}
+      {!unknown && ["rename", "remove", "revoke"].includes(panel) ? (
+        <Button
+          variant="text"
+          label="Cancel file action"
+          disabled={locked}
+          onPress={() =>
+            setPanel(initialAction === "share" ? "sharing" : "closed")
+          }
+        />
       ) : null}
     </View>
   );

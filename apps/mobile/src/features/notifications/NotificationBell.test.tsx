@@ -81,7 +81,7 @@ test("opens delivered activity and marks only the fetched records as seen", asyn
     await screen.findByRole("button", { name: "Notifications, new activity" }),
   );
   await screen.findByText("Calendar event added");
-  expect(screen.getByText("Our family")).toBeTruthy();
+  expect(screen.getByText("Personal records")).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Mark these as seen" }));
   await waitFor(() =>
     expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
@@ -148,7 +148,7 @@ test("changing workspace removes the old feed and seen state", async () => {
   rerender();
   fireEvent.press(screen.getByRole("button", { name: "Notifications" }));
   expect(screen.queryByText("Calendar event added")).toBeNull();
-  expect(screen.getByText("Another workspace")).toBeTruthy();
+  expect(screen.getByText("Personal records")).toBeTruthy();
   dispose();
 });
 

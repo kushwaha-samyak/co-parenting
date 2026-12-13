@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
+  type AlertButton,
   FlatList,
   Pressable,
   Text,
@@ -12,6 +14,8 @@ import { router } from "expo-router";
 import { listFiles } from "@/api/client";
 import type { components } from "@/api/openapi.gen";
 import { useAccount } from "@/features/auth/HostedGate";
+import { ActionRow } from "@/ui/ActionRow";
+import type { FileShortcut } from "@/features/groups/FileActions";
 import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
 import { FileDetail } from "./FileDetail";
@@ -39,43 +43,46 @@ function useDebounced(value: string, ms: number) {
   return debounced;
 }
 
-export function GalleryScreen() {
+export function GalleryScreen({
+  destination = "personal",
+}: {
+  destination?: "personal" | "family";
+}) {
   const account = useAccount();
-  if (account?.group.kind === "family_setup")
+  if (destination === "family" && account?.group.kind !== "family_setup")
     return (
-      <Screen title="My records" onBack={() => router.back()}>
-        <View className="gap-4 p-6">
+      <Screen title="Family docket" onBack={() => router.back()}>
+        <View className="gap-4 p-5">
           <Text>
-            Leave {account.group.name} to open your default records area? Unsent
-            changes will be cleared. Existing sharing permissions stay in place;
-            this does not change your family connection.
+            Choose or create a family in My family to open its shared docket.
           </Text>
-          <Button
-            label="Open my records"
-            onPress={() => account.selectGroup("")}
-          />
-          <Button
-            secondary
-            label="Stay with my family"
-            onPress={() => router.back()}
-          />
+          <Button label="My family" onPress={() => router.push("/family")} />
         </View>
       </Screen>
     );
-  return <RecordsLibrary />;
+  return (
+    <RecordsLibrary
+      key={`${account?.user.id}:${destination}:${account?.group.id}`}
+      familyId={destination === "family" ? account?.group.id : undefined}
+    />
+  );
 }
-function RecordsLibrary() {
+function RecordsLibrary({ familyId }: { familyId?: string }) {
   const account = useAccount()!;
   const transfer = useFileTransfer();
   const { width } = useWindowDimensions();
   const tile = (width - PADDING * 2 - GAP) / 2;
+  const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState<Kind>("all");
   const [order, setOrder] = useState<{ sort: Sort; order: Order }>({
     sort: "date",
     order: "desc",
   });
-  const [selectedId, setSelectedId] = useState("");
+  const [selection, setSelection] = useState<{
+    id: string;
+    action?: FileShortcut;
+  } | null>(null);
   const q = useDebounced(search.trim(), 300);
   const filtered = q !== "" || kind !== "all";
 
@@ -84,6 +91,7 @@ function RecordsLibrary() {
       "files",
       account.group.id,
       account.user.id,
+      familyId ?? "personal",
       order.sort,
       order.order,
       kind,
@@ -93,25 +101,93 @@ function RecordsLibrary() {
     queryFn: ({ pageParam, signal }) =>
       listFiles(
         account.group.id,
-        { cursor: pageParam, ...order, kind, q },
+        {
+          cursor: pageParam,
+          ...order,
+          kind,
+          q,
+          ...(familyId ? { familyId } : { scope: "personal" as const }),
+        },
         signal,
       ),
     getNextPageParam: (last) => last.nextCursor || undefined,
   });
   const records = files.data?.pages.flatMap((page) => page.files) ?? [];
-  const selected = records.find((record) => record.id === selectedId);
+  const selected = records.find((record) => record.id === selection?.id);
+
+  function shortcuts(record: FileRecord) {
+    if (record.status !== "ready") return;
+    const buttons: AlertButton[] = [];
+    if (record.ownerId === account.user.id)
+      buttons.push({
+        text: "Share",
+        onPress: () => setSelection({ id: record.id, action: "share" }),
+      });
+    if (record.canDelete)
+      buttons.push({
+        text: "Delete",
+        style: "destructive",
+        onPress: () => setSelection({ id: record.id, action: "remove" }),
+      });
+    if (!buttons.length) return;
+    Alert.alert(record.name, "Choose a file action", [
+      ...buttons,
+      { text: "Cancel", style: "cancel" },
+    ]);
+  }
 
   const header = (
     <View className="gap-4 pb-4">
       <Text className="text-base leading-6 text-muted">
-        Every photo and document you add lives here. Files stay private until
-        you share them.
+        {familyId
+          ? `Files added here are automatically shared with the parents in ${account.group.name}.`
+          : "Your personal uploads. Nothing is shared unless you choose to share it."}
       </Text>
       <Button
-        label="Add a photo or document"
+        label={adding ? "Hide upload choices" : "Add photo or file"}
+        accessibilityState={{ expanded: adding }}
         disabled={transfer.busy}
-        onPress={() => void transfer.upload()}
+        onPress={() => setAdding(!adding)}
       />
+      {adding ? (
+        <View className="gap-1">
+          <ActionRow
+            label="Take a photo"
+            disabled={transfer.busy}
+            onPress={() => {
+              setAdding(false);
+              void transfer.upload("camera", familyId);
+            }}
+          />
+          <ActionRow
+            label="Choose from photos"
+            disabled={transfer.busy}
+            onPress={() => {
+              setAdding(false);
+              void transfer.upload("photos", familyId);
+            }}
+          />
+          <ActionRow
+            label="Choose a file"
+            disabled={transfer.busy}
+            onPress={() => {
+              setAdding(false);
+              void transfer.upload("files", familyId);
+            }}
+          />
+          <Text className="text-sm text-muted">
+            PDF, PNG, JPEG or text · Up to 10 MiB. Photos are saved as JPEG.
+          </Text>
+        </View>
+      ) : null}
+      {transfer.cameraDenied ? (
+        <Button
+          secondary
+          label="Open settings"
+          disabled={transfer.busy}
+          onPress={() => void transfer.openSettings()}
+        />
+      ) : null}
       {transfer.canRetry ? (
         <Button
           secondary
@@ -139,7 +215,10 @@ function RecordsLibrary() {
   );
 
   return (
-    <Screen title="My records" onBack={() => router.back()}>
+    <Screen
+      title={familyId ? "Family docket" : "My records"}
+      onBack={() => router.back()}
+    >
       <FlatList<FileRecord>
         data={records}
         keyExtractor={(record) => record.id}
@@ -157,7 +236,36 @@ function RecordsLibrary() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${item.name}, ${fileKind(item.contentType)}, ${fileSize(item.size)}${item.status === "ready" ? "" : ", upload pending"}`}
-            onPress={() => setSelectedId(item.id)}
+            onPress={() => setSelection({ id: item.id })}
+            onLongPress={() => shortcuts(item)}
+            accessibilityHint={
+              item.status === "ready" &&
+              (item.ownerId === account.user.id || item.canDelete)
+                ? "Long press for file actions"
+                : undefined
+            }
+            accessibilityActions={
+              item.status === "ready"
+                ? [
+                    ...(item.ownerId === account.user.id
+                      ? [{ name: "share", label: "Share file" }]
+                      : []),
+                    ...(item.canDelete
+                      ? [{ name: "remove", label: "Delete file" }]
+                      : []),
+                  ]
+                : []
+            }
+            onAccessibilityAction={({ nativeEvent }) => {
+              if (item.status !== "ready") return;
+              if (
+                nativeEvent.actionName === "share" &&
+                item.ownerId === account.user.id
+              )
+                setSelection({ id: item.id, action: "share" });
+              if (nativeEvent.actionName === "remove" && item.canDelete)
+                setSelection({ id: item.id, action: "remove" });
+            }}
             style={({ pressed }) => ({
               width: tile,
               opacity: pressed ? 0.75 : 1,
@@ -221,8 +329,12 @@ function RecordsLibrary() {
       />
       <FileDetail
         record={selected}
+        action={selection?.action}
         transfer={transfer}
-        onClose={() => setSelectedId("")}
+        onShare={() =>
+          selected && setSelection({ id: selected.id, action: "share" })
+        }
+        onClose={() => setSelection(null)}
       />
     </Screen>
   );

@@ -1,5 +1,11 @@
 import { createContext, useContext, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  Text,
+  View,
+} from "react-native";
 import { SymbolView } from "expo-symbols";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { hosted } from "@/features/auth/session";
@@ -21,7 +27,7 @@ export function Screen({
   const safety = useContext(SafetyContext);
   return (
     <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-paper">
-      <View className="gap-3 px-5 pb-4 pt-3">
+      <View className="gap-1 px-5 pb-3 pt-1">
         <View className="flex-row items-center justify-between gap-3">
           <Text className="text-sm font-semibold tracking-widest text-forest">
             COMMON GROUND
@@ -33,10 +39,14 @@ export function Screen({
         </View>
         <View className="flex-row gap-3">
           <View className="flex-1">
-            <Button secondary label="Need help now" onPress={safety.help} />
+            <Button
+              variant="text"
+              label="Need help now"
+              onPress={safety.help}
+            />
           </View>
           <View className="flex-1">
-            <Button secondary label="Quick exit" onPress={safety.exit} />
+            <Button variant="text" label="Quick exit" onPress={safety.exit} />
           </View>
         </View>
         <View className="flex-row items-center gap-2">
@@ -49,7 +59,11 @@ export function Screen({
               style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
             >
               <SymbolView
-                name={{ ios: "chevron.left", android: "arrow_back", web: "arrow_back" }}
+                name={{
+                  ios: "chevron.left",
+                  android: "arrow_back",
+                  web: "arrow_back",
+                }}
                 size={24}
                 tintColor="#1F4D40"
               />

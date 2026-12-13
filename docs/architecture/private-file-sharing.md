@@ -1,4 +1,4 @@
-# Private files and explicit workspace sharing
+# Personal files and family docket sharing
 
 Implementation dated 12 December 2026; runtime acceptance is recorded separately
 in [verification](../verification/private-file-sharing-2026-12-12.md). Issues
@@ -6,7 +6,26 @@ in [verification](../verification/private-file-sharing-2026-12-12.md). Issues
 [#25](https://github.com/kushwaha-samyak/co-parenting/issues/25) own sharing and
 invitation delivery; #26 and #27 retain their broader family-policy criteria.
 
-## Authority and storage
+## Family docket increment — 13 December 2026
+
+The owner-approved [family docket contract](../specs/family-docket-files-v1.md)
+supersedes the legacy workspace-only rules below for family destinations.
+Personal uploads resolve the verified account's default private storage even
+when a family is selected. An explicit `familyId` targets a current family setup;
+ready verified source files automatically become viewable/downloadable by its
+current parents. Pending bytes remain owner-only. Personal files may also be
+explicitly shared to a family. Family grants follow current membership rather
+than historical membership instances; the source owner keeps rename/removal.
+No child-profile approval, legal authority or Moments release is conferred.
+Existing schema suffices; no new migration is required.
+
+Mobile My records uses `scope=personal`; Family docket uses `familyId`. Choosing
+one family in Share issues the view-only command with a stable retry identity.
+Direct family uploads cannot be falsely unshared; remove the source through its
+explicit confirmation to end app access. Shared ModalFrame, ActionRow and quiet
+buttons provide safe insets, keyboard handling and compact navigation.
+
+## Legacy record-area authority and storage
 
 Every upload belongs to its verified uploader and is private by default, even
 when created in a workspace with multiple members. The personal library follows
@@ -88,3 +107,49 @@ live migration, deletion and rollback remain subject to repository authority.
 ## Private previews — 13 December 2026
 
 Gallery data and signed-image queries include the account as well as the workspace. Thumbnails use the shared `PrivateImage` no-cache policy instead of retaining private bytes across link leases. Previously cached bytes, picker copies and external downloads need their own lifecycle verification. See [privacy boundaries](privacy-security.md); source changes do not establish native/runtime acceptance.
+
+## Native gallery sources — 13 December 2026
+
+Gallery offers Take a photo, Choose from photos and Choose a file on iOS and
+Android. Camera access is requested only when taking a photo; denial offers a
+Settings shortcut and the other sources remain usable. Albums use the system
+image picker without broad photo-library access. Files use the system document
+picker. Microphone and broad Android media/storage permissions remain blocked.
+The image picker configuration supplies camera and photo purpose strings.
+Existing generated Android projects can retain the old camera-removal marker;
+regenerate the ignored native project from current Expo configuration before
+building. A JS update cannot change native permissions.
+
+Camera and album selections are converted locally to JPEG, including HEIC source
+photos. Gallery accepts one PDF, PNG, JPEG or plain-text file at a time, bounded
+to 10 MiB. Choosing a file preserves source bytes. Photos use the same private
+reservation, checksum, upload, completion and explicit workspace-share commands
+as documents; this is separate from the planned Moments consent/release domain.
+The later family-docket increment adds the explicit destination contract.
+
+Owned picker cache copies are released after successful verification, rejected
+selection, replacement, leaving Gallery or account/workspace changes. Failed
+uploads retain their copy only for same-command retry while the current Gallery
+session remains active; no recovery payload is persisted. Cleanup is best effort
+and never deletes source documents/provider URIs outside the app cache. Late
+picker/hash/upload completions cannot continue into a replacement account or
+workspace. Process death can lose the local retry copy; the existing saved-upload
+check and exact-byte document resume remain available. Native lifecycle and
+camera/photo acceptance are recorded separately in the
+[verification evidence](../verification/2026-12-13-gallery-native-sources.md).
+
+## Gallery sharing and removal shortcuts — 13 December 2026
+
+Ready-file details show Share directly to the file owner, opening family
+selection with view-only sharing. Long-pressing a Gallery tile opens
+native Share/Delete/Cancel choices according to current ownership/removal grants.
+Pending uploads and view-only recipients have no such shortcuts. Screen-reader
+custom actions reach the same reviews. Share remains owner-only; a recipient
+with removal permission can reach deletion confirmation but cannot re-share.
+
+Shortcuts open a compact detail view without the large preview or download
+controls. Removal still requires Confirm file removal, retaining the revision
+reviewed when the confirmation opens. It removes access from all app libraries
+under the existing retention contract, not certified erasure. Same-command retry,
+view-only defaults and server authorization are unchanged. See the
+[shortcut verification](../verification/2026-12-13-gallery-shortcuts.md).

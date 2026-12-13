@@ -7,12 +7,12 @@ import {
   listGroupMembers,
   listGroups,
   listInvitations,
-  removeMember,
   listSentInvitations,
   revokeInvitation,
 } from "@/api/client";
 import { useAccount } from "@/features/auth/HostedGate";
 import { Screen } from "@/ui/Screen";
+import { ActionRow } from "@/ui/ActionRow";
 import { Button } from "@/ui/Button";
 import { InviteParent } from "./InviteParent";
 import { FormScroll } from "@/ui/FormScroll";
@@ -24,7 +24,6 @@ type Invitation = components["schemas"]["Invitation"];
 type Panel =
   | { kind: "home" }
   | { kind: "invite" }
-  | { kind: "legacy" }
   | { kind: "create" }
   | { kind: "switch"; group: Group }
   | { kind: "join"; invitation: Invitation };
@@ -47,17 +46,11 @@ function FamilyOverview() {
   const client = useQueryClient();
   const [panel, setPanel] = useState<Panel>({ kind: "home" });
   const [showGroups, setShowGroups] = useState(false);
-  const [more, setMore] = useState(false);
   const [ready, setReady] = useState<Group | null>(null);
   const restricted = account.group.kind === "family_setup";
   const running = useRef(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [remove, setRemove] = useState<{
-    id: string;
-    email: string;
-    name?: string;
-  } | null>(null);
   const groups = useQuery({
     queryKey: ["groups"],
     queryFn: ({ signal }) => listGroups(signal),
@@ -69,14 +62,14 @@ function FamilyOverview() {
   const members = useQuery({
     queryKey: ["group-members", account.group.id],
     queryFn: ({ signal }) => listGroupMembers(account.group.id, signal),
-    enabled: restricted || panel.kind === "legacy",
+    enabled: restricted,
   });
   const owner = account.group.ownerId === account.user.id;
   const [revoke, setRevoke] = useState("");
   const sent = useQuery({
     queryKey: ["sent-invitations", account.group.id],
     queryFn: ({ signal }) => listSentInvitations(account.group.id, signal),
-    enabled: owner && (restricted || panel.kind === "legacy"),
+    enabled: owner && restricted,
   });
   async function run(operation: () => Promise<void>) {
     if (running.current) return;
@@ -118,62 +111,13 @@ function FamilyOverview() {
         </>
       ) : null}
       {members.data?.map((member) => (
-        <View key={member.id} className="gap-2 rounded-2xl bg-white p-4">
+        <View key={member.id} className="gap-2 border-b border-gray-200 py-3">
           <Text className="text-lg font-semibold">
             {member.name || "Name unavailable"}
           </Text>
-          <Text>
-            {member.email}
-            {!restricted && member.id === account.group.ownerId
-              ? " · owner"
-              : ""}
-          </Text>
-          {owner && !restricted && member.id !== account.user.id ? (
-            <Button
-              secondary
-              disabled={busy}
-              label={`Remove ${member.name || member.email}`}
-              onPress={() => setRemove(member)}
-            />
-          ) : null}
+          <Text>{member.email}</Text>
         </View>
       ))}
-      {remove ? (
-        <View className="gap-3 rounded-2xl bg-white p-4">
-          <Text>
-            Remove{" "}
-            {remove.name ? `${remove.name} (${remove.email})` : remove.email}{" "}
-            from {account.group.name}? New access is denied immediately; an
-            existing file download link can remain valid for up to 10 minutes. A
-            new invitation is needed to rejoin.
-          </Text>
-          <Text>
-            Care-swap decisions require exactly two current members. Removing a
-            member can make those decisions unavailable. This records access
-            change does not determine parental authority or change existing
-            care.
-          </Text>
-          <Button
-            disabled={busy}
-            label="Confirm removal"
-            onPress={() => {
-              void run(async () => {
-                await removeMember(account.group.id, remove.id);
-                setRemove(null);
-                await client.invalidateQueries({
-                  queryKey: ["group-members", account.group.id],
-                });
-                setNotice("Member removed.");
-              });
-            }}
-          />
-          <Button
-            secondary
-            label="Cancel removal"
-            onPress={() => setRemove(null)}
-          />
-        </View>
-      ) : null}
       {owner ? (
         <>
           <Text accessibilityRole="header" className="text-2xl font-semibold">
@@ -368,10 +312,10 @@ function FamilyOverview() {
               Join {panel.invitation.groupName}
             </Text>
             <Text>
-              Joining shares your directory name and email with current members.
-              It does not grant child or care authority. Files stay private
-              until explicitly shared. Your other families and record areas stay
-              separate.
+              Joining shares your directory name and email with the other
+              parent. You can access this family’s docket. Personal uploads
+              remain private; child profiles and care authority need their
+              separate review.
             </Text>
             {notice ? <Text accessibilityRole="alert">{notice}</Text> : null}
             <Button
@@ -399,32 +343,9 @@ function FamilyOverview() {
               onPress={() => setPanel({ kind: "home" })}
             />
           </View>
-        ) : panel.kind === "legacy" && !restricted ? (
-          <>
-            <Text accessibilityRole="header" className="text-xl font-semibold">
-              Existing access · {account.group.name}
-            </Text>
-            <Text>
-              This is an existing records area, not a family connection.
-              Existing permissions stay in place. Access to these records does
-              not establish parent or care authority.
-            </Text>
-            {notice ? <Text accessibilityRole="alert">{notice}</Text> : null}
-            <Button
-              label="My records"
-              onPress={() => router.push("/gallery")}
-            />
-            <Button
-              secondary
-              label="Back to my family"
-              disabled={busy}
-              onPress={() => setPanel({ kind: "home" })}
-            />
-            {accessContent}
-          </>
         ) : (
           <>
-            <View className="gap-3 rounded-2xl bg-white p-4">
+            <View className="gap-3 border-b border-gray-200 pb-4">
               {restricted ? (
                 <>
                   <Text className="text-sm text-muted">CURRENT FAMILY</Text>
@@ -438,23 +359,23 @@ function FamilyOverview() {
                     Child profiles need a separate review; care remains
                     unavailable. Neither parent can remove the other.
                   </Text>
-                  <Button
+                  <ActionRow
+                    label="Family docket"
+                    onPress={() => router.push("/family-docket")}
+                  />
+                  <ActionRow
                     label="Review child profile access"
                     onPress={() => router.push("/family-access")}
                   />
                 </>
               ) : (
                 <Text>
-                  Choose a family, create one, or accept an invitation. Family
-                  connections and existing records stay separate.
+                  Choose a family, create one, or accept an invitation. Personal
+                  uploads stay separate from the family docket.
                 </Text>
               )}
-              <Text>
-                Signed in as {account.user.email}. Each parent uses their own
-                account.
-              </Text>
-              <Button
-                secondary
+              <Text>Each parent uses their own account.</Text>
+              <ActionRow
                 label="My records"
                 disabled={busy}
                 onPress={() => router.push("/gallery")}
@@ -506,7 +427,7 @@ function FamilyOverview() {
             {!invites.isError &&
               invites.data?.map((invite) => (
                 <View
-                  className="gap-2 rounded-2xl bg-white p-4"
+                  className="gap-2 border-b border-gray-200 py-3"
                   key={invite.id}
                 >
                   <Text className="text-lg font-semibold">
@@ -567,7 +488,7 @@ function FamilyOverview() {
                     .map((group) => (
                       <View
                         key={group.id}
-                        className="gap-2 rounded-2xl bg-white p-4"
+                        className="gap-2 border-b border-gray-200 py-3"
                       >
                         <Text className="text-lg font-semibold">
                           {group.name}
@@ -597,75 +518,6 @@ function FamilyOverview() {
               }}
             />
             {restricted ? accessContent : null}
-            <Button
-              secondary
-              label={
-                more ? "Hide existing record areas" : "Existing record areas"
-              }
-              disabled={busy}
-              onPress={() => setMore(!more)}
-            />
-            {more ? (
-              <View className="gap-3">
-                <Text>
-                  Older record areas keep their existing names and permissions.
-                  They are not automatically converted into families.
-                </Text>
-                {groups.isPending ? (
-                  <ActivityIndicator accessibilityLabel="Loading existing records" />
-                ) : null}
-                {groups.isError ? (
-                  <>
-                    <Text>Existing records could not be loaded.</Text>
-                    <Button
-                      secondary
-                      label="Retry existing records"
-                      onPress={() => {
-                        void groups.refetch();
-                      }}
-                    />
-                  </>
-                ) : null}
-                {!groups.isError &&
-                  groups.data
-                    ?.filter((g) => g.kind !== "family_setup")
-                    .map((group) => (
-                      <View
-                        key={group.id}
-                        className="gap-2 rounded-2xl bg-white p-4"
-                      >
-                        <Text>
-                          {group.name}
-                          {group.id === account.group.id
-                            ? " · current records area"
-                            : ""}
-                        </Text>
-                        {group.id !== account.group.id ? (
-                          <Button
-                            secondary
-                            label={`Open records ${group.name}`}
-                            disabled={busy}
-                            onPress={() => setPanel({ kind: "switch", group })}
-                          />
-                        ) : null}
-                      </View>
-                    ))}
-                {!restricted ? (
-                  <Button
-                    secondary
-                    label="View existing access"
-                    onPress={() => setPanel({ kind: "legacy" })}
-                  />
-                ) : null}
-                {!restricted ? (
-                  <Button
-                    secondary
-                    label="Reviewed documents in the current area"
-                    onPress={() => router.push("/documents")}
-                  />
-                ) : null}
-              </View>
-            ) : null}
           </>
         )}
       </FormScroll>
