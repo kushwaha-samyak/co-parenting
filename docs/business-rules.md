@@ -52,6 +52,27 @@ research, proposed end-to-end/API design and explicit legal/release review gates
   evidence. Regional legal recommendations require reviewed, versioned sources
   and explicit applicability; unavailable or disputed policy is not permission.
 
+## Mobile signup and development notices — 13 December 2026
+
+The hosted iOS/Android journey requires explicit, separate privacy-notice
+acknowledgement and development-terms acceptance, own residence country/state,
+then a separate private care declaration for the selected workspace before
+rendering normal navigation. Existing accounts complete missing setup too.
+No GPS, street address or automatic location inference is introduced. Country
+and AU state options come from the authorised catalogue; foreign regions are
+self-declared. Uncertain/disputed care stays incomplete with safe help, sign-out
+and support contact available, rather than a fabricated jurisdiction.
+
+Acceptance binds the exact server-owned immutable notice version/content hash,
+verified account and server timestamp; no preselected checkbox or device-only
+boolean counts. Changed content requires fresh review. This acknowledgement is
+not optional-processing consent, verified parental authority, approval to process
+real-family data or a new global access policy on legacy APIs. Public notices and
+the mobile review use one canonical source; the development preview explains its
+Mumbai hosting and current retention/rights limitations. See the
+[API slice](specs/governance-declarations-v1.md) and
+[dated mobile evidence](verification/mobile-onboarding-2026-12-13.md).
+
 ## Local calendar delivery — 11 December 2026
 
 Ordinary events retain all seven prototype kinds and reviewed travel fields. Dates use the explicit family timezone; a blank time means all-day. Travel end dates are inclusive. Event records never change care, including user-entered Handover notes. Applied travel notice/itinerary/consent requirements produce review concerns, not permission to travel. A save binds to the reviewed applied document ID.

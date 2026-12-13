@@ -1,4 +1,4 @@
-import { currentSession, listFiles } from "./client";
+import { currentSession, listFiles, acceptPolicies, setResidence, setCareDeclaration, getOnboarding } from "./client";
 import { clearSession, saveSession, hasSession } from "@/features/auth/session";
 import * as AuthSession from "expo-auth-session";
 jest.mock("@/features/auth/runtime", () => ({
@@ -153,4 +153,23 @@ test.each(["network", "json"])("does not expose private native %s error details 
   expect(caught).toBeInstanceOf(Error);
   expect(String(caught)).not.toMatch(/private-child-name|files\.example|synthetic-secret/);
   expect(String(caught)).toContain("could not be confirmed");
+});
+
+test("setup writes use verified credentials, exact payload and stable command identity", async () => {
+  await saveSession({ accessToken: "valid", refreshToken: "refresh", expiresAt: Date.now() + 300000 });
+  const fetch = jest.spyOn(globalThis, "fetch").mockResolvedValue({ok:true,status:200,json:async()=>({revision:1})} as Response);
+  const policy={version:"v1",contentHash:"a".repeat(64),privacyAcknowledged:true as const,termsAccepted:true as const};
+  await acceptPolicies(policy,"policy-command");
+  const residence={location:{countryCode:"AU",subdivision:"AU-VIC"},expectedRevision:0};
+  await setResidence(residence,"residence-command");
+  const care={...residence,membershipId:"generation"};
+  await setCareDeclaration("workspace",care,"care-command");
+  const expected=[['/api/v1/profile/policy-acceptance',policy,'policy-command'],['/api/v1/profile/residence',residence,'residence-command'],['/api/v1/groups/workspace/care-declaration',care,'care-command']] as const;
+  expected.forEach(([path,body,key],index)=>{
+    const [url,init]=fetch.mock.calls[index];const headers=new Headers(init?.headers);
+    expect(url).toBe("https://api.example.test"+path);expect(init?.method).toBe("PUT");
+    expect(headers.get("Authorization")).toBe("Bearer valid");expect(headers.get("Idempotency-Key")).toBe(key);expect(JSON.parse(init?.body as string)).toEqual(body);
+  });
+  const controller=new AbortController();await getOnboarding(controller.signal);
+  expect(fetch.mock.calls[3][0]).toBe("https://api.example.test/api/v1/onboarding");
 });

@@ -63,7 +63,7 @@ func (b *boundary) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		b.next.ServeHTTP(w, r)
 		return
 	}
-	if (r.Method == "GET" || r.Method == "HEAD") && (r.URL.Path == "/about" || r.URL.Path == "/privacy" || r.URL.Path == "/join") {
+	if (r.Method == "GET" || r.Method == "HEAD") && (r.URL.Path == "/about" || r.URL.Path == "/privacy" || r.URL.Path == "/terms" || r.URL.Path == "/join") {
 		b.next.ServeHTTP(w, r)
 		return
 	}
@@ -175,7 +175,7 @@ func (b *boundary) authenticate(r *http.Request) (identity.Principal, int) {
 	}
 	group := ""
 	accountScope := r.URL.Path == "/api/v1/profile" || r.URL.Path == "/api/v1/parents" ||
-		r.URL.Path == "/api/v1/profile/residence" || r.URL.Path == "/api/v1/location-options"
+		r.URL.Path == "/api/v1/profile/residence" || r.URL.Path == "/api/v1/profile/policy-acceptance" || r.URL.Path == "/api/v1/location-options"
 	if !accountScope && !strings.HasPrefix(r.URL.Path, "/api/v1/groups") && !strings.HasPrefix(r.URL.Path, "/api/v1/invitations") {
 		values := r.Header.Values("X-Group-ID")
 		if len(values) > 1 {

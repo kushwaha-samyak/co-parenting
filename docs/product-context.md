@@ -18,8 +18,10 @@ for federal/all-state research, authority/safety journeys, proposed API/data
 design and unresolved legal review gates. Location declaration is not legal
 verification, and overseas departure must not automatically remove a parent.
 The [private declaration API foundation](specs/governance-declarations-v1.md) is
-development-deployed; native signup integration and reviewed shared authority
-remain pending. API declarations do not imply completed onboarding behaviour.
+development-deployed. The [mobile setup increment](verification/mobile-onboarding-2026-12-13.md)
+adds required native location inputs and policy acknowledgement; its build/release
+status and explicitly deferred device acceptance are recorded separately. Reviewed
+shared authority and real-family/legal release gates remain pending.
 
 The product offers calm communication, trustworthy records, reviewed parenting
 rules and predictable coordination. It does not monitor location or reading,

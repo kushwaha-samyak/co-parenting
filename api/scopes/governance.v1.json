@@ -10,7 +10,9 @@
     "getGovernanceOnboarding",
     "setOwnResidence",
     "setOwnCareDeclaration",
-    "getCareContext"
+    "getCareContext",
+    "getOwnPolicyAcceptance",
+    "acceptOwnPolicies"
   ],
   "authentication": "verified-session",
   "accessScopes": [
@@ -20,14 +22,16 @@
   "dataClassifications": [
     "account-private-location",
     "self-declared-care-context",
-    "personal-command-metadata"
+    "personal-command-metadata",
+    "account-private-policy-receipt"
   ],
   "capabilitiesGranted": [],
   "migration": "services/api/internal/database/migrations/0011_governance_declarations.sql",
   "tests": [
     "services/api/internal/governance/store_integration_test.go",
     "services/api/internal/httpapi/governance_integration_test.go",
-    "services/api/internal/httpapi/security_guardrails_test.go"
+    "services/api/internal/httpapi/security_guardrails_test.go",
+    "services/api/internal/governance/policies_integration_test.go"
   ],
   "evidence": "docs/verification/2026-12-13-governance-api.md"
 }

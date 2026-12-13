@@ -49,3 +49,26 @@ Migration 0010 uses `preferred_name` as the private user-selected profile prefer
 ## Privacy hardening — 13 December 2026
 
 New SecureStore session writes explicitly use device-only, when-unlocked iOS accessibility. Both profile renderers use the shared `PrivateImage` no-cache policy. Transport rechecks scope after JSON decoding and replaces native network/parser error details with fixed retry messages. These are local source changes; native upgrades, old caches and runtime acceptance remain separate. See [privacy boundaries](privacy-security.md).
+
+## Required setup and policy acknowledgement — 13 December 2026
+
+After verified Google sign-in, the shared `HostedGate` mounts an account/workspace
+keyed setup gate before normal routing. Separate server queries load current
+policy content/own receipt and own declarations. Explicit privacy/terms choices,
+residence country/state and a separate care declaration are required; no GPS or
+address permission is added. Existing accounts and newly selected workspaces
+complete missing setup. A mandatory gate at the navigator also covers deep links.
+Unavailable checks do not render app content, and policy/location review remains
+available from the account menu after completion. Help, Quick exit, workspace
+recovery and sign-out remain available during incomplete setup.
+
+The existing client supplies verified credentials, scope checks, bounded admission,
+cancellation and safe errors. Stable in-memory commands freeze reviewed choices
+after an unknown outcome; explicit retry uses the same key/body. GET readback
+controls progression/restart recovery. No sensitive local persistence or offline
+queue is added. Public `/privacy` and `/terms` render the same immutable server
+notice content accepted at `/api/v1/profile/policy-acceptance`. Existing immutable
+receipts persist account/version/content fingerprint/time; no schema migration.
+See [the API spec](../specs/governance-declarations-v1.md) and
+[build/release evidence](../verification/mobile-onboarding-2026-12-13.md).
+No simulator/emulator acceptance is claimed; the owner explicitly deferred it.

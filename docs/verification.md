@@ -1,5 +1,12 @@
 # Verification log
 
+## Required mobile setup — 13 December 2026
+
+[Mobile onboarding and policy evidence](verification/mobile-onboarding-2026-12-13.md)
+records the shared iOS/Android gate, mandatory country/state declarations,
+versioned explicit policy acknowledgement, local checks and exact release/build
+links. Emulator/device runtime acceptance is explicitly deferred by the owner.
+
 ## Governance declaration API — 13 December 2026
 
 [Implementation and development release evidence](verification/2026-12-13-governance-api.md)

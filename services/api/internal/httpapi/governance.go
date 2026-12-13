@@ -21,6 +21,12 @@ func AddGovernanceRoutes(router *gin.Engine, store *governance.Store) error {
 			c.AbortWithStatusJSON(http.StatusServiceUnavailable, contract.Error{Code: "governance_unavailable", Message: "Setup is unavailable. Try again later."})
 		}
 	})
+	group.GET("/profile/policy-acceptance", reply(e, http.StatusOK, func(c *gin.Context) (contract.PolicyAcceptance, error) {
+		return store.PolicyAcceptance(c.Request.Context(), principalOf(c).User.Id)
+	}))
+	group.PUT("/profile/policy-acceptance", replyToBody(e, "PolicyAcceptanceInput", 4096, http.StatusOK, func(c *gin.Context, input contract.PolicyAcceptanceInput) (contract.PolicyAcceptance, error) {
+		return store.AcceptPolicies(c.Request.Context(), principalOf(c).User.Id, input, c.GetHeader("Idempotency-Key"))
+	}))
 	group.GET("/location-options", reply(e, http.StatusOK, func(c *gin.Context) (contract.LocationCatalogue, error) { return store.Catalogue(c.Request.Context()) }))
 	group.GET("/onboarding", reply(e, http.StatusOK, func(c *gin.Context) (contract.GovernanceOnboarding, error) {
 		return store.Onboarding(c.Request.Context(), principalOf(c))

@@ -19,7 +19,7 @@ const (
 
 // Defines values for CareContextReviewRequired.
 const (
-	True CareContextReviewRequired = true
+	CareContextReviewRequiredTrue CareContextReviewRequired = true
 )
 
 // Defines values for CareContextStatus.
@@ -119,6 +119,16 @@ const (
 const (
 	Applied   ParentingDocumentStatus = "applied"
 	Reference ParentingDocumentStatus = "reference"
+)
+
+// Defines values for PolicyAcceptanceInputPrivacyAcknowledged.
+const (
+	PolicyAcceptanceInputPrivacyAcknowledgedTrue PolicyAcceptanceInputPrivacyAcknowledged = true
+)
+
+// Defines values for PolicyAcceptanceInputTermsAccepted.
+const (
+	True PolicyAcceptanceInputTermsAccepted = true
 )
 
 // Defines values for ProfilePhotoSource.
@@ -635,6 +645,46 @@ type ParentingDocument struct {
 // ParentingDocumentStatus defines model for ParentingDocument.Status.
 type ParentingDocumentStatus string
 
+// PolicyAcceptance defines model for PolicyAcceptance.
+type PolicyAcceptance struct {
+	AcceptedAt *time.Time   `json:"acceptedAt"`
+	Policy     PolicyBundle `json:"policy"`
+}
+
+// PolicyAcceptanceInput defines model for PolicyAcceptanceInput.
+type PolicyAcceptanceInput struct {
+	ContentHash         string                                   `json:"contentHash"`
+	PrivacyAcknowledged PolicyAcceptanceInputPrivacyAcknowledged `json:"privacyAcknowledged"`
+	TermsAccepted       PolicyAcceptanceInputTermsAccepted       `json:"termsAccepted"`
+	Version             string                                   `json:"version"`
+}
+
+// PolicyAcceptanceInputPrivacyAcknowledged defines model for PolicyAcceptanceInput.PrivacyAcknowledged.
+type PolicyAcceptanceInputPrivacyAcknowledged bool
+
+// PolicyAcceptanceInputTermsAccepted defines model for PolicyAcceptanceInput.TermsAccepted.
+type PolicyAcceptanceInputTermsAccepted bool
+
+// PolicyBundle defines model for PolicyBundle.
+type PolicyBundle struct {
+	ContentHash string         `json:"contentHash"`
+	Privacy     PolicyDocument `json:"privacy"`
+	Terms       PolicyDocument `json:"terms"`
+	Version     string         `json:"version"`
+}
+
+// PolicyDocument defines model for PolicyDocument.
+type PolicyDocument struct {
+	Sections []PolicySection `json:"sections"`
+	Title    string          `json:"title"`
+}
+
+// PolicySection defines model for PolicySection.
+type PolicySection struct {
+	Text  string `json:"text"`
+	Title string `json:"title"`
+}
+
 // Profile defines model for Profile.
 type Profile struct {
 	Email                string             `json:"email"`
@@ -882,6 +932,11 @@ type SearchParentsParams struct {
 	Q string `form:"q" json:"q"`
 }
 
+// AcceptOwnPoliciesParams defines parameters for AcceptOwnPolicies.
+type AcceptOwnPoliciesParams struct {
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
 // SetOwnResidenceParams defines parameters for SetOwnResidence.
 type SetOwnResidenceParams struct {
 	IdempotencyKey GovernanceCommandKey `json:"Idempotency-Key"`
@@ -956,6 +1011,9 @@ type UpdateProfileNameJSONRequestBody = ProfileNameInput
 
 // UpdateProfilePhotoJSONRequestBody defines body for UpdateProfilePhoto for application/json ContentType.
 type UpdateProfilePhotoJSONRequestBody = ProfilePhotoInput
+
+// AcceptOwnPoliciesJSONRequestBody defines body for AcceptOwnPolicies for application/json ContentType.
+type AcceptOwnPoliciesJSONRequestBody = PolicyAcceptanceInput
 
 // SetOwnResidenceJSONRequestBody defines body for SetOwnResidence for application/json ContentType.
 type SetOwnResidenceJSONRequestBody = ResidenceInput

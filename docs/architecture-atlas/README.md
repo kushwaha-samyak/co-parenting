@@ -9,6 +9,14 @@ only caller-private data/setup state; no shared alignment, parent authority or
 legal guidance is delivered. Historical rendered diagrams/board state remain
 dated and were not republished.
 
+## Native setup increment — 13 December 2026
+
+For pages 03, 12 and 13, the [mobile setup evidence](../verification/mobile-onboarding-2026-12-13.md)
+records the shared iOS/Android consumer, policy acknowledgement, mandatory
+residence/care declarations and build/deployment identities. Native device runtime
+acceptance is deferred by explicit owner instruction; no rendered atlas or board
+was republished. This does not establish parent authority or legal compliance.
+
 ## Australian governance update — 13 December 2026
 
 For pages 03 (identity/safety), 11 (regional support), 12 (contracts) and 13
