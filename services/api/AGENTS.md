@@ -4,6 +4,17 @@
 
 - Use Go 1.27.5 for development, tests, contract generation, CI and builds. Automation must derive the exact toolchain from this module's `go.mod`; do not downgrade it while tidying dependencies.
 
+# Australian governance inputs
+
+Before changing onboarding, country/state, family authority, contact restrictions,
+regional guidance, child/health data, exports, retention or parent access removal,
+read [Australian governance](../../docs/governance/australia/README.md) and the
+relevant jurisdiction/journey/API sections. Adult residence and family care
+jurisdiction are separate required inputs. Proposed routes there are not current
+OpenAPI/runtime availability; implement and generate canonical contracts with
+the owning slice. Unresolved legal applicability does not grant permission or
+justify automatic parent removal on an overseas move.
+
 # SQL and hosted delivery
 
 - Load `.agents/skills/postgres-data/SKILL.md` from the repository root for schemas, SQL, indexes, pgx transactions or migrations; also apply `go-services`, `distributed-systems`, `security-engineering` and `risk-based-testing`. Load `cloud-engineering` for hosted delivery. Consult the relevant domain atlas and canonical OpenAPI first.
