@@ -1,5 +1,13 @@
 # Verification log
 
+## Governance declaration API — 13 December 2026
+
+[Implementation and development release evidence](verification/2026-12-13-governance-api.md)
+records five protected APIs, the reusable scope/specification structure, local and
+main CI checks, approved migration 0011, 5/5 artifact matches, live ledger/grants
+and authentication rejection probes. It preserves the development-concurrency
+probe failure and distinguishes signed-in/native runtime acceptance still pending.
+
 ## Australian governance research — 13 December 2026
 
 [Research and documentation evidence](verification/2026-12-13-australian-governance.md)
