@@ -1,17 +1,21 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useAccount } from "@/features/auth/HostedGate";
 import { GroupsScreen } from "./GroupsScreen";
-import { listGroups, listGroupMembers, removeMember } from "@/api/client";
+import { APIError, createGroup, listGroups, listGroupMembers, removeMember } from "@/api/client";
 
 jest.mock("expo-router", () => ({ router: { back: jest.fn() } }));
-jest.mock("expo-crypto", () => ({ randomUUID: () => "stable-command" }));
+jest.mock("expo-crypto", () => {
+  let next = 0;
+  return { randomUUID: () => `command-${++next}` };
+});
 jest.mock("@/features/auth/HostedGate", () => ({ useAccount: jest.fn() }));
 jest.mock("@/features/auth/session", () => ({ hosted: true }));
 jest.mock("@/features/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
 jest.mock("@/features/profile/AccountMenu", () => ({ AccountMenu: () => null }));
 jest.mock("@/api/client", () => ({
+  APIError: jest.requireActual("@/api/client").APIError,
   acceptInvitation: jest.fn(),
   createGroup: jest.fn(),
   inviteMember: jest.fn(),
@@ -81,5 +85,54 @@ test("membership removal identifies the workspace and member and explains two-pa
   fireEvent.press(screen.getByRole("button", { name: "Cancel removal" }));
   expect(screen.queryByRole("button", { name: "Confirm removal" })).toBeNull();
   expect(removeMember).not.toHaveBeenCalled();
+  client.clear();
+});
+
+test("an unknown workspace creation keeps its reviewed name and command fixed until confirmed", async () => {
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "parent", email: "parent@example.test" },
+    group: { id: "workspace", name: "School planning", ownerId: "parent" },
+    selectGroup: jest.fn(),
+    signOut: jest.fn(),
+  });
+  jest.mocked(createGroup)
+    .mockRejectedValueOnce(new Error("Creation could not be confirmed."))
+    .mockResolvedValueOnce({ id: "created", name: "Two homes", ownerId: "parent" });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  render(<QueryClientProvider client={client}><GroupsScreen /></QueryClientProvider>);
+  await screen.findByText("No pending invitations.");
+  fireEvent.changeText(screen.getByLabelText("New workspace name"), "Two homes");
+  fireEvent.press(screen.getByRole("button", { name: "Create workspace" }));
+  await screen.findByText("Creation could not be confirmed.");
+  expect(screen.getByLabelText("New workspace name")).toHaveProp("editable", false);
+  expect(screen.getByText(/Retry before leaving this screen/)).toBeVisible();
+  const first = jest.mocked(createGroup).mock.calls[0];
+  fireEvent.press(screen.getByRole("button", { name: "Retry workspace creation" }));
+  await screen.findByText("Workspace created. Select it above when you are ready to switch.");
+  expect(createGroup).toHaveBeenNthCalledWith(2, first[0], first[1]);
+  await waitFor(() => expect(screen.getByLabelText("New workspace name")).toHaveProp("editable", true));
+  expect(screen.getByLabelText("New workspace name")).toHaveProp("value", "");
+  client.clear();
+});
+
+test("a later validation rejection does not erase an earlier unknown creation outcome", async () => {
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "parent", email: "parent@example.test" },
+    group: { id: "workspace", name: "School planning", ownerId: "parent" },
+    selectGroup: jest.fn(), signOut: jest.fn(),
+  });
+  jest.mocked(createGroup)
+    .mockRejectedValueOnce(new Error("Creation could not be confirmed."))
+    .mockRejectedValueOnce(new APIError("Request rejected.", 400, "invalid_input"));
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  render(<QueryClientProvider client={client}><GroupsScreen /></QueryClientProvider>);
+  await screen.findByText("No pending invitations.");
+  fireEvent.changeText(screen.getByLabelText("New workspace name"), "Two homes");
+  fireEvent.press(screen.getByRole("button", { name: "Create workspace" }));
+  await screen.findByText("Creation could not be confirmed.");
+  fireEvent.press(screen.getByRole("button", { name: "Retry workspace creation" }));
+  await screen.findByText("Request rejected.");
+  expect(screen.getByLabelText("New workspace name")).toHaveProp("editable", false);
+  expect(screen.getByRole("button", { name: "Retry workspace creation" })).toBeVisible();
   client.clear();
 });

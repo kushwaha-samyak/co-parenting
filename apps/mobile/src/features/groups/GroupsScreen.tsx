@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import { router } from "expo-router";
 import {
+  APIError,
   acceptInvitation,
   createGroup,
   listGroupMembers,
@@ -36,6 +37,7 @@ function Workspace() {
   const account = useAccount()!;
   const client = useQueryClient();
   const [name, setName] = useState("");
+  const [pendingCreate, setPendingCreate] = useState<{ name: string; key: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [switchTo, setSwitchTo] = useState<{ id: string; name: string } | null>(null);
@@ -147,19 +149,29 @@ function Workspace() {
         <FormField
           label="New workspace name"
           value={name}
-          editable={!busy}
+          editable={!busy && !pendingCreate}
           onChangeText={(value) => {
+            if (pendingCreate) return;
             setName(value);
             createKey.current = Crypto.randomUUID();
           }}
           maxLength={120}
         />
         <Button
-          label="Create workspace"
+          label={pendingCreate ? "Retry workspace creation" : "Create workspace"}
           disabled={busy || !name.trim()}
           onPress={() => {
             void run(async () => {
-              await createGroup(name, createKey.current);
+              const command = pendingCreate ?? { name: name.trim(), key: createKey.current };
+              setPendingCreate(command);
+              try {
+                await createGroup(command.name, command.key);
+              } catch (error) {
+                if (!pendingCreate && error instanceof APIError && [400, 401, 403, 404, 413, 422].includes(error.status))
+                  setPendingCreate(null);
+                throw error;
+              }
+              setPendingCreate(null);
               setName("");
               createKey.current = Crypto.randomUUID();
               await client.invalidateQueries({ queryKey: ["groups"] });
@@ -169,6 +181,13 @@ function Workspace() {
             });
           }}
         />
+        {pendingCreate ? (
+          <Text accessibilityRole="alert">
+            Creation of {pendingCreate.name} is not yet confirmed. Retry before
+            leaving this screen to recover the original result. The workspace
+            may already exist; changing the request could create another one.
+          </Text>
+        ) : null}
         <Text accessibilityRole="header" className="text-2xl font-semibold">
           Invitations for you
         </Text>
