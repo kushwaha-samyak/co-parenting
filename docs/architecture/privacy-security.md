@@ -102,6 +102,30 @@ picker/profile-manipulation temporary-file cleanup, old-credential migration and
 backup/uninstall behavior need separate iOS/Android lifecycle acceptance. Do not
 claim that app sandboxing alone establishes an approved retention policy.
 
+## Native setup and versioned notices — 13 December 2026
+
+The shared hosted iOS/Android entry gate now consumes account-private residence,
+membership-private care declarations and exact-version privacy/terms receipts.
+Country/state is manually declared; no address or GPS permission is requested.
+Only the verified caller's declarations/receipt are returned. No comparison with
+another adult, legal authority grant, optional consent or global legacy API gate
+is implied. Account/workspace changes and existing client response-scope checks
+prevent stale results crossing identities. Unknown write outcomes preserve a
+reviewed command in memory for explicit retry/readback; no plaintext persistent
+location draft or offline queue is introduced.
+
+Policy receipts reuse the existing immutable ledger: account, version/content
+fingerprint, hashed key/body and database timestamp. Published source versions
+are retained. Public HTML and mobile views render one canonical current source;
+a changed version/content hash requires explicit acknowledgement again. Notices
+must disclose actual recipients, including the existing global name/ID/masked
+email-hint directory and generic file source-metadata behavior. This disclosure
+is not approval of global discovery or real-family processing; the release gates
+below remain open. User-provided location and receipts also need reviewed store
+privacy declarations; absence of GPS permission does not mean no data collection.
+See [the API slice](../specs/governance-declarations-v1.md) and
+[mobile release evidence](../verification/mobile-onboarding-2026-12-13.md).
+
 ## Remaining release gates
 
 | Priority | Gap | Owner and required outcome |
