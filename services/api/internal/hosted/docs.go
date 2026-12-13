@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/governance"
+	"html/template"
 	"io/fs"
 	"net/http"
 	"strings"
@@ -87,9 +89,20 @@ func WithDocs(baseURL string, api http.Handler) (http.Handler, error) {
 		html = strings.ReplaceAll(html, "/assets/"+name, fmt.Sprintf("/assets/%s?v=%x", name, digest[:6]))
 	}
 	mux := http.NewServeMux()
-	for _, page := range []string{"about", "privacy", "join"} {
+	for _, page := range []string{"about", "join"} {
 		name := page
 		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, static, name+".html") })
+	}
+	policyTemplate := template.Must(template.New("policy").Parse(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{.Document.Title}}</title></head><body style="font-family:system-ui;max-width:680px;margin:auto;padding:24px;line-height:1.6;color:#173d32;background:#f7f6ef"><main><h1>{{.Document.Title}}</h1><p>Version {{.Version}}</p>{{range .Document.Sections}}<h2>{{.Title}}</h2><p>{{.Text}}</p>{{end}}<p><small>Content fingerprint: {{.Hash}}</small></p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/about">About</a></main></body></html>`))
+	policies := governance.CurrentPolicies()
+	for path, document := range map[string]contract.PolicyDocument{"/privacy": policies.Privacy, "/terms": policies.Terms} {
+		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_ = policyTemplate.Execute(w, struct {
+				Document      contract.PolicyDocument
+				Version, Hash string
+			}{document, policies.Version, policies.ContentHash})
+		})
 	}
 	mux.Handle("/api/", api)
 	mux.Handle("/healthz", api)

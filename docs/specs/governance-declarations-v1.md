@@ -66,6 +66,60 @@ without treating a revoked workspace as authority.
 Missing identity is rejected before body parsing or database access. Anonymous
 requests must not be able to reach a nil/unavailable adapter.
 
+## Mobile setup and policy increment — 13 December 2026
+
+The shared iOS/Android hosted gate now consumes declarations through the verified
+API client before rendering the app navigator. It requires explicit notice
+acknowledgement, personal residence, then a separate care declaration for the
+current workspace generation. Existing accounts also complete missing setup;
+workspace changes reopen missing care setup. This is a mobile entry gate, not a
+new global permission rule on legacy collaboration APIs or proof of legal authority.
+Local auth-off remains a synthetic prototype and does not simulate legal signup.
+
+Two additional protected account operations are canonical in OpenAPI:
+`GET /api/v1/profile/policy-acceptance` and
+`PUT /api/v1/profile/policy-acceptance`. Hosted identity ignores stale workspace
+headers on this exact account path, while signature, expiry and CSRF rules remain.
+GET returns current notice content/version/hash and only the caller's acceptance
+timestamp, or null. PUT requires both explicit true choices, the exact current
+version/content hash and a bounded idempotency key. Changed content requires
+review again; acknowledgement never grants optional processing consent.
+
+The immutable notice source is
+[`development-2026-12-13.json`](../../services/api/internal/governance/policies/development-2026-12-13.json).
+The public `/privacy` and `/terms` HTML and signed-in mobile view render the same
+source. No person/operator identity is invented: the development project contact
+is the existing `samyak.rout@gmail.com`. Notices explain Mumbai hosting, provider
+categories, private declarations, scoped workspace sharing, persistent immutable
+records, rights requests, lack of automatic erasure, synthetic-only scope and
+legal limits. These are development notices, not legal certification for real data.
+
+No schema migration is needed. `governance.commands` already owns immutable
+account-scoped receipts. Policy scope is `policy:<version>:<SHA-256 of exact source>`;
+key/body hashes, revision 1 and database-created timestamp record the explicit
+acknowledgement. Locking the verified account serializes acceptance. Repeats with
+any key for the same content return the first timestamp without adding records.
+Old notice files/receipts remain immutable when a new version is introduced.
+No IP, GPS, device, raw command key or location enters these receipts. The same
+restricted runtime grants and approved development retention/release limits apply.
+
+Mobile queries are scoped to verified account and workspace; changing scope
+remounts the journey and existing transport rejects late prior-scope responses.
+Country is chosen from a searchable catalogue, AU state from the eight options,
+and foreign region is explicitly self-declared. No country/state is silently
+preselected or copied from another adult or care declaration. Uncertain/disputed
+care stays incomplete with help, contact and sign-out available. No native location
+permission or GPS dependency is added. Setup does not disclose another adult.
+
+Writes keep reviewed inputs and command identity fixed after unknown outcomes;
+retry reuses the same payload/key. Readback determines progression, including after
+restart; no location/policy draft is stored in plaintext or queued offline. A stale
+revision, changed policy or revoked membership requires reloading and review.
+Location/policies can be reopened and location declarations edited from the account
+menu. These changes require fresh Android/iOS binaries. Runtime emulator acceptance
+is deliberately deferred by owner instruction; builds/tests are recorded separately
+in [the mobile evidence](../verification/mobile-onboarding-2026-12-13.md).
+
 ## Persistence, validation and command contract
 
 Additive migration `0011_governance_declarations.sql` owns the new `governance`

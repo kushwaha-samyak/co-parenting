@@ -81,6 +81,25 @@ func TestGovernanceHTTPEnforcesPrivateScopeStrictInputsAndWireContracts(t *testi
 	if initial["setupRequired"] != true || initial["residence"] != nil {
 		t.Fatal("missing setup was fabricated")
 	}
+	policy := call(&a, "GET", "/api/v1/profile/policy-acceptance", "", "", "PolicyAcceptance", 200)
+	if policy["acceptedAt"] != nil {
+		t.Fatal("unchecked acceptance fabricated")
+	}
+	bundle := policy["policy"].(map[string]any)
+	acceptanceBody, _ := json.Marshal(map[string]any{"version": bundle["version"], "contentHash": bundle["contentHash"], "privacyAcknowledged": true, "termsAccepted": true})
+	ack := string(acceptanceBody)
+	call(&a, "PUT", "/api/v1/profile/policy-acceptance", strings.Replace(ack, `"termsAccepted":true`, `"termsAccepted":false`, 1), "policy-key", "Error", 400)
+	call(&a, "PUT", "/api/v1/profile/policy-acceptance", ack, "", "Error", 400)
+	accepted := call(&a, "PUT", "/api/v1/profile/policy-acceptance", ack, "policy-key", "PolicyAcceptance", 200)
+	if accepted["acceptedAt"] == nil {
+		t.Fatal("missing server receipt")
+	}
+	if reopened := call(&a, "GET", "/api/v1/profile/policy-acceptance", "", "", "PolicyAcceptance", 200); reopened["acceptedAt"] != accepted["acceptedAt"] {
+		t.Fatal("acceptance did not reopen")
+	}
+	if other := call(&b, "GET", "/api/v1/profile/policy-acceptance", "", "", "PolicyAcceptance", 200); other["acceptedAt"] != nil {
+		t.Fatal("another adult's acceptance was disclosed")
+	}
 	valid := `{"location":{"countryCode":"AU","subdivision":"AU-VIC"},"expectedRevision":0}`
 	for _, body := range []string{
 		`{}`, `{"location":{"countryCode":"AU"},"expectedRevision":0}`,

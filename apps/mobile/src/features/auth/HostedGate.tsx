@@ -1,3 +1,5 @@
+import { SetupGate } from "@/features/onboarding/SetupGate";
+import { PolicyLinks } from "@/features/onboarding/PolicyText";
 import {
   createContext,
   useContext,
@@ -219,6 +221,7 @@ function SignedInGate({ children }: { children: ReactNode }) {
           void login();
         }}
       >
+        <PolicyLinks />
         {signOutFailed ? (
           <Button
             secondary
@@ -270,7 +273,23 @@ function SignedInGate({ children }: { children: ReactNode }) {
       }}
     >
       <ParentContext.Provider value={identity.data.parent}>
-        {children}
+        <SetupGate
+          key={`${accountVersion}:${identity.data.user.id}:${identity.data.group.id}`}
+          userId={identity.data.user.id}
+          groupId={identity.data.group.id}
+          onSignOut={() => {
+            client.clear();
+            void signOut().catch(() => {
+              if (!hasSession()) setSignOutFailed(true);
+            });
+          }}
+          onResetWorkspace={() => {
+            client.clear();
+            selectGroup("");
+          }}
+        >
+          {children}
+        </SetupGate>
       </ParentContext.Provider>
     </AccountContext.Provider>
   );
