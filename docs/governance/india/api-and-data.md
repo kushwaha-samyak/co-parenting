@@ -8,7 +8,10 @@ this file lists only what India changes. Nothing here is in the current
 
 - Country `IN` with the 36 subdivisions in
   [law and jurisdictions](law-and-jurisdictions.md#states-and-union-territories),
-  ISO 3166-2 codes, each flagged `state` or `union_territory`.
+  ISO 3166-2 codes, each flagged `state` or `union_territory`. Use the current
+  codes (`IN-UK`, `IN-OD`, `IN-CG`, `IN-TS`) and accept the legacy codes
+  (`IN-UT`, `IN-OR`, `IN-CT`, `IN-TG`, `IN-UL`, `IN-DN`, `IN-DD`) as aliases that
+  resolve to the current value.
 - Catalogue rows carry a `review_flag` (for example Goa, Uttarakhand and
   Sixth Schedule or Article 371A and 371G areas) that sets
   `jurisdiction_review_required` for legal guidance but never blocks personal
@@ -50,6 +53,6 @@ board; ship calendar templates as reviewed catalogue data, never as assumptions.
   [delivery and assurance](delivery-and-assurance.md#release-gates)).
 - CERT-In log retention (180 days within India) and DPDP erasure duties pull in
   opposite directions for personal data in logs. Keep personal data out of
-  operational logs so both can be met. DK. [I13](sources.md#i13)
+  operational logs so both can be met. [I13a](sources.md#i13a)
 - Parental consent receipts and breach records follow an approved schedule; write
   the schedule before the first real user.
