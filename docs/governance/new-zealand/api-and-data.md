@@ -21,7 +21,7 @@ this file lists only what New Zealand changes. Nothing here is in the current
 | Record | Fields and invariants | Reason |
 | --- | --- | --- |
 | Guardianship claim | Child; adult; claimed basis as a category; reviewed status; evidence reference; operative dates | Guardianship depends on relationship and registration, not on birth record alone. Never a global `is_parent`. [N01](sources.md#n01) |
-| Decision topic | Enum: `routine`, `education`, `health`, `residence`, `name`, `religion_culture`, `travel`, `other` | Important matters need guardian involvement; routine matters do not. |
+| Decision topic | Enum: `routine`, `education`, `health_non_routine`, `residence_or_travel`, `name_or_registered_sex`, `culture_language_religion`, `other` | Mirrors the s 16(2) important matters; routine matters do not need guardian involvement. [N01](sources.md#n01) |
 | Arrangement document | Category `draft`, `in_app_agreement`, `parenting_order`, `consent_order`, `protection_order`, `safety_order`, `other`; review state | A consent order comes only from the Family Court; never auto-override an order. |
 | Indirect-collection notice | Subject; what was collected; collector; notice time and version | IPP 3A notice duty for information collected on or after 1 May 2026. [N07](sources.md#n07) |
 | FDR note | Informational referral status, parent-entered | The app is not an FDR provider; no outcome is stored as a legal result. [N02](sources.md#n02) |

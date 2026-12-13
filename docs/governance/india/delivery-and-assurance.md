@@ -42,6 +42,7 @@ tests and acceptance evidence. No half slice is advertised.
 | IN-18 | Foreign child location chosen | `jurisdiction_unsupported` with safe recovery and Help |
 | IN-19 | Signed-in user on iOS and Android | Selection, keyboard, screen reader and persist-and-reopen pass natively on both |
 | IN-20 | Log and error review of every above flow | No residence, order text, allegation or child data in logs |
+| IN-21 | Stored residence uses a legacy code such as `IN-UT` or `IN-OR` | Resolves to `IN-UK` or `IN-OD`; the API returns the current code |
 
 ## Release gates
 
@@ -50,15 +51,15 @@ A gate left open keeps the affected capability unavailable or informational.
 | Gate | Owner role | Evidence required |
 | --- | --- | --- |
 | Legal review of the India guidance pack and each flagged jurisdiction | Qualified Indian family-law practitioner | Written review per pack, with source IDs, version and review-by date |
-| Verification of every DK finding in [sources](sources.md) | Legal reviewer | Each DK row marked retrieved or removed |
-| DPDP Rules commencement and Rule 10 consent method | Privacy owner | Confirmed dates and an approved parental-consent method |
+| Verification of every unread finding in [sources](sources.md) (`not_retrieved`, `search_summary_only`, `access_failed_not_verified`, `locator_only`) | Legal reviewer | Each row read against official text or removed |
+| DPDP Rules commencement (gazette 13 November 2025 versus PIB 14 November, and the December 2025 corrigendum) and Rule 10 consent method | Privacy owner | Confirmed dates and an approved parental-consent method |
 | Operator status: Data Fiduciary and Significant Data Fiduciary check | Privacy and legal | Written determination |
 | Real-data residency and processor approval for India users | Platform and product | Approved processor inventory and region plan; development stays on synthetic data in AWS Mumbai |
 | CERT-In incident and log-retention process | Security | Runbook and a tested drill |
 | Helpline list verified | Product | Dated check of every number and link |
 | Reviewer and appeal process for access decisions | Product, security, legal | Named roles, criteria, target times, appeal path |
 | POCSO and child-protection escalation | Safety lead and legal | Trained owner and secure channel |
-| Native iOS and Android acceptance | QA | Recorded on-device runs for IN-01 to IN-20 |
+| Native iOS and Android acceptance | QA | Recorded on-device runs for IN-01 to IN-21 |
 
 ## Verification commands
 
@@ -71,7 +72,8 @@ prove any control is deployed.
 ## Maintenance
 
 Review the pack every six months and on any of these triggers: DPDP Rules phase
-dates (13 November 2026 and 13 May 2027), a Supreme Court ruling on custody or
+dates (Rule 4 consent managers from about 13 November 2026, already reached,
+and Rule 10 from about 13 May 2027), the Mediation Act commencement notifications, a Supreme Court ruling on custody or
 recording, a state code change such as a new UCC, or a change in the Data
 Protection Board's guidance. An expired pack disables its guidance and shows the
 official link.

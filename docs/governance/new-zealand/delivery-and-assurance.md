@@ -50,7 +50,7 @@ A gate left open keeps the affected capability unavailable or informational.
 | Gate | Owner role | Evidence required |
 | --- | --- | --- |
 | Legal review of the New Zealand guidance pack | Qualified New Zealand family-law practitioner | Written review with source IDs, version and review-by date |
-| Verification of every DK finding in [sources](sources.md) | Legal reviewer | Each DK row marked retrieved or removed |
+| Verification of every unread finding in [sources](sources.md) (`not_retrieved`, `access_failed_not_verified`, `locator_only`) and the FDR cost claim | Legal reviewer | Each row read against official text or removed |
 | Operator status and IPP 3A notice design | Privacy owner | Written determination and approved notice text |
 | Breach notification process and privacy officer | Security and privacy | Runbook and a tested drill |
 | Real-data residency and processor approval | Platform and product | Approved processor inventory and region plan; development stays synthetic in AWS Mumbai |

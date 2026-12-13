@@ -33,7 +33,8 @@ cloud backup is authorised by this reference.
   route this. Treat personal-law routing as a review gate. [I01](sources.md#i01),
   [I02](sources.md#i02)
 - **Mother and father are equal guardians in practice,** but statute text still
-  names the father first in places, and the courts read it down. Do not encode
+  names the father first in places (seen only in a search excerpt of the Hindu
+  Minority and Guardianship Act s 6, not read in full), and the courts read it down. Do not encode
   "father is natural guardian" or "mother gets custody under five" as a rule.
   Use child, topic and order-scoped authority. [I02](sources.md#i02)
 - **Joint custody and shared parenting are recognised by the courts,** and the Law
@@ -42,7 +43,9 @@ cloud backup is authorised by this reference.
 - **An in-app agreement is not a court order.** Mutual-consent divorce settlements
   and custody terms need court approval. Do not call an app confirmation
   "enforceable". [I05](sources.md#i05)
-- **Children's data law changes on 13 May 2027.** The Digital Personal Data
+- **Children's data duties start from 13 May 2027 at the earliest.** Rule 10
+  commences eighteen months after gazette publication, so 13 or 14 May 2027. The
+  Digital Personal Data
   Protection Act 2023 and Rules 2025 require verifiable parental consent for a
   person under 18 and bar tracking, behavioural monitoring and targeted
   advertising aimed at children. Design now for the rules to apply.

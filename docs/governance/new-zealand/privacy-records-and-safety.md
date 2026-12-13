@@ -10,7 +10,8 @@ The operator is an "agency" that collects and holds personal information, and an
 overseas operator carrying on business in New Zealand is covered. Vendors that
 hold data on the operator's behalf remain the operator's responsibility for
 safeguards. Parents entering information about the family for their own personal
-affairs fall under the domestic-affairs exemption; the operator does not.
+affairs have the IPPs restricted under s 27 (with an exception for highly
+offensive conduct); the operator does not.
 [N06](sources.md#n06)
 
 ## Principles applied to this product
@@ -26,7 +27,7 @@ affairs fall under the domestic-affairs exemption; the operator does not.
 | IPP 10-11 Use and disclosure | Use and disclose only for the purpose or with authorisation. Workers and notifications reauthorise first. |
 | IPP 12 Overseas disclosure | Record processor locations and confirm comparable safeguards. |
 | IPP 13 Unique identifiers | Do not adopt government identifiers (IRD, driver licence, passport) as account keys. |
-| Breach notification | A breach likely to cause serious harm goes to the Privacy Commissioner and affected people as soon as practicable. Treat the Commissioner's 72-hour benchmark as the target and verify it. DK. |
+| Breach notification | A breach likely to cause serious harm goes to the Privacy Commissioner and affected people as soon as practicable. The statute says as soon as practicable (ss 114, 115); the Commissioner's guidance says ideally within 72 hours of becoming aware, so use 72 hours as the target. [N16](sources.md#n16) |
 
 ## Safety design
 
@@ -34,11 +35,12 @@ affairs fall under the domestic-affairs exemption; the operator does not.
   expose one parent's residence, workplace, school, new phone or city to the other
   through directory, invitation, notification or error text.
 - Quick exit, Help and sign-out work from every onboarding and denial screen.
-- Show only helplines that are verified and current at release. Candidates, DK:
-  emergency 111; Are You OK family violence line 0800 456 450; Women's Refuge crisis
-  line 0800 733 843; Shine 0508 744 633; 1737 (free call or text); Netsafe 0508 638
-  723; Oranga Tamariki 0508 326 459. [N12](sources.md#n12) Never present them as a
-  channel monitored by the app.
+- Show only helplines that are verified and current at release. Seen on official
+  pages on 13 December 2026: emergency 111, Women's Refuge 0800 733 843, Shine
+  0508 744 633, Oranga Tamariki 0508 326 459 and the 1737 service.
+  [N12](sources.md#n12), [N12a](sources.md#n12a), [N12b](sources.md#n12b),
+  [N12c](sources.md#n12c) Not verified, so do not ship them: Are You OK 0800 456 450
+  and Netsafe 0508 638 723. Never present any line as a channel monitored by the app.
 - A protection order, safety order or allegation triggers a human-reviewed
   temporary restriction with scope, reviewer and deadline, never automatic
   exclusion. Do not infer victim or respondent from gender or role.
