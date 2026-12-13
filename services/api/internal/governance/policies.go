@@ -13,7 +13,7 @@ import (
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
 )
 
-//go:embed policies/development-2026-12-13.json
+//go:embed policies/development-2026-12-13-2.json
 var policyContent []byte
 
 // CurrentPolicies returns the immutable notices rendered by both web and mobile.
