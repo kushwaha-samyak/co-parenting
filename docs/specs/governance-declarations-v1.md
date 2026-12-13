@@ -4,8 +4,11 @@ Owner: `services/api/internal/governance`. Scope manifest:
 [`governance.v1.json`](../../api/scopes/governance.v1.json). Status: implementation
 and local verification are recorded in [the evidence](../verification/2026-12-13-governance-api.md);
 the named migration was approved and the API is development-deployed at
-`ff64034`; exact runtime/build evidence and remaining gaps are in that record.
-This is an API foundation, not completed native signup or legal-governance approval.
+`fddacf4`; [mobile release evidence](../verification/mobile-onboarding-2026-12-13.md)
+records the later consumer/policy increment. Exact runtime/build evidence and
+remaining gaps are in those records.
+The native consumer is implemented; device/OAuth acceptance and legal-governance
+approval remain pending.
 
 ## Delivered outcome and boundary
 
@@ -86,7 +89,12 @@ version/content hash and a bounded idempotency key. Changed content requires
 review again; acknowledgement never grants optional processing consent.
 
 The immutable notice source is
-[`development-2026-12-13.json`](../../services/api/internal/governance/policies/development-2026-12-13.json).
+[`development-2026-12-13-2.json`](../../services/api/internal/governance/policies/development-2026-12-13-2.json).
+The [original published notice](../../services/api/internal/governance/policies/development-2026-12-13.json)
+is retained unchanged; prior receipts never acknowledge corrected content. The
+current notice also discloses global name/ID/masked-email directory visibility
+and generic file metadata retention. This disclosure does not approve either
+flow for real-family release.
 The public `/privacy` and `/terms` HTML and signed-in mobile view render the same
 source. No person/operator identity is invented: the development project contact
 is the existing `samyak.rout@gmail.com`. Notices explain Mumbai hosting, provider

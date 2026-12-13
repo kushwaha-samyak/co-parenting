@@ -1,0 +1,491 @@
+{
+  "commit": "fddacf4253b5659caa8a1c810f065fbe47d26229",
+  "account": "737498657979",
+  "region": "ap-south-1",
+  "artifacts": [
+    {
+      "function": "co-parenting-development-api",
+      "state": "Active",
+      "update": "Successful",
+      "sha256": "B3XqMag6yLT9jXOE11YIUD8EmrB+1g5o05NLuObJ0y0=",
+      "lastModified": "2026-12-13T05:20:42.000+0000",
+      "expectedSha256": "B3XqMag6yLT9jXOE11YIUD8EmrB+1g5o05NLuObJ0y0=",
+      "verified": true
+    },
+    {
+      "function": "co-parenting-development-migrate",
+      "state": "Active",
+      "update": "Successful",
+      "sha256": "WxF7ZPexgsXa5a3xSLmo1E4SVxlSsr6Yw9CwvK0aL4o=",
+      "lastModified": "2026-12-13T05:20:04.000+0000",
+      "expectedSha256": "WxF7ZPexgsXa5a3xSLmo1E4SVxlSsr6Yw9CwvK0aL4o=",
+      "verified": true
+    },
+    {
+      "function": "co-parenting-development-google-signup",
+      "state": "Active",
+      "update": "Successful",
+      "sha256": "GF+fGg6A2hiq9lVeGeWUeUP+MyzxtfK6jdzOP983xaQ=",
+      "lastModified": "2026-12-13T05:19:52.000+0000",
+      "expectedSha256": "GF+fGg6A2hiq9lVeGeWUeUP+MyzxtfK6jdzOP983xaQ=",
+      "verified": true
+    },
+    {
+      "function": "co-parenting-development-delivery",
+      "state": "Active",
+      "update": "Successful",
+      "sha256": "krwsKvxyNatb05zBKDTBVbaZQFD4+IXKySDd/Z7y0tI=",
+      "lastModified": "2026-12-13T05:20:17.000+0000",
+      "expectedSha256": "krwsKvxyNatb05zBKDTBVbaZQFD4+IXKySDd/Z7y0tI=",
+      "verified": true
+    },
+    {
+      "function": "co-parenting-development-workflow-start",
+      "state": "Active",
+      "update": "Successful",
+      "sha256": "oIt8jwqvZp5TxJnbenoFVOFxub0dvPDWVipr9A38S/8=",
+      "lastModified": "2026-12-13T05:20:29.000+0000",
+      "expectedSha256": "oIt8jwqvZp5TxJnbenoFVOFxub0dvPDWVipr9A38S/8=",
+      "verified": true
+    }
+  ],
+  "smokes": [
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/policy-acceptance",
+      "status": 401,
+      "expected": 401,
+      "verified": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profile/policy-acceptance",
+      "status": 401,
+      "expected": 401,
+      "verified": true
+    },
+    {
+      "method": "GET",
+      "path": "/healthz",
+      "status": 200,
+      "expected": 200,
+      "verified": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/onboarding",
+      "status": 401,
+      "expected": 401,
+      "verified": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/location-options",
+      "status": 401,
+      "expected": 401,
+      "verified": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profile/residence",
+      "status": 401,
+      "expected": 401,
+      "verified": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/00000000-0000-4000-8000-000000000001/care-context",
+      "status": 401,
+      "expected": 401,
+      "verified": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/groups/00000000-0000-4000-8000-000000000001/care-declaration",
+      "status": 401,
+      "expected": 401,
+      "verified": true
+    }
+  ],
+  "schema": {
+    "database": "co_parenting",
+    "role": "co_parenting_migrator",
+    "schemas": [
+      "governance",
+      "activity",
+      "reliability",
+      "calendar",
+      "communication",
+      "family",
+      "identity",
+      "migration",
+      "parenting",
+      "storage"
+    ],
+    "tables": [
+      "governance.countries",
+      "governance.australian_subdivisions",
+      "governance.residences",
+      "governance.care_declarations",
+      "governance.commands",
+      "reliability.outbox",
+      "reliability.invitation_emails",
+      "activity.events",
+      "family.households",
+      "family.document_commands",
+      "communication.messages",
+      "parenting.documents",
+      "identity.users",
+      "identity.profile_photos",
+      "identity.groups",
+      "identity.memberships",
+      "identity.invitations",
+      "identity.membership_events",
+      "storage.files",
+      "storage.file_shares",
+      "storage.file_share_members",
+      "storage.file_commands",
+      "calendar.events",
+      "calendar.swaps",
+      "calendar.commands",
+      "migration.schema_versions"
+    ],
+    "migrations": {
+      "0001_core.sql": "94478ae460f5291787f81e2824169c450d1c5e3c286d2fdf99df88b6e8ee5a5f",
+      "0002_users_groups_files.sql": "50113c946244e62fddd277e759bca8ac7873f31f5b176cff3fa4c40964c87f21",
+      "0003_identity_row_locks.sql": "f6c977cd69ac8ea62b20665354f331252a4cebcd740c785a9e3bfd954a07d729",
+      "0004_calendar_events_swaps.sql": "869340a7b506d565bf1d346f29a2a199b3bc97b72f92589dd74a7d0748347391",
+      "0005_durable_delivery.sql": "822fafea083d95660311cf582b491682027bfa1b2792d5d2d2ab4bb5677b0f7b",
+      "0006_combined_document_delivery.sql": "d071085e52c45cdeb183908d98d2f9ab13ff8c96dc91235c7c10f5207cfc4aa3",
+      "0006_profile_photos.sql": "663ec141577a2fe76921d65441a9ef6c1b8343082c26e4ccd2faf4bbfcaf2934",
+      "0007_file_sharing.sql": "a557c2305b147067b8b68c22e7e7cbf4301609ef74fe620b79bee3bf694b732b",
+      "0008_invitation_revocation.sql": "dce39078c995b22d772b0b1d9e08970e90f6f3fbdfc192e4688f2ed50e5585be",
+      "0009_parent_directory_email.sql": "5cd2e381f604a8e49f79867dd6b62a93537de244149ed7639373a59cfb99ea9e",
+      "0010_profile_display_name.sql": "e54ff72ddcd5f6c692ab3ed4750d638207335230db913fa9345615f652a45c1b",
+      "0011_governance_declarations.sql": "e7ce865f3e9bf7e3dd7449393eccaca1bcd77210e8fd2a18e4e0790fcf8a540c"
+    },
+    "runtimePermissionsVerified": true,
+    "verified": true
+  },
+  "authenticatedBrowserJourney": "unverified: owner deferred emulator/device runtime acceptance",
+  "publicNotices": [
+    {
+      "path": "/privacy",
+      "status": 200,
+      "version": "development-2026-12-13.2",
+      "contentHash": "5d889eaa547294567ae99ab739bc9c00dba3b65a64eae58264695063ccfd7787",
+      "verified": true
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "version": "development-2026-12-13.2",
+      "contentHash": "5d889eaa547294567ae99ab739bc9c00dba3b65a64eae58264695063ccfd7787",
+      "verified": true
+    }
+  ],
+  "observedAt": "2026-12-13T05:22:25.203815+00:00",
+  "nativeSourceCommit": "9b15c523c58f9180538be0bcc0605718cfeec272",
+  "nativeBuilds": {
+    "ios": {
+      "commit": "9b15c523c58f9180538be0bcc0605718cfeec272",
+      "runId": 49067741408,
+      "artifactId": 16656363701,
+      "url": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/49067741408/artifacts/16656363701",
+      "archiveSha256": "24451ab5bd91c847f78471701d5bc1542bcb0d4a94de4ce6d55f52598a840cb0",
+      "checksumVerified": true,
+      "metadataVerified": true,
+      "packagedSetupMarkersPresent": true,
+      "platform": "iPhoneSimulator",
+      "physicalIPhoneInstallable": false,
+      "runtimeExercised": false
+    },
+    "android": {
+      "commit": "9b15c523c58f9180538be0bcc0605718cfeec272",
+      "runId": 49067741454,
+      "artifactId": 16657736082,
+      "url": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/49067741454/artifacts/16657736082",
+      "apkSha256": "a38b377bf5df90522c7531e052e2f6decf1efd5e3044cc24732c54b36d48e36a",
+      "checksumVerified": true,
+      "metadataVerified": true,
+      "packagedSetupMarkersPresent": true,
+      "package": "package: name='app.tesserix.coparenting' versionCode='24' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+      "ciSignatureVerification": "success",
+      "runtimeExercised": false
+    }
+  },
+  "initialSetupRelease": {
+    "commit": "9b15c523c58f9180538be0bcc0605718cfeec272",
+    "account": "737498657979",
+    "region": "ap-south-1",
+    "artifacts": [
+      {
+        "function": "co-parenting-development-api",
+        "state": "Active",
+        "update": "Successful",
+        "sha256": "bBHuKBQnkkGFhlAE7Q3iuJxxJfH//9/wkn1HrCsY6XE=",
+        "lastModified": "2026-12-13T04:44:38.000+0000",
+        "expectedSha256": "bBHuKBQnkkGFhlAE7Q3iuJxxJfH//9/wkn1HrCsY6XE=",
+        "verified": true
+      },
+      {
+        "function": "co-parenting-development-migrate",
+        "state": "Active",
+        "update": "Successful",
+        "sha256": "WxF7ZPexgsXa5a3xSLmo1E4SVxlSsr6Yw9CwvK0aL4o=",
+        "lastModified": "2026-12-13T04:44:01.000+0000",
+        "expectedSha256": "WxF7ZPexgsXa5a3xSLmo1E4SVxlSsr6Yw9CwvK0aL4o=",
+        "verified": true
+      },
+      {
+        "function": "co-parenting-development-google-signup",
+        "state": "Active",
+        "update": "Successful",
+        "sha256": "GF+fGg6A2hiq9lVeGeWUeUP+MyzxtfK6jdzOP983xaQ=",
+        "lastModified": "2026-12-13T04:43:50.000+0000",
+        "expectedSha256": "GF+fGg6A2hiq9lVeGeWUeUP+MyzxtfK6jdzOP983xaQ=",
+        "verified": true
+      },
+      {
+        "function": "co-parenting-development-delivery",
+        "state": "Active",
+        "update": "Successful",
+        "sha256": "krwsKvxyNatb05zBKDTBVbaZQFD4+IXKySDd/Z7y0tI=",
+        "lastModified": "2026-12-13T04:44:14.000+0000",
+        "expectedSha256": "krwsKvxyNatb05zBKDTBVbaZQFD4+IXKySDd/Z7y0tI=",
+        "verified": true
+      },
+      {
+        "function": "co-parenting-development-workflow-start",
+        "state": "Active",
+        "update": "Successful",
+        "sha256": "oIt8jwqvZp5TxJnbenoFVOFxub0dvPDWVipr9A38S/8=",
+        "lastModified": "2026-12-13T04:44:25.000+0000",
+        "expectedSha256": "oIt8jwqvZp5TxJnbenoFVOFxub0dvPDWVipr9A38S/8=",
+        "verified": true
+      }
+    ],
+    "smokes": [
+      {
+        "method": "GET",
+        "path": "/api/v1/profile/policy-acceptance",
+        "status": 401,
+        "expected": 401,
+        "verified": true
+      },
+      {
+        "method": "PUT",
+        "path": "/api/v1/profile/policy-acceptance",
+        "status": 401,
+        "expected": 401,
+        "verified": true
+      },
+      {
+        "method": "GET",
+        "path": "/healthz",
+        "status": 200,
+        "expected": 200,
+        "verified": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/onboarding",
+        "status": 401,
+        "expected": 401,
+        "verified": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/location-options",
+        "status": 401,
+        "expected": 401,
+        "verified": true
+      },
+      {
+        "method": "PUT",
+        "path": "/api/v1/profile/residence",
+        "status": 401,
+        "expected": 401,
+        "verified": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/groups/00000000-0000-4000-8000-000000000001/care-context",
+        "status": 401,
+        "expected": 401,
+        "verified": true
+      },
+      {
+        "method": "PUT",
+        "path": "/api/v1/groups/00000000-0000-4000-8000-000000000001/care-declaration",
+        "status": 401,
+        "expected": 401,
+        "verified": true
+      }
+    ],
+    "schema": {
+      "database": "co_parenting",
+      "role": "co_parenting_migrator",
+      "schemas": [
+        "governance",
+        "activity",
+        "reliability",
+        "calendar",
+        "communication",
+        "family",
+        "identity",
+        "migration",
+        "parenting",
+        "storage"
+      ],
+      "tables": [
+        "governance.countries",
+        "governance.australian_subdivisions",
+        "governance.residences",
+        "governance.care_declarations",
+        "governance.commands",
+        "reliability.outbox",
+        "reliability.invitation_emails",
+        "activity.events",
+        "family.households",
+        "family.document_commands",
+        "communication.messages",
+        "parenting.documents",
+        "identity.users",
+        "identity.profile_photos",
+        "identity.groups",
+        "identity.memberships",
+        "identity.invitations",
+        "identity.membership_events",
+        "storage.files",
+        "storage.file_shares",
+        "storage.file_share_members",
+        "storage.file_commands",
+        "calendar.events",
+        "calendar.swaps",
+        "calendar.commands",
+        "migration.schema_versions"
+      ],
+      "migrations": {
+        "0001_core.sql": "94478ae460f5291787f81e2824169c450d1c5e3c286d2fdf99df88b6e8ee5a5f",
+        "0002_users_groups_files.sql": "50113c946244e62fddd277e759bca8ac7873f31f5b176cff3fa4c40964c87f21",
+        "0003_identity_row_locks.sql": "f6c977cd69ac8ea62b20665354f331252a4cebcd740c785a9e3bfd954a07d729",
+        "0004_calendar_events_swaps.sql": "869340a7b506d565bf1d346f29a2a199b3bc97b72f92589dd74a7d0748347391",
+        "0005_durable_delivery.sql": "822fafea083d95660311cf582b491682027bfa1b2792d5d2d2ab4bb5677b0f7b",
+        "0006_combined_document_delivery.sql": "d071085e52c45cdeb183908d98d2f9ab13ff8c96dc91235c7c10f5207cfc4aa3",
+        "0006_profile_photos.sql": "663ec141577a2fe76921d65441a9ef6c1b8343082c26e4ccd2faf4bbfcaf2934",
+        "0007_file_sharing.sql": "a557c2305b147067b8b68c22e7e7cbf4301609ef74fe620b79bee3bf694b732b",
+        "0008_invitation_revocation.sql": "dce39078c995b22d772b0b1d9e08970e90f6f3fbdfc192e4688f2ed50e5585be",
+        "0009_parent_directory_email.sql": "5cd2e381f604a8e49f79867dd6b62a93537de244149ed7639373a59cfb99ea9e",
+        "0010_profile_display_name.sql": "e54ff72ddcd5f6c692ab3ed4750d638207335230db913fa9345615f652a45c1b",
+        "0011_governance_declarations.sql": "e7ce865f3e9bf7e3dd7449393eccaca1bcd77210e8fd2a18e4e0790fcf8a540c"
+      },
+      "runtimePermissionsVerified": true,
+      "verified": true
+    },
+    "authenticatedBrowserJourney": "unverified: owner deferred emulator/device runtime acceptance",
+    "publicNotices": [
+      {
+        "path": "/privacy",
+        "status": 200,
+        "version": "development-2026-12-13.1",
+        "contentHash": "1ba36584d452054a53d2694d34c55796ac250b3d622d340f9fc8fb0f39ff55e5",
+        "verified": true
+      },
+      {
+        "path": "/terms",
+        "status": 200,
+        "version": "development-2026-12-13.1",
+        "contentHash": "1ba36584d452054a53d2694d34c55796ac250b3d622d340f9fc8fb0f39ff55e5",
+        "verified": true
+      }
+    ],
+    "observedAt": "2026-12-13T04:46:59.238827+00:00",
+    "ci": {
+      "branchVerify": {
+        "runId": 49067366640,
+        "conclusion": "success"
+      },
+      "pullRequestVerify": {
+        "runId": 49067392208,
+        "conclusion": "success"
+      },
+      "mainVerify": {
+        "runId": 49067741480,
+        "conclusion": "success"
+      },
+      "developmentDeployment": {
+        "runId": 49067741471,
+        "conclusion": "success",
+        "completedAt": "2026-12-13T04:44:51Z"
+      },
+      "iosBuild": {
+        "runId": 49067741408,
+        "conclusion": "success"
+      },
+      "androidBuild": {
+        "runId": 49067741454,
+        "conclusion": "success"
+      }
+    },
+    "nativeRuntimeAcceptance": "not run: owner explicitly requested no emulators; builds and component/API tests are separate evidence",
+    "nativeBuilds": {
+      "ios": {
+        "commit": "9b15c523c58f9180538be0bcc0605718cfeec272",
+        "runId": 49067741408,
+        "artifactId": 16656363701,
+        "url": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/49067741408/artifacts/16656363701",
+        "archiveSha256": "24451ab5bd91c847f78471701d5bc1542bcb0d4a94de4ce6d55f52598a840cb0",
+        "checksumVerified": true,
+        "metadataVerified": true,
+        "packagedSetupMarkersPresent": true,
+        "platform": "iPhoneSimulator",
+        "physicalIPhoneInstallable": false,
+        "runtimeExercised": false
+      },
+      "android": {
+        "commit": "9b15c523c58f9180538be0bcc0605718cfeec272",
+        "runId": 49067741454,
+        "artifactId": 16657736082,
+        "url": "https://github.com/kushwaha-samyak/co-parenting/actions/runs/49067741454/artifacts/16657736082",
+        "apkSha256": "a38b377bf5df90522c7531e052e2f6decf1efd5e3044cc24732c54b36d48e36a",
+        "checksumVerified": true,
+        "metadataVerified": true,
+        "packagedSetupMarkersPresent": true,
+        "package": "package: name='app.tesserix.coparenting' versionCode='24' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+        "ciSignatureVerification": "success",
+        "runtimeExercised": false
+      }
+    }
+  },
+  "ci": {
+    "branchVerify": {
+      "runId": 49070283105,
+      "conclusion": "success"
+    },
+    "pullRequestVerify": {
+      "runId": 49070310289,
+      "conclusion": "success"
+    },
+    "mainVerify": {
+      "runId": 49070719913,
+      "conclusion": "success"
+    },
+    "developmentDeployment": {
+      "runId": 49070719899,
+      "conclusion": "success",
+      "completedAt": "2026-12-13T05:20:56Z"
+    },
+    "iosBuild": {
+      "runId": 49067741408,
+      "conclusion": "success",
+      "headSha": "9b15c523c58f9180538be0bcc0605718cfeec272"
+    },
+    "androidBuild": {
+      "runId": 49067741454,
+      "conclusion": "success",
+      "headSha": "9b15c523c58f9180538be0bcc0605718cfeec272"
+    }
+  },
+  "nativeRuntimeAcceptance": "not run: owner explicitly requested no emulators; builds/component/API/SQL/artifact checks are separate evidence"
+}
