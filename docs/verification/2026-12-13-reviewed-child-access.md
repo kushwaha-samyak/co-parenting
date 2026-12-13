@@ -1,9 +1,11 @@
 # Reviewed child access — 13 December 2026
 
-Status: locally verified development implementation, ready for review; **not merged/deployed**.
+Status: merged and development-runtime verified at main
+`1321e279feb106b9a12d4aec8a63a787f1096d76`; see the dated delivery evidence below.
 The owner explicitly approved migration 0013 and development deployment on
 13 December 2026 after reviewing PR #138. Real reviewer appointments are not
-approved or applied; release verification is pending.
+approved or applied. Historical pre-deployment notes below are retained; the
+delivery outcomes supersede their pending status.
 
 User requirements: both parents explicitly consent using separate accounts;
 preferred name only, no child login/birth year; proper idempotency, review queues,
@@ -73,3 +75,42 @@ workflow security or subscription setting is changed. Under the owner's local
 verification/direct development delivery agreement, the passing local gates and
 named migration approval support deployment through the owning repository script.
 Independent live artifact/schema/authentication verification remains required.
+
+## Development delivery verified — 13 December 2026, 08:33 UTC
+
+PR #138 merged as `a1406f68ab168d43b5575f1ed1336e27551c1b90`. PR #139 added
+the owner-requested repository-only temporary-public CI/restoration rule to
+`AGENTS.md`; main `1321e279feb106b9a12d4aec8a63a787f1096d76` has the identical
+application tree plus that instruction change.
+
+Hosted runs for main 1321e279:
+
+- [Verify 49086752841](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49086752841): success.
+- [Deploy development 49086752769](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49086752769): success,
+  including real SQL checks, migration 0013, schema verification and all five artifacts.
+- iOS Simulator 49086926958 and Android APK 49086930073 were building at this
+  snapshot. Their final outcomes/artifact receipts and visibility restoration
+  will be linked from the final PR #138 delivery comment. Builds do not establish
+  native review-journey acceptance.
+
+Independent read-only verification used the existing SSO Admin identity in AWS
+account 737498657979, ap-south-1. All five deployed function ZIP SHA256 hashes
+matched locally built canonical source. `co_parenting`/`co_parenting_migrator`
+reported eleven domain schemas, fourteen canonical migration checksums and
+verified runtime privileges/protection triggers. Public health returned 200;
+eleven protected calls returned 401, including spoofed local actor headers on the
+new policy, reviewer and child routes. No consent, review, appointment or child
+record was created in the shared development database during verification.
+
+The metadata-only [runtime receipt](epic3-delivery-2026-12-13/review-runtime.json)
+contains artifact hashes, schema ledger and twelve HTTP outcomes. No credentials,
+application records or secret values are included. Source/history scanning found
+thirty generic-key matches; all were inspected as source/artifact SHA256 checksum
+false positives, with zero unresolved findings. Reports stayed redacted/untracked.
+Public visibility was explicitly owner-authorised to resolve the private-runner
+billing block; restoration to private remains the final active delivery step.
+
+The [business rules](../business-rules.md) now explicitly record preferred-name-only
+profiles and independent consent/48-hour review. Earlier 0012 and authorised-name
+runtime receipts are included alongside this release. #25–27 remain open for
+native and wider real-family policy acceptance; no real reviewers were appointed.

@@ -59,3 +59,27 @@ rollout, deletion or rollback is approved.
 Native error/retry and restricted-setup journeys remain unexercised on actual iOS
 and Android. Built artifacts and historical Google/invitation evidence are not
 claimed as that new runtime acceptance. Qualified real-data release gates remain.
+
+
+## Approved development release
+
+[PR #136](https://github.com/kushwaha-samyak/co-parenting/pull/136) merged as
+`03a9342c6cd524513b490540ea1f4464555f26d7` after the owner explicitly approved
+migration 0012 and development deployment. Exact-main
+[Verify](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49078259614),
+[Deploy development](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49078259603)
+and [iOS build](https://github.com/kushwaha-samyak/co-parenting/actions/runs/49078259619)
+passed. The superseded pending Android run was cancelled by the workflow's pending
+concurrency replacement; this task did not cancel an active build or migration.
+The later name-display source has its own native build identities below.
+
+Read-only independent checks matched all five locally built ZIP hashes, Active/
+Successful functions, all 13 migration checksums and the migration verifier's
+runtime/trigger protections in account 737498657979/ap-south-1/database co_parenting.
+Six bounded probes passed public liveness and anonymous/spoofed-local-header
+rejection, including the new POST families operation. No shared database fixture
+was used. [Sanitised runtime record](epic3-delivery-2026-12-13/family-runtime.json).
+
+The immutable migration history contains thirteen files because the historical
+0006 prefix has two existing files; new 0012 adds one file, not a rewrite. No
+production rollout, row deletion, credential change, capacity change or rollback ran.
