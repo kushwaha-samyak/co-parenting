@@ -1,11 +1,13 @@
 import { ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
+import { GroupsScreen } from "@/features/groups/GroupsScreen";
 import { useAccount } from "@/features/auth/HostedGate";
 import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
 
 export default function Family() {
   const signedIn = !!useAccount();
+  if (signedIn) return <GroupsScreen />;
   return (
     <Screen title="Family">
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>

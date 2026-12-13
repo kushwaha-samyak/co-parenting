@@ -235,7 +235,7 @@ function SignedInGate({ children }: { children: ReactNode }) {
         {signedIn ? (
           <Button
             secondary
-            label="Return to my private workspace"
+            label="Return to my records area"
             onPress={() => {
               client.clear();
               selectGroup("");
