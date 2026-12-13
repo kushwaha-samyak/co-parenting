@@ -1,7 +1,9 @@
 # Reviewed child access — 13 December 2026
 
 Status: locally verified development implementation, ready for review; **not merged/deployed**.
-Migration 0013 and real reviewer appointments are not approved or applied live.
+The owner explicitly approved migration 0013 and development deployment on
+13 December 2026 after reviewing PR #138. Real reviewer appointments are not
+approved or applied; release verification is pending.
 
 User requirements: both parents explicitly consent using separate accounts;
 preferred name only, no child login/birth year; proper idempotency, review queues,
@@ -53,3 +55,21 @@ before the final passing gate. No failing/omitted checks are presented as passes
 No runtime proof on iOS/Android, no real reviewer appointment, no real evidence
 processing, no live family consent and no production/legal readiness is claimed.
 Stories #25–27 retain native and wider real-family policy acceptance gaps.
+
+## Named deployment approval and hosted runner limitation
+
+PR #138 head 808d7c1c12feee0408f95823f22d2457a5f3f7da contains the tested
+implementation. The owner approved: “Approve migration 0013 and development
+deployment.” Target: existing AWS development account 737498657979, ap-south-1,
+`co_parenting` as `co_parenting_migrator`, existing API/migrate/signup/delivery/
+workflow-start Lambda functions. No production or real role appointment approval
+is implied.
+
+Hosted Verify runs 49086113234 and 49086154586 failed before any steps started.
+GitHub's check annotation states: “The job was not started because recent account
+payments have failed or your spending limit needs to be increased.” This is not a
+passing hosted verification and is not a code-test failure. No billing, spending,
+workflow security or subscription setting is changed. Under the owner's local
+verification/direct development delivery agreement, the passing local gates and
+named migration approval support deployment through the owning repository script.
+Independent live artifact/schema/authentication verification remains required.
