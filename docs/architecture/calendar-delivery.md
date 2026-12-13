@@ -174,9 +174,13 @@ environment variables; keep that wiring in
 `tesserix/aws-foundation/products/co-parenting/development`. The existing delivery Lambda has a 45-second timeout; calendar dispatch is capped
 at 20 seconds and defers unstarted effects, preserving time for existing work.
 Verify provider egress before activation.
-The existing OAuth audience is External / In production, with no calendar scope
-configured. Calendar sensitive-scope configuration/verification and actual app
-APNs/FCM credentials need independent verification. A fresh native development build is required.
+The existing OAuth audience is External / In production. The owned-event scope
+and calendar callback are configured; Google marks the sensitive scope unverified
+for public use. Android FCM V1 credentials, the native client and restricted
+package/certificate/API bindings have been verified. Physical push receipt remains
+unverified, and iPhone signing/APNs awaits the owner's Apple Developer team/account
+choice. Rebuilt Android and iOS Simulator artifacts and their source/signature
+checks are recorded in the deployment evidence.
 
 The owner approved migration 0014 and development deployment on 14 December 2026.
 Using verified profile `tesserix-development`, account `737498657979`,
