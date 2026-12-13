@@ -1,5 +1,14 @@
 # Common Ground domain atlas
 
+## Declaration API implementation — 13 December 2026
+
+For pages 03, 12 and 13, the [scoped API specification](../specs/governance-declarations-v1.md)
+and [dated evidence](../verification/2026-12-13-governance-api.md) supersede the
+planned-only status for private location declarations. The first slice exposes
+only caller-private data/setup state; no shared alignment, parent authority or
+legal guidance is delivered. Historical rendered diagrams/board state remain
+dated and were not republished.
+
 ## Australian governance update — 13 December 2026
 
 For pages 03 (identity/safety), 11 (regional support), 12 (contracts) and 13

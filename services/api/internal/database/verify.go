@@ -21,7 +21,7 @@ type Report struct {
 // Verify proves the canonical migration ledger, required tables and runtime grants.
 // It is read-only and runs through the migration role, not the application role.
 func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
-	report := Report{Schemas: []string{"activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"reliability.outbox", "reliability.invitation_emails", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.profile_photos", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "storage.file_shares", "storage.file_share_members", "storage.file_commands", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
+	report := Report{Schemas: []string{"governance", "activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"governance.countries", "governance.australian_subdivisions", "governance.residences", "governance.care_declarations", "governance.commands", "reliability.outbox", "reliability.invitation_emails", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.profile_photos", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "storage.file_shares", "storage.file_share_members", "storage.file_commands", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
 	if err := conn.QueryRow(ctx, `SELECT current_database(),current_user`).Scan(&report.Database, &report.Role); err != nil {
 		return report, fmt.Errorf("read database identity")
 	}
@@ -133,6 +133,35 @@ func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
 	var profileProtected bool
 	if err := conn.QueryRow(ctx, `SELECT has_column_privilege('co_parenting_app','identity.users','preferred_name','UPDATE') AND NOT has_column_privilege('co_parenting_app','identity.users','id','UPDATE')`).Scan(&profileProtected); err != nil || !profileProtected {
 		return report, fmt.Errorf("profile name or immutable user identifier grants not verified")
+	}
+	var governanceProtected bool
+	if err := conn.QueryRow(ctx, `SELECT
+  has_table_privilege('co_parenting_app','governance.countries','SELECT') AND
+  NOT has_table_privilege('co_parenting_app','governance.countries','INSERT') AND
+  NOT has_table_privilege('co_parenting_app','governance.australian_subdivisions','UPDATE') AND
+  has_table_privilege('co_parenting_app','governance.residences','INSERT') AND
+  has_column_privilege('co_parenting_app','governance.residences','country_code','UPDATE') AND
+  NOT has_column_privilege('co_parenting_app','governance.residences','user_id','UPDATE') AND
+  NOT has_table_privilege('co_parenting_app','governance.residences','DELETE') AND
+  has_table_privilege('co_parenting_app','governance.care_declarations','INSERT') AND
+  has_column_privilege('co_parenting_app','governance.care_declarations','revision','UPDATE') AND
+  NOT has_column_privilege('co_parenting_app','governance.care_declarations','membership_id','UPDATE') AND
+  NOT has_table_privilege('co_parenting_app','governance.care_declarations','DELETE') AND
+  has_table_privilege('co_parenting_app','governance.commands','SELECT') AND
+  has_table_privilege('co_parenting_app','governance.commands','INSERT') AND
+  NOT has_table_privilege('co_parenting_app','governance.commands','UPDATE') AND
+  NOT has_table_privilege('co_parenting_app','governance.commands','DELETE') AND
+  NOT has_schema_privilege('co_parenting_app','governance','CREATE') AND
+  NOT has_schema_privilege('co_parenting_worker','governance','USAGE') AND
+  NOT has_table_privilege('co_parenting_worker','governance.residences','SELECT') AND
+  (SELECT count(*) FROM pg_constraint WHERE conrelid='governance.residences'::regclass AND contype='f')=2 AND
+  (SELECT count(*) FROM pg_constraint WHERE conrelid='governance.care_declarations'::regclass AND contype='f')=3 AND
+  (SELECT count(*) FROM pg_constraint WHERE conrelid='governance.care_declarations'::regclass AND contype='p')=1 AND
+  (SELECT count(*) FROM governance.countries)=249 AND
+  (SELECT count(*) FROM governance.australian_subdivisions)=8 AND
+  (SELECT count(*) FROM pg_constraint WHERE conrelid='governance.commands'::regclass AND contype='c')>=4
+ `).Scan(&governanceProtected); err != nil || !governanceProtected {
+		return report, fmt.Errorf("governance constraints or runtime grants not verified")
 	}
 	report.RuntimePermissionsVerified = true
 	return report, nil
