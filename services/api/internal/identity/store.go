@@ -263,17 +263,20 @@ func (s *Store) createGroup(ctx context.Context, user, name, key, kind string) (
 	return
 }
 
-// Members discloses the roster only to current members.
+// Members discloses verified directory names and roster only to current members.
 func (s *Store) Members(ctx context.Context, user, group string) (out []contract.User, err error) {
 	err = transaction(ctx, s.pool, func(tx pgx.Tx) error {
 		if err := LockMembership(ctx, tx, user, group); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT u.id,u.email FROM identity.users u JOIN identity.memberships m ON m.user_id=u.id WHERE m.group_id=$1::uuid ORDER BY u.email LIMIT 100`, group)
+		rows, err := tx.Query(ctx, `SELECT u.id,u.email,NULLIF(u.display_name,'') FROM identity.users u JOIN identity.memberships m ON m.user_id=u.id WHERE m.group_id=$1::uuid ORDER BY u.email LIMIT 100`, group)
 		if err != nil {
 			return err
 		}
-		out, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (u contract.User, err error) { err = row.Scan(&u.Id, &u.Email); return })
+		out, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (u contract.User, err error) {
+			err = row.Scan(&u.Id, &u.Email, &u.Name)
+			return
+		})
 		return err
 	})
 	return

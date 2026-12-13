@@ -72,3 +72,16 @@ receipts persist account/version/content fingerprint/time; no schema migration.
 See [the API spec](../specs/governance-declarations-v1.md) and
 [build/release evidence](../verification/mobile-onboarding-2026-12-13.md).
 No simulator/emulator acceptance is claimed; the owner explicitly deferred it.
+
+
+## Shared roster names — 13 December 2026 increment
+
+The current-member roster projects the verified provider's existing directory
+name through optional User.name. It never exposes the private preferred profile
+name, residence or photo. Members and shared sender/recipient labels use that
+authorised name; missing names are unavailable or fall back to an already
+authorised email, never a raw account ID. Generic removal confirms the reviewed
+name/email/workspace and keeps the original ID as its target. Restricted families
+retain the no-removal and no-child/care-authority boundary.
+[Verification](../verification/2026-12-13-member-names.md) distinguishes source/SQL
+acceptance from native runtime and qualified real-data review.

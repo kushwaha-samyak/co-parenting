@@ -778,6 +778,9 @@ type SwapPreview struct {
 type User struct {
 	Email string `json:"email"`
 	Id    string `json:"id"`
+
+	// Name Current authorised roster directory name from the verified provider. Never the account-private preferred profile name. Omitted when unavailable.
+	Name *string `json:"name,omitempty"`
 }
 
 // CommandKey defines model for CommandKey.

@@ -113,3 +113,22 @@ readiness by this increment. Shared child profiles (#26) require the later revie
 resource-specific authority/lifecycle contract; they must not be unlocked merely
 because the two candidate slots are filled. Native runtime acceptance is distinct
 from component/SQL/contracts and compiled Android/iOS artifacts.
+
+
+## Authorised roster names — story #26 increment
+
+GET group members now includes optional read-only User.name from the persisted
+provider directory `display_name`, only after current membership is rechecked.
+It never reads the account-private preferred_name. No field is guessed when the
+provider name is absent. Current member names appear on the roster and shared
+person labels; generic removal confirmations retain the reviewed name, verified
+email and exact command target. Restricted families still offer no removal action.
+Raw IDs remain internal command identifiers, not display fallbacks.
+
+This projection adds no permission, schema migration, stored copy or retention
+period. Directory visibility was already disclosed in development notice version 2;
+the new projection is narrower current-member disclosure, not new global discovery.
+Names are current provider labels, not legal identity or parent verification.
+[Name evidence](../verification/2026-12-13-member-names.md) records the real SQL
+non-disclosure and rendered regressions. Child profiles remain unavailable under
+the approved review-required boundary.

@@ -34,6 +34,10 @@ func TestFamilySetupIsCreatedByVerifiedAccountAndReopensAsRestricted(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
+	parent.Name = "Authorised provider name"
+	if err := users.RememberName(t.Context(), parent); err != nil {
+		t.Fatal(err)
+	}
 	router, err := NewRouter(family.NewPostgres(pool))
 	if err != nil {
 		t.Fatal(err)
@@ -62,6 +66,13 @@ func TestFamilySetupIsCreatedByVerifiedAccountAndReopensAsRestricted(t *testing.
 	encoded, err := json.Marshal(current.Group)
 	if err != nil || !strings.Contains(string(encoded), `"kind":"family_setup"`) {
 		t.Fatal("family restriction lost on reopen")
+	}
+	rosterRequest := httptest.NewRequest("GET", "/api/v1/groups/"+created.ID+"/members", nil)
+	rosterRequest = rosterRequest.WithContext(identity.WithPrincipal(rosterRequest.Context(), current))
+	roster := httptest.NewRecorder()
+	router.ServeHTTP(roster, rosterRequest)
+	if roster.Code != 200 || !strings.Contains(roster.Body.String(), `"name":"Authorised provider name"`) {
+		t.Fatal("authorised family roster name was not returned through HTTP")
 	}
 	for _, path := range []string{"/api/v1/messages", "/api/v1/documents", "/api/v1/care-calendar?month=2027-01", "/api/v1/files"} {
 		request := httptest.NewRequest("GET", path, nil)

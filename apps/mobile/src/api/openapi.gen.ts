@@ -926,6 +926,8 @@ export interface components {
             imageBase64?: string;
         };
         User: {
+            /** @description Current authorised roster directory name from the verified provider. Never the account-private preferred profile name. Omitted when unavailable. */
+            readonly name?: string;
             id: string;
             /** Format: email */
             email: string;
