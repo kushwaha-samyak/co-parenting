@@ -24,6 +24,13 @@ The [agentic roadmap](agentic-roadmap-2026-12-11.md) retains the 11 December pla
 
 The [notification bell](notifications.md) connects the mobile header to the SNS-backed workspace activity feed.
 
+The [calendar integration review](calendar-integrations.md), dated 13 December
+2026, proposes one Google-backed export displayed by both Google Calendar and
+Apple Calendar while Common Ground is closed, with separate timed app reminders.
+The [implementation follow-up](calendar-delivery.md) records the locally implemented
+creation, reviewed parent invitation and app-reminder path. Real provider/device
+acceptance and deployment remain unverified; Android emulators are prohibited.
+
 The [Today overview](today-overview.md) describes live reminders, attention items, care and first-use setup.
 
 The [repository and modular API decision](repository-layout.md) records the

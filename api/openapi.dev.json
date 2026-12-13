@@ -528,6 +528,98 @@
         "minLength": 1,
         "type": "string"
       },
+      "CalendarAuthorization": {
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "type": "string"
+          },
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "state"
+        ],
+        "type": "object"
+      },
+      "CalendarAuthorizationComplete": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 128,
+            "minLength": 32,
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "code"
+        ],
+        "type": "object"
+      },
+      "CalendarAuthorizationInput": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmed": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "confirmed"
+        ],
+        "type": "object"
+      },
+      "CalendarConnection": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "calendar": {
+            "type": "string"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/CalendarPreferences"
+          },
+          "reminderAttention": {
+            "description": "App reminder sends with unknown or failed outcomes; they are not silently replayed.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "disconnected",
+              "authorizing",
+              "connected",
+              "reconnect_required"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "available",
+          "state",
+          "calendar",
+          "scope",
+          "preferences",
+          "reminderAttention"
+        ],
+        "type": "object"
+      },
       "CalendarEvent": {
         "additionalProperties": false,
         "properties": {
@@ -556,6 +648,86 @@
           "createdAt",
           "createdBy",
           "review"
+        ],
+        "type": "object"
+      },
+      "CalendarExport": {
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "leased",
+              "done",
+              "failed",
+              "skipped",
+              "attention"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "state"
+        ],
+        "type": "object"
+      },
+      "CalendarExports": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarExport"
+            },
+            "maxItems": 50,
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "CalendarPreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "allDayTime": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "includeTitle": {
+            "type": "boolean"
+          },
+          "quietEnd": {
+            "pattern": "^$|^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "quietStart": {
+            "pattern": "^$|^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "reminderMinutes": {
+            "description": "Minus one disables app reminders. Google and Apple app alerts are configured separately.",
+            "enum": [
+              -1,
+              0,
+              15,
+              30,
+              60,
+              1440
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "includeTitle",
+          "reminderMinutes",
+          "allDayTime",
+          "quietStart",
+          "quietEnd"
         ],
         "type": "object"
       },
@@ -1172,9 +1344,28 @@
             "maxLength": 200,
             "type": "string"
           },
+          "durationMinutes": {
+            "description": "Explicit elapsed duration for timed events; absent on legacy or all-day events.",
+            "maximum": 1440,
+            "minimum": 1,
+            "type": "integer"
+          },
           "endDate": {
             "description": "Inclusive final date; same as date for a single-day event.",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "inviteParents": {
+            "description": "Explicitly invite the reviewed other current group parent through the creator's Google calendar; never changes care or consent.",
+            "type": "boolean"
+          },
+          "invitedParentEmail": {
+            "maxLength": 254,
+            "type": "string"
+          },
+          "invitedParentId": {
+            "maxLength": 128,
+            "minLength": 1,
             "type": "string"
           },
           "itineraryShared": {
@@ -1894,6 +2085,21 @@
           "previousHash",
           "hash",
           "check"
+        ],
+        "type": "object"
+      },
+      "NotificationDeviceInput": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "pattern": "^(ExponentPushToken|ExpoPushToken)\\[[A-Za-z0-9_-]+\\]$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
         ],
         "type": "object"
       },
@@ -3627,6 +3833,548 @@
         },
         "tags": [
           "Authority"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/calendar-connection": {
+      "delete": {
+        "operationId": "disconnectCalendar",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarConnection"
+                }
+              }
+            },
+            "description": "Authorised personal calendar operation"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
+      },
+      "get": {
+        "operationId": "getCalendarConnection",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarConnection"
+                }
+              }
+            },
+            "description": "Authorised personal calendar operation"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
+      },
+      "put": {
+        "operationId": "saveCalendarPreferences",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalendarPreferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarConnection"
+                }
+              }
+            },
+            "description": "Authorised personal calendar operation"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/calendar-connection/authorizations": {
+      "post": {
+        "operationId": "startCalendarAuthorization",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalendarAuthorizationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarAuthorization"
+                }
+              }
+            },
+            "description": "Authorised personal calendar operation"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/calendar-connection/authorizations/complete": {
+      "post": {
+        "operationId": "completeCalendarAuthorization",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalendarAuthorizationComplete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarConnection"
+                }
+              }
+            },
+            "description": "Authorised personal calendar operation"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
+      }
+    },
+    "/api/v1/calendar-exports": {
+      "get": {
+        "operationId": "listCalendarExports",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarExports"
+                }
+              }
+            },
+            "description": "Authorised personal calendar operation"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
         ],
         "x-hosted-only": true
       }
@@ -8275,6 +9023,190 @@
         ]
       }
     },
+    "/api/v1/notification-devices/{installationId}": {
+      "delete": {
+        "operationId": "unregisterNotificationDevice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "installationId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Authorised personal calendar operation"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
+      },
+      "put": {
+        "operationId": "registerNotificationDevice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "installationId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationDeviceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Authorised personal calendar operation"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
+      }
+    },
     "/api/v1/onboarding": {
       "get": {
         "description": "Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached.",
@@ -10640,6 +11572,25 @@
         "tags": [
           "Calendar"
         ]
+      }
+    },
+    "/calendar/callback": {
+      "get": {
+        "description": "Returns a bounded Google OAuth code to a fixed app URL. It neither exchanges tokens nor grants access; authenticated completion validates state and PKCE.",
+        "operationId": "returnCalendarAuthorization",
+        "responses": {
+          "302": {
+            "description": "Return to the Common Ground app"
+          },
+          "400": {
+            "description": "Invalid callback"
+          }
+        },
+        "security": [],
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
       }
     },
     "/healthz": {

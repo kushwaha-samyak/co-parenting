@@ -3,12 +3,35 @@ import { Text } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import { checkEvent, listDocuments, saveEvent } from "@/api/client";
+import {
+  checkEvent,
+  listDocuments,
+  saveEvent,
+  listGroupMembers,
+  getCalendarConnection,
+} from "@/api/client";
+import { useAccount } from "@/features/auth/HostedGate";
+import { hosted } from "@/features/auth/session";
 import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
 import { EventEditor } from "./EventEditor";
 import { familyDate } from "./familyClock";
 export function EventScreen() {
+  const account = useAccount();
+  const members = useQuery({
+    queryKey: ["members", account?.group.id],
+    enabled: hosted && !!account,
+    queryFn: ({ signal }) => listGroupMembers(account!.group.id, signal),
+  });
+  const connection = useQuery({
+    queryKey: ["calendar-connection", account?.user.id, account?.group.id],
+    enabled: hosted && !!account,
+    queryFn: ({ signal }) => getCalendarConnection(signal),
+  });
+  const other =
+    members.data?.length === 2
+      ? members.data.find((member) => member.id !== account?.user.id)
+      : undefined;
   const params = useLocalSearchParams<{ date?: string | string[] }>();
   const client = useQueryClient();
   const library = useQuery({
@@ -43,10 +66,24 @@ export function EventScreen() {
         </>
       ) : (
         <EventEditor
+          otherParent={
+            other
+              ? {
+                  id: other.id,
+                  email: other.email,
+                  name: other.name || other.email,
+                }
+              : undefined
+          }
+          inviteAvailable={connection.data?.state === "connected"}
           date={routeDate(params.date, familyDate(new Date(), timezone))}
           timezone={timezone}
           check={(input, signal) => checkEvent("alex", input, signal)}
-          save={(input, key) => saveEvent("alex", input, key)}
+          save={async (input, key) => {
+            const saved = await saveEvent("alex", input, key);
+            void client.invalidateQueries({ queryKey: ["calendar-exports"] });
+            return saved;
+          }}
           makeCommandId={Crypto.randomUUID}
           onCancel={close}
           onSaved={() => {

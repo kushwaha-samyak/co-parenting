@@ -29,7 +29,7 @@ func TestHostedOpenAPIHasNoSyntheticIdentityHeaderAndRequiresCredentials(t *test
 	}
 	for path, item := range spec.Paths.Map() {
 		for method, operation := range item.Operations() {
-			if path == "/healthz" && method == http.MethodGet {
+			if (path == "/healthz" || path == "/calendar/callback") && method == http.MethodGet {
 				if operation.Security == nil || len(*operation.Security) != 0 {
 					t.Fatal("public liveness inherits private API authentication")
 				}

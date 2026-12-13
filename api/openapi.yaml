@@ -31,6 +31,205 @@ tags:
   - name: Health
     description: Check service availability.
 paths:
+  /calendar/callback:
+    get:
+      operationId: returnCalendarAuthorization
+      tags: [Calendar]
+      x-hosted-only: true
+      security: []
+      description: Returns a bounded Google OAuth code to a fixed app URL. It neither exchanges tokens nor grants access; authenticated completion validates state and PKCE.
+      responses:
+        '302':
+          description: Return to the Common Ground app
+        '400':
+          description: Invalid callback
+  /api/v1/calendar-connection:
+    get:
+      operationId: getCalendarConnection
+      tags: [Calendar]
+      x-hosted-only: true
+      responses:
+        '200':
+          description: Authorised personal calendar operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarConnection'
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      operationId: saveCalendarPreferences
+      tags: [Calendar]
+      x-hosted-only: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarPreferences'
+      responses:
+        '200':
+          description: Authorised personal calendar operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarConnection'
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      operationId: disconnectCalendar
+      tags: [Calendar]
+      x-hosted-only: true
+      responses:
+        '200':
+          description: Authorised personal calendar operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarConnection'
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/calendar-connection/authorizations:
+    post:
+      operationId: startCalendarAuthorization
+      tags: [Calendar]
+      x-hosted-only: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarAuthorizationInput'
+      responses:
+        '201':
+          description: Authorised personal calendar operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarAuthorization'
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/calendar-connection/authorizations/complete:
+    post:
+      operationId: completeCalendarAuthorization
+      tags: [Calendar]
+      x-hosted-only: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarAuthorizationComplete'
+      responses:
+        '200':
+          description: Authorised personal calendar operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarConnection'
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/notification-devices/{installationId}:
+    put:
+      operationId: registerNotificationDevice
+      tags: [Calendar]
+      x-hosted-only: true
+      parameters:
+        - name: installationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationDeviceInput'
+      responses:
+        '204':
+          description: Authorised personal calendar operation
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      operationId: unregisterNotificationDevice
+      tags: [Calendar]
+      x-hosted-only: true
+      parameters:
+        - name: installationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Authorised personal calendar operation
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/calendar-exports:
+    get:
+      operationId: listCalendarExports
+      tags: [Calendar]
+      x-hosted-only: true
+      responses:
+        '200':
+          description: Authorised personal calendar operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarExports'
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
   /api/v1/activity:
     get:
       tags: [Activity]
@@ -4418,6 +4617,107 @@ components:
         nextCursor:
           type: string
 
+    CalendarPreferences:
+      type: object
+      additionalProperties: false
+      required: [includeTitle, reminderMinutes, allDayTime, quietStart, quietEnd]
+      properties:
+        includeTitle:
+          type: boolean
+        reminderMinutes:
+          type: integer
+          enum: [-1, 0, 15, 30, 60, 1440]
+          description: Minus one disables app reminders. Google and Apple app alerts are configured separately.
+        allDayTime:
+          type: string
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+        quietStart:
+          type: string
+          pattern: '^$|^([01]\d|2[0-3]):[0-5]\d$'
+        quietEnd:
+          type: string
+          pattern: '^$|^([01]\d|2[0-3]):[0-5]\d$'
+    CalendarConnection:
+      type: object
+      additionalProperties: false
+      required: [available, state, calendar, scope, preferences, reminderAttention]
+      properties:
+        reminderAttention:
+          type: integer
+          minimum: 0
+          description: App reminder sends with unknown or failed outcomes; they are not silently replayed.
+        available:
+          type: boolean
+        state:
+          type: string
+          enum: [disconnected, authorizing, connected, reconnect_required]
+        calendar:
+          type: string
+        scope:
+          type: string
+        preferences:
+          $ref: '#/components/schemas/CalendarPreferences'
+    CalendarAuthorizationInput:
+      type: object
+      additionalProperties: false
+      required: [confirmed]
+      properties:
+        confirmed:
+          type: boolean
+          enum: [true]
+    CalendarAuthorization:
+      type: object
+      additionalProperties: false
+      required: [url, state]
+      properties:
+        url:
+          type: string
+          format: uri
+        state:
+          type: string
+    CalendarAuthorizationComplete:
+      type: object
+      additionalProperties: false
+      required: [state, code]
+      properties:
+        state:
+          type: string
+          minLength: 32
+          maxLength: 128
+        code:
+          type: string
+          minLength: 1
+          maxLength: 4096
+    NotificationDeviceInput:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token:
+          type: string
+          minLength: 20
+          maxLength: 200
+          pattern: '^(ExponentPushToken|ExpoPushToken)\[[A-Za-z0-9_-]+\]$'
+    CalendarExport:
+      type: object
+      additionalProperties: false
+      required: [eventId, state]
+      properties:
+        eventId:
+          type: string
+        state:
+          type: string
+          enum: [pending, leased, done, failed, skipped, attention]
+    CalendarExports:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/CalendarExport'
     EventKind:
       type: string
       enum: [School, Reminder, Health, Travel, Activities, Handover, Other]
@@ -4442,6 +4742,21 @@ components:
         time:
           type: string
           pattern: '^$|^([01]\d|2[0-3]):[0-5]\d$'
+        inviteParents:
+          type: boolean
+          description: Explicitly invite the reviewed other current group parent through the creator's Google calendar; never changes care or consent.
+        invitedParentId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        invitedParentEmail:
+          type: string
+          maxLength: 254
+        durationMinutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+          description: Explicit elapsed duration for timed events; absent on legacy or all-day events.
         timezone:
           type: string
           minLength: 1

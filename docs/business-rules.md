@@ -119,3 +119,25 @@ through generic workspace administration. Personal setup, Help, Quick exit and
 return to the private workspace remain available. This product decision does not
 waive qualified review, real-data retention or residency gates. Implementation and
 deployment evidence: [restricted setup](specs/restricted-family-setup-v1.md).
+
+
+## External event delivery — source increment, 13 December 2026
+
+A parent can opt into new-event export for their current authorised group, with
+separate Google consent. One primary Google event can be displayed by Google
+Calendar and Apple Calendar independently of Common Ground being open. Neither
+calendar display nor provider acknowledgement changes authoritative app records.
+The other parent's personal calendar is not read. Both parents can view the same
+shared app event; a calendar invitation additionally requires explicit review of
+the exact other current parent and verified email. It binds both membership
+instances and suppresses the recipient's duplicate personal export. Calendar RSVP
+never grants care/travel consent or group access. Restricted family setup remains
+blocked by its existing capability gate.
+
+Timed event export needs an explicit elapsed duration; inclusive all-day ends are
+converted to exclusive provider ends. Generic title/date-time export is the
+privacy default; sensitive notes and child/document identifiers are excluded.
+App reminder preferences apply to new events, independently of calendar-app
+alarms. Unknown provider outcomes do not undo the saved event. Unknown push sends
+are not replayed automatically into duplicate alerts. Source implementation is
+not live delivery evidence; see [calendar delivery](architecture/calendar-delivery.md).

@@ -4,8 +4,10 @@ import type { components } from "@/api/openapi.gen";
 import { participants } from "./EventEditor";
 export function EventCard({
   event,
+  exportState,
 }: {
   event: components["schemas"]["CalendarEvent"];
+  exportState?: components["schemas"]["CalendarExport"]["state"];
 }) {
   const value = event.details;
   return (
@@ -22,6 +24,9 @@ export function EventCard({
       <Text className="leading-6 text-ink">
         {value.time || "All day"} · {value.timezone}
       </Text>
+      {value.durationMinutes ? (
+        <Text className="text-muted">{value.durationMinutes} minutes</Text>
+      ) : null}
       <Text className="text-muted">{participants[value.participant]}</Text>
       {value.endDate !== value.date ? (
         <Text className="text-muted">
@@ -39,6 +44,26 @@ export function EventCard({
           Recorded concern: {concern}
         </Text>
       ))}
+      {exportState ? (
+        <Text accessibilityLiveRegion="polite" className="text-sm text-muted">
+          {
+            {
+              pending: "Google Calendar sync pending",
+              leased: "Google Calendar sync pending",
+              done: "Google Calendar accepted this event",
+              attention: "Google Calendar sync needs review",
+              failed: "Google Calendar sync needs review",
+              skipped: "Calendar export stopped",
+            }[exportState]
+          }
+        </Text>
+      ) : null}
+      {value.inviteParents ? (
+        <Text className="text-sm text-muted">
+          Calendar invitation requested for {value.invitedParentEmail}.
+          Acceptance does not change care or consent.
+        </Text>
+      ) : null}
       <Text className="text-xs text-muted">
         Added by {calendarActorLabel(event.createdBy)}
       </Text>

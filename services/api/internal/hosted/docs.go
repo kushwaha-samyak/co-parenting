@@ -106,6 +106,7 @@ func WithDocs(baseURL string, api http.Handler) (http.Handler, error) {
 	}
 	mux.Handle("/api/", api)
 	mux.Handle("/healthz", api)
+	mux.Handle("/calendar/callback", api)
 	mux.HandleFunc("GET /openapi.json", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(spec)

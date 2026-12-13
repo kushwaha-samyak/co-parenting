@@ -30,6 +30,8 @@ const travelScopes = {
   overseas: "Overseas",
 };
 type Props = {
+  otherParent?: { id: string; name: string; email: string };
+  inviteAvailable?: boolean;
   date: string;
   timezone: string;
   check: (input: Input, signal: AbortSignal) => Promise<Review>;
@@ -41,6 +43,8 @@ type Props = {
 export function EventEditor({
   date,
   timezone,
+  otherParent,
+  inviteAvailable = false,
   check,
   save,
   makeCommandId,
@@ -62,6 +66,7 @@ export function EventEditor({
     confirmed: false,
     checkedDocumentId: "",
   });
+  const [duration, setDuration] = useState("30");
   const [step, setStep] = useState(0),
     [review, setReview] = useState<Review>(),
     [confirmed, setConfirmed] = useState(false),
@@ -82,7 +87,7 @@ export function EventEditor({
     update({
       kind: value,
       ...(value === "Travel"
-        ? { time: "", travelScope: "within_state" }
+        ? { time: "", durationMinutes: undefined, travelScope: "within_state" }
         : {
             destination: "",
             travelScope: "",
@@ -92,6 +97,28 @@ export function EventEditor({
     });
   }
   async function reviewEvent() {
+    if (
+      input.time &&
+      (!Number.isInteger(input.durationMinutes) ||
+        !input.durationMinutes ||
+        input.durationMinutes < 1 ||
+        input.durationMinutes > 1440)
+    ) {
+      setError("Add a duration between 1 and 1440 minutes.");
+      return;
+    }
+    if (
+      input.inviteParents &&
+      (!inviteAvailable ||
+        !otherParent ||
+        otherParent.id !== input.invitedParentId ||
+        otherParent.email !== input.invitedParentEmail)
+    ) {
+      setError(
+        "The parent or calendar connection changed. Reopen the event and review the invitation again.",
+      );
+      return;
+    }
     if (!input.title.trim()) {
       setError("Add an event title.");
       return;
@@ -241,9 +268,47 @@ export function EventEditor({
               label="Event time"
               hint="24-hour HH:MM, or leave blank for all day"
               value={input.time}
-              onChangeText={(time) => update({ time })}
+              onChangeText={(time) =>
+                update({
+                  time,
+                  durationMinutes: time ? Number(duration) : undefined,
+                })
+              }
             />
           )}
+          {input.time ? (
+            <FormField
+              label="Event duration in minutes"
+              hint="Elapsed duration, including any daylight-saving change"
+              value={duration}
+              keyboardType="number-pad"
+              onChangeText={(value) => {
+                setDuration(value);
+                update({ durationMinutes: Number(value) });
+              }}
+            />
+          ) : null}
+          {otherParent && inviteAvailable ? (
+            <>
+              <Checkbox
+                label={`Send a calendar invitation to ${otherParent.name} (${otherParent.email})`}
+                checked={input.inviteParents === true}
+                onChange={(value) =>
+                  update({
+                    inviteParents: value || undefined,
+                    invitedParentId: value ? otherParent.id : undefined,
+                    invitedParentEmail: value ? otherParent.email : undefined,
+                  })
+                }
+              />
+              <Text className="leading-6 text-muted">
+                This sends an invitation from your Google calendar to this
+                parent’s email. Both parents can view the shared event in Common
+                Ground. Their calendar app may require them to accept the
+                invitation. It does not approve care changes or travel.
+              </Text>
+            </>
+          ) : null}
           <FormField
             label="Event timezone"
             hint="Use the family timezone, for example Australia/Melbourne"
@@ -318,6 +383,12 @@ export function EventEditor({
             <Text className="text-muted">
               {participants[input.participant]}
             </Text>
+            {input.durationMinutes ? (
+              <Text>{input.durationMinutes} minutes</Text>
+            ) : null}
+            {input.inviteParents ? (
+              <Text>Calendar invitation: {input.invitedParentEmail}</Text>
+            ) : null}
             {input.destination ? (
               <Text className="text-ink">{input.destination}</Text>
             ) : null}

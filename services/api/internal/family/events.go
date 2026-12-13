@@ -17,6 +17,8 @@ import (
 	"unicode/utf8"
 )
 
+var ErrEventInvitation = errors.New("event invitation needs current parent and calendar review")
+
 var ErrEventReview = errors.New("event concerns require review")
 
 var ErrCalendarInput = errors.New("invalid calendar input")
@@ -77,6 +79,17 @@ func calendarID() (string, error) {
 var eventKinds = map[contract.EventKind]bool{"School": true, "Reminder": true, "Health": true, "Travel": true, "Activities": true, "Handover": true, "Other": true}
 
 func validateEvent(input contract.EventInput) error {
+	if input.InviteParents != nil && *input.InviteParents {
+		if input.InvitedParentId == nil || input.InvitedParentEmail == nil || len(*input.InvitedParentId) == 0 || len(*input.InvitedParentEmail) > 254 || strings.ContainsAny(*input.InvitedParentEmail, "\r\n") || !strings.Contains(*input.InvitedParentEmail, "@") {
+			return ErrEventInvitation
+		}
+	} else if input.InvitedParentId != nil || input.InvitedParentEmail != nil {
+		return ErrEventInvitation
+	}
+
+	if input.DurationMinutes != nil && (input.Time == "" || *input.DurationMinutes < 1 || *input.DurationMinutes > 1440) {
+		return ErrCalendarInput
+	}
 	if !eventKinds[input.Kind] || strings.TrimSpace(input.Title) == "" || utf8.RuneCountInString(input.Title) > 200 || utf8.RuneCountInString(input.Notes) > 4000 || utf8.RuneCountInString(input.Destination) > 200 || len(input.Timezone) > 80 {
 		return ErrCalendarInput
 	}
@@ -163,6 +176,12 @@ func (s *Store) SaveEvent(ctx context.Context, family, actor, key string, input 
 	}
 	if prior != nil {
 		return *prior, nil
+	}
+	if input.InviteParents != nil && *input.InviteParents {
+		other, invitationErr := s.otherActor(actor)
+		if invitationErr != nil || input.InvitedParentId == nil || *input.InvitedParentId != other {
+			return contract.CalendarEvent{}, ErrEventInvitation
+		}
 	}
 	review, err := s.eventReview(family, input)
 	if err != nil {
