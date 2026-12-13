@@ -65,3 +65,12 @@ APK. Automated behavior, real SQL, packaging and live authentication checks are
 recorded separately in the [dated evidence](../verification/2026-12-13-family-first-navigation.md).
 The APK is a versioned private GitHub prerelease asset after successful builds;
 no Play Store, TestFlight or OTA publication is implied.
+
+
+## Superseding file destination increment — 13 December 2026
+
+The approved [family docket](family-docket-files-v1.md) replaces the earlier
+file-sharing exclusion above. My records is personal, independently of selected
+family. Family docket uploads and explicit personal-to-family shares are available
+without child-profile review or additional approval. Obsolete record-area controls
+are removed from My family. All other family/legal review restrictions remain.

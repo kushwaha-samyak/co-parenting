@@ -14,7 +14,7 @@ const defaultPageSize = 100
 
 // Query selects and orders the gallery; zero values mean newest first, all kinds.
 type Query struct {
-	Cursor, Sort, Order, Kind, Search string
+	Cursor, Sort, Order, Kind, Search, Scope, FamilyID string
 }
 
 type sortKey struct{ expr, cast string }
@@ -73,6 +73,18 @@ func listSQL(q Query, groupID, userID string, limit int) (sql string, args []any
 	}
 	args = []any{limit, groupID, userID}
 	where := ` WHERE ` + visible + filter
+	if q.Scope != "" && q.Scope != "personal" || q.Scope != "" && q.FamilyID != "" {
+		return "", nil, identity.ErrInvalid
+	}
+	if q.Scope == "personal" {
+		where += ` AND src.kind<>'family_setup'`
+	}
+	if q.FamilyID != "" {
+		if _, e := uuid.Parse(q.FamilyID); e != nil {
+			return "", nil, identity.ErrInvalid
+		}
+		where += ` AND (f.group_id=$2::uuid OR s.file_id IS NOT NULL)`
+	}
 	if search != "" {
 		args = append(args, search)
 		where += ` AND position(lower($` + strconv.Itoa(len(args)) + `) in lower(f.name)) > 0`

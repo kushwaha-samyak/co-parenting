@@ -74,7 +74,7 @@ func TestFamilySetupIsCreatedByVerifiedAccountAndReopensAsRestricted(t *testing.
 	if roster.Code != 200 || !strings.Contains(roster.Body.String(), `"name":"Authorised provider name"`) {
 		t.Fatal("authorised family roster name was not returned through HTTP")
 	}
-	for _, path := range []string{"/api/v1/messages", "/api/v1/documents", "/api/v1/care-calendar?month=2027-01", "/api/v1/files"} {
+	for _, path := range []string{"/api/v1/messages", "/api/v1/documents", "/api/v1/care-calendar?month=2027-01"} {
 		request := httptest.NewRequest("GET", path, nil)
 		request = request.WithContext(identity.WithPrincipal(request.Context(), current))
 		response := httptest.NewRecorder()
@@ -89,7 +89,7 @@ func TestFamilySetupIsCreatedByVerifiedAccountAndReopensAsRestricted(t *testing.
 	}
 }
 
-func TestPrivateWorkspaceCannotShareFilesIntoARestrictedFamily(t *testing.T) {
+func TestPersonalFilesCanBeExplicitlySharedIntoAFamilyDocket(t *testing.T) {
 	admin := testdb.New(t)
 	conn, err := admin.Acquire(t.Context())
 	if err != nil {
@@ -120,7 +120,7 @@ func TestPrivateWorkspaceCannotShareFilesIntoARestrictedFamily(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = files.Manage(t.Context(), owner, file.ID, contract.FileCommand{Action: "share", ExpectedRevision: file.Revision, GroupId: &setup.ID}, "share-family")
-	if !errors.Is(err, identity.ErrFamilyReview) {
-		t.Fatal("private workspace shared a file into unreviewed family")
+	if err != nil {
+		t.Fatalf("explicit family sharing failed: %v", err)
 	}
 }

@@ -22,9 +22,15 @@ jest.mock("expo-crypto", () => ({
 }));
 const account = {
   user: { id: "a", email: "a@example.test" },
-  group: { id: "family", name: "Our family", ownerId: "a" },
+  group: { id: "private", name: "My records", ownerId: "a" },
   selectGroup: jest.fn(),
   signOut: jest.fn(),
+};
+const family = {
+  id: "family",
+  name: "Our family",
+  ownerId: "a",
+  kind: "family_setup" as const,
 };
 const record = {
   id: "file",
@@ -40,70 +46,59 @@ const record = {
   canEdit: true,
   canDelete: true,
 };
+let client: QueryClient;
 beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(useAccount).mockReturnValue(account);
-  jest.mocked(listGroups).mockResolvedValue([account.group]);
+  jest.mocked(listGroups).mockResolvedValue([family]);
   jest.mocked(fileShares).mockResolvedValue([]);
   jest.mocked(manageFile).mockResolvedValue({ revision: 2 });
 });
-function view(item = record) {
-  const client = new QueryClient({
+afterEach(() => client?.clear());
+function view(item = record, initialAction?: "share" | "remove") {
+  client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <FileActions record={item} />
+      <FileActions record={item} initialAction={initialAction} />
     </QueryClientProvider>,
   );
 }
 
-test("shares only after review, with edit and delete disabled by default", async () => {
+test("choosing a family is the sharing action, without permission toggles or another approval", async () => {
   view();
-  fireEvent.press(screen.getByRole("button", { name: "Manage plan.pdf" }));
-  fireEvent.press(
-    await screen.findByRole("button", { name: "Share with Our family" }),
-  );
-  expect(screen.getByRole("checkbox", { name: "Allow renaming" })).toHaveProp(
-    "accessibilityState",
-    { checked: false, disabled: false },
-  );
-  expect(screen.getByRole("checkbox", { name: "Allow removal" })).toHaveProp(
-    "accessibilityState",
-    { checked: false, disabled: false },
-  );
+  fireEvent.press(screen.getByRole("button", { name: "Share" }));
+  const choice = await screen.findByRole("button", {
+    name: "Share with Our family",
+  });
   expect(manageFile).not.toHaveBeenCalled();
-  fireEvent.press(screen.getByRole("button", { name: "Confirm sharing" }));
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  fireEvent.press(choice);
   await waitFor(() =>
     expect(manageFile).toHaveBeenCalledWith(
-      "family",
+      "private",
       "file",
-      {
-        action: "share",
-        expectedRevision: 1,
-        groupId: "family",
-        canEdit: false,
-        canDelete: false,
-      },
+      { action: "share", expectedRevision: 1, groupId: "family" },
       "stable-command",
     ),
   );
 });
 
-test("read-only recipients have no management controls even when they created the workspace", () => {
+test("being a family parent does not transfer ownership of another parent's upload", () => {
   view({ ...record, ownerId: "b", canEdit: false, canDelete: false });
-  expect(screen.getByText("View only · shared by the file owner")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Manage plan.pdf" })).toBeNull();
+  expect(screen.getByText("Shared by the uploader")).toBeTruthy();
+  for (const name of ["Share", "Rename", "Delete"])
+    expect(screen.queryByRole("button", { name })).toBeNull();
 });
 
-test("retries an unknown sharing outcome with its original approved body and key", async () => {
+test("retries an unknown sharing outcome with its original chosen family, body and key", async () => {
   jest.mocked(manageFile).mockRejectedValueOnce(new Error("Connection lost"));
   view();
-  fireEvent.press(screen.getByRole("button", { name: "Manage plan.pdf" }));
+  fireEvent.press(screen.getByRole("button", { name: "Share" }));
   fireEvent.press(
     await screen.findByRole("button", { name: "Share with Our family" }),
   );
-  fireEvent.press(screen.getByRole("button", { name: "Confirm sharing" }));
   fireEvent.press(
     await screen.findByRole("button", { name: "Retry same file action" }),
   );
@@ -113,16 +108,15 @@ test("retries an unknown sharing outcome with its original approved body and key
   );
 });
 
-test("asks before removing a file and explains existing download links", async () => {
+test("deletion remains explicit and explains the existing download lease", async () => {
   view();
-  fireEvent.press(screen.getByRole("button", { name: "Manage plan.pdf" }));
-  fireEvent.press(screen.getByRole("button", { name: "Remove file" }));
+  fireEvent.press(screen.getByRole("button", { name: "Delete" }));
   expect(manageFile).not.toHaveBeenCalled();
   expect(screen.getByText(/10 minutes/)).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Confirm file removal" }));
   await waitFor(() =>
     expect(manageFile).toHaveBeenCalledWith(
-      "family",
+      "private",
       "file",
       { action: "remove", expectedRevision: 1 },
       "stable-command",
@@ -130,8 +124,8 @@ test("asks before removing a file and explains existing download links", async (
   );
 });
 
-test("keeps the reviewed revision when a background refresh changes the file", async () => {
-  const client = new QueryClient({
+test("keeps the reviewed deletion revision when a background refresh changes the file", async () => {
+  client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
   const tree = (revision: number) => (
@@ -139,60 +133,37 @@ test("keeps the reviewed revision when a background refresh changes the file", a
       <FileActions record={{ ...record, revision }} />
     </QueryClientProvider>
   );
-  const view = render(tree(1));
-  fireEvent.press(screen.getByRole("button", { name: "Manage plan.pdf" }));
-  fireEvent.press(
-    await screen.findByRole("button", { name: "Share with Our family" }),
-  );
-  view.rerender(tree(2));
-  fireEvent.press(screen.getByRole("button", { name: "Confirm sharing" }));
+  const rendered = render(tree(1));
+  fireEvent.press(screen.getByRole("button", { name: "Delete" }));
+  rendered.rerender(tree(2));
+  fireEvent.press(screen.getByRole("button", { name: "Confirm file removal" }));
   await waitFor(() =>
     expect(manageFile).toHaveBeenCalledWith(
-      "family",
+      "private",
       "file",
-      {
-        action: "share",
-        expectedRevision: 1,
-        groupId: "family",
-        canEdit: false,
-        canDelete: false,
-      },
+      { action: "remove", expectedRevision: 1 },
       "stable-command",
     ),
   );
 });
 
-test("sharing offers existing record areas and never implies family file authority", async () => {
+test("offers actual families and no obsolete workspace choices", async () => {
   jest.mocked(listGroups).mockResolvedValue([
-    { id: "records", name: "Earlier records", ownerId: "a" },
-    {
-      id: "reviewed-family",
-      name: "Two homes",
-      ownerId: "a",
-      kind: "family_setup",
-    },
+    { id: "old", name: "Earlier records", ownerId: "a" },
+    { ...family, name: "Two homes" },
   ]);
   view();
-  fireEvent.press(screen.getByRole("button", { name: "Manage plan.pdf" }));
-  await screen.findByRole("button", { name: "Share with Earlier records" });
+  fireEvent.press(screen.getByRole("button", { name: "Share" }));
+  await screen.findByRole("button", { name: "Share with Two homes" });
   expect(
-    screen.queryByRole("button", { name: "Share with Two homes" }),
+    screen.queryByRole("button", { name: "Share with Earlier records" }),
   ).toBeNull();
-  expect(
-    screen.getByText(/Family file sharing needs its own reviewed access/),
-  ).toBeVisible();
+  expect(manageFile).not.toHaveBeenCalled();
 });
 
-test("unavailable sharing details never present cached empty permissions as private", async () => {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: 0 } },
-  });
-  render(
-    <QueryClientProvider client={client}>
-      <FileActions record={record} />
-    </QueryClientProvider>,
-  );
-  fireEvent.press(screen.getByRole("button", { name: "Manage plan.pdf" }));
+test("unavailable sharing details never claim cached empty permissions are private", async () => {
+  view();
+  fireEvent.press(screen.getByRole("button", { name: "Share" }));
   await waitFor(() =>
     expect(client.getQueryState(["file-shares", "a", "file"])?.status).toBe(
       "success",
@@ -203,6 +174,22 @@ test("unavailable sharing details never present cached empty permissions as priv
     await client.invalidateQueries({ queryKey: ["file-shares", "a", "file"] });
   });
   await screen.findByText("Sharing options could not be loaded.");
-  expect(screen.queryByText(/Private ·|Not currently shared/)).toBeNull();
-  client.clear();
+  expect(screen.queryByText(/Not currently shared/)).toBeNull();
+});
+
+test("the sharing shortcut is focused and does not repeat file management", async () => {
+  view(record, "share");
+  await screen.findByRole("button", { name: "Share with Our family" });
+  for (const name of ["Share", "Rename", "Delete", "Manage plan.pdf"])
+    expect(screen.queryByRole("button", { name })).toBeNull();
+  expect(screen.queryByText(/Sharing never transfers ownership/)).toBeNull();
+});
+
+test("an empty family list gives a truthful recovery route without offering personal storage", async () => {
+  jest.mocked(listGroups).mockResolvedValue([account.group]);
+  view(record, "share");
+  await screen.findByText(/Create or join a family/);
+  expect(
+    screen.queryByRole("button", { name: "Share with My records" }),
+  ).toBeNull();
 });

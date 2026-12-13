@@ -274,6 +274,8 @@ export function removeMember(groupId: string, userId: string) {
   );
 }
 export type GalleryQuery = {
+  familyId?: string;
+  scope?: "personal";
   cursor?: string;
   sort?: "date" | "name" | "size" | "kind";
   order?: "asc" | "desc";
