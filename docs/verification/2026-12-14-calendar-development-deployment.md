@@ -110,3 +110,25 @@ and physical-phone APNs/FCM/Expo delivery remain unverified. Native store/intern
 distribution was not performed. Free/busy slot selection, autonomous scheduling,
 inbound sync, edit/cancel/recurrence and historical backfill remain outside this
 creation increment. Issue #89 stays open.
+
+
+## Source delivery follow-up
+
+The owner approved commits, pushes and delivery PRs. Calendar source is published
+in [app PR #148](https://github.com/kushwaha-samyak/co-parenting/pull/148), rebased
+onto the stronger verifier from merged #147. Infrastructure is merged in
+[foundation PR #22](https://github.com/tesserix/aws-foundation/pull/22). Foundation
+hosted Terraform jobs did not start: GitHub rejected them for account payment /
+spending-limit reasons. No billing or visibility settings were changed. Local
+12-scenario Terraform checks and live apply/no-change evidence remain applicable.
+The foundation history scan's single generic-key finding was a non-secret KMS key
+identifier; the calendar infrastructure diff scan found no credential leak.
+
+Initial app branch CI exposed an existing test-server bootstrap race: parallel
+packages both checked then created the same cluster-wide NOLOGIN role. A fresh,
+owned disposable PostgreSQL cluster reproduced duplicate-role/catalog errors.
+The test helper now serializes both role creations inside an advisory-locked
+transaction and closes failed setup connections. An eight-way concurrent fixture
+regression passed on a fresh role bootstrap; full isolated suite results and final
+main CI/deployed artifact results are recorded with the final issue update. This
+changes test infrastructure only, without changing live grants or migration SQL.
