@@ -132,3 +132,52 @@ transaction and closes failed setup connections. An eight-way concurrent fixture
 regression passed on a fresh role bootstrap; full isolated suite results and final
 main CI/deployed artifact results are recorded with the final issue update. This
 changes test infrastructure only, without changing live grants or migration SQL.
+
+
+## Android FCM activation follow-up
+
+Read-only EAS credential discovery found no Android FCM V1 credential and no iOS
+signing/APNs credentials. The owner was asked which existing Apple Developer
+team/account should own the iPhone setup; no Apple credential was created or
+subscription purchased. Calendar provider configuration remains separate.
+
+Android: free Firebase Cloud Messaging was configured in existing Google project
+`co-parenting-517401`. A dedicated Firebase app uses package
+`app.tesserix.coparenting`. Custom role `commonGroundPushSender` contains only
+`cloudmessaging.messages.create` and `resourcemanager.projects.get`, assigned to
+`common-ground-expo-push@co-parenting-517401.iam.gserviceaccount.com`. Its fresh
+sender credential was transferred in memory directly to the existing EAS app's
+FCM V1 managed credential boundary; no private JSON/key was saved locally or
+printed. EAS readback verified the assignment and that the separate Play
+submission credential was unchanged. No existing credential was rotated.
+
+The Android public client key was restricted to the expected package/release
+certificate and the Firebase Installations / FCM Registrations APIs. Readback
+verified the restrictions and exact match with the generated client config.
+Firebase's automatically created, unused browser key was also restricted to the
+development website and Firebase Installations; no key was deleted or rotated.
+No Analytics, data store, storage resource or billing upgrade was configured.
+
+The missing `googleServicesFile` mapping first failed a client/project/privacy
+contract check; adding the matching public Android client passed it. Native
+prebuild initially lacked FCM/analytics opt-in metadata; the Expo plugin now
+sets messaging auto-initialization and analytics collection false. The real
+regenerated Android manifest and copied Google client file were checked, and a
+plugin regression verifies repeated application preserves unrelated metadata.
+The existing Expo native token module explicitly requests a Firebase token only
+when called after the app's OS-permission check. No Android emulator was run.
+
+New signed-APK build evidence and physical delivery remain separate; FCM metadata
+assignment does not establish receipt on a phone. iOS signing/APNs setup remains
+blocked on the existing Apple Developer team/account information.
+
+
+The Android follow-up passed the shared gate: **49 mobile suites / 250 tests**,
+plus the native-plugin regression, store-config checks and Android workflow
+checks. Real Android prebuild confirmed the manifest consent flags and copied
+matching Firebase client. Gitleaks identified one intended public Firebase client
+API key; its Android certificate/API restrictions and exact config mapping were
+verified before publication. No private sender key is present in that file.
+The original main calendar iOS Simulator build (abb0594) passed and its archive
+checksum was verified before installation on the owned simulator. This artifact
+is for simulators, not an iPhone signing/APNs release.
