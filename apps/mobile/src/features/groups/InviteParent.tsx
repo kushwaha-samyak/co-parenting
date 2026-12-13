@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import { inviteParent, searchParents } from "@/api/client";
+import { APIError, inviteParent, searchParents } from "@/api/client";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Checkbox } from "@/ui/Checkbox";
@@ -13,9 +13,13 @@ type Input = components["schemas"]["InvitationInput"];
 type Invitation = components["schemas"]["Invitation"];
 export function InviteParent({
   groupId,
+  groupName,
   onInvited,
+  onCancel,
 }: {
   groupId: string;
+  groupName: string;
+  onCancel: () => void;
   onInvited: (invitation: Invitation) => void | Promise<void>;
 }) {
   const [query, setQuery] = useState("");
@@ -53,6 +57,12 @@ export function InviteParent({
       setSelected(null);
       command.current = Crypto.randomUUID();
     } catch (e) {
+      if (
+        !attempted &&
+        e instanceof APIError &&
+        [400, 401, 403, 404, 413, 422].includes(e.status)
+      )
+        setAttempted(false);
       setError(
         e instanceof Error
           ? e.message
@@ -73,11 +83,11 @@ export function InviteParent({
           {selected
             ? `${selected.name || "Registered parent"} (${selected.emailHint})`
             : query.trim()}{" "}
-          to this workspace?
+          to {groupName}?
         </Text>
         <Text>
           {review.sendEmail
-            ? "An invitation email will be queued from Common Ground. Provider acceptance does not confirm inbox delivery."
+            ? "An invitation email will be queued from Common Ground. Inbox delivery is not confirmed."
             : "The invitation will appear when they sign in. No email will be sent."}{" "}
           They must accept before joining. Their documents stay private until
           explicitly shared.
@@ -103,9 +113,12 @@ export function InviteParent({
     );
   return (
     <View className="gap-3">
+      <Text accessibilityRole="header" className="text-xl font-semibold">
+        Invite to {groupName}
+      </Text>
       <FormField
         label="Co-parent’s name or email"
-        hint="Every registered parent can be found by name. Enter at least three characters, or their exact Google email. New parents can be invited by email."
+        hint="Search by name (at least three characters), or enter their exact Google email."
         value={query}
         editable={!busy}
         autoCapitalize="none"
@@ -179,6 +192,12 @@ export function InviteParent({
           );
           setError("");
         }}
+      />
+      <Button
+        secondary
+        label="Cancel invitation"
+        disabled={busy}
+        onPress={onCancel}
       />
     </View>
   );

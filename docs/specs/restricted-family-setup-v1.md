@@ -132,3 +132,21 @@ Names are current provider labels, not legal identity or parent verification.
 [Name evidence](../verification/2026-12-13-member-names.md) records the real SQL
 non-disclosure and rendered regressions. Child profiles remain unavailable under
 the approved review-required boundary.
+
+## Focused mobile setup — 13 December 2026
+
+The current shared screen is Family & workspaces. Incoming invitations can be
+refreshed in place; Create a family opens a focused form. Generic workspace and
+staff actions are optional More options. Creation, named invitation review and
+context switching use separate steps; a confirmed server result offers an
+explicit Continue action followed by context confirmation. Original command
+identity remains fixed after an unknown outcome. Definitive initial invitation
+rejection permits correction; subsequent rejection cannot erase earlier uncertainty.
+Two connected parents receive a connected state rather than a pending-slot prompt.
+The [dated acceptance scope](../verification/2026-12-13-issue-25-simple-family-ux.md)
+records the owner's explicit on-device testing deferral.
+
+The later [reviewed child-access contract](reviewed-child-access-v1.md) supersedes
+historical statements above that all child profiles are unavailable: each child
+profile still needs its own current reviewed grant. Family setup itself grants no
+child/care authority; general care/file/legacy collaboration routes remain denied.
