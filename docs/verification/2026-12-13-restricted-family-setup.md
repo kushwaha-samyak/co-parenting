@@ -3,7 +3,7 @@
 Stories: #25, with the approved restricted-model policy foundations of #27.
 The owner explicitly approved separate exactly-two-declared-parent setup, no
 child/care capability until review and no creator removal of either parent.
-Implementation is local pending final gates and named migration approval.
+Implementation is locally verified; the owner approved named migration 0012 and development deployment on 13 December 2026. Hosted delivery is pending.
 
 ## TDD observed
 
@@ -51,9 +51,10 @@ The migration is concrete: `0012_restricted_family_setup.sql` adds a default-wor
 classification column and membership cap/removal triggers. All existing rows stay
 generic workspaces. No deletion, role promotion, prior migration edit or automatic
 authority approval occurs. Runtime cannot change kind or bypass either trigger.
-The verifier detects disabled protections/excess grants. Named live approval has
-not yet been granted; this branch must not merge until it is supplied because the
-main workflow automatically applies migrations before the API update.
+The verifier detects disabled protections/excess grants. The owner explicitly approved migration 0012 and development deployment in this
+task on 13 December 2026. The main workflow will apply and verify it before the API
+update in account 737498657979/ap-south-1/database co_parenting; no production
+rollout, deletion or rollback is approved.
 
 Native error/retry and restricted-setup journeys remain unexercised on actual iOS
 and Android. Built artifacts and historical Google/invitation evidence are not
