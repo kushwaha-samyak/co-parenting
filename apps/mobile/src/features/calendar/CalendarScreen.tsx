@@ -7,8 +7,15 @@ import {
   View,
 } from "react-native";
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
-import { getCareMonth, listDocuments, listEvents } from "@/api/client";
+import { router, useLocalSearchParams } from "expo-router";
+import {
+  getCareMonth,
+  listDocuments,
+  listEvents,
+  getCalendarExports,
+} from "@/api/client";
+import { hosted } from "@/features/auth/session";
+import { useAccount } from "@/features/auth/HostedGate";
 import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
 import { Choice } from "@/ui/Choice";
@@ -16,7 +23,22 @@ import { CareCalendar } from "./CareCalendar";
 import { EventCard } from "./EventCard";
 import { eventKinds } from "./EventEditor";
 import { familyDate, useFamilyNow } from "./familyClock";
+import { routeDate } from "./routeDate";
 export function CalendarScreen() {
+  const account = useAccount();
+  const exports = useQuery({
+    queryKey: ["calendar-exports", account?.user.id, account?.group.id],
+    enabled: hosted && !!account,
+    queryFn: ({ signal }) => getCalendarExports(signal),
+    retry: false,
+    refetchInterval: (query) =>
+      query.state.data?.items.some(
+        (item) => item.state === "pending" || item.state === "leased",
+      )
+        ? 5000
+        : false,
+  });
+  const params = useLocalSearchParams<{ date?: string | string[] }>();
   const now = useFamilyNow();
   const library = useQuery({
     queryKey: ["documents"],
@@ -27,7 +49,8 @@ export function CalendarScreen() {
   )?.rules.timezone;
   const [chosenDate, setDate] = useState<string>(),
     [filter, setFilter] = useState<string>("All");
-  const selectedDate = chosenDate ?? familyDate(now, timezone),
+  const selectedDate =
+      chosenDate ?? routeDate(params.date, familyDate(now, timezone)),
     month = selectedDate.slice(0, 7);
   const calendar = useQuery({
     queryKey: ["care", month],
@@ -201,13 +224,34 @@ export function CalendarScreen() {
             </Text>
           ) : null
         }
-        renderItem={({ item }) => <EventCard event={item} />}
-        ListFooterComponent={
-          <Button
-            secondary
-            label="Review parenting documents"
-            onPress={() => router.push("/documents")}
+        renderItem={({ item }) => (
+          <EventCard
+            event={item}
+            exportState={
+              exports.data?.items.find((value) => value.eventId === item.id)
+                ?.state
+            }
           />
+        )}
+        ListFooterComponent={
+          <View className="gap-3">
+            {hosted && exports.isError ? (
+              <Text>
+                Calendar sync status could not be loaded. Your shared events
+                remain saved in the app.
+              </Text>
+            ) : null}
+            <Button
+              secondary
+              label="Calendar connections and reminders"
+              onPress={() => router.push("/calendar-connections")}
+            />
+            <Button
+              secondary
+              label="Review parenting documents"
+              onPress={() => router.push("/documents")}
+            />
+          </View>
         }
       />
     </Screen>

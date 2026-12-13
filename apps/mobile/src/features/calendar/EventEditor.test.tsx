@@ -104,3 +104,59 @@ test("requires review of travel concerns and binds the save to the checked plan"
     ),
   );
 });
+
+test("reviews timed duration and the exact other parent before a group invitation", async () => {
+  const check = jest
+    .fn()
+    .mockResolvedValue({
+      documentId: "",
+      concerns: [],
+      confirmationRequired: false,
+    });
+  const save = jest.fn().mockResolvedValue(undefined);
+  render(
+    <EventEditor
+      date="2027-04-04"
+      timezone="Australia/Melbourne"
+      otherParent={{
+        id: "parent-b",
+        name: "Second parent",
+        email: "second@example.invalid",
+      }}
+      inviteAvailable
+      check={check}
+      save={save}
+      makeCommandId={() => "group-invite"}
+      onSaved={jest.fn()}
+      onCancel={jest.fn()}
+    />,
+  );
+  fireEvent.changeText(screen.getByLabelText("Event title"), "School meeting");
+  fireEvent.changeText(screen.getByLabelText("Event time"), "15:30");
+  fireEvent.changeText(
+    screen.getByLabelText("Event duration in minutes"),
+    "45",
+  );
+  fireEvent.press(
+    screen.getByRole("checkbox", {
+      name: "Send a calendar invitation to Second parent (second@example.invalid)",
+    }),
+  );
+  fireEvent.press(screen.getByRole("button", { name: "Review event" }));
+  await screen.findByRole("button", { name: "Save shared event" });
+  expect(
+    screen.getByText(/Calendar invitation: second@example.invalid/),
+  ).toBeOnTheScreen();
+  fireEvent.press(screen.getByRole("button", { name: "Save shared event" }));
+  await waitFor(() =>
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        durationMinutes: 45,
+        inviteParents: true,
+        invitedParentId: "parent-b",
+        invitedParentEmail: "second@example.invalid",
+      }),
+      "group-invite",
+    ),
+  );
+});

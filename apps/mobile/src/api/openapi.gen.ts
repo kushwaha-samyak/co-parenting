@@ -4,6 +4,103 @@
  */
 
 export interface paths {
+    "/calendar/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Returns a bounded Google OAuth code to a fixed app URL. It neither exchanges tokens nor grants access; authenticated completion validates state and PKCE. */
+        get: operations["returnCalendarAuthorization"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCalendarConnection"];
+        put: operations["saveCalendarPreferences"];
+        post?: never;
+        delete: operations["disconnectCalendar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar-connection/authorizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startCalendarAuthorization"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar-connection/authorizations/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["completeCalendarAuthorization"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notification-devices/{installationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["registerNotificationDevice"];
+        post?: never;
+        delete: operations["unregisterNotificationDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar-exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listCalendarExports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/activity": {
         parameters: {
             query?: never;
@@ -1279,6 +1376,51 @@ export interface components {
             files: components["schemas"]["FileRecord"][];
             nextCursor: string;
         };
+        CalendarPreferences: {
+            includeTitle: boolean;
+            /**
+             * @description Minus one disables app reminders. Google and Apple app alerts are configured separately.
+             * @enum {integer}
+             */
+            reminderMinutes: -1 | 0 | 15 | 30 | 60 | 1440;
+            allDayTime: string;
+            quietStart: string;
+            quietEnd: string;
+        };
+        CalendarConnection: {
+            /** @description App reminder sends with unknown or failed outcomes; they are not silently replayed. */
+            reminderAttention: number;
+            available: boolean;
+            /** @enum {string} */
+            state: "disconnected" | "authorizing" | "connected" | "reconnect_required";
+            calendar: string;
+            scope: string;
+            preferences: components["schemas"]["CalendarPreferences"];
+        };
+        CalendarAuthorizationInput: {
+            /** @enum {boolean} */
+            confirmed: true;
+        };
+        CalendarAuthorization: {
+            /** Format: uri */
+            url: string;
+            state: string;
+        };
+        CalendarAuthorizationComplete: {
+            state: string;
+            code: string;
+        };
+        NotificationDeviceInput: {
+            token: string;
+        };
+        CalendarExport: {
+            eventId: string;
+            /** @enum {string} */
+            state: "pending" | "leased" | "done" | "failed" | "skipped" | "attention";
+        };
+        CalendarExports: {
+            items: components["schemas"]["CalendarExport"][];
+        };
         /** @enum {string} */
         EventKind: "School" | "Reminder" | "Health" | "Travel" | "Activities" | "Handover" | "Other";
         EventInput: {
@@ -1288,6 +1430,12 @@ export interface components {
             /** @description Inclusive final date; same as date for a single-day event. */
             endDate: string;
             time: string;
+            /** @description Explicitly invite the reviewed other current group parent through the creator's Google calendar; never changes care or consent. */
+            inviteParents?: boolean;
+            invitedParentId?: string;
+            invitedParentEmail?: string;
+            /** @description Explicit elapsed duration for timed events; absent on legacy or all-day events. */
+            durationMinutes?: number;
             timezone: string;
             /** @enum {string} */
             participant: "alex" | "jordan" | "both" | "child";
@@ -1605,6 +1753,239 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    returnCalendarAuthorization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Return to the Common Ground app */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid callback */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCalendarConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authorised personal calendar operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarConnection"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    saveCalendarPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarPreferences"];
+            };
+        };
+        responses: {
+            /** @description Authorised personal calendar operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarConnection"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    disconnectCalendar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authorised personal calendar operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarConnection"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    startCalendarAuthorization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarAuthorizationInput"];
+            };
+        };
+        responses: {
+            /** @description Authorised personal calendar operation */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarAuthorization"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    completeCalendarAuthorization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarAuthorizationComplete"];
+            };
+        };
+        responses: {
+            /** @description Authorised personal calendar operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarConnection"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    registerNotificationDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationDeviceInput"];
+            };
+        };
+        responses: {
+            /** @description Authorised personal calendar operation */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    unregisterNotificationDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authorised personal calendar operation */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listCalendarExports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authorised personal calendar operation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarExports"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            409: components["responses"]["Conflict"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
     listWorkspaceActivity: {
         parameters: {
             query?: {

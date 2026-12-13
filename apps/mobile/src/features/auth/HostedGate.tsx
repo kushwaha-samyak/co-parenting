@@ -1,3 +1,4 @@
+import { unregisterPhoneReminders } from "@/features/notifications/phoneRegistration";
 import { SetupGate } from "@/features/onboarding/SetupGate";
 import { PolicyLinks } from "@/features/onboarding/PolicyText";
 import {
@@ -264,11 +265,14 @@ function SignedInGate({ children }: { children: ReactNode }) {
         },
         signOut: () => {
           client.clear();
-          void signOut().catch(() => {
-            if (hasSession()) return;
-            setSignOutFailed(true);
-            setError("");
-          });
+          void unregisterPhoneReminders()
+            .catch(() => {})
+            .then(() => signOut())
+            .catch(() => {
+              if (hasSession()) return;
+              setSignOutFailed(true);
+              setError("");
+            });
         },
       }}
     >
@@ -279,9 +283,12 @@ function SignedInGate({ children }: { children: ReactNode }) {
           groupId={identity.data.group.id}
           onSignOut={() => {
             client.clear();
-            void signOut().catch(() => {
-              if (!hasSession()) setSignOutFailed(true);
-            });
+            void unregisterPhoneReminders()
+              .catch(() => {})
+              .then(() => signOut())
+              .catch(() => {
+                if (!hasSession()) setSignOutFailed(true);
+              });
           }}
           onResetWorkspace={() => {
             client.clear();
