@@ -5,6 +5,11 @@ The [assistant and private voice architecture review](assistant/README.md) evalu
 
 # Architecture reference
 
+The [governance declaration API slice](../specs/governance-declarations-v1.md)
+implements five protected setup operations under `internal/governance`, with
+strict personal/current-membership scope and no legal capability grant. See
+[the dated implementation/release evidence](../verification/2026-12-13-governance-api.md).
+
 The [Australian governance reference](../governance/australia/README.md), researched
 13 December 2026, is the development entry point for mandatory adult residence
 and family care jurisdiction, federal/all-state legal scope, authority/access

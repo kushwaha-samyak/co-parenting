@@ -542,10 +542,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/location-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached. */
+        get: operations["getLocationOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached. */
+        get: operations["getGovernanceOnboarding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/residence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached. */
+        put: operations["setOwnResidence"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/care-context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        /** @description Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached. */
+        get: operations["getCareContext"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{groupId}/care-declaration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Verified personal identity required. Location declarations never establish parental authority or legal jurisdiction. Responses must not be cached. */
+        put: operations["setOwnCareDeclaration"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Self-declared usual location, not GPS, nationality or verified jurisdiction. AU requires a listed AU subdivision. Other countries require a region name or explicit not_applicable declaration; these are not validated foreign legal subdivisions. */
+        GovernanceLocation: {
+            countryCode: string;
+            subdivision: string;
+        };
+        LocationOption: {
+            code: string;
+            name: string;
+        };
+        LocationCatalogue: {
+            /** @enum {string} */
+            version: "2026-12-13.1";
+            countries: components["schemas"]["LocationOption"][];
+            australianSubdivisions: components["schemas"]["LocationOption"][];
+            /** @enum {string} */
+            foreignSubdivisionMode: "self_declared";
+        };
+        ResidenceInput: {
+            location: components["schemas"]["GovernanceLocation"];
+            expectedRevision: number;
+        };
+        CareDeclarationInput: {
+            location: components["schemas"]["GovernanceLocation"];
+            expectedRevision: number;
+            /** Format: uuid */
+            membershipId: string;
+        };
+        GovernanceReceipt: {
+            revision: number;
+        };
+        GovernanceLocationRecord: {
+            location: components["schemas"]["GovernanceLocation"];
+            revision: number;
+        };
+        /** @description Caller-only care setup status bound to the current membership instance. No other member declaration, comparison, count or legal authority is disclosed. */
+        CareContext: {
+            /** @enum {string} */
+            status: "unset" | "review_required";
+            /** Format: uuid */
+            membershipId: string;
+            /** @enum {boolean} */
+            authorityVerified: false;
+            /** @enum {boolean} */
+            guidanceAvailable: false;
+            /** @enum {boolean} */
+            reviewRequired: true;
+        };
+        GovernanceOnboarding: {
+            setupRequired: boolean;
+            residence?: components["schemas"]["GovernanceLocationRecord"];
+            ownCareDeclaration?: components["schemas"]["GovernanceLocationRecord"];
+            careContext: components["schemas"]["CareContext"];
+        };
         ActivityEvent: {
             id: string;
             eventType: string;
@@ -959,6 +1101,7 @@ export interface components {
         };
     };
     parameters: {
+        GovernanceCommandKey: string;
         LocalParent: components["schemas"]["Parent"];
         CommandKey: string;
     };
@@ -2937,6 +3080,397 @@ export interface operations {
             };
             500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getLocationOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Read-only geographic catalogue; supported legal coverage is not implied. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationCatalogue"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getGovernanceOnboarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Own persisted declarations and caller-only setup status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GovernanceOnboarding"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    setOwnResidence: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["GovernanceCommandKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResidenceInput"];
+            };
+        };
+        responses: {
+            /** @description Authorised persisted result; a receipt revision is recovered with a separate current-state read. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GovernanceReceipt"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getCareContext: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Caller-only review state; no other member data or comparison signal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareContext"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    setOwnCareDeclaration: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["GovernanceCommandKey"];
+            };
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CareDeclarationInput"];
+            };
+        };
+        responses: {
+            /** @description Authorised persisted result; a receipt revision is recovered with a separate current-state read. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GovernanceReceipt"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["InternalError"];
+            /** @description Rejected or unknown outcome; inspect the stable error code and recover with the original command. */
             503: {
                 headers: {
                     [name: string]: unknown;

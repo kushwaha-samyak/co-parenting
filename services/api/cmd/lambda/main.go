@@ -12,6 +12,7 @@ import (
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/database"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/delivery"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/family"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/governance"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/hosted"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/httpapi"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/identity"
@@ -49,6 +50,9 @@ func main() {
 	}
 	if err := httpapi.AddCloudRoutes(router, users, files); err != nil {
 		fail("initialize cloud routes")
+	}
+	if err := httpapi.AddGovernanceRoutes(router, governance.New(pool)); err != nil {
+		fail("initialize governance routes")
 	}
 	httpapi.AddActivityRoutes(router, delivery.New(pool))
 	docs, err := hosted.WithDocs(os.Getenv("BASE_URL"), router)
