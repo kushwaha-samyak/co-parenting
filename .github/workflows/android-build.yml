@@ -70,7 +70,8 @@ jobs:
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/36.0.0"
           apk="$RUNNER_TEMP/android-artifact/co-parenting-dev.apk"
-          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/android-certificate.txt"
+          grep -qi 'Signer #1 certificate SHA-1 digest: 3adaf9964e8cb06538131aece270d11942650e5e' "$RUNNER_TEMP/android-certificate.txt"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/android-badging.txt"
           grep -q "^package: name='app.tesserix.coparenting'" "$RUNNER_TEMP/android-badging.txt"
           if grep -q 'application-debuggable' "$RUNNER_TEMP/android-badging.txt"; then
