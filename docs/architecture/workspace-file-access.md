@@ -37,3 +37,23 @@ contract; no child route or schema is introduced here. See the
 ## Later native acceptance — 12 December 2026
 
 The [integrated release evidence](../verification/profile-name-aws-2026-12-12.md) supersedes earlier native acceptance gaps for the recorded profile/file journeys. Two distinct real accounts separately completed native picker upload, real S3 verification, private state, explicit view-only sharing, recipient opening of the actual contents, revocation and a fresh recipient session with a complete list scan on both iOS and Android. The final Android recipient used the hosted versionCode 18 signed APK. Issued links retain the documented maximum ten-minute lifetime; synthetic bytes were not permanently erased. A transient session-verification observation and harness failures are retained in the evidence. Full MVP1 and production/store acceptance remain separate.
+
+
+## Creation recovery — 13 December 2026 increment
+
+After a workspace creation is submitted, the reviewed name and stable command
+identity stay fixed while its outcome is unknown. The form offers Retry workspace
+creation and explains that the original workspace may already exist. A successful
+replay clears the form and refreshes the real list. An initial definitive input/
+authorisation rejection permits correction, but a later rejection cannot prove
+that an earlier unknown request did not commit. No automatic second command is
+issued. This is in-memory recovery within the mounted account/workspace screen;
+no plaintext draft, offline queue or cross-restart command-retention claim is added.
+
+The server already commits group, verified creator membership and stable create
+identity atomically. Concurrent identical creation replays one group; a changed
+name under that key conflicts. Concurrent acceptance replays one membership;
+accepted invitations cannot revive a removed member. The
+[story #25 evidence](../verification/2026-12-13-story-25-recovery.md) records the
+new regression and real PostgreSQL acceptance. This remains development generic
+workspace functionality; it does not establish reviewed parent authority.
