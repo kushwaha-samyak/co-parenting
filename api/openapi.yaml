@@ -1655,6 +1655,74 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /api/v1/profile/policy-acceptance:
+    get:
+      operationId: getOwnPolicyAcceptance
+      tags: [Governance]
+      x-hosted-only: true
+      description: Current development notices and own server-recorded acknowledgement. Does not grant optional consent or legal authority.
+      responses:
+        '200':
+          description: Versioned notices and own acceptance timestamp, or null.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyAcceptance' }
+        '401':
+          description: Verified session required.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: Notice acceptance cannot be checked.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    put:
+      operationId: acceptOwnPolicies
+      tags: [Governance]
+      x-hosted-only: true
+      description: Explicit acknowledgement of the exact immutable development notices. Repeated acceptance returns the original server timestamp. Current account only; never records location, IP or device in the receipt.
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9._:-]{1,128}$', maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PolicyAcceptanceInput' }
+      responses:
+        '200':
+          description: Persisted own acceptance and exact reviewed notices.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyAcceptance' }
+        '400':
+          description: Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413':
+          description: Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /api/v1/location-options:
     get:
       operationId: getLocationOptions
@@ -1996,6 +2064,49 @@ components:
           schema:
             $ref: "#/components/schemas/Error"
   schemas:
+    PolicySection:
+      type: object
+      additionalProperties: false
+      required: [title, text]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        text: { type: string, minLength: 1, maxLength: 2000 }
+    PolicyDocument:
+      type: object
+      additionalProperties: false
+      required: [title, sections]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        sections:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items: { $ref: '#/components/schemas/PolicySection' }
+    PolicyBundle:
+      type: object
+      additionalProperties: false
+      required: [version, contentHash, privacy, terms]
+      properties:
+        version: { type: string, minLength: 1, maxLength: 80 }
+        contentHash: { type: string, pattern: '^[a-f0-9]{64}$' }
+        privacy: { $ref: '#/components/schemas/PolicyDocument' }
+        terms: { $ref: '#/components/schemas/PolicyDocument' }
+    PolicyAcceptanceInput:
+      type: object
+      additionalProperties: false
+      required: [version, contentHash, privacyAcknowledged, termsAccepted]
+      properties:
+        version: { type: string, minLength: 1, maxLength: 80 }
+        contentHash: { type: string, pattern: '^[a-f0-9]{64}$' }
+        privacyAcknowledged: { type: boolean, enum: [true] }
+        termsAccepted: { type: boolean, enum: [true] }
+    PolicyAcceptance:
+      type: object
+      additionalProperties: false
+      required: [policy, acceptedAt]
+      properties:
+        policy: { $ref: '#/components/schemas/PolicyBundle' }
+        acceptedAt: { type: string, format: date-time, nullable: true }
     GovernanceLocation:
       type: object
       additionalProperties: false

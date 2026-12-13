@@ -1574,6 +1574,127 @@
         ],
         "type": "object"
       },
+      "PolicyAcceptance": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/PolicyBundle"
+          }
+        },
+        "required": [
+          "policy",
+          "acceptedAt"
+        ],
+        "type": "object"
+      },
+      "PolicyAcceptanceInput": {
+        "additionalProperties": false,
+        "properties": {
+          "contentHash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "privacyAcknowledged": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "termsAccepted": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "version": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "contentHash",
+          "privacyAcknowledged",
+          "termsAccepted"
+        ],
+        "type": "object"
+      },
+      "PolicyBundle": {
+        "additionalProperties": false,
+        "properties": {
+          "contentHash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "privacy": {
+            "$ref": "#/components/schemas/PolicyDocument"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/PolicyDocument"
+          },
+          "version": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "contentHash",
+          "privacy",
+          "terms"
+        ],
+        "type": "object"
+      },
+      "PolicyDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/PolicySection"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "sections"
+        ],
+        "type": "object"
+      },
+      "PolicySection": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ],
+        "type": "object"
+      },
       "Profile": {
         "additionalProperties": false,
         "properties": {
@@ -6128,6 +6249,230 @@
         "tags": [
           "Session"
         ]
+      }
+    },
+    "/api/v1/profile/policy-acceptance": {
+      "get": {
+        "description": "Current development notices and own server-recorded acknowledgement. Does not grant optional consent or legal authority.",
+        "operationId": "getOwnPolicyAcceptance",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyAcceptance"
+                }
+              }
+            },
+            "description": "Versioned notices and own acceptance timestamp, or null."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Notice acceptance cannot be checked."
+          }
+        },
+        "tags": [
+          "Governance"
+        ],
+        "x-hosted-only": true
+      },
+      "put": {
+        "description": "Explicit acknowledgement of the exact immutable development notices. Repeated acceptance returns the original server timestamp. Current account only; never records location, IP or device in the receipt.",
+        "operationId": "acceptOwnPolicies",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyAcceptanceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyAcceptance"
+                }
+              }
+            },
+            "description": "Persisted own acceptance and exact reviewed notices."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome."
+          }
+        },
+        "tags": [
+          "Governance"
+        ],
+        "x-hosted-only": true
       }
     },
     "/api/v1/profile/residence": {

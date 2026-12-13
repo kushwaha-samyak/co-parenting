@@ -542,6 +542,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profile/policy-acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Current development notices and own server-recorded acknowledgement. Does not grant optional consent or legal authority. */
+        get: operations["getOwnPolicyAcceptance"];
+        /** @description Explicit acknowledgement of the exact immutable development notices. Repeated acceptance returns the original server timestamp. Current account only; never records location, IP or device in the receipt. */
+        put: operations["acceptOwnPolicies"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/location-options": {
         parameters: {
             query?: never;
@@ -635,6 +653,33 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        PolicySection: {
+            title: string;
+            text: string;
+        };
+        PolicyDocument: {
+            title: string;
+            sections: components["schemas"]["PolicySection"][];
+        };
+        PolicyBundle: {
+            version: string;
+            contentHash: string;
+            privacy: components["schemas"]["PolicyDocument"];
+            terms: components["schemas"]["PolicyDocument"];
+        };
+        PolicyAcceptanceInput: {
+            version: string;
+            contentHash: string;
+            /** @enum {boolean} */
+            privacyAcknowledged: true;
+            /** @enum {boolean} */
+            termsAccepted: true;
+        };
+        PolicyAcceptance: {
+            policy: components["schemas"]["PolicyBundle"];
+            /** Format: date-time */
+            acceptedAt: string | null;
+        };
         /** @description Self-declared usual location, not GPS, nationality or verified jurisdiction. AU requires a listed AU subdivision. Other countries require a region name or explicit not_applicable declaration; these are not validated foreign legal subdivisions. */
         GovernanceLocation: {
             countryCode: string;
@@ -3080,6 +3125,115 @@ export interface operations {
             };
             500: components["responses"]["InternalError"];
             /** @description Request rejected; use the stable error code to recover. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getOwnPolicyAcceptance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Versioned notices and own acceptance timestamp, or null. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyAcceptance"];
+                };
+            };
+            /** @description Verified session required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Notice acceptance cannot be checked. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    acceptOwnPolicies: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyAcceptanceInput"];
+            };
+        };
+        responses: {
+            /** @description Persisted own acceptance and exact reviewed notices. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyAcceptance"];
+                };
+            };
+            /** @description Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; refresh changed notices and retry the original command after an unknown outcome. */
             503: {
                 headers: {
                     [name: string]: unknown;
