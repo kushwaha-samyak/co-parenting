@@ -21,7 +21,7 @@ type Report struct {
 // Verify proves the canonical migration ledger, required tables and runtime grants.
 // It is read-only and runs through the migration role, not the application role.
 func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
-	report := Report{Schemas: []string{"authority", "governance", "activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"authority.reviewer_bindings", "authority.reviewer_binding_events", "authority.cases", "authority.proposals", "authority.decisions", "authority.child_access", "authority.commands", "family.child_slots", "family.child_profiles", "governance.countries", "governance.australian_subdivisions", "governance.residences", "governance.care_declarations", "governance.commands", "reliability.outbox", "reliability.invitation_emails", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.profile_photos", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "storage.file_shares", "storage.file_share_members", "storage.file_commands", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
+	report := Report{Schemas: []string{"calendar_link", "authority", "governance", "activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"calendar_link.connections", "calendar_link.devices", "calendar_link.jobs", "authority.reviewer_bindings", "authority.reviewer_binding_events", "authority.cases", "authority.proposals", "authority.decisions", "authority.child_access", "authority.commands", "family.child_slots", "family.child_profiles", "governance.countries", "governance.australian_subdivisions", "governance.residences", "governance.care_declarations", "governance.commands", "reliability.outbox", "reliability.invitation_emails", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.profile_photos", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "storage.file_shares", "storage.file_share_members", "storage.file_commands", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
 	if err := conn.QueryRow(ctx, `SELECT current_database(),current_user`).Scan(&report.Database, &report.Role); err != nil {
 		return report, fmt.Errorf("read database identity")
 	}
@@ -208,6 +208,20 @@ func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
 
  `).Scan(&authorityProtected); err != nil || !authorityProtected {
 		return report, fmt.Errorf("authority protections not verified")
+	}
+	var calendarProtected bool
+	if err := conn.QueryRow(ctx, `SELECT
+ has_function_privilege('co_parenting_worker','calendar_link.work_projection(bigint,integer)','EXECUTE') AND
+ NOT has_function_privilege('co_parenting_app','calendar_link.work_projection(bigint,integer)','EXECUTE') AND
+ NOT has_table_privilege('co_parenting_worker','calendar.events','SELECT') AND
+ NOT has_table_privilege('co_parenting_worker','calendar_link.connections','SELECT') AND
+ NOT has_table_privilege('co_parenting_worker','calendar_link.devices','SELECT') AND
+ NOT has_table_privilege('co_parenting_app','calendar_link.jobs','INSERT') AND
+ NOT has_schema_privilege('co_parenting_app','calendar_link','CREATE') AND
+ NOT has_schema_privilege('co_parenting_worker','calendar_link','CREATE') AND
+ (SELECT prosecdef AND proconfig=ARRAY['search_path=pg_catalog'] FROM pg_proc WHERE oid='calendar_link.work_projection(bigint,integer)'::regprocedure) AND
+ (SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal AND tgenabled='O' AND tgname IN ('calendar_external_effects','calendar_invitation_review'))=2`).Scan(&calendarProtected); err != nil || !calendarProtected {
+		return report, fmt.Errorf("calendar projection privileges not verified")
 	}
 	report.RuntimePermissionsVerified = true
 	return report, nil
