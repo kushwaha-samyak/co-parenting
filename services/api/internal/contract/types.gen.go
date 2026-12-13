@@ -7,6 +7,39 @@ import (
 	"time"
 )
 
+// Defines values for CalendarAuthorizationInputConfirmed.
+const (
+	CalendarAuthorizationInputConfirmedTrue CalendarAuthorizationInputConfirmed = true
+)
+
+// Defines values for CalendarConnectionState.
+const (
+	Authorizing       CalendarConnectionState = "authorizing"
+	Connected         CalendarConnectionState = "connected"
+	Disconnected      CalendarConnectionState = "disconnected"
+	ReconnectRequired CalendarConnectionState = "reconnect_required"
+)
+
+// Defines values for CalendarExportState.
+const (
+	CalendarExportStateAttention CalendarExportState = "attention"
+	CalendarExportStateDone      CalendarExportState = "done"
+	CalendarExportStateFailed    CalendarExportState = "failed"
+	CalendarExportStateLeased    CalendarExportState = "leased"
+	CalendarExportStatePending   CalendarExportState = "pending"
+	CalendarExportStateSkipped   CalendarExportState = "skipped"
+)
+
+// Defines values for CalendarPreferencesReminderMinutes.
+const (
+	Minus1 CalendarPreferencesReminderMinutes = -1
+	N0     CalendarPreferencesReminderMinutes = 0
+	N1440  CalendarPreferencesReminderMinutes = 1440
+	N15    CalendarPreferencesReminderMinutes = 15
+	N30    CalendarPreferencesReminderMinutes = 30
+	N60    CalendarPreferencesReminderMinutes = 60
+)
+
 // Defines values for CareContextAuthorityVerified.
 const (
 	CareContextAuthorityVerifiedFalse CareContextAuthorityVerified = false
@@ -93,10 +126,10 @@ const (
 
 // Defines values for InvitationStatus.
 const (
-	InvitationStatusAccepted InvitationStatus = "accepted"
-	InvitationStatusExpired  InvitationStatus = "expired"
-	InvitationStatusPending  InvitationStatus = "pending"
-	InvitationStatusRevoked  InvitationStatus = "revoked"
+	Accepted InvitationStatus = "accepted"
+	Expired  InvitationStatus = "expired"
+	Pending  InvitationStatus = "pending"
+	Revoked  InvitationStatus = "revoked"
 )
 
 // Defines values for LocationCatalogueForeignSubdivisionMode.
@@ -128,7 +161,7 @@ const (
 
 // Defines values for PolicyAcceptanceInputTermsAccepted.
 const (
-	True PolicyAcceptanceInputTermsAccepted = true
+	PolicyAcceptanceInputTermsAcceptedTrue PolicyAcceptanceInputTermsAccepted = true
 )
 
 // Defines values for ProfilePhotoSource.
@@ -296,6 +329,41 @@ type AuthorityReviewPolicy struct {
 // CalendarActor Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.
 type CalendarActor = string
 
+// CalendarAuthorization defines model for CalendarAuthorization.
+type CalendarAuthorization struct {
+	State string `json:"state"`
+	Url   string `json:"url"`
+}
+
+// CalendarAuthorizationComplete defines model for CalendarAuthorizationComplete.
+type CalendarAuthorizationComplete struct {
+	Code  string `json:"code"`
+	State string `json:"state"`
+}
+
+// CalendarAuthorizationInput defines model for CalendarAuthorizationInput.
+type CalendarAuthorizationInput struct {
+	Confirmed CalendarAuthorizationInputConfirmed `json:"confirmed"`
+}
+
+// CalendarAuthorizationInputConfirmed defines model for CalendarAuthorizationInput.Confirmed.
+type CalendarAuthorizationInputConfirmed bool
+
+// CalendarConnection defines model for CalendarConnection.
+type CalendarConnection struct {
+	Available   bool                `json:"available"`
+	Calendar    string              `json:"calendar"`
+	Preferences CalendarPreferences `json:"preferences"`
+
+	// ReminderAttention App reminder sends with unknown or failed outcomes; they are not silently replayed.
+	ReminderAttention int                     `json:"reminderAttention"`
+	Scope             string                  `json:"scope"`
+	State             CalendarConnectionState `json:"state"`
+}
+
+// CalendarConnectionState defines model for CalendarConnection.State.
+type CalendarConnectionState string
+
 // CalendarEvent defines model for CalendarEvent.
 type CalendarEvent struct {
 	CreatedAt string `json:"createdAt"`
@@ -306,6 +374,34 @@ type CalendarEvent struct {
 	ID        string        `json:"id"`
 	Review    EventReview   `json:"review"`
 }
+
+// CalendarExport defines model for CalendarExport.
+type CalendarExport struct {
+	EventId string              `json:"eventId"`
+	State   CalendarExportState `json:"state"`
+}
+
+// CalendarExportState defines model for CalendarExport.State.
+type CalendarExportState string
+
+// CalendarExports defines model for CalendarExports.
+type CalendarExports struct {
+	Items []CalendarExport `json:"items"`
+}
+
+// CalendarPreferences defines model for CalendarPreferences.
+type CalendarPreferences struct {
+	AllDayTime   string `json:"allDayTime"`
+	IncludeTitle bool   `json:"includeTitle"`
+	QuietEnd     string `json:"quietEnd"`
+	QuietStart   string `json:"quietStart"`
+
+	// ReminderMinutes Minus one disables app reminders. Google and Apple app alerts are configured separately.
+	ReminderMinutes CalendarPreferencesReminderMinutes `json:"reminderMinutes"`
+}
+
+// CalendarPreferencesReminderMinutes Minus one disables app reminders. Google and Apple app alerts are configured separately.
+type CalendarPreferencesReminderMinutes int
 
 // CareCall defines model for CareCall.
 type CareCall struct {
@@ -493,16 +589,24 @@ type EventInput struct {
 	Date              string `json:"date"`
 	Destination       string `json:"destination"`
 
+	// DurationMinutes Explicit elapsed duration for timed events; absent on legacy or all-day events.
+	DurationMinutes *int `json:"durationMinutes,omitempty"`
+
 	// EndDate Inclusive final date; same as date for a single-day event.
-	EndDate         string                `json:"endDate"`
-	ItineraryShared bool                  `json:"itineraryShared"`
-	Kind            EventKind             `json:"kind"`
-	Notes           string                `json:"notes"`
-	Participant     EventInputParticipant `json:"participant"`
-	Time            string                `json:"time"`
-	Timezone        string                `json:"timezone"`
-	Title           string                `json:"title"`
-	TravelScope     EventInputTravelScope `json:"travelScope"`
+	EndDate string `json:"endDate"`
+
+	// InviteParents Explicitly invite the reviewed other current group parent through the creator's Google calendar; never changes care or consent.
+	InviteParents      *bool                 `json:"inviteParents,omitempty"`
+	InvitedParentEmail *string               `json:"invitedParentEmail,omitempty"`
+	InvitedParentId    *string               `json:"invitedParentId,omitempty"`
+	ItineraryShared    bool                  `json:"itineraryShared"`
+	Kind               EventKind             `json:"kind"`
+	Notes              string                `json:"notes"`
+	Participant        EventInputParticipant `json:"participant"`
+	Time               string                `json:"time"`
+	Timezone           string                `json:"timezone"`
+	Title              string                `json:"title"`
+	TravelScope        EventInputTravelScope `json:"travelScope"`
 }
 
 // EventInputParticipant defines model for EventInput.Participant.
@@ -722,6 +826,11 @@ type Message struct {
 	Sender  string `json:"sender"`
 	SentAt  string `json:"sentAt"`
 	Subject string `json:"subject"`
+}
+
+// NotificationDeviceInput defines model for NotificationDeviceInput.
+type NotificationDeviceInput struct {
+	Token string `json:"token"`
 }
 
 // Parent defines model for Parent.
@@ -1236,6 +1345,15 @@ type CancelChildAccessReviewJSONRequestBody = AccessReviewActionInput
 // ConsentToChildAccessReviewJSONRequestBody defines body for ConsentToChildAccessReview for application/json ContentType.
 type ConsentToChildAccessReviewJSONRequestBody = AccessReviewConsentInput
 
+// SaveCalendarPreferencesJSONRequestBody defines body for SaveCalendarPreferences for application/json ContentType.
+type SaveCalendarPreferencesJSONRequestBody = CalendarPreferences
+
+// StartCalendarAuthorizationJSONRequestBody defines body for StartCalendarAuthorization for application/json ContentType.
+type StartCalendarAuthorizationJSONRequestBody = CalendarAuthorizationInput
+
+// CompleteCalendarAuthorizationJSONRequestBody defines body for CompleteCalendarAuthorization for application/json ContentType.
+type CompleteCalendarAuthorizationJSONRequestBody = CalendarAuthorizationComplete
+
 // SaveReviewedChildProfileJSONRequestBody defines body for SaveReviewedChildProfile for application/json ContentType.
 type SaveReviewedChildProfileJSONRequestBody = ReviewedChildProfileInput
 
@@ -1280,6 +1398,9 @@ type CheckMessageJSONRequestBody = CheckInput
 
 // SendMessageJSONRequestBody defines body for SendMessage for application/json ContentType.
 type SendMessageJSONRequestBody = Draft
+
+// RegisterNotificationDeviceJSONRequestBody defines body for RegisterNotificationDevice for application/json ContentType.
+type RegisterNotificationDeviceJSONRequestBody = NotificationDeviceInput
 
 // UpdateProfileNameJSONRequestBody defines body for UpdateProfileName for application/json ContentType.
 type UpdateProfileNameJSONRequestBody = ProfileNameInput

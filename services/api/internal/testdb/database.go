@@ -30,12 +30,21 @@ func New(t *testing.T) *pgxpool.Pool {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := admin.Exec(t.Context(), `DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='co_parenting_app') THEN CREATE ROLE co_parenting_app NOLOGIN; END IF; END $$`); err != nil {
+	// Runtime roles are cluster-wide; packages bootstrap against the same
+	// disposable server concurrently. Serialize the existence checks and creates.
+	if err := pgx.BeginFunc(t.Context(), admin, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(t.Context(), `SELECT pg_advisory_xact_lock(72412025)`); err != nil {
+			return err
+		}
+		_, err := tx.Exec(t.Context(), `
+   DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='co_parenting_app') THEN CREATE ROLE co_parenting_app NOLOGIN; END IF; END $$;
+   DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='co_parenting_worker') THEN CREATE ROLE co_parenting_worker NOLOGIN; END IF; END $$`)
+		return err
+	}); err != nil {
+		admin.Close(context.Background())
 		t.Fatal(err)
 	}
-	if _, err := admin.Exec(t.Context(), `DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='co_parenting_worker') THEN CREATE ROLE co_parenting_worker NOLOGIN; END IF; END $$`); err != nil {
-		t.Fatal(err)
-	}
+
 	name := fmt.Sprintf("co_parenting_test_%x", rand.Text()[:12])
 	quoted := pgx.Identifier{name}.Sanitize()
 	if _, err := admin.Exec(t.Context(), "CREATE DATABASE "+quoted); err != nil {

@@ -2,8 +2,10 @@ package family
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/identity"
 	"time"
@@ -36,7 +38,7 @@ func loadEvents(month string) loader {
 			e := &item.Event
 			d := &e.Details
 			var created time.Time
-			err := row.Scan(&e.ID, &d.Kind, &d.Title, &d.Date, &d.EndDate, &d.Time, &d.Timezone, &d.Participant, &d.Notes, &d.Destination, &d.TravelScope, &d.ItineraryShared, &d.Confirmed, &d.CheckedDocumentID, &e.CreatedBy, &e.Review, &created)
+			err := row.Scan(&e.ID, &d.Kind, &d.Title, &d.Date, &d.EndDate, &d.Time, &d.Timezone, &d.Participant, &d.Notes, &d.Destination, &d.TravelScope, &d.ItineraryShared, &d.Confirmed, &d.CheckedDocumentID, &e.CreatedBy, &e.Review, &created, &d.DurationMinutes, &d.InviteParents, &d.InvitedParentId, &d.InvitedParentEmail)
 			e.CreatedAt = created.UTC().Format(time.RFC3339Nano)
 			return item, err
 		})
@@ -44,7 +46,7 @@ func loadEvents(month string) loader {
 	}
 }
 
-const eventsQuery = `SELECT id,kind,title,starts_on::text,ends_on::text,COALESCE(to_char(local_time,'HH24:MI'),''),timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,created_at FROM calendar.events WHERE family_id=$1`
+const eventsQuery = `SELECT id,kind,title,starts_on::text,ends_on::text,COALESCE(to_char(local_time,'HH24:MI'),''),timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,created_at,duration_minutes,invite_parents,invited_parent_id,invited_parent_email FROM calendar.events WHERE family_id=$1`
 
 func loadSwaps(filter swapFilter) loader {
 	return func(ctx context.Context, tx pgx.Tx, family string, data *state) error {
@@ -116,8 +118,12 @@ func persistCalendar(ctx context.Context, tx pgx.Tx, family string, before, afte
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO calendar.events(family_id,id,kind,title,starts_on,ends_on,local_time,timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,position,created_at) VALUES($1,$2,$3,$4,$5::date,$6::date,NULLIF($7,'')::time,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`, family, e.ID, d.Kind, d.Title, d.Date, d.EndDate, d.Time, d.Timezone, d.Participant, d.Notes, d.Destination, d.TravelScope, d.ItineraryShared, d.Confirmed, d.CheckedDocumentID, e.CreatedBy, e.Review, len(before.Events)+i, at)
+		_, err = tx.Exec(ctx, `INSERT INTO calendar.events(family_id,id,kind,title,starts_on,ends_on,local_time,timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,position,created_at,duration_minutes,invite_parents,invited_parent_id,invited_parent_email) VALUES($1,$2,$3,$4,$5::date,$6::date,NULLIF($7,'')::time,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)`, family, e.ID, d.Kind, d.Title, d.Date, d.EndDate, d.Time, d.Timezone, d.Participant, d.Notes, d.Destination, d.TravelScope, d.ItineraryShared, d.Confirmed, d.CheckedDocumentID, e.CreatedBy, e.Review, len(before.Events)+i, at, d.DurationMinutes, d.InviteParents, d.InvitedParentId, d.InvitedParentEmail)
 		if err != nil {
+			var pgErr *pgconn.PgError
+			if errors.As(err, &pgErr) && pgErr.ConstraintName == "calendar_invitation_review" {
+				return ErrEventInvitation
+			}
 			return err
 		}
 	}

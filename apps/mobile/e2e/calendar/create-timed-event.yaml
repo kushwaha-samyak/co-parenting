@@ -1,0 +1,76 @@
+appId: au.commonground.local
+---
+- stopApp
+- launchApp:
+    arguments:
+      RCT_jsLocation: ${METRO_ADDRESS}
+- tapOn:
+    text: Open
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: tab-calendar
+    timeout: 60000
+- tapOn:
+    id: tab-calendar
+- openLink: commonground://calendar?date=${EVENT_DATE}
+- tapOn:
+    text: Open
+    optional: true
+- extendedWaitUntil:
+    visible: Add event
+    timeout: 15000
+- tapOn: Add event
+- scrollUntilVisible:
+    element:
+      id: input-Event title
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: input-Event title
+- inputText: ${EVENT_TITLE}
+- tapOn: Done editing
+- scrollUntilVisible:
+    element:
+      id: input-Event time
+    direction: DOWN
+- tapOn:
+    id: input-Event time
+- inputText: "15:30"
+- tapOn: Done editing
+- scrollUntilVisible:
+    element:
+      id: input-Event duration in minutes
+    direction: DOWN
+- tapOn:
+    id: input-Event duration in minutes
+- eraseText
+- inputText: "45"
+- tapOn: Done editing
+- scrollUntilVisible:
+    element: Review event
+    direction: DOWN
+- tapOn: Review event
+- assertVisible: Review shared event
+- assertVisible: 45 minutes
+- takeScreenshot: ${EVIDENCE_PATH}/event-review
+- scrollUntilVisible:
+    element: Save shared event
+    direction: DOWN
+- tapOn: Save shared event
+- extendedWaitUntil:
+    visible: Add event
+    timeout: 15000
+- scrollUntilVisible:
+    element: ${EVENT_TITLE}
+    direction: DOWN
+- scrollUntilVisible:
+    element: 45 minutes
+    direction: DOWN
+- assertVisible: 45 minutes
+- takeScreenshot: ${EVIDENCE_PATH}/event-reopened
+- scrollUntilVisible:
+    element: Calendar connections and reminders
+    direction: DOWN
+- tapOn: Calendar connections and reminders
+- assertVisible: Calendar connections require a signed-in account.

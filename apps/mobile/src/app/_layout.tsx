@@ -1,3 +1,4 @@
+import { ReminderRuntime } from "@/features/notifications/ReminderRuntime";
 import "../global.css";
 import { HostedGate } from "@/features/auth/HostedGate";
 import {
@@ -53,6 +54,7 @@ export default function RootLayout() {
             }}
           >
             <HostedGate>
+              <ReminderRuntime />
               <Stack screenOptions={{ headerShown: false }} />
             </HostedGate>
           </SafetyContext.Provider>
