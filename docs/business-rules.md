@@ -16,6 +16,41 @@ Family is the relationship boundary; each parent has a separate account and tier
 
 All consequential writes use stable command identity and persist the result with the effect. Same command/same body returns the original result; same command/different body conflicts. Lost response does not authorize a new command. Family scope, input bounds, allowed state transition and current entitlement are rechecked on the server.
 
+## Australian jurisdiction and family authority — 13 December 2026
+
+Confirmed product requirements; the new onboarding/authority controls are not
+claimed as implemented by the documentation increment. The
+[Australian governance reference](governance/australia/README.md) supplies the
+research, proposed end-to-end/API design and explicit legal/release review gates.
+
+- Require each adult's declared country and state/territory of usual residence,
+  separately from the family's declared care country and state/territory where
+  the child usually lives. Support an explicit review path for multiple,
+  uncertain or disputed care contexts; never fabricate location or a legal
+  jurisdiction to complete signup. Collect no precise address or GPS location
+  for ordinary onboarding. Personal residence is account-private by default.
+- Initial care guidance is AU-first with all six states and two territories
+  considered separately. Overseas adult residence does not itself remove
+  parental responsibility, legal standing or app access. Actual app admission,
+  cross-border scope and complex cases require the approved support policy;
+  residence, citizenship, family jurisdiction and hosting region are distinct.
+- Self-declared location, an accepted workspace invitation or workspace ownership
+  does not establish parentage, decision authority, lawful contact or verified
+  legal jurisdiction. Recheck approved child/resource-specific authority and
+  restrictions before reads, writes, files, exports, notifications and workers.
+- Equal treatment in the app is not a presumption of equal parenting time or
+  equal legal decision-making. Preserve relevant reviewed order/authority scope.
+  An adult's departure, inactivity, alleged abandonment, non-payment or claimed
+  renunciation must not automatically trigger parent removal or declare legal
+  responsibilities ended. Family access restriction/removal needs an approved
+  scoped safety/review process with recovery and appeal; generic workspace-owner
+  administration is not that process.
+- Distinguish coordination records, drafts, agreements, parenting plans and court
+  orders. Do not claim that app usage/confirmation automatically creates a court
+  order, enforceable agreement, travel permission or guaranteed admissible
+  evidence. Regional legal recommendations require reviewed, versioned sources
+  and explicit applicability; unavailable or disputed policy is not permission.
+
 ## Local calendar delivery — 11 December 2026
 
 Ordinary events retain all seven prototype kinds and reviewed travel fields. Dates use the explicit family timezone; a blank time means all-day. Travel end dates are inclusive. Event records never change care, including user-entered Handover notes. Applied travel notice/itinerary/consent requirements produce review concerns, not permission to travel. A save binds to the reviewed applied document ID.

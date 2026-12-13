@@ -12,6 +12,13 @@ membership must not silently grant the role of the other parent. Children do not
 sign in. Personal subscriptions and private wellbeing content remain personal.
 The app is AU-first, country/state aware and minimizes child data.
 
+Mandatory adult residence country/state and separate family care jurisdiction
+are confirmed requirements. Use the [Australian governance reference](governance/australia/README.md)
+for federal/all-state research, authority/safety journeys, proposed API/data
+design and unresolved legal review gates. Location declaration is not legal
+verification, and overseas departure must not automatically remove a parent.
+This requirement is not yet delivered onboarding behaviour.
+
 The product offers calm communication, trustworthy records, reviewed parenting
 rules and predictable coordination. It does not monitor location or reading,
 rank parents, diagnose, prescribe doses, establish court admissibility, or turn

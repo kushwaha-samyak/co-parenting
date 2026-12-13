@@ -1,5 +1,13 @@
 # Verification log
 
+## Australian governance research — 13 December 2026
+
+[Research and documentation evidence](verification/2026-12-13-australian-governance.md)
+records the federal/all-six-state/two-territory reference, 55 source entries,
+88 retrieval records, mandatory personal/family location requirements, proposed
+API/authority journeys, structural checks and explicit legal/implementation gaps.
+This is documentation acceptance, not legal approval or delivered API behaviour.
+
 ## MVP 1 AWS audit — 12 December 2026
 
 [Delivery audit](verification/mvp1-aws-delivery-2026-12-12.md) records 31 deployed-contract operations, four additional local operations, 90 passing protected-operation auth checks and the corrected health redirect finding, live schema metadata, the verified AWS signup hardening release and remaining full-goal gaps. Real native sign-out/cold restart/Google relogin passed on iOS and Android; SQL integration and concurrent subject-isolation acceptance passed. This does not mark the full MVP complete.
