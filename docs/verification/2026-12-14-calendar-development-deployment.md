@@ -235,7 +235,7 @@ was treated as Apple-team selection or provider consent. Issue #89 stays open.
 ## Google Play internal release — 14 December 2026
 
 A local `eas build --platform android --profile play-testing --local
---non-interactive` completed in 10m49s from main
+--non-interactive` succeeded (Gradle reported 5m06s) from main
 `c0ca6a6828e14433c91a289d05906bbecd2e111e` (documentation follow-up to verified
 code `35d370f`). Unlike the smaller review APK, this bundle includes all four
 architectures: arm64-v8a, armeabi-v7a, x86 and x86_64. No emulator was launched.
