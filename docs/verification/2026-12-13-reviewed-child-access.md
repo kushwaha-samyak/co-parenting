@@ -76,7 +76,7 @@ verification/direct development delivery agreement, the passing local gates and
 named migration approval support deployment through the owning repository script.
 Independent live artifact/schema/authentication verification remains required.
 
-## Development delivery verified — 13 December 2026, 08:33 UTC
+## Development delivery verified — 13 December 2026
 
 PR #138 merged as `a1406f68ab168d43b5575f1ed1336e27551c1b90`. PR #139 added
 the owner-requested repository-only temporary-public CI/restoration rule to
@@ -96,7 +96,7 @@ Hosted runs for main 1321e279:
 Independent read-only verification used the existing SSO Admin identity in AWS
 account 737498657979, ap-south-1. All five deployed function ZIP SHA256 hashes
 matched locally built canonical source. `co_parenting`/`co_parenting_migrator`
-reported eleven domain schemas, fourteen canonical migration checksums and
+reported eleven reported schemas, fourteen canonical migration checksums and
 verified runtime privileges/protection triggers. Public health returned 200;
 eleven protected calls returned 401, including spoofed local actor headers on the
 new policy, reviewer and child routes. No consent, review, appointment or child
