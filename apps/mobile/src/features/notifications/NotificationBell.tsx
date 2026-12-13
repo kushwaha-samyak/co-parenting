@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { FlatList, Modal, Pressable, Text, View } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { FlatList, Pressable, Text, View } from "react-native";
+import { ModalFrame } from "@/ui/ModalFrame";
 import { SymbolView } from "expo-symbols";
 import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
@@ -171,13 +171,7 @@ function ScopedBell({
           />
         ) : null}
       </Pressable>
-      <Modal
-        visible={open}
-        animationType="slide"
-        onRequestClose={() => setOpen(false)}
-      >
-        <SafeAreaProvider>
-          <SafeAreaView className="flex-1 bg-paper">
+      <ModalFrame visible={open} onClose={() => setOpen(false)}>
             <View className="gap-3 border-b border-forest/10 p-5">
               <View className="flex-row items-center justify-between gap-3">
                 <Text
@@ -193,7 +187,9 @@ function ScopedBell({
                 />
               </View>
               <Text className="font-semibold text-forest">
-                {account.group.name}
+                {account.group.kind === "family_setup"
+                  ? account.group.name
+                  : "Personal records"}
               </Text>
               <Text className="text-sm leading-5 text-muted">
                 Recent changes in this family or records area. Updates may take
@@ -360,9 +356,7 @@ function ScopedBell({
                 ) : null
               }
             />
-          </SafeAreaView>
-        </SafeAreaProvider>
-      </Modal>
+      </ModalFrame>
     </>
   );
 }

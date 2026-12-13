@@ -1,0 +1,38 @@
+{
+  "id": "family-docket-files",
+  "version": 1,
+  "owner": "services/api/internal/storage",
+  "status": "development",
+  "canonicalContract": "api/openapi.yaml",
+  "specification": "docs/specs/family-docket-files-v1.md",
+  "operationIds": [
+    "listFiles",
+    "prepareFileUpload",
+    "completeFileUpload",
+    "getFileDownload",
+    "manageFile",
+    "retryFileUpload",
+    "fileShares"
+  ],
+  "authentication": "verified-session",
+  "accessScopes": [
+    "owner-private-files",
+    "current-family-setup-membership",
+    "explicit-file-share"
+  ],
+  "dataClassifications": [
+    "private-source-files",
+    "file-metadata",
+    "sharing-command-metadata"
+  ],
+  "capabilitiesGranted": [
+    "family-docket-view-download"
+  ],
+  "migration": "services/api/internal/database/migrations/0007_file_sharing.sql",
+  "tests": [
+    "services/api/internal/storage/family_docket_test.go",
+    "services/api/internal/httpapi/family_setup_integration_test.go",
+    "apps/mobile/src/features/gallery/GalleryScreen.test.tsx"
+  ],
+  "evidence": "docs/verification/2026-12-13-family-docket.md"
+}

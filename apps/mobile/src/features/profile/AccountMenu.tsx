@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { profileQueryOptions } from "./queries";
 import { router } from "expo-router";
 import { useAccount } from "@/features/auth/HostedGate";
+import { ActionRow } from "@/ui/ActionRow";
 import { Button } from "@/ui/Button";
 
 export function AccountMenu() {
@@ -117,35 +118,31 @@ function SignedInAccountMenu({
               <Text className="text-sm text-muted">
                 {account.group.kind === "family_setup"
                   ? account.group.name
-                  : `Records area · ${account.group.name}`}
+                  : "Personal records"}
               </Text>
               <View className="my-1 h-px bg-paper" />
-              <Button
-                secondary
+              <ActionRow
                 label="Your profile"
                 onPress={() => {
                   close();
                   router.push("/profile");
                 }}
               />
-              <Button
-                secondary
+              <ActionRow
                 label="My family"
                 onPress={() => {
                   close();
                   router.push("/family");
                 }}
               />
-              <Button
-                secondary
+              <ActionRow
                 label="Location and policies"
                 onPress={() => {
                   close();
                   router.push("/setup");
                 }}
               />
-              <Button
-                secondary
+              <ActionRow
                 label="My records"
                 onPress={() => {
                   close();

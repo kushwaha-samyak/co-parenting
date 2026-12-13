@@ -151,6 +151,11 @@ const (
 	DecisionDecline SwapDecisionInputDecision = "declined"
 )
 
+// Defines values for ListFilesParamsScope.
+const (
+	Personal ListFilesParamsScope = "personal"
+)
+
 // Defines values for ListFilesParamsSort.
 const (
 	Date ListFilesParamsSort = "date"
@@ -538,8 +543,11 @@ type FileCommandResult struct {
 type FileInput struct {
 	Checksum    string               `json:"checksum"`
 	ContentType FileInputContentType `json:"contentType"`
-	Name        string               `json:"name"`
-	Size        int64                `json:"size"`
+
+	// FamilyID Explicit Family docket destination. Omit for a personal owner-private upload, independent of the active family context. Current family parent membership is required; ready uploads are automatically available to that family's parents.
+	FamilyID *string `json:"familyId,omitempty"`
+	Name     string  `json:"name"`
+	Size     int64   `json:"size"`
 }
 
 // FileInputContentType defines model for FileInput.ContentType.
@@ -559,18 +567,21 @@ type FilePage struct {
 
 // FileRecord defines model for FileRecord.
 type FileRecord struct {
-	CanDelete   bool             `json:"canDelete"`
-	CanEdit     bool             `json:"canEdit"`
-	Checksum    string           `json:"checksum"`
-	ContentType string           `json:"contentType"`
-	CreatedAt   string           `json:"createdAt"`
-	GroupID     string           `json:"groupId"`
-	ID          string           `json:"id"`
-	Name        string           `json:"name"`
-	OwnerID     string           `json:"ownerId"`
-	Revision    int              `json:"revision"`
-	Size        int64            `json:"size"`
-	Status      FileRecordStatus `json:"status"`
+	CanDelete   bool   `json:"canDelete"`
+	CanEdit     bool   `json:"canEdit"`
+	Checksum    string `json:"checksum"`
+	ContentType string `json:"contentType"`
+	CreatedAt   string `json:"createdAt"`
+
+	// FamilyID Present for a source uploaded directly into a family docket; its current parents automatically have read access.
+	FamilyID *string          `json:"familyId,omitempty"`
+	GroupID  string           `json:"groupId"`
+	ID       string           `json:"id"`
+	Name     string           `json:"name"`
+	OwnerID  string           `json:"ownerId"`
+	Revision int              `json:"revision"`
+	Size     int64            `json:"size"`
+	Status   FileRecordStatus `json:"status"`
 }
 
 // FileRecordStatus defines model for FileRecord.Status.
@@ -1073,7 +1084,12 @@ type RequestChildAccessReviewParams struct {
 
 // ListFilesParams defines parameters for ListFiles.
 type ListFilesParams struct {
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+	// FamilyId List the specified family docket. Requires current membership in that family; cannot be combined with personal scope.
+	FamilyId *string `form:"familyId,omitempty" json:"familyId,omitempty"`
+
+	// Scope Use personal to exclude sources uploaded directly into a family docket. Omit for the compatible owner library.
+	Scope  *ListFilesParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+	Cursor *string               `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// Sort Sort key. Defaults to date.
 	Sort *ListFilesParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
@@ -1087,6 +1103,9 @@ type ListFilesParams struct {
 	// Q Case-insensitive literal match on the file name.
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
 }
+
+// ListFilesParamsScope defines parameters for ListFiles.
+type ListFilesParamsScope string
 
 // ListFilesParamsSort defines parameters for ListFiles.
 type ListFilesParamsSort string

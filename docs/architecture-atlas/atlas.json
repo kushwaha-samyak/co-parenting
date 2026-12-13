@@ -463,7 +463,7 @@
       ],
       [
         "TOOLS + HANDOFFS · PLANNED",
-        "Device photo picker / permission.\nPrivate upload storage, file validation, metadata stripping and face processing.\nRead API exposes only allowed derived media.\nNo assumed face-processing vendor or accuracy.",
+        "Gallery source increment · 13 Dec 2026: camera at-use permission, system albums and file picker feed personal uploads or an explicitly selected family docket. Ready family-docket files automatically reach current parents; personal files require explicit family sharing. No extra approval or ownership transfer. Photos convert to JPEG; files remain source bytes. Details expose Share; long-press offers authorised Share/Delete reviews with explicit confirmation. See private-file-sharing.md and dated verification.\nMoments processing, both-parent consent and controlled derived release remain planned; no face-processing vendor is assumed.",
         "violet"
       ],
       [

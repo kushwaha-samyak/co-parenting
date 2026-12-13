@@ -15,7 +15,9 @@ func restrictedFamilyRequests() gin.HandlerFunc {
 			return
 		}
 		switch c.Request.Method + " " + c.FullPath() {
-		case "GET /api/v1/authority-policy", "GET /api/v1/families/:familyId/access-reviews", "POST /api/v1/families/:familyId/access-reviews",
+		case "GET /api/v1/files", "POST /api/v1/files/uploads", "POST /api/v1/files/:fileId/manage", "GET /api/v1/files/:fileId/shares",
+			"POST /api/v1/files/:fileId/retry", "POST /api/v1/files/:fileId/complete", "POST /api/v1/files/:fileId/download",
+			"GET /api/v1/authority-policy", "GET /api/v1/families/:familyId/access-reviews", "POST /api/v1/families/:familyId/access-reviews",
 			"GET /api/v1/access-reviews/:reviewId", "POST /api/v1/access-reviews/:reviewId/consent", "POST /api/v1/access-reviews/:reviewId/cancel", "POST /api/v1/access-reviews/:reviewId/appeals",
 			"GET /api/v1/families/:familyId/children", "GET /api/v1/children/:childId", "PUT /api/v1/children/:childId", "GET /api/v1/activity",
 			"GET /api/v1/reviewer/access", "GET /api/v1/reviewer/reviews", "GET /api/v1/reviewer/reviews/:reviewId", "POST /api/v1/reviewer/reviews/:reviewId/claim", "POST /api/v1/reviewer/reviews/:reviewId/proposal", "POST /api/v1/reviewer/reviews/:reviewId/decision",
