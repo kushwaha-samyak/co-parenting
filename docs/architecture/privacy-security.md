@@ -5,6 +5,12 @@ implemented controls and remaining acceptance gaps; it is not a production
 security certification. See the [dated review](../verification/privacy-security-2026-12-13.md)
 for observed checks and the [business rules](../business-rules.md) for product authority.
 
+The [Australian governance reference](../governance/australia/README.md) adds the
+13 December federal/all-state research and planned jurisdiction/authority,
+privacy/records and operating controls. Its review gates complement the current
+implementation gaps below; the proposed controls are not deployed by that
+documentation increment.
+
 ## Assets and trust boundaries
 
 Messages, child/family information, care plans, health/wellbeing content, file
