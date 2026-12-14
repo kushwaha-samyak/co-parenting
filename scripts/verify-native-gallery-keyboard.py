@@ -77,7 +77,7 @@ def main():
             )
             if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
                 adb("shell", "input", "keyevent", "4")
-            wait("No matching records. Try another search or filter.")
+            wait("Nothing matches. Try a different search or filter.")
             tap("Clear search and filters")
             wait(config.fixture_name)
             assert wait("All").get("checked") == "true"
