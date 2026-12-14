@@ -142,3 +142,9 @@ selected radio/result, and filter clearing. It logs no account identifiers and
 cleans up its temporary UI XML. It neither sends invitations nor edits/shares/
 deletes records. Source syntax and the shared gate passed before packaging;
 the unchanged native scenario must pass on the final signed build before merge.
+
+The second-tap baseline correctly changed Photos to checked; its harness then
+used a stale empty-state sentence. Native inspection confirmed the actual live
+message “Nothing matches. Try a different search or filter.” The committed
+regression uses that observed text. This selector correction does not change
+application source or weaken the first-tap/keyboard assertions.
