@@ -155,3 +155,10 @@ required value. The radio regression verifies a change to mediation is carried
 into the saved reference payload alongside selected care-parent slots. This
 changes presentation/interaction, not the allowed document kinds or authority.
 The final shared gate remains **55 suites / 281 tests**.
+
+The first fixed-build regression correctly observed Photos selected on its
+first tap, then used Android Back to hide the IME. On this API-36 image that
+Back action navigated to Today, invalidating the subsequent result assertion.
+The harness now submits the single-line search input with Enter instead; the
+first-tap assertion remains before keyboard dismissal. This is a test-driver
+correction, not a relaxation of the application interaction check.
