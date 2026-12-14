@@ -123,3 +123,22 @@ returned to file details. The initial harness assumed one Android Back event
 would close the browser, which was not true for that browser state; no app-button
 failure is claimed from that harness assumption. No real personal file was read
 or shared. The synthetic uploaded record remains in the development account.
+
+## Reproduced swallowed gallery tap
+
+A real missed-tap case was reproduced on the signed development app: after
+typing UI in gallery search with the software keyboard visible, one Photos tap
+left Photos unchecked and All checked, while only dismissing the keyboard.
+A second tap with the keyboard closed selected Photos and showed the expected
+empty filtered result. The outer gallery already retained keyboard taps, but
+its nested horizontal filter and sort ScrollViews used the default behavior.
+Both now retain handled taps. This is the proven interaction cause for that
+case, rather than a general assertion about all reported unresponsive buttons.
+
+`scripts/verify-native-gallery-keyboard.py` reproduces the real interaction on
+an explicitly selected owned emulator with an existing clearly named synthetic
+fixture. It asserts a visible software keyboard, exactly one filter tap, the
+selected radio/result, and filter clearing. It logs no account identifiers and
+cleans up its temporary UI XML. It neither sends invitations nor edits/shares/
+deletes records. Source syntax and the shared gate passed before packaging;
+the unchanged native scenario must pass on the final signed build before merge.

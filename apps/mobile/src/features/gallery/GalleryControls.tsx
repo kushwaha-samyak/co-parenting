@@ -70,6 +70,7 @@ export function GalleryControls(props: {
       />
       <ScrollView
         horizontal
+        keyboardShouldPersistTaps="handled"
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: 8 }}
         accessibilityRole="radiogroup"
@@ -93,6 +94,7 @@ export function GalleryControls(props: {
       {sorting ? (
         <ScrollView
           horizontal
+          keyboardShouldPersistTaps="handled"
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ gap: 8 }}
           accessibilityRole="radiogroup"
