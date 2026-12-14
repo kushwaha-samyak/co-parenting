@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Alert, Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
+import { Choice } from "@/ui/Choice";
 import { Checkbox } from "@/ui/Checkbox";
 import { FormScroll } from "@/ui/FormScroll";
 import { FormField } from "@/ui/FormField";
@@ -318,15 +319,15 @@ export function DocumentEditor({
             onChangeText={(anchorDate) => rule({ anchorDate })}
             autoCapitalize="none"
           />
-          <Checkbox
+          <Choice
             label={`First week with ${parentLabels.alex}`}
-            checked={input.rules.anchorParent === "alex"}
-            onChange={() => rule({ anchorParent: "alex" })}
+            selected={input.rules.anchorParent === "alex"}
+            onPress={() => rule({ anchorParent: "alex" })}
           />
-          <Checkbox
+          <Choice
             label={`First week with ${parentLabels.jordan}`}
-            checked={input.rules.anchorParent === "jordan"}
-            onChange={() => rule({ anchorParent: "jordan" })}
+            selected={input.rules.anchorParent === "jordan"}
+            onPress={() => rule({ anchorParent: "jordan" })}
           />
           <FormField
             label="Family timezone"
@@ -448,15 +449,15 @@ export function DocumentEditor({
                   onChangeText={(end) => change({ end })}
                   autoCapitalize="none"
                 />
-                <Checkbox
-                  label={`${parentLabels.alex} has care in period ${i + 1}`}
-                  checked={item.parent === "alex"}
-                  onChange={() => change({ parent: "alex" })}
+                <Choice
+                  label={`Care in period ${i + 1}: ${parentLabels.alex}`}
+                  selected={item.parent === "alex"}
+                  onPress={() => change({ parent: "alex" })}
                 />
-                <Checkbox
-                  label={`${parentLabels.jordan} has care in period ${i + 1}`}
-                  checked={item.parent === "jordan"}
-                  onChange={() => change({ parent: "jordan" })}
+                <Choice
+                  label={`Care in period ${i + 1}: ${parentLabels.jordan}`}
+                  selected={item.parent === "jordan"}
+                  onPress={() => change({ parent: "jordan" })}
                 />
                 <Button
                   secondary
