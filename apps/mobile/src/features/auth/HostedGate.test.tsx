@@ -124,7 +124,7 @@ test("keeps verified account details behind the menu and preserves account actio
   expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
   expect(screen.getByText("jordan@example.invalid")).toBeTruthy();
-  expect(screen.getByText("Personal records")).toBeTruthy();
+  expect(screen.getByText("Personal account")).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Your profile" }));
   expect(router.push).toHaveBeenCalledWith("/profile");
   expect(screen.queryByText("jordan@example.invalid")).toBeNull();

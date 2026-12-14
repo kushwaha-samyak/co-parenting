@@ -90,7 +90,7 @@ function mount(destination: "personal" | "family" = "personal") {
   client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
-  render(
+  return render(
     <QueryClientProvider client={client}>
       <GalleryScreen destination={destination} />
     </QueryClientProvider>,
@@ -193,9 +193,12 @@ test("an empty gallery explains the next step", async () => {
 });
 
 test("no matches offers a way back to everything", async () => {
-  jest.mocked(listFiles).mockResolvedValue({ files: [], nextCursor: "" });
+  jest
+    .mocked(listFiles)
+    .mockResolvedValueOnce({ files: [record("1", "plan.pdf")], nextCursor: "" })
+    .mockResolvedValue({ files: [], nextCursor: "" });
   mount();
-  await screen.findByText(/No records yet/);
+  await screen.findByText("plan.pdf");
   fireEvent.press(screen.getByRole("radio", { name: "Photos" }));
   fireEvent.press(
     await screen.findByRole("button", { name: "Clear search and filters" }),
@@ -418,19 +421,17 @@ test("upload choices stay collapsed until Add is opened", async () => {
 });
 
 test("family docket queries only the selected family and explains automatic sharing", async () => {
-  jest
-    .mocked(useAccount)
-    .mockReturnValue({
-      user: { id: "parent", email: "p@example.test" },
-      group: {
-        id: "family",
-        name: "Two homes",
-        ownerId: "parent",
-        kind: "family_setup",
-      },
-      selectGroup: jest.fn(),
-      signOut: jest.fn(),
-    });
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "parent", email: "p@example.test" },
+    group: {
+      id: "family",
+      name: "Two homes",
+      ownerId: "parent",
+      kind: "family_setup",
+    },
+    selectGroup: jest.fn(),
+    signOut: jest.fn(),
+  });
   mount("family");
   await screen.findByText("plan.pdf");
   expect(lastQuery()).toMatchObject({ familyId: "family" });
@@ -444,4 +445,42 @@ test("secondary sorting stays collapsed until requested", async () => {
   expect(screen.queryByRole("radio", { name: "Size" })).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "Sort · Newest first" }));
   expect(screen.getByRole("radio", { name: "Size" })).toBeVisible();
+});
+
+test("a new empty library shows Add without search and sorting clutter", async () => {
+  jest.mocked(listFiles).mockResolvedValue({ files: [], nextCursor: "" });
+  mount();
+  await screen.findByText(/No records yet/);
+  expect(
+    screen.getByRole("button", { name: "Add photo or file" }),
+  ).toBeEnabled();
+  expect(screen.queryByLabelText("Search files")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Sort · Newest first" }),
+  ).toBeNull();
+});
+
+test("previous gallery results never remain visible after switching accounts", async () => {
+  jest
+    .mocked(listFiles)
+    .mockResolvedValueOnce({
+      files: [record("private-a", "private-a.pdf")],
+      nextCursor: "",
+    })
+    .mockImplementation(() => new Promise(() => {}));
+  const view = mount();
+  await screen.findByText("private-a.pdf");
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "other-parent", email: "other@example.test" },
+    group: { id: "workspace", name: "Home", ownerId: "other-parent" },
+    selectGroup: jest.fn(),
+    signOut: jest.fn(),
+  });
+  view.rerender(
+    <QueryClientProvider client={client}>
+      <GalleryScreen />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByLabelText("Loading gallery")).toBeVisible();
+  expect(screen.queryByText("private-a.pdf")).toBeNull();
 });
