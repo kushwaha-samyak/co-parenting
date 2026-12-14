@@ -25,7 +25,8 @@ import { Button } from "@/ui/Button";
 import { Checkbox } from "@/ui/Checkbox";
 import { FormScroll } from "@/ui/FormScroll";
 import { SafetyActions } from "@/ui/SafetyActions";
-import { SafetyContext } from "@/ui/Screen";
+import { SafetyContext, Screen } from "@/ui/Screen";
+import { ActionRow } from "@/ui/ActionRow";
 import { LocationField } from "./LocationField";
 import { PolicyText } from "./PolicyText";
 
@@ -59,7 +60,12 @@ function Frame({
           <Text className="text-sm font-semibold tracking-widest text-forest">
             COMMON GROUND · SETUP
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Sign out" onPress={onSignOut} className="min-h-11 justify-center px-2">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sign out"
+            onPress={onSignOut}
+            className="min-h-11 justify-center px-2"
+          >
             <Text className="text-sm font-semibold text-forest">Sign out</Text>
           </Pressable>
         </View>
@@ -102,6 +108,7 @@ export function SetupGate({
     staleTime: Infinity,
   });
   const [editing, setEditing] = useState<Stage | null>(null);
+  const [showPolicies, setShowPolicies] = useState(false);
   async function refresh() {
     const results = await Promise.all([
       onboarding.refetch(),
@@ -145,11 +152,7 @@ export function SetupGate({
         </FormScroll>
       </Frame>
     );
-  if (
-    !state ||
-    !notices ||
-    !catalogue.data
-  )
+  if (!state || !notices || !catalogue.data)
     return (
       <Frame onSignOut={onSignOut}>
         <ActivityIndicator accessibilityLabel="Checking required setup" />
@@ -166,60 +169,80 @@ export function SetupGate({
   const stage = required ?? editing;
   if (!stage)
     return (
-      <Frame onSignOut={onSignOut}>
+      <Screen title="Location and policies" onBack={onDone}>
         <FormScroll step={0}>
-          <Text
-            accessibilityRole="header"
-            className="text-3xl font-semibold text-ink"
-          >
-            Location and policies
+          <View className="gap-3 rounded-3xl bg-white p-4">
+            <Text className="text-sm font-semibold text-forest">
+              YOUR RESIDENCE
+            </Text>
+            <Text className="text-base text-ink">
+              Your usual residence:{" "}
+              {locationName(state.residence!.location, catalogue.data)}.
+            </Text>
+            <ActionRow
+              label="Update residence"
+              onPress={() => setEditing("residence")}
+            />
+          </View>
+          <View className="gap-3 rounded-3xl bg-white p-4">
+            <Text className="text-sm font-semibold text-forest">
+              CARE LOCATION
+            </Text>
+            <Text className="text-base text-ink">
+              Your private care declaration for this workspace:{" "}
+              {locationName(state.ownCareDeclaration!.location, catalogue.data)}
+              .
+            </Text>
+            <ActionRow
+              label="Update care declaration"
+              onPress={() => setEditing("care")}
+            />
+          </View>
+          <Text className="text-sm leading-5 text-muted">
+            These are your private declarations, not verified legal authority.
+            Moving overseas does not automatically remove a parent.
           </Text>
-          <Text className="text-base leading-6 text-ink">
-            Your usual residence:{" "}
-            {locationName(state.residence!.location, catalogue.data)}.
-          </Text>
-          <Text className="text-base leading-6 text-ink">
-            Your private care declaration for this workspace:{" "}
-            {locationName(state.ownCareDeclaration!.location, catalogue.data)}.
-          </Text>
-          <Text className="text-base leading-6 text-muted">
-            Self-declared information. Legal authority and guidance remain
-            unverified. An overseas move does not automatically remove a parent.
-          </Text>
-          <Button
-            secondary
-            label="Update residence"
-            onPress={() => setEditing("residence")}
-          />
-          <Button
-            secondary
-            label="Update care declaration"
-            onPress={() => setEditing("care")}
-          />
-          <Text className="text-sm text-muted">
-            Policy acknowledgement recorded: {notices.acceptedAt}
-          </Text>
-          <PolicyText policy={notices.policy} />
+          <View className="gap-2 rounded-3xl bg-white p-4">
+            <Text className="text-sm font-semibold text-forest">
+              PRIVACY AND TERMS
+            </Text>
+            <Text className="text-sm text-muted">
+              Acknowledged{" "}
+              {new Date(notices.acceptedAt!).toLocaleDateString("en-AU")}
+            </Text>
+            <Button
+              variant="text"
+              label="Read privacy and terms"
+              accessibilityState={{ expanded: showPolicies }}
+              onPress={() => setShowPolicies(!showPolicies)}
+            />
+          </View>
           <Button label="Done" onPress={() => onDone?.()} />
+          {showPolicies ? <PolicyText policy={notices.policy} /> : null}
         </FormScroll>
-      </Frame>
+      </Screen>
     );
-  return (
-    <Frame onSignOut={onSignOut}>
-      <SetupJourney
-        key={`${stage}:${state.residence?.revision}:${state.ownCareDeclaration?.revision}:${notices.policy.contentHash}`}
-        stage={stage}
-        state={state}
-        policies={notices}
-        catalogue={catalogue.data}
-        groupId={groupId}
-        onSaved={async () => {
-          await refresh();
-          setEditing(null);
-        }}
-        onCancel={required ? undefined : () => setEditing(null)}
-      />
-    </Frame>
+  const journey = (
+    <SetupJourney
+      key={`${stage}:${state.residence?.revision}:${state.ownCareDeclaration?.revision}:${notices.policy.contentHash}`}
+      stage={stage}
+      state={state}
+      policies={notices}
+      catalogue={catalogue.data}
+      groupId={groupId}
+      onSaved={async () => {
+        await refresh();
+        setEditing(null);
+      }}
+      onCancel={required ? undefined : () => setEditing(null)}
+    />
+  );
+  return review && !required ? (
+    <Screen title="Location and policies" onBack={() => setEditing(null)}>
+      {journey}
+    </Screen>
+  ) : (
+    <Frame onSignOut={onSignOut}>{journey}</Frame>
   );
 }
 
@@ -391,7 +414,10 @@ function SetupJourney({
             onChange={setLocation}
           />
           {!validLocation ? (
-            <Text accessibilityLiveRegion="polite" className="text-sm text-muted">
+            <Text
+              accessibilityLiveRegion="polite"
+              className="text-sm text-muted"
+            >
               {!location.countryCode
                 ? "Choose a country to continue."
                 : location.countryCode === "AU"

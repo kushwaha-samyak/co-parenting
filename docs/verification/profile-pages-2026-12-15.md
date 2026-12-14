@@ -1,0 +1,61 @@
+# Profile pages and interaction review — 15 December 2026
+
+The owner requested a cleaner account menu and each destination, and reported
+unresponsive buttons. The supplied account screenshot contains a real email;
+it is preserved locally under the snapshots directory and excluded from Git.
+No unredacted account screenshots will be published.
+
+## Reproduction and observed behavior
+
+On installed signed v43, Your profile and My family opened from the account
+menu. The create-family form opened and cancelled without creating records.
+Profile → edit name → open account menu → My records also opened on one tap
+with the keyboard active. No general dead-button failure was reproduced.
+A specific-button clarification was requested while work continued. The
+initial family navigation harness incorrectly expected a back control on a
+root tab; it failed there, not on an app button. Native evaluation of the new
+build is recorded separately below; mocked navigation is not runtime acceptance.
+
+## Implemented changes
+
+- Compact account sheet with two safety tools sharing one row, quiet Sign out,
+  clearer personal-account context and consistent accessible touch targets.
+  Opening it dismisses the form keyboard; its scroll view retains action taps.
+  Every destination and Sign out has callback/menu-dismissal coverage.
+- Profile uses one identity card, optional photo controls and optional technical
+  account details. Edits show progress, confirmed success or recovery feedback.
+  The shared keyboard-aware FormScroll keeps editing controls usable.
+- Location/policy review uses the normal signed-in screen and back control.
+  Current declarations appear in separate cards. Full accepted notices are
+  optional and Done precedes them; mandatory first-use policy acceptance and
+  separate residence/care requirements remain unchanged. Editing can cancel
+  back to the review without a save.
+- A genuinely empty gallery prioritises Add. Search/filter/sort appear when
+  useful; current-account previous results stay visible with an updating notice
+  during query changes so controls do not unmount. The account/workspace keyed
+  library remounts on scope changes; a regression proves private prior-account
+  results are not retained for a new account.
+- Support prioritises its working safety action and makes message-check detail
+  optional. The nonfunctional future-progress card is removed. Its route is a
+  thin feature entry; message-check rules and root safety behavior are unchanged.
+- Family and message permissions, membership/consent and provider connection
+  requirements are preserved. No invitation or new family authority is inferred.
+
+## Verification
+
+Red tests first reproduced expanded controls/IDs, mandatory inline policy reading,
+empty-gallery clutter, and the missing optional support disclosure. Existing
+menu destination tests passed before and after; keyboard dismissal failed first
+and passed after the explicit interaction improvement. The native keyboard
+scenario already worked in v43, so dismissal is not claimed as its proven cause.
+The gallery sort regression introduced during cleanup was fixed before delivery.
+Focused profile/gallery/menu checks pass, including photo-save progress and
+confirmed name/photo feedback. No API/schema or new backend endpoint is changed.
+Final shared-gate count, native APK, page/action results and delivery links follow
+after execution. iOS runtime remains unverified; no simulator is recreated.
+
+The shared `./scripts/check.sh` gate passed with 54 suites / 276 tests. After
+the additional account-switch regression, the full mobile test command passed
+**54 suites / 277 tests**, and the focused gallery suite passed 29 tests.
+Typecheck/lint, contracts, Go checks, dependency checks and Expo Doctor passed
+in the shared gate. The staged diff secret scan found zero findings.

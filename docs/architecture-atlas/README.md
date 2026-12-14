@@ -93,3 +93,8 @@ The owner moved signed-in Help/Quick exit actions into the persistent profile
 menu on 15 December 2026; setup keeps direct controls. The editable atlas and
 business rules reflect this decision. Older rendered diagrams remain dated
 evidence. See [profile-menu delivery](../verification/profile-safety-menu-2026-12-15.md).
+
+The [15 December account/page review](../verification/profile-pages-2026-12-15.md)
+records compact account controls, optional profile/policy details, scoped gallery
+refreshes and the feature-owned Support screen. This is a UI/interaction increment;
+family authority, provider consent and server ownership remain unchanged.

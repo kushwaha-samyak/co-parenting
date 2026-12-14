@@ -5,7 +5,11 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider, notifyManager } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  notifyManager,
+} from "@tanstack/react-query";
 import { Text } from "react-native";
 import { SetupGate } from "./SetupGate";
 import {
@@ -25,6 +29,12 @@ jest.mock("@/api/client", () => ({
   acceptPolicies: jest.fn(),
   setResidence: jest.fn(),
   setCareDeclaration: jest.fn(),
+}));
+jest.mock("@/features/notifications/NotificationBell", () => ({
+  NotificationBell: () => null,
+}));
+jest.mock("@/features/profile/AccountMenu", () => ({
+  AccountMenu: () => null,
 }));
 jest.mock("expo-crypto", () => ({
   randomUUID: jest.fn(() => "stable-command"),
@@ -56,7 +66,7 @@ const empty = {
   ownCareDeclaration: undefined,
   careContext,
 };
-function view() {
+function view(review = false, onDone = jest.fn()) {
   const client = new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: 0 },
@@ -66,6 +76,8 @@ function view() {
   render(
     <QueryClientProvider client={client}>
       <SetupGate
+        review={review}
+        onDone={onDone}
         userId="one"
         groupId="workspace"
         onSignOut={jest.fn()}
@@ -276,28 +288,78 @@ test("keeps navigation mounted during setup revalidation and blocks it on failur
     revision: 1,
   };
   jest.mocked(getPolicyAcceptance).mockResolvedValue({
-    policy, acceptedAt: "2026-12-13T00:00:00Z",
+    policy,
+    acceptedAt: "2026-12-13T00:00:00Z",
   });
   jest.mocked(getOnboarding).mockResolvedValue({
-    ...empty, setupRequired: false, residence: declaration,
+    ...empty,
+    setupRequired: false,
+    residence: declaration,
     ownCareDeclaration: declaration,
   });
   const client = view();
   await screen.findByText("Family content");
   let failRead!: (error: Error) => void;
-  jest.mocked(getOnboarding).mockImplementation(() => new Promise((_, reject) => {
-    failRead = reject;
-  }));
+  jest.mocked(getOnboarding).mockImplementation(
+    () =>
+      new Promise((_, reject) => {
+        failRead = reject;
+      }),
+  );
   notifyManager.setScheduler(queueMicrotask);
   try {
-    await act(async () => { void client.refetchQueries({ queryKey: ["governance-onboarding"] }); });
+    await act(async () => {
+      void client.refetchQueries({ queryKey: ["governance-onboarding"] });
+    });
     await waitFor(() => expect(client.isFetching()).toBe(1));
     expect(screen.getByText("Family content")).toBeVisible();
-    await act(async () => { failRead(new Error("unavailable")); });
+    await act(async () => {
+      failRead(new Error("unavailable"));
+    });
     await screen.findByText("Setup could not be checked");
     expect(screen.queryByText("Family content")).toBeNull();
   } finally {
     notifyManager.setScheduler((callback) => setTimeout(callback, 0));
     client.clear();
   }
+});
+
+test("completed location review keeps policies optional and back/done directly reachable", async () => {
+  const declaration = {
+    location: { countryCode: "AU", subdivision: "AU-VIC" },
+    revision: 1,
+  };
+  jest
+    .mocked(getPolicyAcceptance)
+    .mockResolvedValue({ policy, acceptedAt: "2026-12-13T00:00:00Z" });
+  jest
+    .mocked(getOnboarding)
+    .mockResolvedValue({
+      ...empty,
+      setupRequired: false,
+      residence: declaration,
+      ownCareDeclaration: declaration,
+    });
+  const done = jest.fn();
+  const client = view(true, done);
+  await screen.findByText("Location and policies");
+  expect(screen.queryByText("Privacy Notice")).toBeNull();
+  fireEvent.press(
+    screen.getByRole("button", { name: "Read privacy and terms" }),
+  );
+  expect(screen.getByText("Privacy Notice")).toBeVisible();
+  fireEvent.press(
+    screen.getByRole("button", { name: "Read privacy and terms" }),
+  );
+  expect(screen.queryByText("Privacy Notice")).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Go back" }));
+  expect(done).toHaveBeenCalledTimes(1);
+  fireEvent.press(screen.getByRole("button", { name: "Update residence" }));
+  expect(
+    screen.getByRole("radio", { name: "Victoria", checked: true }),
+  ).toBeVisible();
+  fireEvent.press(screen.getByRole("button", { name: "Cancel changes" }));
+  fireEvent.press(screen.getByRole("button", { name: "Done" }));
+  expect(done).toHaveBeenCalledTimes(2);
+  client.clear();
 });
