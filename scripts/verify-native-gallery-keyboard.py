@@ -76,7 +76,7 @@ def main():
                 "First filter tap was swallowed while the search keyboard was active"
             )
             if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
-                adb("shell", "input", "keyevent", "4")
+                adb("shell", "input", "keyevent", "66")
             wait("Nothing matches. Try a different search or filter.")
             tap("Clear search and filters")
             wait(config.fixture_name)
