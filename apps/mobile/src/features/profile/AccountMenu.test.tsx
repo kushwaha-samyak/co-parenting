@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { currentProfile, updateProfilePhoto } from "@/api/client";
 import { ProfileScreen } from "./ProfileScreen";
 import { useAccount } from "@/features/auth/HostedGate";
+import { SafetyContext } from "@/ui/Screen";
 import { AccountMenu } from "./AccountMenu";
 
 jest.mock("@/features/auth/HostedGate", () => ({ useAccount: jest.fn() }));
@@ -39,13 +40,15 @@ beforeEach(() => {
   jest.mocked(useAccount).mockReturnValue(account);
   jest.mocked(currentProfile).mockResolvedValue(profile);
 });
-function view() {
+function view(safety = { exit: jest.fn(), help: jest.fn() }) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
   const result = render(
     <QueryClientProvider client={client}>
-      <AccountMenu />
+      <SafetyContext.Provider value={safety}>
+        <AccountMenu />
+      </SafetyContext.Provider>
     </QueryClientProvider>,
   );
   return () => {
@@ -121,4 +124,20 @@ test("never displays a cached photo belonging to the previous account", async ()
   expect(screen.queryByLabelText("Your account photo")).toBeNull();
   second.unmount();
   client.clear();
+});
+
+test("profile safety actions close the menu before opening help or quick exit", async () => {
+  const safety = { help: jest.fn(), exit: jest.fn() };
+  const dispose = view(safety);
+  await screen.findByLabelText("Your account photo");
+  expect(screen.queryByRole("button", { name: "Need help now" })).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  fireEvent.press(screen.getByRole("button", { name: "Need help now" }));
+  expect(safety.help).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText("Your account")).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  fireEvent.press(screen.getByRole("button", { name: "Quick exit" }));
+  expect(safety.exit).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText("Your account")).toBeNull();
+  dispose();
 });

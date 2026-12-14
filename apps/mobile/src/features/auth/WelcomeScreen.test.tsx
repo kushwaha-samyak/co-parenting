@@ -19,9 +19,9 @@ test("pending sign-in prevents duplicate requests and exposes errors", () => {
   expect(screen.getByLabelText("Signing in with Google")).toBeTruthy();
 });
 
-test("provider choices contain only their icons, without visible captions", () => {
+test("the Google sign-in action has a visible label as well as an accessible name", () => {
   render(<WelcomeScreen busy={false} error="" onGoogle={jest.fn()} />);
-  expect(screen.queryByText("Google")).toBeNull();
+  expect(screen.getByText("Continue with Google")).toBeOnTheScreen();
   expect(screen.queryByText("Apple · soon")).toBeNull();
   expect(screen.queryByText("Apple")).toBeNull();
   expect(

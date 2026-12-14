@@ -56,3 +56,31 @@ recipient filtering, partial outage/retry, scoped switching, missing identity,
 expired invitations, timezone/year boundaries, ongoing events and hosted care
 labels. Native/runtime evidence and commands belong in the dated
 [verification record](../verification/today-overview-2026-12-12.md).
+
+## Prototype-led simplification — 14 December 2026
+
+The current local change follows the retained prototype's compact navigation and
+quick-action hierarchy. Today places everyday actions before status cards and
+shows a direct family-setup entry only for an unconnected signed-in adult. Empty
+attention state is one line; outages and pending decisions remain explicit.
+Family opens a tools hub; family connection/invitation management remains owned
+by `/groups`. Personal files, shared family files and parenting documents keep
+separate destinations and existing server authorisation.
+
+The welcome screen now uses a visible Google action label and a shorter hero.
+The care calendar uses compact date cells, with text labels, shape markers and
+accessible day descriptions for overnight parents. Hosted care and event forms
+resolve parent labels from the authorised roster using the existing care-slot
+projection; demo names remain confined to synthetic local mode. Calendar
+settings are near the top; event review describes connection-dependent export
+and reminders instead of claiming push is disconnected.
+
+These are presentation/navigation changes. They add no feature entitlement,
+consent, shared access, calendar authority or provider delivery guarantee. See
+[dated verification](../verification/mobile-simplification-2026-12-14.md) for the
+exact commands, emulator scope and remaining Google sign-in acceptance gap.
+
+The 14 December refinement compacts Calendar into two toolbar rows and places
+labelled Help/Exit controls beside each page title. Authenticated profile and
+notifications remain in the brand row. This preserves safety callbacks and
+minimum touch targets while removing the separate full-width safety-button row.

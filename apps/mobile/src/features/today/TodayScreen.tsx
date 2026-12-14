@@ -24,6 +24,7 @@ import { familyDate, useFamilyNow } from "@/features/calendar/familyClock";
 import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
 import { TodayCare } from "./TodayCare";
+import { useCareParentLabels } from "@/features/calendar/useCareParentLabels";
 import {
   daysAfter,
   pendingCareRequests,
@@ -103,8 +104,8 @@ function QuickAction({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() => router.push(href)}
-      className="flex-1 gap-2 rounded-3xl border border-forest/10 bg-white p-4"
-      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1, minHeight: 112 })}
+      className="flex-1 gap-2 rounded-3xl border border-forest/10 bg-white p-3"
+      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1, minHeight: 88 })}
     >
       <SymbolView name={actionIcons[icon]} size={23} tintColor="#2E6B5A" />
       <Text className="text-base font-semibold text-ink">{label}</Text>
@@ -230,22 +231,7 @@ function Dashboard({ parent }: { parent: LocalParent }) {
       members.isSuccess &&
       members.data.length > 1);
   const attention = requests.length + invites.length;
-  const parentLabels = account
-    ? {
-        alex: members.data?.find(
-          (member) => member.id === account.group.ownerId,
-        ),
-        jordan: members.data?.find(
-          (member) => member.id !== account.group.ownerId,
-        ),
-      }
-    : undefined;
-  const personName = (person: { id: string; email: string } | undefined) =>
-    person
-      ? person.id === account?.user.id
-        ? "you"
-        : person.email
-      : "Parent name unavailable";
+  const parentLabels = useCareParentLabels();
   const careMismatch = !!care.data && care.data.documentId !== applied?.id;
   const dateLabel = new Intl.DateTimeFormat("en-AU", {
     weekday: "long",
@@ -276,85 +262,125 @@ function Dashboard({ parent }: { parent: LocalParent }) {
             {account?.group.name ?? "Your shared day"} · pull down to refresh
           </Text>
         </View>
-        <View className="gap-3 rounded-3xl bg-forest p-6">
-          <Text className="text-xs font-semibold tracking-widest text-white/80">
-            ONE DAY AT A TIME
-          </Text>
+        {account && members.isSuccess && !connected ? (
+          <Section title="Your records start private">
+            <Text className="leading-6 text-muted">
+              To coordinate with your co-parent, create a family connection or
+              review an invitation. You each use your own account.
+            </Text>
+            <Button
+              label="Set up my family"
+              onPress={() => router.push("/groups")}
+            />
+          </Section>
+        ) : null}
+        <View className="gap-3">
           <Text
             accessibilityRole="header"
-            className="text-2xl font-semibold text-white"
+            className="text-lg font-semibold text-ink"
           >
-            A little clarity for today.
+            Quick actions
           </Text>
-          <Text className="text-base leading-6 text-white/90">
-            Your care, reminders and next steps, in one calm place.
-          </Text>
+          <View className="flex-row gap-3">
+            <QuickAction
+              label="Write a message"
+              detail="Talk with your co-parent"
+              icon="message"
+              href="/messages"
+            />
+            <QuickAction
+              label="Add event or reminder"
+              detail="Plan something together"
+              icon="calendar"
+              href="/event"
+            />
+          </View>
+          <View className="flex-row gap-3">
+            <QuickAction
+              label="Parenting documents"
+              detail="Plans and agreements"
+              icon="documents"
+              href="/documents"
+            />
+            <QuickAction
+              label="My family"
+              detail="People, photos and files"
+              icon="workspace"
+              href="/family"
+            />
+          </View>
         </View>
-        <Section title="Needs your attention" eyebrow="CHECK IN">
-          <Text className="text-sm leading-5 text-muted">
-            Invitations and care requests for the next 14 days.
-          </Text>
-          {attentionLoading ? (
-            <Text className="text-muted">
-              Checking invitations and care requests…
+        {attentionLoading || attentionFailed || attention > 0 ? (
+          <Section title="Needs your attention" eyebrow="CHECK IN">
+            <Text className="text-sm leading-5 text-muted">
+              Invitations and care requests for the next 14 days.
             </Text>
-          ) : null}
-          {attentionFailed ? (
-            <Notice retry={refresh}>
-              Some attention items could not be checked. Available items are
-              shown below; try again for the rest.
-            </Notice>
-          ) : null}
-          <>
-            {!attentionLoading && !attentionFailed && attention === 0 ? (
-              <Text className="leading-6 text-muted">
-                No invitations or care requests need your response.
+            {attentionLoading ? (
+              <Text className="text-muted">
+                Checking invitations and care requests…
               </Text>
             ) : null}
-            {invitations.isSuccess && invites.length > 0 ? (
-              <View className="gap-2">
-                <Text className="font-semibold text-ink">
-                  {invites.length === 1
-                    ? "An invitation is waiting"
-                    : `${invites.length} invitations are waiting`}
-                </Text>
-                <Text className="leading-6 text-muted">
-                  Review who invited you before joining. Nothing is shared until
-                  you accept.
-                </Text>
-                <Button
-                  secondary
-                  label="Review invitations"
-                  onPress={() => router.push("/family")}
-                />
-              </View>
+            {attentionFailed ? (
+              <Notice retry={refresh}>
+                Some attention items could not be checked. Available items are
+                shown below; try again for the rest.
+              </Notice>
             ) : null}
-            {!swaps.some((query) => query.isError || query.isPending) &&
-            requests.length > 0 ? (
-              <View className="gap-2">
-                <Text className="font-semibold text-ink">
-                  {requests.length} care{" "}
-                  {requests.length === 1 ? "request needs" : "requests need"}{" "}
-                  your review
-                </Text>
+            <>
+              {!attentionLoading && !attentionFailed && attention === 0 ? (
                 <Text className="leading-6 text-muted">
-                  A request does not change the care plan. Review the details
-                  before deciding.
+                  No invitations or care requests need your response.
                 </Text>
-                <Button
-                  secondary
-                  label="Review care requests"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/swaps",
-                      params: { date: requests[0].date },
-                    })
-                  }
-                />
-              </View>
-            ) : null}
-          </>
-        </Section>
+              ) : null}
+              {invitations.isSuccess && invites.length > 0 ? (
+                <View className="gap-2">
+                  <Text className="font-semibold text-ink">
+                    {invites.length === 1
+                      ? "An invitation is waiting"
+                      : `${invites.length} invitations are waiting`}
+                  </Text>
+                  <Text className="leading-6 text-muted">
+                    Review who invited you before joining. Nothing is shared
+                    until you accept.
+                  </Text>
+                  <Button
+                    secondary
+                    label="Review invitations"
+                    onPress={() => router.push("/groups")}
+                  />
+                </View>
+              ) : null}
+              {!swaps.some((query) => query.isError || query.isPending) &&
+              requests.length > 0 ? (
+                <View className="gap-2">
+                  <Text className="font-semibold text-ink">
+                    {requests.length} care{" "}
+                    {requests.length === 1 ? "request needs" : "requests need"}{" "}
+                    your review
+                  </Text>
+                  <Text className="leading-6 text-muted">
+                    A request does not change the care plan. Review the details
+                    before deciding.
+                  </Text>
+                  <Button
+                    secondary
+                    label="Review care requests"
+                    onPress={() =>
+                      router.push({
+                        pathname: "/swaps",
+                        params: { date: requests[0].date },
+                      })
+                    }
+                  />
+                </View>
+              ) : null}
+            </>
+          </Section>
+        ) : (
+          <Text className="text-sm text-muted">
+            No invitations or care requests need your response.
+          </Text>
+        )}
         <Section title="Coming up" eyebrow="YOUR NEXT 14 DAYS">
           <Text className="text-sm leading-5 text-muted">
             Shared events and reminders. Times follow each event’s timezone.
@@ -417,10 +443,6 @@ function Dashboard({ parent }: { parent: LocalParent }) {
             </View>
           )}
           <Button
-            label="Add event or reminder"
-            onPress={() => router.push("/event")}
-          />
-          <Button
             secondary
             label="View full calendar"
             onPress={() => router.push("/calendar")}
@@ -451,14 +473,7 @@ function Dashboard({ parent }: { parent: LocalParent }) {
                 month={care.data}
                 date={date}
                 now={now}
-                parentLabels={
-                  parentLabels
-                    ? {
-                        alex: personName(parentLabels.alex),
-                        jordan: personName(parentLabels.jordan),
-                      }
-                    : undefined
-                }
+                parentLabels={parentLabels}
               />
             ) : null}
             <Button
@@ -483,74 +498,8 @@ function Dashboard({ parent }: { parent: LocalParent }) {
               label="Review parenting documents"
               onPress={() => router.push("/documents")}
             />
-            {account && !connected ? (
-              <View className="gap-3 border-t border-forest/10 pt-4">
-                {members.isError ? (
-                  <Notice
-                    retry={() => {
-                      void members.refetch();
-                    }}
-                  >
-                    Your connection could not be checked.
-                  </Notice>
-                ) : members.isPending ? (
-                  <Text className="text-muted">Checking your connection…</Text>
-                ) : (
-                  <>
-                    <Text className="font-semibold text-ink">
-                      Start with your co-parent
-                    </Text>
-                    <Text className="leading-6 text-muted">
-                      Create a family connection. They’ll use their own account
-                      and choose whether to join.
-                    </Text>
-                    <Button
-                      secondary
-                      label="Connect your co-parent"
-                      onPress={() => router.push("/family")}
-                    />
-                  </>
-                )}
-              </View>
-            ) : null}
           </Section>
         )}
-        <View className="gap-3">
-          <Text
-            accessibilityRole="header"
-            className="text-xl font-semibold text-ink"
-          >
-            Make a little progress
-          </Text>
-          <View className="flex-row gap-3">
-            <QuickAction
-              label="Write a message"
-              detail="Keep things clear and calm"
-              icon="message"
-              href="/messages"
-            />
-            <QuickAction
-              label="Open calendar"
-              detail="See the bigger picture"
-              icon="calendar"
-              href="/calendar"
-            />
-          </View>
-          <View className="flex-row gap-3">
-            <QuickAction
-              label="Documents"
-              detail="Review your shared rules"
-              icon="documents"
-              href="/documents"
-            />
-            <QuickAction
-              label="My family"
-              detail="Family connections and invitations"
-              icon="workspace"
-              href="/family"
-            />
-          </View>
-        </View>
       </ScrollView>
     </Screen>
   );

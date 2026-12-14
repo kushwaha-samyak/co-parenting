@@ -82,11 +82,11 @@ function view() {
 test("first login explains setup and honest empty reminders, with working destinations", async () => {
   const dispose = view();
   await screen.findByText("Nothing scheduled in the next 14 days.");
+  expect(screen.getByText("Your records start private")).toBeTruthy();
+  expect(screen.getByRole("header", { name: "Quick actions" })).toBeVisible();
   expect(screen.getByText("No parenting plan applied")).toBeTruthy();
-  fireEvent.press(
-    screen.getByRole("button", { name: "Connect your co-parent" }),
-  );
-  expect(router.push).toHaveBeenCalledWith("/family");
+  fireEvent.press(screen.getByRole("button", { name: "Set up my family" }));
+  expect(router.push).toHaveBeenCalledWith("/groups");
   fireEvent.press(
     screen.getByRole("button", { name: "Add event or reminder" }),
   );
@@ -270,5 +270,34 @@ test("keeps a valid invitation visible when care requests are temporarily unavai
   expect(
     await screen.findByText(/Some attention items could not be checked/),
   ).toBeTruthy();
+  dispose();
+});
+
+test("a connected family keeps everyday actions without the first-use setup prompt", async () => {
+  jest.mocked(useAccount).mockReturnValue({
+    user,
+    group: {
+      id: "family",
+      name: "Our family",
+      kind: "family_setup",
+      ownerId: user.id,
+    },
+    selectGroup: jest.fn(),
+    signOut: jest.fn(),
+  });
+  jest
+    .mocked(api.listGroupMembers)
+    .mockResolvedValue([
+      user,
+      { id: "other-parent", email: "other@example.test" },
+    ]);
+  const dispose = view();
+  await screen.findByText(
+    "No invitations or care requests need your response.",
+  );
+  expect(screen.queryByText("Your records start private")).toBeNull();
+  expect(
+    screen.getByRole("button", { name: "Add event or reminder" }),
+  ).toBeVisible();
   dispose();
 });

@@ -95,3 +95,16 @@ server-confirmed creation/acceptance exposes Continue, then a reviewed context
 switch. This changes no verified identity or server authorization. The
 [dated #25 evidence](../verification/2026-12-13-issue-25-simple-family-ux.md)
 records automated checks and the owner's explicit deferral of on-device testing.
+
+
+## Setup navigation revalidation — 14 December 2026
+
+The setup gate uses verified declaration/policy query results and account/workspace
+keys. Initial missing data shows a check in progress; background revalidation
+keeps the routed subtree mounted while existing complete data is available.
+A failed read still blocks the subtree with recovery actions. This prevents
+opening the location/policy review from repeatedly destroying its own navigation
+stack when it mounts another observer. Location rows display current selections
+and missing-field guidance; separate residence and care declarations, explicit
+policy choices and stable retry commands remain unchanged. See the
+[dated native evidence](../verification/mobile-simplification-2026-12-14.md#authenticated-victoria-testing-and-setup-recovery).
