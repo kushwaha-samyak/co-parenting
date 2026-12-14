@@ -108,3 +108,15 @@ stack when it mounts another observer. Location rows display current selections
 and missing-field guidance; separate residence and care declarations, explicit
 policy choices and stable retry commands remain unchanged. See the
 [dated native evidence](../verification/mobile-simplification-2026-12-14.md#authenticated-victoria-testing-and-setup-recovery).
+
+
+## Account pages and tap recovery — 15 December 2026
+
+Signed-in account sheets use compact shared safety controls, dismiss the form
+keyboard before opening and retain action taps in the sheet scroll view. Profile
+edits have explicit pending/confirmed/error feedback; photo choices and technical
+IDs are optional disclosures. Location review uses the ordinary signed-in Screen
+and optional accepted-policy reader, while initial mandatory setup retains its
+full explicit consent gate. The gallery preserves only current-scope previous
+results during sorting/refiltering and remounts its library on identity/workspace
+changes. See [dated page review](../verification/profile-pages-2026-12-15.md).

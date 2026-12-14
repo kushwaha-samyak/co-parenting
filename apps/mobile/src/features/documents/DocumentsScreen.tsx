@@ -1,3 +1,4 @@
+import { useCareParentLabels } from "@/features/calendar/useCareParentLabels";
 import { usePersonLabel } from "@/features/groups/usePersonLabel";
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
@@ -13,7 +14,8 @@ import { ApplyReview } from "./ApplyReview";
 import { kindLabels } from "./RulesSummary";
 type Document = components["schemas"]["ParentingDocument"];
 export function DocumentsScreen() {
- const personLabel=usePersonLabel();
+  const personLabel = usePersonLabel();
+  const parentLabels = useCareParentLabels();
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<Document>();
   const [saved, setSaved] = useState(false);
@@ -34,10 +36,21 @@ export function DocumentsScreen() {
     void client.invalidateQueries({ queryKey: ["messages"] });
   };
   return (
-    <Screen title="Documents">
+    <Screen
+      title="Parenting documents"
+      onBack={
+        !editing && !selected
+          ? () => {
+              if (router.canGoBack()) router.back();
+              else router.replace("/(tabs)/family");
+            }
+          : undefined
+      }
+    >
       <Stack.Screen options={{ gestureEnabled: !editing && !selected }} />
       {editing ? (
         <DocumentEditor
+          parentLabels={parentLabels}
           ordersExist={library.data?.documents.some(
             (item) => item.kind === "orders",
           )}
@@ -50,6 +63,7 @@ export function DocumentsScreen() {
         />
       ) : selected ? (
         <ApplyReview
+          parentLabels={parentLabels}
           ordersExist={library.data?.documents.some(
             (item) => item.kind === "orders",
           )}
@@ -74,18 +88,10 @@ export function DocumentsScreen() {
           contentContainerStyle={{ padding: 20, gap: 16 }}
           ListHeaderComponent={
             <View className="gap-4">
-              <Button
-                secondary
-                label="Back to Family"
-                onPress={() => router.replace("/(tabs)/family")}
-              />
               <Text className="leading-6 text-muted">
                 Keep the source and reviewed rules together. One document can
                 guide care and message checks; other versions stay as
                 references.
-              </Text>
-              <Text className="text-sm text-muted">
-                Testing as Alex · shared synthetic family
               </Text>
               {saved ? (
                 <Text

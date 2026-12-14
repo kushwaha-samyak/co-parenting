@@ -209,3 +209,100 @@ test("keeps an incomplete special care time editable instead of crashing", () =>
     "Each special care period needs a title, a valid start and a later end.",
   );
 });
+
+test("reviewed care rules use account/co-parent labels rather than demo names", () => {
+  render(
+    <DocumentEditor
+      parentLabels={{ alex: "You", jordan: "Co-parent" }}
+      initial={reviewed}
+      revision={4}
+      save={jest.fn()}
+      makeCommandId={() => "unused"}
+      onCancel={jest.fn()}
+      onSaved={jest.fn()}
+      onRefresh={jest.fn()}
+    />,
+  );
+  review();
+  expect(screen.queryByText(/Alex|Jordan/)).toBeNull();
+  expect(screen.getByText(/Care pattern starts with You/)).toBeVisible();
+});
+
+test("care parent selectors are mutually exclusive radios with neutral phrasing", async () => {
+  const save = jest.fn().mockResolvedValue(undefined);
+  render(
+    <DocumentEditor
+      initial={{
+        ...reviewed,
+        rules: {
+          ...reviewed.rules,
+          overrides: [
+            {
+              title: "Synthetic test period",
+              start: "2026-12-24T04:00:00Z",
+              end: "2026-12-25T04:00:00Z",
+              parent: "alex",
+            },
+          ],
+        },
+      }}
+      parentLabels={{ alex: "You", jordan: "Co-parent" }}
+      revision={4}
+      save={save}
+      makeCommandId={() => "test-parent-choice"}
+      onCancel={jest.fn()}
+      onSaved={jest.fn()}
+      onRefresh={jest.fn()}
+    />,
+  );
+  expect(
+    screen.getByRole("radio", { name: "Parenting plan", checked: true }),
+  ).toBeVisible();
+  fireEvent.press(screen.getByRole("radio", { name: "Mediation agreement" }));
+  expect(
+    screen.getByRole("radio", { name: "Mediation agreement", checked: true }),
+  ).toBeVisible();
+  fireEvent.press(
+    screen.getByRole("button", { name: "Continue to care pattern" }),
+  );
+  expect(
+    screen.getByRole("radio", { name: "First week with You", checked: true }),
+  ).toBeVisible();
+  fireEvent.press(
+    screen.getByRole("radio", { name: "First week with Co-parent" }),
+  );
+  expect(
+    screen.getByRole("radio", {
+      name: "First week with Co-parent",
+      checked: true,
+    }),
+  ).toBeVisible();
+  fireEvent.press(
+    screen.getByRole("button", { name: "Continue to other terms" }),
+  );
+  expect(
+    screen.getByRole("radio", { name: "Care in period 1: You", checked: true }),
+  ).toBeVisible();
+  fireEvent.press(
+    screen.getByRole("radio", { name: "Care in period 1: Co-parent" }),
+  );
+  expect(
+    screen.getByRole("radio", {
+      name: "Care in period 1: Co-parent",
+      checked: true,
+    }),
+  ).toBeVisible();
+  fireEvent.press(screen.getByRole("button", { name: "Review document" }));
+  fireEvent.press(
+    screen.getByRole("checkbox", {
+      name: "I checked these rules against the source",
+    }),
+  );
+  fireEvent.press(
+    screen.getByRole("button", { name: "Save reference document" }),
+  );
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+  expect(save.mock.calls[0][0].kind).toBe("mediation");
+  expect(save.mock.calls[0][0].rules.anchorParent).toBe("jordan");
+  expect(save.mock.calls[0][0].rules.overrides[0].parent).toBe("jordan");
+});

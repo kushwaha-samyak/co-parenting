@@ -1,11 +1,16 @@
 import {
+  act,
   render,
   screen,
   fireEvent,
   waitFor,
 } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { currentProfile, updateProfilePhoto, updateProfileName } from "@/api/client";
+import {
+  currentProfile,
+  updateProfilePhoto,
+  updateProfileName,
+} from "@/api/client";
 import { ProfileScreen } from "./ProfileScreen";
 import { router } from "expo-router";
 jest.mock("@/api/client", () => ({
@@ -32,15 +37,21 @@ const profile = {
 };
 test("saves an edited display name while retaining the read-only user ID", async () => {
   jest.mocked(currentProfile).mockResolvedValue(profile);
-  jest.mocked(updateProfileName).mockResolvedValue({ ...profile, name: "Alex 李" });
+  jest
+    .mocked(updateProfileName)
+    .mockResolvedValue({ ...profile, name: "Alex 李" });
   const client = view();
   await screen.findByText("Alice");
+  fireEvent.press(screen.getByRole("button", { name: "Account details" }));
   expect(screen.getByText("User ID: account-alice")).toBeTruthy();
   fireEvent.press(screen.getByRole("button", { name: "Edit name" }));
   fireEvent.changeText(screen.getByLabelText("Your name"), "  Alex 李  ");
   fireEvent.press(screen.getByRole("button", { name: "Save name" }));
-  await waitFor(() => expect(updateProfileName).toHaveBeenCalledWith({ name: "Alex 李" }));
+  await waitFor(() =>
+    expect(updateProfileName).toHaveBeenCalledWith({ name: "Alex 李" }),
+  );
   await screen.findByText("Alex 李");
+  expect(screen.getByText("Name updated.")).toBeVisible();
   expect(screen.getByText("User ID: account-alice")).toBeTruthy();
   client.clear();
 });
@@ -50,10 +61,13 @@ test("keeps the entered name and current identity when a save fails", async () =
   jest.mocked(updateProfileName).mockRejectedValueOnce(new Error("offline"));
   const client = view();
   await screen.findByText("Alice");
+  fireEvent.press(screen.getByRole("button", { name: "Account details" }));
   fireEvent.press(screen.getByRole("button", { name: "Edit name" }));
   fireEvent.changeText(screen.getByLabelText("Your name"), "Alex");
   fireEvent.press(screen.getByRole("button", { name: "Save name" }));
-  await screen.findByText("Your name could not be saved. Check your connection and retry.");
+  await screen.findByText(
+    "Your name could not be saved. Check your connection and retry.",
+  );
   expect(screen.getByDisplayValue("Alex")).toBeTruthy();
   expect(screen.getByText("Alice")).toBeTruthy();
   expect(screen.getByText("User ID: account-alice")).toBeTruthy();
@@ -87,6 +101,7 @@ test("shows verified profile and persists photo removal", async () => {
     .mockResolvedValue({ ...profile, photoSource: "none", photoUrl: "" });
   const client = view();
   await screen.findByText("Alice");
+  fireEvent.press(screen.getByRole("button", { name: "Change photo" }));
   fireEvent.press(screen.getByRole("button", { name: "Remove photo" }));
   await waitFor(() =>
     expect(updateProfilePhoto).toHaveBeenCalledWith({ source: "none" }),
@@ -107,6 +122,7 @@ test("cancelling the system picker leaves the persisted photo unchanged", async 
   jest.mocked(updateProfilePhoto).mockClear();
   const client = view();
   await screen.findByText("Alice");
+  fireEvent.press(screen.getByRole("button", { name: "Change photo" }));
   fireEvent.press(screen.getByRole("button", { name: "Upload a photo" }));
   await waitFor(() =>
     expect(
@@ -121,10 +137,51 @@ test("a failed photo save keeps the current photo and provides recovery feedback
   jest.mocked(updateProfilePhoto).mockRejectedValueOnce(new Error("offline"));
   const client = view();
   await screen.findByText("Alice");
+  fireEvent.press(screen.getByRole("button", { name: "Change photo" }));
   fireEvent.press(screen.getByRole("button", { name: "Remove photo" }));
   await screen.findByText(
     "Your photo could not be saved. Check your connection and try again.",
   );
   expect(screen.getByLabelText("Your profile photo")).toBeTruthy();
+  client.clear();
+});
+
+test("profile keeps photo choices and technical account details out of the initial view", async () => {
+  jest.mocked(currentProfile).mockResolvedValue(profile);
+  const client = view();
+  await screen.findByText("Alice");
+  expect(screen.queryByText("User ID: account-alice")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Remove photo" })).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Change photo" }));
+  expect(screen.getByRole("button", { name: "Upload a photo" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Remove photo" })).toBeVisible();
+  fireEvent.press(screen.getByRole("button", { name: "Change photo" }));
+  expect(screen.queryByRole("button", { name: "Remove photo" })).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Account details" }));
+  expect(screen.getByText("User ID: account-alice")).toBeVisible();
+  client.clear();
+});
+
+test("a photo save shows progress until the API confirms the saved result", async () => {
+  jest.mocked(currentProfile).mockResolvedValue(profile);
+  let finish!: (result: typeof profile) => void;
+  jest.mocked(updateProfilePhoto).mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const client = view();
+  await screen.findByText("Alice");
+  fireEvent.press(screen.getByRole("button", { name: "Change photo" }));
+  fireEvent.press(screen.getByRole("button", { name: "Use Google photo" }));
+  expect(await screen.findByLabelText("Saving profile")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Change photo" })).toBeDisabled();
+  expect(screen.queryByText("Photo updated.")).toBeNull();
+  await act(async () => {
+    finish(profile);
+  });
+  await screen.findByText("Photo updated.");
+  expect(screen.queryByLabelText("Saving profile")).toBeNull();
   client.clear();
 });

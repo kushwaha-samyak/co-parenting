@@ -1,5 +1,12 @@
 import { useContext, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  Keyboard,
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 import { PrivateImage } from "@/ui/PrivateImage";
@@ -8,6 +15,7 @@ import { profileQueryOptions } from "./queries";
 import { router } from "expo-router";
 import { useAccount } from "@/features/auth/HostedGate";
 import { ActionRow } from "@/ui/ActionRow";
+import { SafetyActions } from "@/ui/SafetyActions";
 import { SafetyContext } from "@/ui/SafetyContext";
 import { Button } from "@/ui/Button";
 
@@ -41,7 +49,10 @@ function SignedInAccountMenu({
         accessibilityRole="button"
         accessibilityLabel="Open account menu"
         accessibilityState={{ expanded: open }}
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          Keyboard.dismiss();
+          setOpen(true);
+        }}
         className="h-12 w-12 items-center justify-center rounded-full border border-forest bg-white"
         style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
       >
@@ -93,9 +104,10 @@ function SignedInAccountMenu({
           >
             <ScrollView
               accessibilityViewIsModal
-              className="mt-16 w-80 max-w-full rounded-3xl border border-forest/10 bg-white"
-              style={{ flexGrow: 0 }}
-              contentContainerStyle={{ padding: 20, gap: 12 }}
+              className="mt-12 w-80 max-w-full rounded-3xl border border-forest/10 bg-white"
+              keyboardShouldPersistTaps="handled"
+              style={{ flexGrow: 0, maxHeight: "85%" }}
+              contentContainerStyle={{ padding: 16, gap: 4 }}
             >
               <View className="flex-row items-center justify-between gap-3">
                 <Text
@@ -114,29 +126,29 @@ function SignedInAccountMenu({
                   <Text className="text-2xl text-forest">×</Text>
                 </Pressable>
               </View>
-              <ActionRow
-                label="Need help now"
-                onPress={() => {
-                  close();
-                  safety.help();
-                }}
-              />
-              <ActionRow
-                label="Quick exit"
-                onPress={() => {
-                  close();
-                  safety.exit();
-                }}
-              />
               <Text selectable className="text-base text-ink">
                 {account.user.email}
               </Text>
               <Text className="text-sm text-muted">
                 {account.group.kind === "family_setup"
                   ? account.group.name
-                  : "Personal records"}
+                  : "Personal account"}
               </Text>
-              <View className="my-1 h-px bg-paper" />
+              <View className="flex-row items-center justify-between border-b border-gray-200 py-1">
+                <Text className="text-xs font-semibold text-muted">
+                  SAFETY TOOLS
+                </Text>
+                <SafetyActions
+                  onHelp={() => {
+                    close();
+                    safety.help();
+                  }}
+                  onExit={() => {
+                    close();
+                    safety.exit();
+                  }}
+                />
+              </View>
               <ActionRow
                 label="Your profile"
                 onPress={() => {
@@ -166,6 +178,7 @@ function SignedInAccountMenu({
                 }}
               />
               <Button
+                variant="text"
                 label="Sign out"
                 onPress={() => {
                   close();
