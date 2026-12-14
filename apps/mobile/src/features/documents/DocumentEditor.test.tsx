@@ -255,6 +255,13 @@ test("care parent selectors are mutually exclusive radios with neutral phrasing"
       onRefresh={jest.fn()}
     />,
   );
+  expect(
+    screen.getByRole("radio", { name: "Parenting plan", checked: true }),
+  ).toBeVisible();
+  fireEvent.press(screen.getByRole("radio", { name: "Mediation agreement" }));
+  expect(
+    screen.getByRole("radio", { name: "Mediation agreement", checked: true }),
+  ).toBeVisible();
   fireEvent.press(
     screen.getByRole("button", { name: "Continue to care pattern" }),
   );
@@ -295,6 +302,7 @@ test("care parent selectors are mutually exclusive radios with neutral phrasing"
     screen.getByRole("button", { name: "Save reference document" }),
   );
   await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+  expect(save.mock.calls[0][0].kind).toBe("mediation");
   expect(save.mock.calls[0][0].rules.anchorParent).toBe("jordan");
   expect(save.mock.calls[0][0].rules.overrides[0].parent).toBe("jordan");
 });
