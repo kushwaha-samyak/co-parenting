@@ -59,3 +59,22 @@ the additional account-switch regression, the full mobile test command passed
 **54 suites / 277 tests**, and the focused gallery suite passed 29 tests.
 Typecheck/lint, contracts, Go checks, dependency checks and Expo Doctor passed
 in the shared gate. The staged diff secret scan found zero findings.
+
+## Parenting-document walkthrough correction
+
+The page walkthrough found the signed-in library still displayed the hardcoded
+“Testing as Alex · shared synthetic family” banner. This was a real labeling
+defect, not the user's identity. The banner is removed and the title is now
+Parenting documents. Its library has the shared header back icon, returning to
+its origin or Family for a direct entry; editing/apply review retain their
+existing explicit cancel/close paths. Two regressions failed first and passed
+afterward. Final shared gate passes **55 suites / 279 tests** plus typecheck,
+lint, API/contract/security checks and Expo Doctor.
+
+The native account walkthrough on signed v44 passed profile disclosures, system
+photo-picker cancellation, keyboard-active menu navigation, empty-gallery Add,
+family create/cancel, and residence/care edit/cancel with Victoria preserved.
+The first policy-reader harness searched for Privacy Notice, while the live
+policy title is Development Privacy Notice; this is a selector failure and is
+not reported as an application failure. Follow-up native results are recorded
+in the release evidence after the final document-page bundle rebuild.
