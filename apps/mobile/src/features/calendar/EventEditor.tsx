@@ -30,6 +30,7 @@ const travelScopes = {
   overseas: "Overseas",
 };
 type Props = {
+  parentLabels?: Record<"alex" | "jordan", string>;
   otherParent?: { id: string; name: string; email: string };
   inviteAvailable?: boolean;
   date: string;
@@ -44,6 +45,7 @@ export function EventEditor({
   date,
   timezone,
   otherParent,
+  parentLabels = { alex: "Alex", jordan: "Jordan" },
   inviteAvailable = false,
   check,
   save,
@@ -51,6 +53,7 @@ export function EventEditor({
   onSaved,
   onCancel,
 }: Props) {
+  const participantLabels = { ...participants, ...parentLabels };
   const [input, setInput] = useState<Input>({
     kind: "School",
     title: "",
@@ -349,7 +352,7 @@ export function EventEditor({
               (value) => (
                 <Choice
                   key={value}
-                  label={participants[value]}
+                  label={participantLabels[value]}
                   selected={input.participant === value}
                   onPress={() => update({ participant: value })}
                 />
@@ -381,7 +384,7 @@ export function EventEditor({
                 : ""} · {input.time || "All day"} · {input.timezone}
             </Text>
             <Text className="text-muted">
-              {participants[input.participant]}
+              {participantLabels[input.participant]}
             </Text>
             {input.durationMinutes ? (
               <Text>{input.durationMinutes} minutes</Text>
@@ -415,8 +418,9 @@ export function EventEditor({
             />
           ) : null}
           <Text className="text-sm leading-5 text-muted">
-            Saved events are visible in both parents’ shared calendar. Push
-            notifications are not connected in this local build.
+            This event is saved in the current family or records area. Google
+            Calendar sync and app reminders depend on your choices in Calendar
+            settings. Saving an event does not change care or travel consent.
           </Text>
         </>
       )}

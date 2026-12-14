@@ -128,13 +128,13 @@ export function MessagesScreen() {
                   <>
                     <Text className="text-sm leading-5 text-muted">
                       Create your family connection. Each parent signs in with
-                      their own Google account and accept before you can message
+                      their own Google account and accepts before you can message
                       each other.
                     </Text>
                     <Button
                       secondary
                       label="Connect your co-parent"
-                      onPress={() => router.push("/family")}
+                      onPress={() => router.push("/groups")}
                     />
                     <Button
                       secondary

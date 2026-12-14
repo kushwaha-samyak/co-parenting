@@ -83,7 +83,7 @@
       ],
       [
         "COMMON ALTERNATE PATHS",
-        "Invite unaccepted: no implied membership.\nNo plan: no invented schedule or notice rule.\nAI/permission denied: actionable manual path.\nNetwork timeout: retain command identity.\nHelp and Quick exit remain one tap away.",
+        "Invite unaccepted: no implied membership.\nNo plan: no invented schedule or notice rule.\nAI/permission denied: actionable manual path.\nNetwork timeout: retain command identity.\nHelp and Quick exit are at the top of the profile menu on signed-in pages; setup retains direct controls.",
         "orange"
       ]
     ],
@@ -163,7 +163,7 @@
       "1  Set up safely\nParent signs in, chooses country/state and reviews privacy.\nScreen: welcome + safety setup.\nOwner: identity / family.\nProof: personal account, no shared credentials.",
       "2  Create or join a family\nCreate relationship; invite the other parent; accept into the intended family.\nScreen: family setup / invite.\nProof: correct membership; pending invite grants no access.",
       "3  Choose contact settings\nReview protected-mode restrictions and minimum child details.\nScreen: safety + family settings.\nProof: restrictions checked by the API, not only hidden controls.",
-      "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nCURRENT UI: top-right saved-photo account menu shows verified email/workspace, profile, workspaces/files and sign out.\nProof: account switch clears prior private content. Profile uses a compact back icon beside its title, with a 44-point accessible target; the full-width Back row is removed."
+      "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nCURRENT UI (owner decision 15 December 2026): top-right saved-photo account menu includes Help and Quick exit, then verified email/workspace, profile, family/files and sign out. Signed-in titles no longer have separate Help/Exit icons.\nProof: account switch clears prior private content. Profile uses a compact back icon beside its title, with a 44-point accessible target; the full-width Back row is removed."
     ],
     "cards": [
       [

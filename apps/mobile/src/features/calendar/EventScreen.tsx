@@ -15,9 +15,11 @@ import { hosted } from "@/features/auth/session";
 import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
 import { EventEditor } from "./EventEditor";
+import { useCareParentLabels } from "./useCareParentLabels";
 import { familyDate } from "./familyClock";
 export function EventScreen() {
   const account = useAccount();
+  const parentLabels = useCareParentLabels();
   const members = useQuery({
     queryKey: ["members", account?.group.id],
     enabled: hosted && !!account,
@@ -66,6 +68,7 @@ export function EventScreen() {
         </>
       ) : (
         <EventEditor
+        parentLabels={parentLabels}
           otherParent={
             other
               ? {
