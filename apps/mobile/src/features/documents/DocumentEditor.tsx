@@ -6,7 +6,13 @@ import { Checkbox } from "@/ui/Checkbox";
 import { FormScroll } from "@/ui/FormScroll";
 import { FormField } from "@/ui/FormField";
 import { localCareTime, reviewedTime } from "../calendar/careTime";
-import { RulesSummary, kindLabels, weekdays } from "./RulesSummary";
+import {
+  RulesSummary,
+  kindLabels,
+  weekdays,
+  neutralParentLabels,
+  type ParentLabels,
+} from "./RulesSummary";
 
 type Input = components["schemas"]["DocumentInput"];
 type Rules = Input["rules"];
@@ -14,6 +20,7 @@ type Props = {
   initial?: Input;
   revision: number;
   ordersExist?: boolean;
+  parentLabels?: ParentLabels;
   save: (input: Input, commandId: string) => Promise<unknown>;
   makeCommandId: () => string;
   onCancel: () => void;
@@ -145,6 +152,7 @@ export function DocumentEditor({
   onSaved,
   onRefresh,
   ordersExist = false,
+  parentLabels = neutralParentLabels,
 }: Props) {
   const [input, setInput] = useState<Input>(() => initial ?? empty);
   const [step, setStep] = useState(0);
@@ -311,12 +319,12 @@ export function DocumentEditor({
             autoCapitalize="none"
           />
           <Checkbox
-            label="Alex starts this week"
+            label={`First week with ${parentLabels.alex}`}
             checked={input.rules.anchorParent === "alex"}
             onChange={() => rule({ anchorParent: "alex" })}
           />
           <Checkbox
-            label="Jordan starts this week"
+            label={`First week with ${parentLabels.jordan}`}
             checked={input.rules.anchorParent === "jordan"}
             onChange={() => rule({ anchorParent: "jordan" })}
           />
@@ -441,12 +449,12 @@ export function DocumentEditor({
                   autoCapitalize="none"
                 />
                 <Checkbox
-                  label={`Alex has care in period ${i + 1}`}
+                  label={`${parentLabels.alex} has care in period ${i + 1}`}
                   checked={item.parent === "alex"}
                   onChange={() => change({ parent: "alex" })}
                 />
                 <Checkbox
-                  label={`Jordan has care in period ${i + 1}`}
+                  label={`${parentLabels.jordan} has care in period ${i + 1}`}
                   checked={item.parent === "jordan"}
                   onChange={() => change({ parent: "jordan" })}
                 />
@@ -484,7 +492,7 @@ export function DocumentEditor({
           <Text className="text-xl font-semibold text-ink">{input.title}</Text>
           <Text className="text-muted">Signed {input.signedDate}</Text>
           <Text className="leading-6 text-ink">{input.sourceText}</Text>
-          <RulesSummary rules={input.rules} />
+          <RulesSummary rules={input.rules} parentLabels={parentLabels} />
           {ordersExist && input.kind !== "orders" && input.apply ? (
             <Text accessibilityRole="alert" className="leading-6 text-red-800">
               Court orders are saved in this library. Check any conflicting

@@ -1,3 +1,6 @@
+jest.mock("@/features/calendar/useCareParentLabels", () => ({
+  useCareParentLabels: () => ({ alex: "You", jordan: "Co-parent" }),
+}));
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { router } from "expo-router";

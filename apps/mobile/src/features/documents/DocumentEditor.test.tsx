@@ -209,3 +209,21 @@ test("keeps an incomplete special care time editable instead of crashing", () =>
     "Each special care period needs a title, a valid start and a later end.",
   );
 });
+
+test("reviewed care rules use account/co-parent labels rather than demo names", () => {
+  render(
+    <DocumentEditor
+      parentLabels={{ alex: "You", jordan: "Co-parent" }}
+      initial={reviewed}
+      revision={4}
+      save={jest.fn()}
+      makeCommandId={() => "unused"}
+      onCancel={jest.fn()}
+      onSaved={jest.fn()}
+      onRefresh={jest.fn()}
+    />,
+  );
+  review();
+  expect(screen.queryByText(/Alex|Jordan/)).toBeNull();
+  expect(screen.getByText(/Care pattern starts with You/)).toBeVisible();
+});

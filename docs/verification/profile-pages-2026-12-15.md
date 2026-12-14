@@ -78,3 +78,30 @@ The first policy-reader harness searched for Privacy Notice, while the live
 policy title is Development Privacy Notice; this is a selector failure and is
 not reported as an application failure. Follow-up native results are recorded
 in the release evidence after the final document-page bundle rebuild.
+
+## Care-label correction in document review
+
+The deeper care editor and applied-rule summary also had hardcoded Alex/Jordan
+labels. A failing regression reproduced these names even when account labels
+were supplied. DocumentsScreen now supplies the existing scoped care-parent
+labels to its pure editor/review/summary components. Neutral Parent A/Parent B
+labels are used if no labels are supplied. Underlying alex/jordan protocol slots,
+rule values and apply/confirmation safeguards are unchanged. The focused tests
+and final shared gate pass **55 suites / 280 tests**. No additional data-fetching
+was added to the pure form components.
+
+Installed v45 passed Parenting documents library naming, edit/discard and return
+to its origin, plus profile/location/gallery navigation. A synthetic personal
+text file `CommonGround-UI-test-20261215.txt` was selected using Android's real
+document picker, uploaded through the development API, returned as ready, and
+its Open action rendered the original text through an authorised private lease.
+The source file contains no child/family data. No file was shared with a parent,
+no real invitation was sent, and no parenting document/care rules were applied.
+A final signed build includes the care-label correction; native confirmation
+of that changed section and file-download readback follow in release evidence.
+
+An attempted incremental reuse of the generated EAS project failed at signing
+configuration because its original ephemeral signing environment was unavailable;
+it produced no replacement APK. The successful v45/final builds use the normal
+local EAS credential flow. No native generated source was manually maintained,
+no secret values were printed or committed, and no new signing key was created.
