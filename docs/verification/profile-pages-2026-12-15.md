@@ -148,3 +148,10 @@ used a stale empty-state sentence. Native inspection confirmed the actual live
 message “Nothing matches. Try a different search or filter.” The committed
 regression uses that observed text. This selector correction does not change
 application source or weaken the first-tap/keyboard assertions.
+
+The same single-choice semantics now apply to document kind (plan/orders/
+mediation), avoiding a checkbox that appeared to ignore unchecking its sole
+required value. The radio regression verifies a change to mediation is carried
+into the saved reference payload alongside selected care-parent slots. This
+changes presentation/interaction, not the allowed document kinds or authority.
+The final shared gate remains **55 suites / 281 tests**.

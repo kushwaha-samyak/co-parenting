@@ -274,11 +274,11 @@ export function DocumentEditor({
           </Text>
           <View className="gap-2">
             {(Object.keys(kindLabels) as Input["kind"][]).map((kind) => (
-              <Checkbox
+              <Choice
                 key={kind}
                 label={kindLabels[kind]}
-                checked={input.kind === kind}
-                onChange={() => update({ kind })}
+                selected={input.kind === kind}
+                onPress={() => update({ kind })}
               />
             ))}
           </View>
