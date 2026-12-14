@@ -9,7 +9,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { listFiles } from "@/api/client";
 import type { components } from "@/api/openapi.gen";
@@ -98,6 +98,7 @@ function RecordsLibrary({ familyId }: { familyId?: string }) {
       q,
     ],
     initialPageParam: "",
+    placeholderData: keepPreviousData,
     queryFn: ({ pageParam, signal }) =>
       listFiles(
         account.group.id,
@@ -202,15 +203,22 @@ function RecordsLibrary({ familyId }: { familyId?: string }) {
       {transfer.busy && !selected ? (
         <ActivityIndicator accessibilityLabel="Working on file" />
       ) : null}
-      <GalleryControls
-        search={search}
-        onSearch={setSearch}
-        kind={kind}
-        onKind={setKind}
-        sort={order.sort}
-        order={order.order}
-        onSort={(sort) => setOrder(nextSort(order, sort))}
-      />
+      {files.isPlaceholderData ? (
+        <Text accessibilityLiveRegion="polite" className="text-sm text-muted">
+          Updating records…
+        </Text>
+      ) : null}
+      {records.length > 0 || filtered ? (
+        <GalleryControls
+          search={search}
+          onSearch={setSearch}
+          kind={kind}
+          onKind={setKind}
+          sort={order.sort}
+          order={order.order}
+          onSort={(sort) => setOrder(nextSort(order, sort))}
+        />
+      ) : null}
     </View>
   );
 

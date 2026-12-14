@@ -2,11 +2,18 @@ import { useRef, useState } from "react";
 import { Alert, Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
+import { Choice } from "@/ui/Choice";
 import { Checkbox } from "@/ui/Checkbox";
 import { FormScroll } from "@/ui/FormScroll";
 import { FormField } from "@/ui/FormField";
 import { localCareTime, reviewedTime } from "../calendar/careTime";
-import { RulesSummary, kindLabels, weekdays } from "./RulesSummary";
+import {
+  RulesSummary,
+  kindLabels,
+  weekdays,
+  neutralParentLabels,
+  type ParentLabels,
+} from "./RulesSummary";
 
 type Input = components["schemas"]["DocumentInput"];
 type Rules = Input["rules"];
@@ -14,6 +21,7 @@ type Props = {
   initial?: Input;
   revision: number;
   ordersExist?: boolean;
+  parentLabels?: ParentLabels;
   save: (input: Input, commandId: string) => Promise<unknown>;
   makeCommandId: () => string;
   onCancel: () => void;
@@ -145,6 +153,7 @@ export function DocumentEditor({
   onSaved,
   onRefresh,
   ordersExist = false,
+  parentLabels = neutralParentLabels,
 }: Props) {
   const [input, setInput] = useState<Input>(() => initial ?? empty);
   const [step, setStep] = useState(0);
@@ -265,11 +274,11 @@ export function DocumentEditor({
           </Text>
           <View className="gap-2">
             {(Object.keys(kindLabels) as Input["kind"][]).map((kind) => (
-              <Checkbox
+              <Choice
                 key={kind}
                 label={kindLabels[kind]}
-                checked={input.kind === kind}
-                onChange={() => update({ kind })}
+                selected={input.kind === kind}
+                onPress={() => update({ kind })}
               />
             ))}
           </View>
@@ -310,15 +319,15 @@ export function DocumentEditor({
             onChangeText={(anchorDate) => rule({ anchorDate })}
             autoCapitalize="none"
           />
-          <Checkbox
-            label="Alex starts this week"
-            checked={input.rules.anchorParent === "alex"}
-            onChange={() => rule({ anchorParent: "alex" })}
+          <Choice
+            label={`First week with ${parentLabels.alex}`}
+            selected={input.rules.anchorParent === "alex"}
+            onPress={() => rule({ anchorParent: "alex" })}
           />
-          <Checkbox
-            label="Jordan starts this week"
-            checked={input.rules.anchorParent === "jordan"}
-            onChange={() => rule({ anchorParent: "jordan" })}
+          <Choice
+            label={`First week with ${parentLabels.jordan}`}
+            selected={input.rules.anchorParent === "jordan"}
+            onPress={() => rule({ anchorParent: "jordan" })}
           />
           <FormField
             label="Family timezone"
@@ -440,15 +449,15 @@ export function DocumentEditor({
                   onChangeText={(end) => change({ end })}
                   autoCapitalize="none"
                 />
-                <Checkbox
-                  label={`Alex has care in period ${i + 1}`}
-                  checked={item.parent === "alex"}
-                  onChange={() => change({ parent: "alex" })}
+                <Choice
+                  label={`Care in period ${i + 1}: ${parentLabels.alex}`}
+                  selected={item.parent === "alex"}
+                  onPress={() => change({ parent: "alex" })}
                 />
-                <Checkbox
-                  label={`Jordan has care in period ${i + 1}`}
-                  checked={item.parent === "jordan"}
-                  onChange={() => change({ parent: "jordan" })}
+                <Choice
+                  label={`Care in period ${i + 1}: ${parentLabels.jordan}`}
+                  selected={item.parent === "jordan"}
+                  onPress={() => change({ parent: "jordan" })}
                 />
                 <Button
                   secondary
@@ -484,7 +493,7 @@ export function DocumentEditor({
           <Text className="text-xl font-semibold text-ink">{input.title}</Text>
           <Text className="text-muted">Signed {input.signedDate}</Text>
           <Text className="leading-6 text-ink">{input.sourceText}</Text>
-          <RulesSummary rules={input.rules} />
+          <RulesSummary rules={input.rules} parentLabels={parentLabels} />
           {ordersExist && input.kind !== "orders" && input.apply ? (
             <Text accessibilityRole="alert" className="leading-6 text-red-800">
               Court orders are saved in this library. Check any conflicting

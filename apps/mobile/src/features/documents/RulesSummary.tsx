@@ -15,10 +15,21 @@ export const weekdays = [
   "Friday",
   "Saturday",
 ];
+export type ParentLabels = Record<
+  components["schemas"]["CareRules"]["anchorParent"],
+  string
+>;
+export const neutralParentLabels: ParentLabels = {
+  alex: "Parent A",
+  jordan: "Parent B",
+};
+
 export function RulesSummary({
   rules,
+  parentLabels = neutralParentLabels,
 }: {
   rules: components["schemas"]["CareRules"];
+  parentLabels?: ParentLabels;
 }) {
   return (
     <View className="gap-3 rounded-2xl bg-paper p-4">
@@ -26,7 +37,7 @@ export function RulesSummary({
         Week about · {rules.timezone}
       </Text>
       <Text className="leading-6 text-ink">
-        {rules.anchorParent === "alex" ? "Alex" : "Jordan"} starts{" "}
+        Care pattern starts with {parentLabels[rules.anchorParent]} on{" "}
         {rules.anchorDate} at {rules.handoverTime}. Weekly handover at{" "}
         {rules.handoverLocation}.
       </Text>
@@ -58,7 +69,7 @@ export function RulesSummary({
           <Text key={i} className="leading-6 text-ink">
             {item.title}: {localCareTime(item.start, rules.timezone)} to{" "}
             {localCareTime(item.end, rules.timezone)} ·{" "}
-            {item.parent === "alex" ? "Alex" : "Jordan"}
+            {parentLabels[item.parent]}
           </Text>
         ))
       ) : (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { PrivateImage } from "@/ui/PrivateImage";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
@@ -11,6 +11,8 @@ import { profileQueryOptions } from "./queries";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
+import { ActionRow } from "@/ui/ActionRow";
+import { FormScroll } from "@/ui/FormScroll";
 import { FormField } from "@/ui/FormField";
 
 export function ProfileScreen() {
@@ -20,17 +22,24 @@ export function ProfileScreen() {
   const profile = useQuery(options);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [photoChoices, setPhotoChoices] = useState(false);
+  const [details, setDetails] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [name, setName] = useState("");
   async function saveName() {
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       const result = await updateProfileName({ name: name.trim() });
       client.setQueryData(options.queryKey, result);
       setEditingName(false);
+      setNotice("Name updated.");
     } catch {
-      setError("Your name could not be saved. Check your connection and retry.");
+      setError(
+        "Your name could not be saved. Check your connection and retry.",
+      );
     } finally {
       setBusy(false);
     }
@@ -44,6 +53,7 @@ export function ProfileScreen() {
   ) {
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       if (source === "upload") {
         const selected = await ImagePicker.launchImageLibraryAsync({
@@ -71,6 +81,7 @@ export function ProfileScreen() {
           context.release();
         }
       } else await save({ source });
+      setNotice(source === "none" ? "Photo removed." : "Photo updated.");
     } catch {
       setError(
         "Your photo could not be saved. Check your connection and try again.",
@@ -81,7 +92,7 @@ export function ProfileScreen() {
   }
   return (
     <Screen title="Your profile" onBack={() => router.back()}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-5 p-5 pb-12">
+      <FormScroll step={editingName ? 1 : 0}>
         {profile.isPending ? (
           <ActivityIndicator accessibilityLabel="Loading profile" />
         ) : profile.isError ? (
@@ -98,77 +109,144 @@ export function ProfileScreen() {
           </>
         ) : profile.data ? (
           <>
-            <Text className="text-2xl font-semibold text-ink">
-              {profile.data.name || "Your Google account"}
-            </Text>
-            <Text className="text-base text-muted">{profile.data.email}</Text>
-            <Text selectable className="text-sm text-muted">User ID: {profile.data.userId}</Text>
-            {editingName ? (
-              <View className="gap-3">
-                <FormField label="Your name" value={name} onChangeText={setName}
-                  editable={!busy} maxLength={120} autoComplete="name" />
-                <Button label={busy ? "Saving name…" : "Save name"}
-                  disabled={busy || !name.trim()} onPress={() => { void saveName(); }} />
-                <Button secondary label="Cancel name edit" disabled={busy}
-                  onPress={() => { setEditingName(false); setError(""); }} />
-              </View>
-            ) : (
-              <Button secondary label="Edit name" disabled={busy} onPress={() => {
-                setName(profile.data!.name); setEditingName(true); setError("");
-              }} />
-            )}
-            <View className="items-center p-4">
+            <View className="flex-row items-center gap-4 rounded-3xl bg-white p-4">
               {profile.data.photoUrl ? (
                 <PrivateImage
                   source={{ uri: profile.data.photoUrl }}
                   accessibilityLabel="Your profile photo"
-                  style={{ width: 128, height: 128, borderRadius: 64 }}
+                  style={{ width: 80, height: 80, borderRadius: 40 }}
                   contentFit="cover"
                 />
-              ) : (
-                <Text>No profile photo selected</Text>
-              )}
+              ) : null}
+              <View className="flex-1 gap-1">
+                <Text className="text-2xl font-semibold text-ink">
+                  {profile.data.name || "Your Google account"}
+                </Text>
+                <Text className="text-sm text-muted">{profile.data.email}</Text>
+                {!profile.data.photoUrl ? (
+                  <Text className="text-sm text-muted">
+                    No profile photo selected
+                  </Text>
+                ) : null}
+              </View>
             </View>
-            <Text className="text-base text-muted">
-              Your photo is private to your account. Uploading a photo does not
-              change your Google account photo.
-            </Text>
-            {error ? <Text accessibilityRole="alert">{error}</Text> : null}
-            <Button
-              label="Upload a photo"
-              disabled={busy}
-              onPress={() => {
-                void choose("upload");
-              }}
-            />
-            {profile.data.googlePhotoAvailable ? (
-              <Button
-                secondary
-                label="Use Google photo"
-                disabled={busy}
-                onPress={() => {
-                  void choose("google");
-                }}
-              />
-            ) : (
-              <Text>
-                Your Google account has no available profile photo. You can
-                upload your own.
-              </Text>
-            )}
-            {profile.data.photoUrl ? (
-              <Button
-                secondary
-                label="Remove photo"
-                disabled={busy}
-                onPress={() => {
-                  void choose("none");
-                }}
-              />
+            {busy ? (
+              <View className="flex-row items-center gap-3">
+                <ActivityIndicator accessibilityLabel="Saving profile" />
+                <Text className="text-sm text-muted">Saving changes…</Text>
+              </View>
             ) : null}
+            {error ? (
+              <Text accessibilityRole="alert" className="text-danger">
+                {error}
+              </Text>
+            ) : null}
+            {notice ? (
+              <Text accessibilityLiveRegion="polite" className="text-forest">
+                {notice}
+              </Text>
+            ) : null}
+            <View className="gap-1 rounded-3xl bg-white p-4">
+              {editingName ? (
+                <View className="gap-3">
+                  <FormField
+                    label="Your name"
+                    value={name}
+                    onChangeText={setName}
+                    editable={!busy}
+                    maxLength={120}
+                    autoComplete="name"
+                  />
+                  <Button
+                    label={busy ? "Saving name…" : "Save name"}
+                    disabled={busy || !name.trim()}
+                    onPress={() => {
+                      void saveName();
+                    }}
+                  />
+                  <Button
+                    variant="text"
+                    label="Cancel name edit"
+                    disabled={busy}
+                    onPress={() => {
+                      setEditingName(false);
+                      setError("");
+                    }}
+                  />
+                </View>
+              ) : (
+                <ActionRow
+                  label="Edit name"
+                  disabled={busy}
+                  onPress={() => {
+                    setName(profile.data!.name);
+                    setEditingName(true);
+                    setError("");
+                    setNotice("");
+                  }}
+                />
+              )}
+              <Button
+                variant="text"
+                label="Change photo"
+                accessibilityState={{ expanded: photoChoices }}
+                disabled={busy}
+                onPress={() => setPhotoChoices(!photoChoices)}
+              />
+              {photoChoices ? (
+                <View className="gap-3 py-2">
+                  <Text className="text-sm leading-5 text-muted">
+                    Your photo is private to this account. Your Google photo
+                    stays unchanged.
+                  </Text>
+                  <Button
+                    label="Upload a photo"
+                    disabled={busy}
+                    onPress={() => {
+                      void choose("upload");
+                    }}
+                  />
+                  {profile.data.googlePhotoAvailable ? (
+                    <Button
+                      secondary
+                      label="Use Google photo"
+                      disabled={busy}
+                      onPress={() => {
+                        void choose("google");
+                      }}
+                    />
+                  ) : (
+                    <Text className="text-sm text-muted">
+                      No Google photo is available. You can upload your own.
+                    </Text>
+                  )}
+                  {profile.data.photoUrl ? (
+                    <Button
+                      variant="text"
+                      label="Remove photo"
+                      disabled={busy}
+                      onPress={() => {
+                        void choose("none");
+                      }}
+                    />
+                  ) : null}
+                </View>
+              ) : null}
+              <Button
+                variant="text"
+                label="Account details"
+                accessibilityState={{ expanded: details }}
+                onPress={() => setDetails(!details)}
+              />
+              {details ? (
+                <Text selectable className="py-2 text-sm text-muted">
+                  User ID: {profile.data.userId}
+                </Text>
+              ) : null}
+            </View>
           </>
         ) : null}
-      </ScrollView>
+      </FormScroll>
     </Screen>
   );
 }
