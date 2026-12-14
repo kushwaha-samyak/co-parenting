@@ -105,3 +105,21 @@ configuration because its original ephemeral signing environment was unavailable
 it produced no replacement APK. The successful v45/final builds use the normal
 local EAS credential flow. No native generated source was manually maintained,
 no secret values were printed or committed, and no new signing key was created.
+
+## Single-parent selection and file roundtrip
+
+Care-parent choices were presented as checkboxes even though exactly one parent
+can be selected. This made the selected control appear to ignore attempts to
+uncheck it. A failing test now exercises first-week and special-period parent
+selection as mutually exclusive radios, and verifies the saved protocol values
+remain the correct alex/jordan slots. Labels use neutral phrasing so You does
+not produce “You has care”. The final shared gate passes **55 suites / 281
+tests**, including unchanged apply/uncertain-save safeguards.
+
+The real native Download action completed in Chrome. The downloaded bytes were
+pulled from device Downloads and SHA-256 matched the original uploaded fixture.
+Open showed the original private text; Chrome's explicit Close tab control
+returned to file details. The initial harness assumed one Android Back event
+would close the browser, which was not true for that browser state; no app-button
+failure is claimed from that harness assumption. No real personal file was read
+or shared. The synthetic uploaded record remains in the development account.
