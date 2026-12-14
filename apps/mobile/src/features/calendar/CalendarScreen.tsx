@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   ScrollView,
   Text,
   View,
@@ -17,6 +18,7 @@ import {
 import { hosted } from "@/features/auth/session";
 import { useAccount } from "@/features/auth/HostedGate";
 import { Screen } from "@/ui/Screen";
+import { SymbolView } from "expo-symbols";
 import { Button } from "@/ui/Button";
 import { Choice } from "@/ui/Choice";
 import { CareCalendar } from "./CareCalendar";
@@ -24,8 +26,10 @@ import { EventCard } from "./EventCard";
 import { eventKinds } from "./EventEditor";
 import { familyDate, useFamilyNow } from "./familyClock";
 import { routeDate } from "./routeDate";
+import { useCareParentLabels } from "./useCareParentLabels";
 export function CalendarScreen() {
   const account = useAccount();
+  const parentLabels = useCareParentLabels();
   const exports = useQuery({
     queryKey: ["calendar-exports", account?.user.id, account?.group.id],
     enabled: hosted && !!account,
@@ -90,40 +94,70 @@ export function CalendarScreen() {
         contentContainerStyle={{ padding: 20, gap: 16 }}
         ListHeaderComponent={
           <View className="gap-4">
-            <Text
-              accessibilityRole="header"
-              className="text-2xl font-semibold text-ink"
-            >
-              {new Intl.DateTimeFormat("en-AU", {
-                month: "long",
-                year: "numeric",
-                timeZone: "UTC",
-              }).format(new Date(`${month}-01T12:00:00Z`))}
-            </Text>
-            <View className="flex-row gap-3">
-              <View className="flex-1">
-                <Button
-                  secondary
-                  label="Previous month"
-                  disabled={month === "1900-01"}
-                  onPress={() => move(-1)}
+            <View className="flex-row items-center gap-1">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Previous month"
+                accessibilityState={{ disabled: month === "1900-01" }}
+                disabled={month === "1900-01"}
+                onPress={() => move(-1)}
+                className="h-11 w-11 items-center justify-center rounded-full bg-white"
+                style={({ pressed }) => ({
+                  opacity: month === "1900-01" ? 0.4 : pressed ? 0.6 : 1,
+                })}
+              >
+                <SymbolView
+                  name={{
+                    ios: "chevron.left",
+                    android: "chevron_left",
+                    web: "chevron_left",
+                  }}
+                  size={22}
+                  tintColor="#2E6B5A"
                 />
-              </View>
-              <View className="flex-1">
-                <Button
-                  secondary
-                  label="Next month"
-                  disabled={month === "2200-12"}
-                  onPress={() => move(1)}
+              </Pressable>
+              <Text
+                accessibilityRole="header"
+                className="flex-1 text-center text-xl font-semibold text-ink"
+              >
+                {new Intl.DateTimeFormat("en-AU", {
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "UTC",
+                }).format(new Date(`${month}-01T12:00:00Z`))}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Next month"
+                accessibilityState={{ disabled: month === "2200-12" }}
+                disabled={month === "2200-12"}
+                onPress={() => move(1)}
+                className="h-11 w-11 items-center justify-center rounded-full bg-white"
+                style={({ pressed }) => ({
+                  opacity: month === "2200-12" ? 0.4 : pressed ? 0.6 : 1,
+                })}
+              >
+                <SymbolView
+                  name={{
+                    ios: "chevron.right",
+                    android: "chevron_right",
+                    web: "chevron_right",
+                  }}
+                  size={22}
+                  tintColor="#2E6B5A"
                 />
-              </View>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Go to today"
+                onPress={() => setDate(familyDate(new Date(), timezone))}
+                className="min-h-11 items-center justify-center px-2"
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+              >
+                <Text className="text-sm font-semibold text-forest">Today</Text>
+              </Pressable>
             </View>
-            <Button
-              secondary
-              label="Go to today"
-              onPress={() => setDate(familyDate(new Date(), timezone))}
-            />
-            <View className="flex-row gap-3">
+            <View className="flex-row items-center gap-3">
               <View className="flex-1">
                 <Button
                   label="Add event"
@@ -136,18 +170,51 @@ export function CalendarScreen() {
                   }
                 />
               </View>
-              <View className="flex-1">
-                <Button
-                  secondary
-                  label="Care requests"
-                  onPress={() =>
-                    router.push({
-                      pathname: "/swaps",
-                      params: { date: selectedDate },
-                    })
-                  }
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Care requests"
+                onPress={() =>
+                  router.push({
+                    pathname: "/swaps",
+                    params: { date: selectedDate },
+                  })
+                }
+                className="min-h-12 items-center justify-center gap-1 px-1"
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+              >
+                <SymbolView
+                  name={{
+                    ios: "arrow.left.arrow.right",
+                    android: "swap_horiz",
+                    web: "swap_horiz",
+                  }}
+                  size={20}
+                  tintColor="#2E6B5A"
                 />
-              </View>
+                <Text className="text-xs font-semibold text-forest">
+                  Care requests
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Calendar settings"
+                onPress={() => router.push("/calendar-connections")}
+                className="min-h-12 items-center justify-center gap-1 px-1"
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+              >
+                <SymbolView
+                  name={{
+                    ios: "gearshape",
+                    android: "settings",
+                    web: "settings",
+                  }}
+                  size={20}
+                  tintColor="#2E6B5A"
+                />
+                <Text className="text-xs font-semibold text-forest">
+                  Settings
+                </Text>
+              </Pressable>
             </View>
             {!failed && (library.isPending || calendar.isPending) ? (
               <ActivityIndicator
@@ -162,6 +229,7 @@ export function CalendarScreen() {
                   rules.
                 </Text>
                 <Button
+                  variant="text"
                   label="Retry care calendar"
                   onPress={() => {
                     void library.refetch();
@@ -175,13 +243,14 @@ export function CalendarScreen() {
                 selectedDate={selectedDate}
                 onSelect={setDate}
                 events={filtered}
+                parentLabels={parentLabels}
               />
             ) : null}
             <Text
               accessibilityRole="header"
               className="text-xl font-semibold text-ink"
             >
-              Shared events · {selectedDate}
+              Events · {selectedDate}
             </Text>
             <ScrollView
               horizontal
@@ -241,11 +310,6 @@ export function CalendarScreen() {
                 remain saved in the app.
               </Text>
             ) : null}
-            <Button
-              secondary
-              label="Calendar connections and reminders"
-              onPress={() => router.push("/calendar-connections")}
-            />
             <Button
               secondary
               label="Review parenting documents"

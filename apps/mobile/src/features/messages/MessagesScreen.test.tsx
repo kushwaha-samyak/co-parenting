@@ -120,7 +120,7 @@ test("offers connection through invitations when the workspace has no other memb
   fireEvent.press(
     await screen.findByRole("button", { name: "Connect your co-parent" }),
   );
-  expect(router.push).toHaveBeenCalledWith("/family");
+  expect(router.push).toHaveBeenCalledWith("/groups");
   expect(screen.queryByText("Composer")).toBeNull();
   dispose();
 });

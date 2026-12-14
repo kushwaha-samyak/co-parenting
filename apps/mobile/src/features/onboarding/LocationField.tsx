@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FlatList, Modal, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { components } from "@/api/openapi.gen";
+import { ActionRow } from "@/ui/ActionRow";
 import { Button } from "@/ui/Button";
 import { Choice } from "@/ui/Choice";
 import { FormField } from "@/ui/FormField";
@@ -27,18 +28,15 @@ export function LocationField({
   return (
     <View className="gap-4">
       <Text className="font-semibold text-ink">{label} country (required)</Text>
-      <Button
-        secondary
-        label={`${label} country`}
+      <ActionRow
+        label={country?.name ?? "Choose a country"}
+        accessibilityLabel={`${label} country`}
         disabled={disabled}
         onPress={() => {
           setSearch("");
           setOpen(true);
         }}
       />
-      <Text className="text-base text-ink">
-        {country?.name ?? "Choose a country"}
-      </Text>
       {value.countryCode === "AU" ? (
         <View
           className="gap-2"
@@ -48,6 +46,7 @@ export function LocationField({
           <Text className="font-semibold text-ink">
             State or territory (required)
           </Text>
+          <View className="flex-row flex-wrap gap-2">
           {catalogue.australianSubdivisions.map((state) => (
             <Choice
               key={state.code}
@@ -57,6 +56,7 @@ export function LocationField({
               onPress={() => onChange({ ...value, subdivision: state.code })}
             />
           ))}
+          </View>
         </View>
       ) : value.countryCode ? (
         <>

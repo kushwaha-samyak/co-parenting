@@ -32,7 +32,7 @@ export function GroupsScreen() {
   const account = useAccount();
   if (!account)
     return (
-      <Screen title="My family" onBack={() => router.back()}>
+      <Screen title="Family & invitations" onBack={() => router.back()}>
         <Text className="p-6">
           Sign in with your own Google account to manage your family and
           invitations.
@@ -229,7 +229,7 @@ function FamilyOverview() {
   );
   return (
     <Screen
-      title="My family"
+      title="Family & invitations"
       onBack={panel.kind === "home" ? () => router.back() : undefined}
     >
       <FormScroll

@@ -30,6 +30,8 @@ test("keeps an uncertain shared event frozen and retries the same command", asyn
   fireEvent.changeText(screen.getByLabelText("Event title"), "School concert");
   fireEvent.press(screen.getByRole("button", { name: "Review event" }));
   await screen.findByRole("button", { name: "Save shared event" });
+  expect(screen.getByText(/Calendar settings/)).toBeOnTheScreen();
+  expect(screen.queryByText(/Push notifications are not connected/)).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "Save shared event" }));
   await screen.findByText(
     "The result is uncertain. Retry the same event to recover it.",

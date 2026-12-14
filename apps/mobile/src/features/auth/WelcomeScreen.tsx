@@ -43,45 +43,12 @@ export function WelcomeScreen({ busy, error, onGoogle, children }: Props) {
           <Text style={styles.wordmark}>common ground</Text>
         </View>
         <View style={styles.hero}>
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={styles.art}
-          >
-            <View style={styles.archBack} />
-            <View style={styles.archFront} />
-            <View style={styles.sun} />
-            <View style={styles.plan}>
-              <View style={styles.planHeader}>
-                <View style={styles.planDot} />
-                <Text style={styles.planTitle}>A little more clarity</Text>
-              </View>
-              <View style={styles.planRule} />
-              <View style={styles.planRow}>
-                <View style={styles.check}>
-                  <Text style={styles.checkText}>✓</Text>
-                </View>
-                <View style={styles.lineLong} />
-              </View>
-              <View style={styles.planRow}>
-                <View style={styles.check}>
-                  <Text style={styles.checkText}>✓</Text>
-                </View>
-                <View style={styles.lineShort} />
-              </View>
-            </View>
-            <View style={styles.care}>
-              <Text style={styles.careHeart}>♡</Text>
-              <Text style={styles.careText}>Care comes first</Text>
-            </View>
-          </View>
           <Text style={styles.eyebrow}>A LITTLE MORE CALM, EVERY DAY</Text>
           <Text accessibilityRole="header" style={styles.headline}>
             Shared care.{"\n"}A calmer day.
           </Text>
           <Text style={styles.subtitle}>
-            A thoughtful space for your plans,{"\n"}your conversations, and what
-            matters most.
+            Keep family plans, messages and reminders together.
           </Text>
         </View>
         <View style={styles.auth}>
@@ -124,6 +91,9 @@ export function WelcomeScreen({ busy, error, onGoogle, children }: Props) {
                     accessibilityIgnoresInvertColors
                   />
                 )}
+                <Text style={styles.googleLabel}>
+                  {busy ? "Signing in…" : "Continue with Google"}
+                </Text>
               </Pressable>
             </View>
           </View>
@@ -156,7 +126,7 @@ const styles = StyleSheet.create({
     paddingTop: 22,
     paddingBottom: 22,
     gap: 24,
-    justifyContent: "space-between",
+    justifyContent: "flex-start",
     alignSelf: "center",
   },
   brand: {
@@ -195,96 +165,6 @@ const styles = StyleSheet.create({
     color: green,
   },
   hero: { alignItems: "center", gap: 14 },
-  art: { width: 280, height: 205, position: "relative", marginBottom: 6 },
-  archBack: {
-    position: "absolute",
-    width: 157,
-    height: 174,
-    borderTopLeftRadius: 90,
-    borderTopRightRadius: 90,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    backgroundColor: "#E3E9DA",
-    left: 35,
-    top: 18,
-    transform: [{ rotate: "-10deg" }],
-  },
-  archFront: {
-    position: "absolute",
-    width: 139,
-    height: 161,
-    borderTopLeftRadius: 80,
-    borderTopRightRadius: 80,
-    borderBottomLeftRadius: 25,
-    borderBottomRightRadius: 25,
-    backgroundColor: "#CAD8C0",
-    right: 28,
-    top: 34,
-    transform: [{ rotate: "13deg" }],
-  },
-  sun: {
-    position: "absolute",
-    width: 31,
-    height: 31,
-    borderRadius: 16,
-    backgroundColor: "#E9C987",
-    right: 43,
-    top: 1,
-  },
-  plan: {
-    position: "absolute",
-    top: 51,
-    left: 45,
-    width: 202,
-    borderRadius: 18,
-    padding: 17,
-    gap: 12,
-    backgroundColor: "#FFFEFA",
-    transform: [{ rotate: "-5deg" }],
-    boxShadow: "0 8px 24px rgba(34,65,45,0.10)",
-  },
-  planHeader: { flexDirection: "row", alignItems: "center", gap: 7 },
-  planDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: green },
-  planTitle: { color: green, fontSize: 12, fontWeight: "600" },
-  planRule: { height: 1, backgroundColor: "#E8EAE2" },
-  planRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  check: {
-    width: 20,
-    height: 20,
-    borderRadius: 7,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#E9F0E5",
-  },
-  checkText: { fontSize: 12, color: green, fontWeight: "700" },
-  lineLong: {
-    height: 5,
-    width: 108,
-    backgroundColor: "#E2E5DC",
-    borderRadius: 3,
-  },
-  lineShort: {
-    height: 5,
-    width: 80,
-    backgroundColor: "#E2E5DC",
-    borderRadius: 3,
-  },
-  care: {
-    position: "absolute",
-    bottom: 0,
-    right: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 16,
-    backgroundColor: green,
-    transform: [{ rotate: "4deg" }],
-    boxShadow: "0 5px 15px rgba(34,65,45,0.12)",
-  },
-  careHeart: { fontSize: 21, color: "#E9CE91" },
-  careText: { fontSize: 11, fontWeight: "600", color: "#FFFFFF" },
   eyebrow: {
     fontSize: 10,
     letterSpacing: 1.8,
@@ -294,8 +174,8 @@ const styles = StyleSheet.create({
   },
   headline: {
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
-    fontSize: 46,
-    lineHeight: 52,
+    fontSize: 36,
+    lineHeight: 42,
     letterSpacing: -1.9,
     color: "#264B3D",
     textAlign: "center",
@@ -311,16 +191,20 @@ const styles = StyleSheet.create({
   divider: { flex: 1, height: 1, backgroundColor: "#DBDFD3" },
   authHeading: { fontSize: 12, color: "#56624F", fontWeight: "500" },
   providers: { flexDirection: "row", gap: 28, justifyContent: "center" },
-  provider: { alignItems: "center" },
+  provider: { flex: 1 },
   google: {
-    width: 64,
-    height: 64,
-    borderRadius: 22,
+    minHeight: 56,
+    flexDirection: "row",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 12,
+    borderRadius: 16,
     borderWidth: 2,
     alignItems: "center",
     justifyContent: "center",
   },
-  googleIcon: { width: 30, height: 30 },
+  googleIcon: { width: 24, height: 24 },
+  googleLabel: { flexShrink: 1, fontSize: 16, fontWeight: "600", color: green },
   note: { fontSize: 11, color: "#6F7868", textAlign: "center", lineHeight: 18 },
   error: {
     fontSize: 13,

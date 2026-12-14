@@ -1,7 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 type Month = components["schemas"]["CareMonth"];
-const parentName = (value: string) => (value === "alex" ? "Alex" : "Jordan");
 function dateLabel(value: string) {
   return new Intl.DateTimeFormat("en-AU", {
     day: "numeric",
@@ -23,12 +22,20 @@ export function CareCalendar({
   selectedDate,
   onSelect,
   events = [],
+  parentLabels = { alex: "Alex", jordan: "Jordan" },
 }: {
   month: Month;
   selectedDate: string;
   onSelect: (date: string) => void;
   events?: components["schemas"]["CalendarEvent"][];
+  parentLabels?: Record<"alex" | "jordan", string>;
 }) {
+  const parentName = (value: string) =>
+    value === "alex"
+      ? parentLabels.alex
+      : value === "jordan"
+        ? parentLabels.jordan
+        : "Parent";
   const offset = (new Date(`${month.month}-01T12:00:00Z`).getUTCDay() + 6) % 7;
   const cells = [...Array.from({ length: offset }, () => null), ...month.days];
   while (cells.length % 7) cells.push(null);
@@ -50,10 +57,14 @@ export function CareCalendar({
             Reviewed care · {month.timezone}
           </Text>
           <View className="flex-row flex-wrap gap-4">
-            <Text className="text-ink">Alex · {month.alexNights} nights</Text>
-            <Text className="text-ink">
-              Jordan · {month.jordanNights} nights
-            </Text>
+            <View className="flex-row items-center gap-2">
+              <Text accessible={false} importantForAccessibility="no" className="text-forest">●</Text>
+              <Text className="text-ink">{parentLabels.alex} · {month.alexNights} nights</Text>
+            </View>
+            <View className="flex-row items-center gap-2">
+              <Text accessible={false} importantForAccessibility="no" className="text-forest">◆</Text>
+              <Text className="text-ink">{parentLabels.jordan} · {month.jordanNights} nights</Text>
+            </View>
           </View>
           <Text className="text-sm leading-5 text-muted">
             Cells show overnight care. Handover times below show when care
@@ -66,8 +77,8 @@ export function CareCalendar({
             No applied care rules yet
           </Text>
           <Text className="leading-6 text-muted">
-            Review and apply a document in Family to see care, handovers and
-            calls. No schedule has been assumed.
+            Apply a parenting plan from My family → Parenting documents to show
+            care nights here. No schedule is assumed.
           </Text>
         </View>
       )}
@@ -107,18 +118,14 @@ export function CareCalendar({
                   accessibilityLabel={`${dateLabel(day.date)}, ${name}${hasHandover ? ", handover" : ""}${hasCall ? ", call" : ""}${eventCount ? `, ${eventCount} ${eventCount === 1 ? "event" : "events"}` : ""}`}
                   accessibilityState={{ selected: day.date === selectedDate }}
                   onPress={() => onSelect(day.date)}
-                  className={`min-h-20 flex-1 items-center justify-center rounded-xl border ${day.date === selectedDate ? "border-forest" : "border-transparent"} ${day.overnightParent === "alex" ? "bg-green-50" : day.overnightParent === "jordan" ? "bg-orange-50" : "bg-paper"}`}
+                  className={`min-h-12 flex-1 items-center justify-center rounded-xl border ${day.date === selectedDate ? "border-forest" : "border-transparent"} ${day.overnightParent === "alex" ? "bg-green-50" : day.overnightParent === "jordan" ? "bg-orange-50" : "bg-paper"}`}
                   style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
                 >
                   <Text className="font-semibold text-ink">
                     {Number(day.date.slice(-2))}
                   </Text>
-                  <Text className="text-xs text-muted">
-                    {day.overnightParent
-                      ? parentName(day.overnightParent)
-                      : "—"}
-                  </Text>
                   <Text accessible={false} className="text-xs text-forest">
+                    {day.overnightParent === "alex" ? "●" : day.overnightParent === "jordan" ? "◆" : ""}
                     {hasHandover ? "↔" : ""}
                     {hasCall ? " •" : ""}
                     {eventCount ? " •" : ""}

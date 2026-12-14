@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView,
   Linking,
   Platform,
+  Pressable,
   Text,
   View,
 } from "react-native";
@@ -23,6 +24,7 @@ import {
 import { Button } from "@/ui/Button";
 import { Checkbox } from "@/ui/Checkbox";
 import { FormScroll } from "@/ui/FormScroll";
+import { SafetyActions } from "@/ui/SafetyActions";
 import { SafetyContext } from "@/ui/Screen";
 import { LocationField } from "./LocationField";
 import { PolicyText } from "./PolicyText";
@@ -52,19 +54,18 @@ function Frame({
       edges={["top", "bottom", "left", "right"]}
       className="flex-1 bg-paper"
     >
-      <View className="gap-3 px-5 pt-3">
-        <Text className="text-sm font-semibold tracking-widest text-forest">
-          COMMON GROUND · SETUP
-        </Text>
-        <View className="flex-row gap-2">
-          <View className="flex-1">
-            <Button secondary label="Need help now" onPress={safety.help} />
-          </View>
-          <View className="flex-1">
-            <Button secondary label="Quick exit" onPress={safety.exit} />
-          </View>
+      <View className="gap-1 px-5 pb-2 pt-1">
+        <View className="flex-row items-center justify-between gap-3">
+          <Text className="text-sm font-semibold tracking-widest text-forest">
+            COMMON GROUND · SETUP
+          </Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Sign out" onPress={onSignOut} className="min-h-11 justify-center px-2">
+            <Text className="text-sm font-semibold text-forest">Sign out</Text>
+          </Pressable>
         </View>
-        <Button secondary label="Sign out" onPress={onSignOut} />
+        <View className="flex-row justify-end">
+          <SafetyActions onHelp={safety.help} onExit={safety.exit} />
+        </View>
       </View>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -147,9 +148,7 @@ export function SetupGate({
   if (
     !state ||
     !notices ||
-    !catalogue.data ||
-    onboarding.isFetching ||
-    policies.isFetching
+    !catalogue.data
   )
     return (
       <Frame onSignOut={onSignOut}>
@@ -391,6 +390,15 @@ function SetupJourney({
             disabled={locked}
             onChange={setLocation}
           />
+          {!validLocation ? (
+            <Text accessibilityLiveRegion="polite" className="text-sm text-muted">
+              {!location.countryCode
+                ? "Choose a country to continue."
+                : location.countryCode === "AU"
+                  ? "Choose a state or territory to continue."
+                  : "Enter a state or region, or select that none applies."}
+            </Text>
+          ) : null}
           {stage === "care" ? (
             <>
               <Checkbox

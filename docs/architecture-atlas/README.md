@@ -74,3 +74,22 @@ Edit [atlas.json](atlas.json), then run `python3 docs/architecture-atlas/render.
 Documentation-only validation: render every diagram, parse SVG/XML, check referenced source files and inspect representative images. Application tests are outside this change; application code and unrelated changes are untouched.
 
 Native operations are retained as source material. Do not blindly replay creation batches on populated pages: clipboard insertion remaps shape IDs and replaying creates duplicates. Inspect the existing page before updating its shapes.
+
+## Mobile clarity update — 14 December 2026
+
+Pages 01 (daily journeys), 03 (family) and 06 (calendar) have a current local
+presentation update described in the [Today/mobile reference](../architecture/today-overview.md#prototype-led-simplification--14-december-2026)
+and [dated verification](../verification/mobile-simplification-2026-12-14.md).
+The original prototype and rendered atlas pages remain dated design evidence.
+This update changes navigation and clarity, not server authorisation or consent.
+
+
+The authenticated setup journey now preserves navigation during background
+verification and still blocks it on a failed check; see the
+[14 December 2026 setup revalidation note](../architecture/google-mobile-auth.md#setup-navigation-revalidation--14-december-2026)
+and [native Victoria evidence](../verification/mobile-simplification-2026-12-14.md#authenticated-victoria-testing-and-setup-recovery).
+
+The owner moved signed-in Help/Quick exit actions into the persistent profile
+menu on 15 December 2026; setup keeps direct controls. The editable atlas and
+business rules reflect this decision. Older rendered diagrams remain dated
+evidence. See [profile-menu delivery](../verification/profile-safety-menu-2026-12-15.md).

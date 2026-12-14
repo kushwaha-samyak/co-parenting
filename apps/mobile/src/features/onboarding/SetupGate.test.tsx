@@ -1,10 +1,11 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, notifyManager } from "@tanstack/react-query";
 import { Text } from "react-native";
 import { SetupGate } from "./SetupGate";
 import {
@@ -136,6 +137,7 @@ test("requires country and AU state and retries an unknown residence outcome wit
     .mockResolvedValue({ revision: 1 });
   const client = view();
   await screen.findByText("Your usual residence");
+  expect(screen.getByText("Choose a country to continue.")).toBeVisible();
   expect(screen.getByRole("button", { name: "Save residence" })).toBeDisabled();
   fireEvent.press(screen.getByRole("button", { name: "Residence country" }));
   fireEvent.press(await screen.findByRole("radio", { name: "Australia" }));
@@ -266,4 +268,36 @@ test("a foreign residence requires a declared region or an explicit not-applicab
   expect(screen.getByRole("button", { name: "Save residence" })).toBeDisabled();
   expect(screen.queryByText("England")).toBeNull();
   client.clear();
+});
+
+test("keeps navigation mounted during setup revalidation and blocks it on failure", async () => {
+  const declaration = {
+    location: { countryCode: "AU", subdivision: "AU-VIC" },
+    revision: 1,
+  };
+  jest.mocked(getPolicyAcceptance).mockResolvedValue({
+    policy, acceptedAt: "2026-12-13T00:00:00Z",
+  });
+  jest.mocked(getOnboarding).mockResolvedValue({
+    ...empty, setupRequired: false, residence: declaration,
+    ownCareDeclaration: declaration,
+  });
+  const client = view();
+  await screen.findByText("Family content");
+  let failRead!: (error: Error) => void;
+  jest.mocked(getOnboarding).mockImplementation(() => new Promise((_, reject) => {
+    failRead = reject;
+  }));
+  notifyManager.setScheduler(queueMicrotask);
+  try {
+    await act(async () => { void client.refetchQueries({ queryKey: ["governance-onboarding"] }); });
+    await waitFor(() => expect(client.isFetching()).toBe(1));
+    expect(screen.getByText("Family content")).toBeVisible();
+    await act(async () => { failRead(new Error("unavailable")); });
+    await screen.findByText("Setup could not be checked");
+    expect(screen.queryByText("Family content")).toBeNull();
+  } finally {
+    notifyManager.setScheduler((callback) => setTimeout(callback, 0));
+    client.clear();
+  }
 });
