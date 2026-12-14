@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
@@ -8,6 +8,7 @@ import { profileQueryOptions } from "./queries";
 import { router } from "expo-router";
 import { useAccount } from "@/features/auth/HostedGate";
 import { ActionRow } from "@/ui/ActionRow";
+import { SafetyContext } from "@/ui/SafetyContext";
 import { Button } from "@/ui/Button";
 
 export function AccountMenu() {
@@ -22,6 +23,7 @@ function SignedInAccountMenu({
 }: {
   account: NonNullable<ReturnType<typeof useAccount>>;
 }) {
+  const safety = useContext(SafetyContext);
   const [open, setOpen] = useState(false);
   const [failedPhoto, setFailedPhoto] = useState("");
   const profile = useQuery(profileQueryOptions(account.user.id));
@@ -112,6 +114,20 @@ function SignedInAccountMenu({
                   <Text className="text-2xl text-forest">×</Text>
                 </Pressable>
               </View>
+              <ActionRow
+                label="Need help now"
+                onPress={() => {
+                  close();
+                  safety.help();
+                }}
+              />
+              <ActionRow
+                label="Quick exit"
+                onPress={() => {
+                  close();
+                  safety.exit();
+                }}
+              />
               <Text selectable className="text-base text-ink">
                 {account.user.email}
               </Text>

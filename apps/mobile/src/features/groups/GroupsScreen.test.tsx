@@ -326,7 +326,7 @@ test("family setup opens a focused form while workspace and staff options stay o
   fireEvent.press(screen.getByRole("button", { name: "Create a family" }));
   expect(screen.getByLabelText("New family setup name")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Go back" })).toBeNull();
-  expect(screen.getByRole("button", { name: "Quick exit" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Quick exit" })).toBeNull();
   expect(
     screen.queryByRole("button", { name: "Existing record areas" }),
   ).toBeNull();
@@ -591,7 +591,7 @@ test("parent navigation creates families only and keeps existing record areas di
     </QueryClientProvider>,
   );
   await screen.findByText("No pending invitations.");
-  expect(screen.getByRole("header", { name: "My family" })).toBeVisible();
+  expect(screen.getByRole("header", { name: "Family & invitations" })).toBeVisible();
   expect(screen.getByRole("button", { name: "My records" })).toBeVisible();
   expect(
     screen.queryByRole("button", { name: "Create a workspace" }),

@@ -112,3 +112,12 @@ test("marks shared events on every covered day without inventing overnight care"
     screen.getByRole("button", { name: "6 December 2026, Alex overnight" }),
   ).toBeTruthy();
 });
+
+
+test("authorised parent labels describe totals, day selection and handovers consistently", () => {
+  render(<CareCalendar month={month} selectedDate="2026-12-07" onSelect={jest.fn()} parentLabels={{ alex: "You", jordan: "Other parent" }} />);
+  expect(screen.getByText("You · 16 nights")).toBeVisible();
+  expect(screen.getByText("15:15 · Other parent → You")).toBeVisible();
+  expect(screen.getByRole("button", { name: "7 December 2026, You overnight, handover, call" })).toBeVisible();
+  expect(screen.queryByText(/Alex/)).toBeNull();
+});

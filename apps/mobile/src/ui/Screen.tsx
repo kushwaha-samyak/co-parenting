@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -8,12 +8,13 @@ import {
 } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { SafetyActions } from "./SafetyActions";
 import { hosted } from "@/features/auth/session";
-import { Button } from "./Button";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { AccountMenu } from "@/features/profile/AccountMenu";
 
-export const SafetyContext = createContext({ exit: () => {}, help: () => {} });
+import { SafetyContext } from "./SafetyContext";
+export { SafetyContext } from "./SafetyContext";
 
 export function Screen({
   title,
@@ -35,18 +36,6 @@ export function Screen({
           <View className="flex-row items-center gap-2">
             <NotificationBell />
             <AccountMenu />
-          </View>
-        </View>
-        <View className="flex-row gap-3">
-          <View className="flex-1">
-            <Button
-              variant="text"
-              label="Need help now"
-              onPress={safety.help}
-            />
-          </View>
-          <View className="flex-1">
-            <Button variant="text" label="Quick exit" onPress={safety.exit} />
           </View>
         </View>
         <View className="flex-row items-center gap-2">
@@ -75,6 +64,7 @@ export function Screen({
           >
             {title}
           </Text>
+          {!hosted ? <SafetyActions onHelp={safety.help} onExit={safety.exit} /> : null}
         </View>
         {!hosted ? (
           <Text className="text-xs text-muted">
