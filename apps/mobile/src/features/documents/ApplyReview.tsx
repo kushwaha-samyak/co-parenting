@@ -3,9 +3,10 @@ import { ScrollView, Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Checkbox } from "@/ui/Checkbox";
-import { RulesSummary, kindLabels } from "./RulesSummary";
+import { RulesSummary, kindLabels, type ParentLabels } from "./RulesSummary";
 type Props = {
   ordersExist?: boolean;
+  parentLabels?: ParentLabels;
   document: components["schemas"]["ParentingDocument"];
   revision: number;
   apply: (
@@ -27,6 +28,7 @@ export function ApplyReview({
   onClose,
   onRefresh,
   ordersExist = false,
+  parentLabels,
 }: Props) {
   const [confirmedRevision, setConfirmedRevision] = useState<number>();
   const confirmed = confirmedRevision === revision;
@@ -109,7 +111,7 @@ export function ApplyReview({
         {document.signedDate}
       </Text>
       <Text className="leading-6 text-ink">{document.sourceText}</Text>
-      <RulesSummary rules={document.rules} />
+      <RulesSummary rules={document.rules} parentLabels={parentLabels} />
       {ordersExist && document.kind !== "orders" ? (
         <Text accessibilityRole="alert" className="leading-6 text-red-800">
           Court orders are saved in this library. Check any conflicting terms

@@ -1,3 +1,4 @@
+import { useCareParentLabels } from "@/features/calendar/useCareParentLabels";
 import { usePersonLabel } from "@/features/groups/usePersonLabel";
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
@@ -14,6 +15,7 @@ import { kindLabels } from "./RulesSummary";
 type Document = components["schemas"]["ParentingDocument"];
 export function DocumentsScreen() {
   const personLabel = usePersonLabel();
+  const parentLabels = useCareParentLabels();
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<Document>();
   const [saved, setSaved] = useState(false);
@@ -48,6 +50,7 @@ export function DocumentsScreen() {
       <Stack.Screen options={{ gestureEnabled: !editing && !selected }} />
       {editing ? (
         <DocumentEditor
+          parentLabels={parentLabels}
           ordersExist={library.data?.documents.some(
             (item) => item.kind === "orders",
           )}
@@ -60,6 +63,7 @@ export function DocumentsScreen() {
         />
       ) : selected ? (
         <ApplyReview
+          parentLabels={parentLabels}
           ordersExist={library.data?.documents.some(
             (item) => item.kind === "orders",
           )}
