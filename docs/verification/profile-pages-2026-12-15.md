@@ -162,3 +162,44 @@ Back action navigated to Today, invalidating the subsequent result assertion.
 The harness now submits the single-line search input with Enter instead; the
 first-tap assertion remains before keyboard dismissal. This is a test-driver
 correction, not a relaxation of the application interaction check.
+
+
+## Final installed v49 acceptance
+
+Signed **1.0.0 (49)**, ARM64, package `app.tesserix.coparenting`,
+45,415,261 bytes, SHA-256 `54f1e69a5f9d076cee1d91bbf4673776294f38491eb1283a04fa22da8278d0c7`.
+Built with normal local EAS from `76c1aff26d6a7b231a966622712db101c61b53e2`; certificate matches the
+installed test app. `adb install -r` and package-manager readback passed with
+existing login/data preserved. Hosted development API and absence of the old
+synthetic preview URL were independently verified in the bundle; the private
+feedback image is absent. An identical verified copy is in the owner's Downloads.
+
+Final v49 native results:
+
+- Document kind selected as a native radio; switching mediation/plan responds.
+- First-week and special-period parent options show scoped account labels,
+  render as native radios and keep exactly one selection while switching.
+- Synthetic source draft cancelled explicitly; library remains empty, with no
+  reference document saved or care arrangement applied.
+- Profile Save name confirmed via the live API using the unchanged current name;
+  no new personal name/photo was invented or changed.
+- `python3 scripts/verify-native-gallery-keyboard.py --serial emulator-5554`
+  passed: software keyboard visible, first Photos tap executes, expected live
+  empty result appears, Clear restores the persisted fixture, and cold launch
+  returns to signed-in Today. Temporary UI XML is cleaned up.
+- The private synthetic file's upload/Open/Download/hash evidence from v45 is
+  retained above; the final v49 regression reopens that same persisted record.
+
+The remaining account destinations, picker cancellation, family create/cancel,
+location/care edit/cancel, accepted policy reading/back, event draft/discard,
+calendar month/Today/filter/settings/readback, and support/help/quick-exit paths
+passed during the native walkthrough. Final shared checks: 55 suites / 281 tests.
+Intermediate v44–v48 builds were iteration artifacts, not public APK releases.
+
+Limits: Sign out callback is regression-tested; this final native run preserves
+login. Actual profile-photo replacement, emergency calls, real family/invitation
+acceptance, legal care-rule application, Google/Apple provider delivery and
+physical-phone push are not claimed from these checks. iOS runtime remains
+unverified and no iOS simulator was recreated. This is development acceptance,
+not completion of every MVP1 issue or production/legal readiness. Exact main
+merge/run links and the uploaded APK checksum are recorded in the release notes.
