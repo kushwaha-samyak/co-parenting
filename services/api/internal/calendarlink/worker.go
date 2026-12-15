@@ -102,7 +102,7 @@ func (s *Service) Dispatch(ctx context.Context, now time.Time) error {
 				state, code, next = "pending", "projection_unavailable", now.Add(time.Minute)
 			}
 		} else {
-			if p.Kind == "push" {
+			if p.Kind == "push" || p.Kind == "invite" {
 				if until := quietUntil(now, p.Timezone, p.QuietStart, p.QuietEnd); until.After(now) {
 					state, code, next = "pending", "quiet_hours", until
 					if p.ExpiresAt == nil || !until.Before(*p.ExpiresAt) {
@@ -145,7 +145,7 @@ func (s *Service) Dispatch(ctx context.Context, now time.Time) error {
 	return errors.Join(failures...)
 }
 func (s *Service) deliver(ctx context.Context, j job, p projection) error {
-	if p.Kind == "push" {
+	if p.Kind == "push" || p.Kind == "invite" {
 		if s.push == nil {
 			return ErrUnavailable
 		}

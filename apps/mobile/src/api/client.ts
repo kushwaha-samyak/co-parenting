@@ -391,6 +391,34 @@ export function saveEvent(
     body: JSON.stringify(input),
   });
 }
+export function listEventInvitations(
+  parent: LocalParent,
+  signal?: AbortSignal,
+) {
+  return request<Schemas["CalendarEvent"][]>("/api/v1/event-invitations", {
+    headers: { "X-Local-Parent": parent },
+    signal,
+  });
+}
+export function decideEventInvitation(
+  parent: LocalParent,
+  eventId: string,
+  input: Schemas["EventInvitationDecisionInput"],
+  key: string,
+) {
+  return request<Schemas["CalendarEvent"]>(
+    `/api/v1/events/${encodeURIComponent(eventId)}/invitation-decision`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Local-Parent": parent,
+        "Idempotency-Key": key,
+      },
+      body: JSON.stringify(input),
+    },
+  );
+}
 export function listSwaps(
   parent: LocalParent,
   month: string,

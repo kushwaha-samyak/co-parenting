@@ -79,8 +79,19 @@ func calendarID() (string, error) {
 var eventKinds = map[contract.EventKind]bool{"School": true, "Reminder": true, "Health": true, "Travel": true, "Activities": true, "Handover": true, "Other": true}
 
 func validateEvent(input contract.EventInput) error {
-	if input.InviteParents != nil && *input.InviteParents {
-		if input.InvitedParentId == nil || input.InvitedParentEmail == nil || len(*input.InvitedParentId) == 0 || len(*input.InvitedParentEmail) > 254 || strings.ContainsAny(*input.InvitedParentEmail, "\r\n") || !strings.Contains(*input.InvitedParentEmail, "@") {
+	invited := input.InviteParents != nil && *input.InviteParents
+	if input.InvitationMode != nil && (*input.InvitationMode != "app" && *input.InvitationMode != "calendar" || !invited) {
+		return ErrEventInvitation
+	}
+	if invited {
+		if input.InvitedParentId == nil || *input.InvitedParentId == "" {
+			return ErrEventInvitation
+		}
+		if appEventInvitation(input) {
+			if input.InvitedParentEmail != nil || input.Time != "" && input.DurationMinutes == nil {
+				return ErrEventInvitation
+			}
+		} else if input.InvitedParentEmail == nil || *input.InvitedParentEmail == "" || len(*input.InvitedParentEmail) > 254 || strings.ContainsAny(*input.InvitedParentEmail, "\r\n") || !strings.Contains(*input.InvitedParentEmail, "@") {
 			return ErrEventInvitation
 		}
 	} else if input.InvitedParentId != nil || input.InvitedParentEmail != nil {
@@ -120,6 +131,12 @@ func validateEvent(input contract.EventInput) error {
 func (s *Store) eventReview(family string, input contract.EventInput) (contract.EventReview, error) {
 	if err := validateEvent(input); err != nil {
 		return contract.EventReview{}, err
+	}
+	if appEventInvitation(input) {
+		expires, err := invitationExpiry(input)
+		if err != nil || !s.calendarNow().Before(expires) {
+			return contract.EventReview{}, ErrEventInvitationExpired
+		}
 	}
 	review := contract.EventReview{Concerns: []string{}}
 	if input.Kind != "Travel" {
@@ -198,6 +215,13 @@ func (s *Store) SaveEvent(ctx context.Context, family, actor, key string, input 
 		return contract.CalendarEvent{}, err
 	}
 	result := contract.CalendarEvent{ID: id, Details: input, CreatedAt: s.calendarNow().UTC().Format(time.RFC3339Nano), CreatedBy: actor, Review: review}
+	if appEventInvitation(input) {
+		expires, err := invitationExpiry(input)
+		if err != nil {
+			return contract.CalendarEvent{}, err
+		}
+		result.Invitation = &contract.EventInvitation{State: "pending", Version: 1, ExpiresAt: expires.Format(time.RFC3339Nano)}
+	}
 	command, err := calendarCommandResult(family, actor, key, "event", hash, result)
 	if err != nil {
 		return contract.CalendarEvent{}, err
@@ -234,8 +258,7 @@ func (s *Store) Events(family, month string) ([]contract.CalendarEvent, error) {
 	for _, stored := range s.data.Events {
 		e := stored.Event
 		if stored.Family == family && e.Details.Date <= upper && e.Details.EndDate >= lower {
-			e.Review.Concerns = append([]string{}, e.Review.Concerns...)
-			result = append(result, e)
+			result = append(result, invitationView(e, s.calendarNow()))
 		}
 	}
 	sort.Slice(result, func(i, j int) bool {
