@@ -125,12 +125,12 @@ test("keeps verified account details behind the menu and preserves account actio
   fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
   expect(screen.getByText("jordan@example.invalid")).toBeTruthy();
   expect(screen.getByText("Personal account")).toBeTruthy();
-  fireEvent.press(screen.getByRole("button", { name: "Your profile" }));
-  expect(router.push).toHaveBeenCalledWith("/profile");
+  fireEvent.press(screen.getByRole("button", { name: "Account settings" }));
+  expect(router.push).toHaveBeenCalledWith("/settings");
   expect(screen.queryByText("jordan@example.invalid")).toBeNull();
   fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
-  fireEvent.press(screen.getByRole("button", { name: "My family" }));
-  expect(router.push).toHaveBeenCalledWith("/family");
+  fireEvent.press(screen.getByRole("button", { name: "Contact us" }));
+  expect(router.push).toHaveBeenCalledWith("/contact");
   fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
   fireEvent.press(screen.getByRole("button", { name: "Dismiss account menu" }));
   expect(screen.queryByText("jordan@example.invalid")).toBeNull();

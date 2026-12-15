@@ -5,6 +5,18 @@ import { Button } from "@/ui/Button";
 import { useState } from "react";
 
 export function PolicyLinks() {
+  return (
+    <View className="gap-2">
+      <Text className="text-sm leading-5 text-muted">
+        Development preview · synthetic test information only. Review our
+        notices before signing in. Country/state setup and explicit
+        acknowledgement follow Google sign-in.
+      </Text>
+      <PolicyButtons />
+    </View>
+  );
+}
+export function PolicyButtons() {
   const [error, setError] = useState("");
   async function open(path: string) {
     try {
@@ -18,11 +30,6 @@ export function PolicyLinks() {
   }
   return (
     <View className="gap-2">
-      <Text className="text-sm leading-5 text-muted">
-        Development preview · synthetic test information only. Review our
-        notices before signing in. Country/state setup and explicit
-        acknowledgement follow Google sign-in.
-      </Text>
       <Button
         secondary
         label="Read Privacy Notice"

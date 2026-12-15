@@ -2,14 +2,11 @@ import { unregisterPhoneReminders } from "@/features/notifications/phoneRegistra
 import { SetupGate } from "@/features/onboarding/SetupGate";
 import { PolicyLinks } from "@/features/onboarding/PolicyText";
 import {
-  createContext,
-  useContext,
   useEffect,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import type { components } from "@/api/openapi.gen";
 import {
   ActivityIndicator,
   Platform,
@@ -20,7 +17,8 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as AuthSession from "expo-auth-session";
 import * as WebBrowser from "expo-web-browser";
-import { currentSession, type LocalParent } from "@/api/client";
+import { currentSession } from "@/api/client";
+import { AccountContext, ParentContext } from "./account";
 import { WelcomeScreen } from "./WelcomeScreen";
 import { Button } from "@/ui/Button";
 import {
@@ -42,20 +40,7 @@ import {
 } from "./session";
 
 WebBrowser.maybeCompleteAuthSession();
-type Account = {
-  user: components["schemas"]["User"];
-  group: components["schemas"]["Group"];
-  selectGroup: (id: string) => void;
-  signOut: () => void;
-};
-const AccountContext = createContext<Account | null>(null);
-export function useAccount() {
-  return useContext(AccountContext);
-}
-const ParentContext = createContext<LocalParent | null>(null);
-export function useSignedInParent() {
-  return useContext(ParentContext);
-}
+export { useAccount, useSignedInParent } from "./account";
 
 export function HostedGate({ children }: { children: ReactNode }) {
   if (!hosted) return children;

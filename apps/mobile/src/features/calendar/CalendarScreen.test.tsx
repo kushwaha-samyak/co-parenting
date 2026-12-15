@@ -8,9 +8,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { CalendarScreen } from "./CalendarScreen";
 import { getCareMonth, listDocuments, listEvents } from "@/api/client";
+let mockParams = { date: "2026-12-14", opened: "1" };
 jest.mock("expo-router", () => ({
   router: { push: jest.fn() },
-  useLocalSearchParams: () => ({ date: "2026-12-14" }),
+  useLocalSearchParams: () => mockParams,
 }));
 jest.mock("expo-symbols", () => ({ SymbolView: "SymbolView" }));
 jest.mock("@/features/auth/HostedGate", () => ({ useAccount: () => null }));
@@ -26,6 +27,7 @@ jest.mock("@/api/client", () => ({
 const clients: QueryClient[] = [];
 beforeEach(() => {
   jest.clearAllMocks();
+  mockParams = { date: "2026-12-14", opened: "1" };
   jest
     .mocked(listDocuments)
     .mockResolvedValue({ documents: [], appliedDocumentId: "", revision: 0 });
@@ -90,4 +92,22 @@ test("unavailable event data cannot enable creation, while settings remain reach
   expect(screen.getByRole("button", { name: "Add event" })).toBeDisabled();
   fireEvent.press(screen.getByRole("button", { name: "Calendar settings" }));
   expect(router.push).toHaveBeenLastCalledWith("/calendar-connections");
+});
+
+test("opening an event from Today replaces a day chosen earlier in the calendar", async () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+  });
+  clients.push(client);
+  const ui = () => (
+    <QueryClientProvider client={client}>
+      <CalendarScreen />
+    </QueryClientProvider>
+  );
+  const { rerender } = render(ui());
+  fireEvent.press(screen.getByRole("button", { name: "Next month" }));
+  expect(await screen.findByText("January 2027")).toBeTruthy();
+  mockParams = { date: "2026-12-14", opened: "2" };
+  rerender(ui());
+  expect(await screen.findByText("December 2026")).toBeTruthy();
 });

@@ -1,3 +1,4 @@
+import { useTheme } from "@/ui/theme";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -19,7 +20,7 @@ import {
 import { hosted } from "@/features/auth/session";
 import { useAccount } from "@/features/auth/HostedGate";
 import { Screen } from "@/ui/Screen";
-import { SymbolView } from "expo-symbols";
+import { Icon } from "@/ui/Icon";
 import { Button } from "@/ui/Button";
 import { Choice } from "@/ui/Choice";
 import { CareCalendar } from "./CareCalendar";
@@ -31,6 +32,7 @@ import { familyDate, useFamilyNow } from "./familyClock";
 import { routeDate } from "./routeDate";
 import { useCareParentLabels } from "./useCareParentLabels";
 export function CalendarScreen() {
+  const { colors } = useTheme();
   const account = useAccount();
   const { invitations, onResponded } = useEventInvitations();
   const invitationCount = invitations.data?.filter(
@@ -49,7 +51,11 @@ export function CalendarScreen() {
         ? 5000
         : false,
   });
-  const params = useLocalSearchParams<{ date?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    date?: string | string[];
+    opened?: string;
+  }>();
+  const request = `${params.date ?? ""}:${params.opened ?? ""}`;
   const now = useFamilyNow();
   const library = useQuery({
     queryKey: ["documents"],
@@ -58,10 +64,12 @@ export function CalendarScreen() {
   const timezone = library.data?.documents.find(
     (item) => item.id === library.data?.appliedDocumentId,
   )?.rules.timezone;
-  const [chosenDate, setDate] = useState<string>(),
+  const [chosen, setChosen] = useState<{ request: string; date: string }>(),
     [filter, setFilter] = useState<string>("All");
+  const setDate = (date: string) => setChosen({ request, date });
   const selectedDate =
-      chosenDate ?? routeDate(params.date, familyDate(now, timezone)),
+      (chosen?.request === request ? chosen.date : undefined) ??
+      routeDate(params.date, familyDate(now, timezone)),
     month = selectedDate.slice(0, 7);
   const calendar = useQuery({
     queryKey: ["care", month],
@@ -113,14 +121,14 @@ export function CalendarScreen() {
                   opacity: month === "1900-01" ? 0.4 : pressed ? 0.6 : 1,
                 })}
               >
-                <SymbolView
+                <Icon
                   name={{
                     ios: "chevron.left",
                     android: "chevron_left",
                     web: "chevron_left",
                   }}
                   size={22}
-                  tintColor="#2E6B5A"
+                  color={colors.forest}
                 />
               </Pressable>
               <Text
@@ -144,14 +152,14 @@ export function CalendarScreen() {
                   opacity: month === "2200-12" ? 0.4 : pressed ? 0.6 : 1,
                 })}
               >
-                <SymbolView
+                <Icon
                   name={{
                     ios: "chevron.right",
                     android: "chevron_right",
                     web: "chevron_right",
                   }}
                   size={22}
-                  tintColor="#2E6B5A"
+                  color={colors.forest}
                 />
               </Pressable>
               <Pressable
@@ -189,14 +197,14 @@ export function CalendarScreen() {
                 className="min-h-12 items-center justify-center gap-1 px-1"
                 style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
               >
-                <SymbolView
+                <Icon
                   name={{
                     ios: "arrow.left.arrow.right",
                     android: "swap_horiz",
                     web: "swap_horiz",
                   }}
                   size={20}
-                  tintColor="#2E6B5A"
+                  color={colors.forest}
                 />
                 <Text className="text-xs font-semibold text-forest">
                   Care requests
@@ -209,14 +217,14 @@ export function CalendarScreen() {
                 className="min-h-12 items-center justify-center gap-1 px-1"
                 style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
               >
-                <SymbolView
+                <Icon
                   name={{
                     ios: "gearshape",
                     android: "settings",
                     web: "settings",
                   }}
                   size={20}
-                  tintColor="#2E6B5A"
+                  color={colors.forest}
                 />
                 <Text className="text-xs font-semibold text-forest">
                   Settings
@@ -226,7 +234,7 @@ export function CalendarScreen() {
             {!failed && (library.isPending || calendar.isPending) ? (
               <ActivityIndicator
                 accessibilityLabel="Loading care calendar"
-                color="#2E6B5A"
+                color={colors.forest}
               />
             ) : null}
             {failed ? (

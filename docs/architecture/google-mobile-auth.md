@@ -20,6 +20,8 @@ Development acceptance and actual commands are tracked in [the verification reco
 
 ## Account controls on signed-in screens
 
+> Superseded on 15 December 2026 by the ["…" account menu](today-overview.md#account-menu--15-december-2026); kept as the original record.
+
 The shared safe-area header has a top-right profile icon. Tapping it opens a dismissible account dropdown with the server-verified email and active workspace, links to Your profile and Workspaces and files, and Sign out. The account controls no longer sit above the safe area or consume the home screen. Help and Quick exit remain visible in the header. The local unauthenticated prototype has no account menu.
 
 The menu reuses the verified session context and existing sign-out/cache-clear operation. Profile details and photo editing still use the existing authenticated `/api/v1/profile` contract; this presentation change adds no API or persistence behavior. Today uses a short introduction before care and messaging. Component tests cover disclosure, dismissal, navigation and sign out. Native acceptance is recorded in [the home header verification](../verification/home-header-2026-12-11.md).
@@ -59,7 +61,7 @@ residence country/state and a separate care declaration are required; no GPS or
 address permission is added. Existing accounts and newly selected workspaces
 complete missing setup. A mandatory gate at the navigator also covers deep links.
 Unavailable checks do not render app content, and policy/location review remains
-available from the account menu after completion. Help, Quick exit, workspace
+available from Account settings after completion. Help, Quick exit, workspace
 recovery and sign-out remain available during incomplete setup.
 
 The existing client supplies verified credentials, scope checks, bounded admission,

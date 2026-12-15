@@ -4,6 +4,7 @@ import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Checkbox } from "@/ui/Checkbox";
 import { calendarActorLabel, careInstantLabel, parentNames } from "./labels";
+import { StatusText } from "@/ui/StatusText";
 type Swap = components["schemas"]["CareSwap"];
 type Decision = components["schemas"]["SwapDecisionInput"];
 type Props = {
@@ -181,12 +182,11 @@ export function SwapCard({
         </>
       ) : null}
       {finished ? (
-        <Text
-          accessibilityLiveRegion="polite"
+        <StatusText
           className="font-semibold text-forest"
         >
           Decision saved. Refreshing the shared record…
-        </Text>
+        </StatusText>
       ) : null}
       {error ? (
         <Text accessibilityRole="alert" className="leading-6 text-red-800">

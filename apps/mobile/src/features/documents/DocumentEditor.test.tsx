@@ -258,9 +258,9 @@ test("care parent selectors are mutually exclusive radios with neutral phrasing"
   expect(
     screen.getByRole("radio", { name: "Parenting plan", checked: true }),
   ).toBeVisible();
-  fireEvent.press(screen.getByRole("radio", { name: "Mediation agreement" }));
+  fireEvent.press(screen.getByRole("radio", { name: "Mediation result" }));
   expect(
-    screen.getByRole("radio", { name: "Mediation agreement", checked: true }),
+    screen.getByRole("radio", { name: "Mediation result", checked: true }),
   ).toBeVisible();
   fireEvent.press(
     screen.getByRole("button", { name: "Continue to care pattern" }),

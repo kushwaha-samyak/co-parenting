@@ -243,3 +243,17 @@ test("a direct family upload binds its destination through unknown-outcome retry
   );
   expect(hook.result.current.message).toBe("Saved to the family docket.");
 });
+
+test("a filed upload keeps its type prefix and extension within the name limit", async () => {
+  jest
+    .mocked(pickGalleryFile)
+    .mockResolvedValue({ ...asset, name: `${"x".repeat(250)}.jpg` });
+  const hook = mount();
+  await act(() =>
+    hook.result.current.upload("files", undefined, "Parenting plan - "),
+  );
+  const { name } = jest.mocked(prepareUpload).mock.calls[0][1];
+  expect(name).toHaveLength(200);
+  expect(name).toMatch(/^Parenting plan - x+\.jpg$/);
+  hook.unmount();
+});

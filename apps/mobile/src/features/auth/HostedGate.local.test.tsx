@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { HostedGate } from "./HostedGate";
 import { Screen } from "@/ui/Screen";
@@ -18,7 +18,9 @@ test("auth off opens the local prototype without loading a stored account or cal
       </Screen>
     </HostedGate>,
   );
-  expect(screen.queryByRole("button", { name: "Open account menu" })).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  expect(screen.getByText("No account is signed in.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
   expect(screen.getByText("Local prototype")).toBeTruthy();
   expect(loadSession).not.toHaveBeenCalled();
   expect(currentSession).not.toHaveBeenCalled();

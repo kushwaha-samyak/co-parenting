@@ -1,4 +1,5 @@
-import { useContext, type ReactNode } from "react";
+import { useTheme } from "@/ui/theme";
+import { useState, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -8,26 +9,33 @@ import {
 } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { SafetyActions } from "./SafetyActions";
 import { hosted } from "@/features/auth/session";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { AccountMenu } from "@/features/profile/AccountMenu";
+import { DraftExitContext, type DraftExit } from "./useDiscardDraft";
 
-import { SafetyContext } from "./SafetyContext";
 export { SafetyContext } from "./SafetyContext";
 
 export function Screen({
   title,
   onBack,
+  plain = false,
   children,
 }: {
   title: string;
   onBack?: () => void;
+  /** White canvas for screens whose cards supply their own tint. */
+  plain?: boolean;
   children: ReactNode;
 }) {
-  const safety = useContext(SafetyContext);
+  const { colors } = useTheme();
+  const [draft, setDraft] = useState<DraftExit>();
+  const back = draft ? draft.leave : onBack;
   return (
-    <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-paper">
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      className={`flex-1 ${plain ? "bg-white" : "bg-paper"}`}
+    >
       <View className="gap-1 px-5 pb-3 pt-1">
         <View className="flex-row items-center justify-between gap-3">
           <Text className="text-sm font-semibold tracking-widest text-forest">
@@ -39,13 +47,17 @@ export function Screen({
           </View>
         </View>
         <View className="flex-row items-center gap-2">
-          {onBack ? (
+          {back ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Go back"
-              onPress={onBack}
+              accessibilityState={{ disabled: !!draft?.locked }}
+              disabled={draft?.locked}
+              onPress={back}
               className="-ml-2 h-11 w-11 items-center justify-center"
-              style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+              style={({ pressed }) => ({
+                opacity: draft?.locked ? 0.4 : pressed ? 0.6 : 1,
+              })}
             >
               <SymbolView
                 name={{
@@ -54,17 +66,16 @@ export function Screen({
                   web: "arrow_back",
                 }}
                 size={24}
-                tintColor="#1F4D40"
+                tintColor={colors.forest}
               />
             </Pressable>
           ) : null}
           <Text
             accessibilityRole="header"
-            className="flex-1 text-3xl font-semibold text-ink"
+            className="flex-1 font-semibold text-3xl text-ink"
           >
             {title}
           </Text>
-          {!hosted ? <SafetyActions onHelp={safety.help} onExit={safety.exit} /> : null}
         </View>
         {!hosted ? (
           <Text className="text-xs text-muted">
@@ -76,7 +87,9 @@ export function Screen({
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
-        {children}
+        <DraftExitContext.Provider value={setDraft}>
+          {children}
+        </DraftExitContext.Provider>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
