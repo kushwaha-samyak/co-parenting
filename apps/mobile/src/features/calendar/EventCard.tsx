@@ -58,7 +58,22 @@ export function EventCard({
           }
         </Text>
       ) : null}
-      {value.inviteParents ? (
+      {event.invitation ? (
+        <Text
+          accessibilityLiveRegion="polite"
+          className="text-sm font-semibold text-forest"
+        >
+          {
+            {
+              pending: "Awaiting invitation response",
+              accepted: "Invitation accepted",
+              declined: "Invitation declined",
+              expired: "Invitation expired",
+            }[event.invitation.state]
+          }
+        </Text>
+      ) : null}
+      {value.inviteParents && value.invitationMode !== "app" ? (
         <Text className="text-sm text-muted">
           Calendar invitation requested for {value.invitedParentEmail}.
           Acceptance does not change care or consent.

@@ -66,7 +66,7 @@ func (s *Service) Status(ctx context.Context, p identity.Principal) (out contrac
 		if err := identity.LockMembership(ctx, tx, p.User.Id, p.Group.ID); err != nil {
 			return err
 		}
-		err := tx.QueryRow(ctx, `SELECT c.state,c.include_title,c.reminder_minutes,to_char(c.all_day_time,'HH24:MI'),coalesce(to_char(c.quiet_start,'HH24:MI'),''),coalesce(to_char(c.quiet_end,'HH24:MI'),''),(SELECT count(*) FROM calendar_link.jobs j WHERE j.connection_id=c.id AND j.kind='push' AND j.state IN ('attention','failed')) FROM calendar_link.connections c JOIN identity.memberships m ON m.user_id=c.user_id AND m.group_id=c.group_id AND m.instance_id=c.membership_id WHERE c.user_id=$1 AND c.group_id=$2`, p.User.Id, p.Group.ID).Scan(&out.State, &out.Preferences.IncludeTitle, &out.Preferences.ReminderMinutes, &out.Preferences.AllDayTime, &out.Preferences.QuietStart, &out.Preferences.QuietEnd, &out.ReminderAttention)
+		err := tx.QueryRow(ctx, `SELECT c.state,c.include_title,c.reminder_minutes,to_char(c.all_day_time,'HH24:MI'),coalesce(to_char(c.quiet_start,'HH24:MI'),''),coalesce(to_char(c.quiet_end,'HH24:MI'),''),(SELECT count(*) FROM calendar_link.jobs j WHERE j.connection_id=c.id AND j.kind IN ('push','invite') AND j.state IN ('attention','failed')) FROM calendar_link.connections c JOIN identity.memberships m ON m.user_id=c.user_id AND m.group_id=c.group_id AND m.instance_id=c.membership_id WHERE c.user_id=$1 AND c.group_id=$2`, p.User.Id, p.Group.ID).Scan(&out.State, &out.Preferences.IncludeTitle, &out.Preferences.ReminderMinutes, &out.Preferences.AllDayTime, &out.Preferences.QuietStart, &out.Preferences.QuietEnd, &out.ReminderAttention)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}

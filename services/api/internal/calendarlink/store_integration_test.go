@@ -244,3 +244,221 @@ func TestPhoneKeepsRemindersAcrossParentsGroupsButNotAccounts(t *testing.T) {
 		t.Fatal("phone remained registered to multiple accounts", err)
 	}
 }
+
+func TestInAppAcceptanceQueuesOneRecipientExportAndReminder(t *testing.T) {
+	admin, app, p, s := fixture(t)
+	users := identity.New(app)
+	second, err := users.Resolve(t.Context(), "app-event-second", "app-second@example.invalid", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	invite, err := users.Invite(t.Context(), p.User.Id, p.Group.ID, second.User.Email, "app-parent-invite")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = users.Accept(t.Context(), second.User.Id, invite.ID); err != nil {
+		t.Fatal(err)
+	}
+	second, err = users.Resolve(t.Context(), second.User.Id, second.User.Email, p.Group.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, parent := range []identity.Principal{p, second} {
+		if _, err = s.Preferences(t.Context(), parent, contract.CalendarPreferences{AllDayTime: "09:00", ReminderMinutes: 15}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err = admin.Exec(t.Context(), `UPDATE calendar_link.connections SET state='connected',token='cipher'::bytea WHERE user_id=$1 AND group_id=$2`, parent.User.Id, p.Group.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err = s.Device(t.Context(), second, "d2f46051-eebc-4a51-8da8-39b4bc7e1950", "ExpoPushToken[synthetic_app_invite]"); err != nil {
+		t.Fatal(err)
+	}
+	zone, _ := time.LoadLocation("Australia/Melbourne")
+	start := databaseNow(t, admin).Add(24 * time.Hour).In(zone)
+	yes := true
+	mode := contract.EventInvitationModeApp
+	duration := 45
+	recipient := second.User.Id
+	in := contract.EventInput{Kind: "Other", Title: "Synthetic app invitation", Date: start.Format(time.DateOnly), EndDate: start.Format(time.DateOnly), Time: start.Format("15:04"), Timezone: "Australia/Melbourne", DurationMinutes: &duration, Participant: "both", InviteParents: &yes, InvitationMode: &mode, InvitedParentId: &recipient}
+	store := family.NewPostgres(app)
+	event, err := store.SaveEvent(identity.WithPrincipal(t.Context(), p), p.Group.ID, p.User.Id, "app-event", in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := func(kind string) int {
+		var n int
+		if err := admin.QueryRow(t.Context(), `SELECT count(*) FROM calendar_link.jobs j JOIN calendar_link.connections c ON c.id=j.connection_id WHERE j.event_id=$1 AND c.user_id=$2 AND j.kind=$3`, event.ID, second.User.Id, kind).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if count("export") != 0 || count("push") != 0 || count("invite") != 1 {
+		t.Fatal("recipient delivery escaped acceptance gate")
+	}
+	decision := contract.EventInvitationDecisionInput{Decision: "accept", Version: 1}
+	if _, err = store.DecideEventInvitation(identity.WithPrincipal(t.Context(), p), p.Group.ID, p.User.Id, "self", event.ID, decision); err != family.ErrEventInvitationUnavailable {
+		t.Fatal("creator self-accepted", err)
+	}
+	results := make(chan error, 2)
+	for range 2 {
+		go func() {
+			_, err := store.DecideEventInvitation(identity.WithPrincipal(t.Context(), second), p.Group.ID, second.User.Id, "accept-once", event.ID, decision)
+			results <- err
+		}()
+	}
+	for range 2 {
+		if err = <-results; err != nil {
+			t.Fatal(err)
+		}
+	}
+	if count("export") != 1 || count("push") != 1 {
+		t.Fatal("acceptance did not enqueue exactly one recipient export and reminder")
+	}
+	got, err := store.ReadEventInvitations(identity.WithPrincipal(t.Context(), second), p.Group.ID, second.User.Id)
+	if err != nil || len(got) != 1 || got[0].Invitation == nil || got[0].Invitation.State != "accepted" || got[0].Invitation.Version != 2 {
+		t.Fatal("accepted state did not reopen", err)
+	}
+	worker := New(testdb.Worker(t, admin), s.vault, Google{}, nil)
+	jobs, err := worker.claim(t.Context(), databaseNow(t, admin))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, job := range jobs {
+		projection, err := worker.load(t.Context(), job)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if projection.Kind == "export" && projection.InviteEmail != "" {
+			t.Fatal("app acceptance sent a second Google invitation")
+		}
+	}
+	if err = users.Remove(t.Context(), p.User.Id, p.Group.ID, second.User.Id); err != nil {
+		t.Fatal(err)
+	}
+	again, err := users.Invite(t.Context(), p.User.Id, p.Group.ID, second.User.Email, "reinvite")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = users.Accept(t.Context(), second.User.Id, again.ID); err != nil {
+		t.Fatal(err)
+	}
+	second, err = users.Resolve(t.Context(), second.User.Id, second.User.Email, p.Group.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err = store.ReadEventInvitations(identity.WithPrincipal(t.Context(), second), p.Group.ID, second.User.Id)
+	if err != nil || len(got) != 0 {
+		t.Fatal("rejoined member revived a previous invitation", err)
+	}
+	if _, err = store.DecideEventInvitation(identity.WithPrincipal(t.Context(), second), p.Group.ID, second.User.Id, "accept-once", event.ID, decision); err != family.ErrEventInvitationUnavailable {
+		t.Fatal("rejoined member replayed previous acceptance", err)
+	}
+}
+
+func pendingAppInvitation(t *testing.T, recipientConnected bool) (*pgxpool.Pool, *pgxpool.Pool, identity.Principal, identity.Principal, *Service, contract.CalendarEvent) {
+	t.Helper()
+	admin, app, p, s := fixture(t)
+	users := identity.New(app)
+	second, err := users.Resolve(t.Context(), "pending-app-second", "pending-second@example.invalid", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	invitation, err := users.Invite(t.Context(), p.User.Id, p.Group.ID, second.User.Email, "pending-pair")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = users.Accept(t.Context(), second.User.Id, invitation.ID); err != nil {
+		t.Fatal(err)
+	}
+	second, err = users.Resolve(t.Context(), second.User.Id, second.User.Email, p.Group.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, parent := range []identity.Principal{p, second} {
+		if _, err = s.Preferences(t.Context(), parent, contract.CalendarPreferences{AllDayTime: "09:00", ReminderMinutes: 15}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if recipientConnected {
+		if _, err = admin.Exec(t.Context(), `UPDATE calendar_link.connections SET state='connected',token='cipher'::bytea`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err = s.Device(t.Context(), second, "a3bb2636-6000-4191-8779-5277aa533a17", "ExpoPushToken[synthetic_pending_app]"); err != nil {
+		t.Fatal(err)
+	}
+	start := databaseNow(t, admin).Add(24 * time.Hour)
+	duration := 30
+	yes := true
+	mode := contract.EventInvitationModeApp
+	id := second.User.Id
+	input := contract.EventInput{Kind: "Other", Title: "Synthetic pending invitation", Date: start.Format(time.DateOnly), EndDate: start.Format(time.DateOnly), Time: start.Format("15:04"), Timezone: "UTC", DurationMinutes: &duration, Participant: "both", InviteParents: &yes, InvitationMode: &mode, InvitedParentId: &id}
+	event, err := family.NewPostgres(app).SaveEvent(identity.WithPrincipal(t.Context(), p), p.Group.ID, p.User.Id, "pending-app-event", input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return admin, app, p, second, s, event
+}
+func TestDeclinedAppInvitationNeverQueuesRecipientCalendarOrReminder(t *testing.T) {
+	admin, app, p, second, _, event := pendingAppInvitation(t, true)
+	store := family.NewPostgres(app)
+	ctx := identity.WithPrincipal(t.Context(), second)
+	declined, err := store.DecideEventInvitation(ctx, p.Group.ID, second.User.Id, "decline", event.ID, contract.EventInvitationDecisionInput{Decision: "decline", Version: 1})
+	if err != nil || declined.Invitation.State != "declined" {
+		t.Fatal("decline failed", err)
+	}
+	var effects int
+	if err = admin.QueryRow(t.Context(), `SELECT count(*) FROM calendar_link.jobs j JOIN calendar_link.connections c ON c.id=j.connection_id WHERE j.event_id=$1 AND c.user_id=$2 AND j.kind IN ('export','push')`, event.ID, second.User.Id).Scan(&effects); err != nil || effects != 0 {
+		t.Fatal("decline created delivery", err)
+	}
+	if _, err = store.DecideEventInvitation(ctx, p.Group.ID, second.User.Id, "later-accept", event.ID, contract.EventInvitationDecisionInput{Decision: "accept", Version: 1}); err != family.ErrEventInvitationChanged {
+		t.Fatal("decline later accepted", err)
+	}
+}
+func TestAcceptedAppInvitationSyncsAfterFirstCalendarConnection(t *testing.T) {
+	admin, app, p, second, _, event := pendingAppInvitation(t, false)
+	store := family.NewPostgres(app)
+	if _, err := store.DecideEventInvitation(identity.WithPrincipal(t.Context(), second), p.Group.ID, second.User.Id, "accept-before-connect", event.ID, contract.EventInvitationDecisionInput{Decision: "accept", Version: 1}); err != nil {
+		t.Fatal(err)
+	}
+	var exports int
+	count := func() {
+		if err := admin.QueryRow(t.Context(), `SELECT count(*) FROM calendar_link.jobs j JOIN calendar_link.connections c ON c.id=j.connection_id WHERE j.event_id=$1 AND c.user_id=$2 AND j.kind='export'`, event.ID, second.User.Id).Scan(&exports); err != nil {
+			t.Fatal(err)
+		}
+	}
+	count()
+	if exports != 0 {
+		t.Fatal("unconnected account exported")
+	}
+	if _, err := admin.Exec(t.Context(), `UPDATE calendar_link.connections SET state='connected',token='cipher'::bytea WHERE user_id=$1 AND group_id=$2`, second.User.Id, p.Group.ID); err != nil {
+		t.Fatal(err)
+	}
+	count()
+	if exports != 1 {
+		t.Fatal("explicitly accepted future invitation did not sync on connection")
+	}
+}
+
+func TestAppInvitationNoticeUsesOptedInPhoneWithoutGoogleAndNeverReplaysUnknownSend(t *testing.T) {
+	admin, _, _, recipient, service, event := pendingAppInvitation(t, false)
+	// Timed reminders may be off while the phone remains opted in to invitations.
+	if _, err := service.Preferences(t.Context(), recipient, contract.CalendarPreferences{AllDayTime: "09:00", ReminderMinutes: -1}); err != nil {
+		t.Fatal(err)
+	}
+	sender := &unknownPush{}
+	worker := New(testdb.Worker(t, admin), service.vault, Google{}, sender)
+	for range 2 {
+		if err := worker.Dispatch(t.Context(), databaseNow(t, admin)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var state, code string
+	if err := admin.QueryRow(t.Context(), `SELECT state,last_code FROM calendar_link.jobs WHERE event_id=$1 AND kind='invite'`, event.ID).Scan(&state, &code); err != nil {
+		t.Fatal(err)
+	}
+	if sender.calls != 1 || state != "attention" || code != "push_unknown" {
+		t.Fatal("invitation notice missing or replayed", sender.calls, state, code)
+	}
+}

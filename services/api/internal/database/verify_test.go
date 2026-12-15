@@ -8,7 +8,7 @@ import (
 )
 
 func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
-	for _, damage := range []string{"extra-ledger-entry", "calendar-app-queue-insert", "calendar-trigger-disabled", "calendar-worker-token-read", "authority-missing-insert", "authority-role-update", "authority-validation-disabled", "authority-worker-child-read", "family-kind-update", "family-limit-disabled", "family-removal-disabled", "profile-missing-name-update", "profile-id-update", "missing-table", "excess-privilege", "changed-checksum", "missing-insert", "photo-owner-update", "photo-missing-insert", "file-audit-update", "file-owner-update", "missing-file-grants"} {
+	for _, damage := range []string{"invitation-guard-disabled", "invitation-delivery-disabled", "invitation-version-grant", "extra-ledger-entry", "calendar-app-queue-insert", "calendar-trigger-disabled", "calendar-worker-token-read", "authority-missing-insert", "authority-role-update", "authority-validation-disabled", "authority-worker-child-read", "family-kind-update", "family-limit-disabled", "family-removal-disabled", "profile-missing-name-update", "profile-id-update", "missing-table", "excess-privilege", "changed-checksum", "missing-insert", "photo-owner-update", "photo-missing-insert", "file-audit-update", "file-owner-update", "missing-file-grants"} {
 		t.Run(damage, func(t *testing.T) {
 			pool := testdb.New(t)
 			conn, err := pool.Acquire(t.Context())
@@ -20,10 +20,19 @@ func TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege(t *testing.T) {
 				t.Fatal(err)
 			}
 			report, err := Verify(t.Context(), conn.Conn())
-			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 15 || len(report.Schemas) != 12 || !report.RuntimePermissionsVerified {
+			if err != nil || report.Database != pool.Config().ConnConfig.Database || len(report.Migrations) != 16 || len(report.Schemas) != 12 || !report.RuntimePermissionsVerified {
 				t.Fatalf("%+v %v", report, err)
 			}
 			sql := `DROP TABLE calendar.commands`
+			if damage == "invitation-guard-disabled" {
+				sql = `ALTER TABLE calendar.event_invitations DISABLE TRIGGER event_invitation_guard`
+			}
+			if damage == "invitation-delivery-disabled" {
+				sql = `ALTER TABLE calendar.event_invitations DISABLE TRIGGER event_invitation_delivery`
+			}
+			if damage == "invitation-version-grant" {
+				sql = `REVOKE UPDATE(version) ON calendar.event_invitations FROM co_parenting_app`
+			}
 			if damage == "extra-ledger-entry" {
 				sql = `INSERT INTO migration.schema_versions(name,checksum) VALUES('9999_foreign.sql','not-canonical')`
 			}

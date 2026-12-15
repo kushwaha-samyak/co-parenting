@@ -31,8 +31,7 @@ const travelScopes = {
 };
 type Props = {
   parentLabels?: Record<"alex" | "jordan", string>;
-  otherParent?: { id: string; name: string; email: string };
-  inviteAvailable?: boolean;
+  otherParent?: { id: string; name: string };
   date: string;
   timezone: string;
   check: (input: Input, signal: AbortSignal) => Promise<Review>;
@@ -46,7 +45,6 @@ export function EventEditor({
   timezone,
   otherParent,
   parentLabels = { alex: "Alex", jordan: "Jordan" },
-  inviteAvailable = false,
   check,
   save,
   makeCommandId,
@@ -112,13 +110,10 @@ export function EventEditor({
     }
     if (
       input.inviteParents &&
-      (!inviteAvailable ||
-        !otherParent ||
-        otherParent.id !== input.invitedParentId ||
-        otherParent.email !== input.invitedParentEmail)
+      (!otherParent || otherParent.id !== input.invitedParentId)
     ) {
       setError(
-        "The parent or calendar connection changed. Reopen the event and review the invitation again.",
+        "The invitation recipient changed. Reopen the event and review who to share it with.",
       );
       return;
     }
@@ -291,24 +286,23 @@ export function EventEditor({
               }}
             />
           ) : null}
-          {otherParent && inviteAvailable ? (
+          {otherParent ? (
             <>
               <Checkbox
-                label={`Send a calendar invitation to ${otherParent.name} (${otherParent.email})`}
+                label={`Share with ${otherParent.name}`}
                 checked={input.inviteParents === true}
                 onChange={(value) =>
                   update({
                     inviteParents: value || undefined,
                     invitedParentId: value ? otherParent.id : undefined,
-                    invitedParentEmail: value ? otherParent.email : undefined,
+                    invitationMode: value ? "app" : undefined,
                   })
                 }
               />
               <Text className="leading-6 text-muted">
-                This sends an invitation from your Google calendar to this
-                parent’s email. Both parents can view the shared event in Common
-                Ground. Their calendar app may require them to accept the
-                invitation. It does not approve care changes or travel.
+                They can accept or decline in Common Ground. Acceptance adds one
+                copy to their connected calendar and schedules reminders they
+                have enabled. Care and travel consent stay separate.
               </Text>
             </>
           ) : null}
@@ -390,7 +384,10 @@ export function EventEditor({
               <Text>{input.durationMinutes} minutes</Text>
             ) : null}
             {input.inviteParents ? (
-              <Text>Calendar invitation: {input.invitedParentEmail}</Text>
+              <Text>
+                Invitation: {otherParent?.name ?? "Recipient needs review"} ·
+                accepts in Common Ground
+              </Text>
             ) : null}
             {input.destination ? (
               <Text className="text-ink">{input.destination}</Text>

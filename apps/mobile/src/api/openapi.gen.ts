@@ -220,6 +220,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/event-invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listEventInvitations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}/invitation-decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decideEventInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events": {
         parameters: {
             query?: never;
@@ -1421,6 +1453,20 @@ export interface components {
         CalendarExports: {
             items: components["schemas"]["CalendarExport"][];
         };
+        EventInvitation: {
+            /** @enum {string} */
+            state: "pending" | "accepted" | "declined" | "expired";
+            version: number;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+        };
+        EventInvitationDecisionInput: {
+            /** @enum {string} */
+            decision: "accept" | "decline";
+            version: number;
+        };
         /** @enum {string} */
         EventKind: "School" | "Reminder" | "Health" | "Travel" | "Activities" | "Handover" | "Other";
         EventInput: {
@@ -1430,8 +1476,13 @@ export interface components {
             /** @description Inclusive final date; same as date for a single-day event. */
             endDate: string;
             time: string;
-            /** @description Explicitly invite the reviewed other current group parent through the creator's Google calendar; never changes care or consent. */
+            /** @description Explicitly invite the reviewed other current member. invitationMode app waits for in-app acceptance; an omitted mode preserves legacy Google invitations. Never changes care or consent. */
             inviteParents?: boolean;
+            /**
+             * @description app uses in-app acceptance and separate personal calendar projections; calendar or omission preserves the reviewed Google attendee invitation.
+             * @enum {string}
+             */
+            invitationMode?: "app" | "calendar";
             invitedParentId?: string;
             invitedParentEmail?: string;
             /** @description Explicit elapsed duration for timed events; absent on legacy or all-day events. */
@@ -1454,6 +1505,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             createdBy: components["schemas"]["CalendarActor"];
+            invitation?: components["schemas"]["EventInvitation"];
             review: components["schemas"]["EventReview"];
         };
         EventReview: {
@@ -2367,6 +2419,72 @@ export interface operations {
             };
             400: components["responses"]["Invalid"];
             403: components["responses"]["FamilyAuthorityReviewRequired"];
+            413: components["responses"]["TooLarge"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listEventInvitations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Latest 50 event invitations addressed to the current member; membership generations are rechecked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEvent"][];
+                };
+            };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    decideEventInvitation: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": components["parameters"]["CommandKey"];
+            };
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventInvitationDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description Original or replayed invitation decision; acceptance queues the recipient calendar export and opted-in reminder, never care consent. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarEvent"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            /** @description Invitation unavailable to the current member. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
