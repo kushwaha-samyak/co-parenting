@@ -638,6 +638,9 @@
             "type": "string",
             "x-go-name": "ID"
           },
+          "invitation": {
+            "$ref": "#/components/schemas/EventInvitation"
+          },
           "review": {
             "$ref": "#/components/schemas/EventReview"
           }
@@ -1355,8 +1358,20 @@
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
             "type": "string"
           },
+          "invitationMode": {
+            "description": "app uses in-app acceptance and separate personal calendar projections; calendar or omission preserves the reviewed Google attendee invitation.",
+            "enum": [
+              "app",
+              "calendar"
+            ],
+            "type": "string",
+            "x-enum-varnames": [
+              "EventInvitationModeApp",
+              "EventInvitationModeCalendar"
+            ]
+          },
           "inviteParents": {
-            "description": "Explicitly invite the reviewed other current group parent through the creator's Google calendar; never changes care or consent.",
+            "description": "Explicitly invite the reviewed other current member. invitationMode app waits for in-app acceptance; an omitted mode preserves legacy Google invitations. Never changes care or consent.",
             "type": "boolean"
           },
           "invitedParentEmail": {
@@ -1437,6 +1452,71 @@
           "itineraryShared",
           "confirmed",
           "checkedDocumentId"
+        ],
+        "type": "object"
+      },
+      "EventInvitation": {
+        "additionalProperties": false,
+        "properties": {
+          "decidedAt": {
+            "format": "date-time",
+            "type": "string",
+            "x-go-type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "x-go-type": "string"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "accepted",
+              "declined",
+              "expired"
+            ],
+            "type": "string",
+            "x-enum-varnames": [
+              "EventInvitationPending",
+              "EventInvitationAccepted",
+              "EventInvitationDeclined",
+              "EventInvitationExpired"
+            ]
+          },
+          "version": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "state",
+          "version",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "EventInvitationDecisionInput": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "accept",
+              "decline"
+            ],
+            "type": "string",
+            "x-enum-varnames": [
+              "EventInvitationAccept",
+              "EventInvitationDecline"
+            ]
+          },
+          "version": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "decision",
+          "version"
         ],
         "type": "object"
       },
@@ -5238,6 +5318,93 @@
         ]
       }
     },
+    "/api/v1/event-invitations": {
+      "get": {
+        "operationId": "listEventInvitations",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarEvent"
+                  },
+                  "maxItems": 50,
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Latest 50 event invitations addressed to the current member; membership generations are rechecked."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
+      }
+    },
     "/api/v1/events": {
       "get": {
         "operationId": "listEvents",
@@ -5435,6 +5602,131 @@
         "tags": [
           "Calendar"
         ]
+      }
+    },
+    "/api/v1/events/{eventId}/invitation-decision": {
+      "post": {
+        "operationId": "decideEventInvitation",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CommandKey"
+          },
+          {
+            "in": "path",
+            "name": "eventId",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventInvitationDecisionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarEvent"
+                }
+              }
+            },
+            "description": "Original or replayed invitation decision; acceptance queues the recipient calendar export and opted-in reminder, never care consent."
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invitation unavailable to the current member."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
       }
     },
     "/api/v1/families": {

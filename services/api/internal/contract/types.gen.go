@@ -75,6 +75,12 @@ const (
 	Plan      DocumentKind = "plan"
 )
 
+// Defines values for EventInputInvitationMode.
+const (
+	EventInvitationModeApp      EventInputInvitationMode = "app"
+	EventInvitationModeCalendar EventInputInvitationMode = "calendar"
+)
+
 // Defines values for EventInputParticipant.
 const (
 	ParticipantAlex   EventInputParticipant = "alex"
@@ -89,6 +95,20 @@ const (
 	TravelNotApplicable EventInputTravelScope = ""
 	TravelOverseas      EventInputTravelScope = "overseas"
 	TravelWithinState   EventInputTravelScope = "within_state"
+)
+
+// Defines values for EventInvitationState.
+const (
+	EventInvitationAccepted EventInvitationState = "accepted"
+	EventInvitationDeclined EventInvitationState = "declined"
+	EventInvitationExpired  EventInvitationState = "expired"
+	EventInvitationPending  EventInvitationState = "pending"
+)
+
+// Defines values for EventInvitationDecisionInputDecision.
+const (
+	EventInvitationAccept  EventInvitationDecisionInputDecision = "accept"
+	EventInvitationDecline EventInvitationDecisionInputDecision = "decline"
 )
 
 // Defines values for EventKind.
@@ -369,10 +389,11 @@ type CalendarEvent struct {
 	CreatedAt string `json:"createdAt"`
 
 	// CreatedBy Verified user subject when hosted; alex or jordan only in local synthetic mode. Never supplies care ownership authority.
-	CreatedBy CalendarActor `json:"createdBy"`
-	Details   EventInput    `json:"details"`
-	ID        string        `json:"id"`
-	Review    EventReview   `json:"review"`
+	CreatedBy  CalendarActor    `json:"createdBy"`
+	Details    EventInput       `json:"details"`
+	ID         string           `json:"id"`
+	Invitation *EventInvitation `json:"invitation,omitempty"`
+	Review     EventReview      `json:"review"`
 }
 
 // CalendarExport defines model for CalendarExport.
@@ -595,7 +616,10 @@ type EventInput struct {
 	// EndDate Inclusive final date; same as date for a single-day event.
 	EndDate string `json:"endDate"`
 
-	// InviteParents Explicitly invite the reviewed other current group parent through the creator's Google calendar; never changes care or consent.
+	// InvitationMode app uses in-app acceptance and separate personal calendar projections; calendar or omission preserves the reviewed Google attendee invitation.
+	InvitationMode *EventInputInvitationMode `json:"invitationMode,omitempty"`
+
+	// InviteParents Explicitly invite the reviewed other current member. invitationMode app waits for in-app acceptance; an omitted mode preserves legacy Google invitations. Never changes care or consent.
 	InviteParents      *bool                 `json:"inviteParents,omitempty"`
 	InvitedParentEmail *string               `json:"invitedParentEmail,omitempty"`
 	InvitedParentId    *string               `json:"invitedParentId,omitempty"`
@@ -609,11 +633,34 @@ type EventInput struct {
 	TravelScope        EventInputTravelScope `json:"travelScope"`
 }
 
+// EventInputInvitationMode app uses in-app acceptance and separate personal calendar projections; calendar or omission preserves the reviewed Google attendee invitation.
+type EventInputInvitationMode string
+
 // EventInputParticipant defines model for EventInput.Participant.
 type EventInputParticipant string
 
 // EventInputTravelScope defines model for EventInput.TravelScope.
 type EventInputTravelScope string
+
+// EventInvitation defines model for EventInvitation.
+type EventInvitation struct {
+	DecidedAt *string              `json:"decidedAt,omitempty"`
+	ExpiresAt string               `json:"expiresAt"`
+	State     EventInvitationState `json:"state"`
+	Version   int                  `json:"version"`
+}
+
+// EventInvitationState defines model for EventInvitation.State.
+type EventInvitationState string
+
+// EventInvitationDecisionInput defines model for EventInvitationDecisionInput.
+type EventInvitationDecisionInput struct {
+	Decision EventInvitationDecisionInputDecision `json:"decision"`
+	Version  int                                  `json:"version"`
+}
+
+// EventInvitationDecisionInputDecision defines model for EventInvitationDecisionInput.Decision.
+type EventInvitationDecisionInputDecision string
 
 // EventKind defines model for EventKind.
 type EventKind string
@@ -1181,6 +1228,11 @@ type CreateEventParams struct {
 	IdempotencyKey CommandKey  `json:"Idempotency-Key"`
 }
 
+// DecideEventInvitationParams defines parameters for DecideEventInvitation.
+type DecideEventInvitationParams struct {
+	IdempotencyKey CommandKey `json:"Idempotency-Key"`
+}
+
 // CreateFamilySetupParams defines parameters for CreateFamilySetup.
 type CreateFamilySetupParams struct {
 	IdempotencyKey string `json:"Idempotency-Key"`
@@ -1368,6 +1420,9 @@ type PreviewEventJSONRequestBody = EventInput
 
 // CreateEventJSONRequestBody defines body for CreateEvent for application/json ContentType.
 type CreateEventJSONRequestBody = EventInput
+
+// DecideEventInvitationJSONRequestBody defines body for DecideEventInvitation for application/json ContentType.
+type DecideEventInvitationJSONRequestBody = EventInvitationDecisionInput
 
 // CreateFamilySetupJSONRequestBody defines body for CreateFamilySetup for application/json ContentType.
 type CreateFamilySetupJSONRequestBody = GroupInput

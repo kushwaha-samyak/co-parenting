@@ -14,6 +14,7 @@ import {
   listDocuments,
   listEvents,
   getCalendarExports,
+  decideEventInvitation,
 } from "@/api/client";
 import { hosted } from "@/features/auth/session";
 import { useAccount } from "@/features/auth/HostedGate";
@@ -22,6 +23,8 @@ import { SymbolView } from "expo-symbols";
 import { Button } from "@/ui/Button";
 import { Choice } from "@/ui/Choice";
 import { CareCalendar } from "./CareCalendar";
+import { EventInvitationCard } from "./EventInvitationCard";
+import { useEventInvitations } from "./useEventInvitations";
 import { EventCard } from "./EventCard";
 import { eventKinds } from "./EventEditor";
 import { familyDate, useFamilyNow } from "./familyClock";
@@ -29,6 +32,10 @@ import { routeDate } from "./routeDate";
 import { useCareParentLabels } from "./useCareParentLabels";
 export function CalendarScreen() {
   const account = useAccount();
+  const { invitations, onResponded } = useEventInvitations();
+  const invitationCount = invitations.data?.filter(
+    (item) => item.invitation?.state === "pending",
+  ).length;
   const parentLabels = useCareParentLabels();
   const exports = useQuery({
     queryKey: ["calendar-exports", account?.user.id, account?.group.id],
@@ -246,6 +253,17 @@ export function CalendarScreen() {
                 parentLabels={parentLabels}
               />
             ) : null}
+            {hosted && account ? (
+              <Button
+                secondary
+                label={
+                  invitationCount
+                    ? `Invitations (${invitationCount})`
+                    : "Invitations"
+                }
+                onPress={() => router.push("/event-invitations")}
+              />
+            ) : null}
             <Text
               accessibilityRole="header"
               className="text-xl font-semibold text-ink"
@@ -293,15 +311,30 @@ export function CalendarScreen() {
             </Text>
           ) : null
         }
-        renderItem={({ item }) => (
-          <EventCard
-            event={item}
-            exportState={
-              exports.data?.items.find((value) => value.eventId === item.id)
-                ?.state
-            }
-          />
-        )}
+        renderItem={({ item }) =>
+          item.invitation &&
+          item.details.invitedParentId === account?.user.id ? (
+            <EventInvitationCard
+              event={item}
+              exportState={
+                exports.data?.items.find((value) => value.eventId === item.id)
+                  ?.state
+              }
+              decide={(input, key) =>
+                decideEventInvitation("alex", item.id, input, key)
+              }
+              onResponded={onResponded}
+            />
+          ) : (
+            <EventCard
+              event={item}
+              exportState={
+                exports.data?.items.find((value) => value.eventId === item.id)
+                  ?.state
+              }
+            />
+          )
+        }
         ListFooterComponent={
           <View className="gap-3">
             {hosted && exports.isError ? (

@@ -98,3 +98,14 @@ The [15 December account/page review](../verification/profile-pages-2026-12-15.m
 records compact account controls, optional profile/policy details, scoped gallery
 refreshes and the feature-owned Support screen. This is a UI/interaction increment;
 family authority, provider consent and server ownership remain unchanged.
+
+The [15 December calendar connection evidence](../verification/calendar-connection-2026-12-15.md)
+adds actual Google event visibility with the Android app stopped, compact connection
+settings and automatic OAuth return. Google branding is verified/published;
+sensitive calendar-access review still needs its demo video. This does not establish
+Apple client display, physical push or the atlas's broader future sync capabilities.
+
+For pages 06, 12 and 13, the [15 December in-app invitation increment](../architecture/calendar-delivery.md#in-app-acceptance-increment--15-december-2026-development-deployed)
+adds recipient decisions before personal export/reminders. It preserves existing
+family capability gates and legacy Google attendee behavior. See [dated local
+verification](../verification/event-invitations-2026-12-15.md) for release gaps.

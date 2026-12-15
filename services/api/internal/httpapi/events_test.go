@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestSharedEventHTTPFlowAndImmutableReplay(t *testing.T) {
@@ -36,4 +37,38 @@ func TestSharedEventHTTPFlowAndImmutableReplay(t *testing.T) {
 	if empty.Body.String() != "[]" {
 		t.Fatalf("other month=%s", empty.Body.String())
 	}
+}
+
+func TestInAppEventInvitationHTTPDecisionAndReplay(t *testing.T) {
+	router := testRouter(t)
+	yes := true
+	mode := contract.EventInvitationModeApp
+	recipient := "jordan"
+	date := time.Now().UTC().Add(48 * time.Hour).Format(time.DateOnly)
+	in := contract.EventInput{Kind: "Other", Title: "Synthetic invitation", Date: date, EndDate: date, Timezone: "Australia/Melbourne", Participant: "both", InviteParents: &yes, InvitationMode: &mode, InvitedParentId: &recipient}
+	body, _ := json.Marshal(in)
+	created := calendarRequest(t, router, "POST", "/api/v1/events", string(body), "app-invite", "alex", 201)
+	var event contract.CalendarEvent
+	if err := json.Unmarshal(created.Body.Bytes(), &event); err != nil {
+		t.Fatal(err)
+	}
+	inbox := calendarRequest(t, router, "GET", "/api/v1/event-invitations", "", "", "jordan", 200)
+	var invitations []contract.CalendarEvent
+	if err := json.Unmarshal(inbox.Body.Bytes(), &invitations); err != nil || len(invitations) != 1 || invitations[0].Invitation.State != "pending" {
+		t.Fatal("missing pending inbox", err)
+	}
+	path := "/api/v1/events/" + event.ID + "/invitation-decision"
+	decision := `{"decision":"accept","version":1}`
+	calendarRequest(t, router, "POST", path, decision, "self", "alex", 404)
+	result := calendarRequest(t, router, "POST", path, decision, "accept", "jordan", 200)
+	replay := calendarRequest(t, router, "POST", path, decision, "accept", "jordan", 200)
+	if result.Body.String() != replay.Body.String() {
+		t.Fatal("response replay changed")
+	}
+	if err := json.Unmarshal(result.Body.Bytes(), &event); err != nil || event.Invitation.State != "accepted" || event.Invitation.Version != 2 {
+		t.Fatal("acceptance did not persist", err)
+	}
+	calendarRequest(t, router, "POST", path, `{"decision":"decline","version":1}`, "accept", "jordan", 409)
+	calendarRequest(t, router, "POST", path, `{"decision":"decline","version":1}`, "change", "jordan", 409)
+	calendarRequest(t, router, "POST", path, `{"decision":"accept","version":1,"recipientId":"forged"}`, "forged", "jordan", 400)
 }
