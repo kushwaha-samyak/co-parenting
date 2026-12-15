@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Checkbox } from "@/ui/Checkbox";
 import { Choice } from "@/ui/Choice";
 import { FormField } from "@/ui/FormField";
 import { FormScroll } from "@/ui/FormScroll";
+import { useDiscardDraft } from "@/ui/useDiscardDraft";
 import { reviewedTime } from "./careTime";
+import { StatusText } from "@/ui/StatusText";
 type Input = components["schemas"]["EventInput"];
 type Review = components["schemas"]["EventReview"];
 export const eventKinds: Input["kind"][] = [
@@ -206,6 +208,12 @@ export function EventEditor({
     }
   }
   const locked = saving || uncertain;
+  const discard = useDiscardDraft({
+    locked,
+    title: "Discard this event?",
+    detail: "Your unsaved details will be lost.",
+    onDiscard: onCancel,
+  });
   return (
     <FormScroll step={step}>
       <Text
@@ -397,9 +405,9 @@ export function EventEditor({
             ) : null}
           </View>
           {checking ? (
-            <Text accessibilityLiveRegion="polite">
+            <StatusText>
               Checking event details…
-            </Text>
+            </StatusText>
           ) : null}
           {review?.concerns.map((concern) => (
             <Text key={concern} className="leading-6 text-ink">
@@ -479,20 +487,7 @@ export function EventEditor({
         secondary
         label="Discard event draft"
         disabled={locked}
-        onPress={() =>
-          Alert.alert(
-            "Discard this event?",
-            "Your unsaved details will be lost.",
-            [
-              { text: "Keep editing", style: "cancel" },
-              {
-                text: "Discard draft",
-                style: "destructive",
-                onPress: onCancel,
-              },
-            ],
-          )
-        }
+        onPress={discard}
       />
     </FormScroll>
   );

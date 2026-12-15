@@ -1,9 +1,10 @@
+import { useTheme } from "@/ui/theme";
 import { useCareParentLabels } from "@/features/calendar/useCareParentLabels";
 import { usePersonLabel } from "@/features/groups/usePersonLabel";
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { router, Stack } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import * as Crypto from "expo-crypto";
 import { applyDocument, listDocuments, saveDocument } from "@/api/client";
 import type { components } from "@/api/openapi.gen";
@@ -11,9 +12,14 @@ import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
 import { DocumentEditor } from "./DocumentEditor";
 import { ApplyReview } from "./ApplyReview";
-import { kindLabels } from "./RulesSummary";
+import { DocumentFiles } from "./DocumentFiles";
+import { documentKinds, kindLabels } from "./RulesSummary";
+import { StatusText } from "@/ui/StatusText";
 type Document = components["schemas"]["ParentingDocument"];
 export function DocumentsScreen() {
+  const { colors } = useTheme();
+  const params = useLocalSearchParams<{ kind?: string }>();
+  const kind = documentKinds.find((value) => value === params.kind);
   const personLabel = usePersonLabel();
   const parentLabels = useCareParentLabels();
   const [editing, setEditing] = useState(false);
@@ -37,12 +43,12 @@ export function DocumentsScreen() {
   };
   return (
     <Screen
-      title="Parenting documents"
+      title={kind ? kindLabels[kind] : "Parenting documents"}
       onBack={
         !editing && !selected
           ? () => {
               if (router.canGoBack()) router.back();
-              else router.replace("/(tabs)/family");
+              else router.replace("/parenting-approach");
             }
           : undefined
       }
@@ -56,6 +62,7 @@ export function DocumentsScreen() {
           )}
           revision={library.data?.revision ?? 0}
           save={(input, commandId) => saveDocument("alex", input, commandId)}
+          kind={kind}
           makeCommandId={Crypto.randomUUID}
           onCancel={() => setEditing(false)}
           onSaved={changed}
@@ -82,27 +89,31 @@ export function DocumentsScreen() {
           data={
             library.isError
               ? []
-              : (library.data?.documents.slice().reverse() ?? [])
+              : (library.data?.documents ?? [])
+                  .filter((item) => !kind || item.kind === kind)
+                  .reverse()
           }
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ padding: 20, gap: 16 }}
           ListHeaderComponent={
             <View className="gap-4">
+              {kind ? <DocumentFiles kind={kind} /> : null}
               <Text className="leading-6 text-muted">
                 Keep the source and reviewed rules together. One document can
                 guide care and message checks; other versions stay as
                 references.
               </Text>
               {saved ? (
-                <Text
-                  accessibilityLiveRegion="polite"
+                <StatusText
                   className="font-semibold text-forest"
                 >
                   Document saved. The library below shows the current applied
                   version.
-                </Text>
+                </StatusText>
               ) : null}
-              {library.isPending ? <ActivityIndicator color="#2E6B5A" /> : null}
+              {library.isPending ? (
+                <ActivityIndicator color={colors.forest} />
+              ) : null}
               {library.isError ? (
                 <View className="gap-3">
                   <Text accessibilityRole="alert">

@@ -1,29 +1,37 @@
-import { useCallback, type ReactNode } from "react";
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { useTheme } from "@/ui/theme";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { router, useFocusEffect, type Href } from "expo-router";
-import { SymbolView } from "expo-symbols";
+import { router, useFocusEffect } from "expo-router";
+import { Icon } from "@/ui/Icon";
 import {
   getCareMonth,
   listDocuments,
   listEvents,
   listGroupMembers,
   listInvitations,
+  listMessages,
   listSwaps,
   type LocalParent,
 } from "@/api/client";
 import { useAccount, useSignedInParent } from "@/features/auth/HostedGate";
 import { connection } from "@/features/auth/runtime";
 import { familyDate, useFamilyNow } from "@/features/calendar/familyClock";
+import { usePersonLabel } from "@/features/groups/usePersonLabel";
+import {
+  newestFirst,
+  receivedSince,
+  useReadMarker,
+} from "@/features/messages/readMarker";
 import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
+import { AttentionRow } from "./AttentionRow";
+import { Card } from "./Card";
+import { QuickActions } from "./QuickActions";
+import { UpcomingEvent } from "./UpcomingEvent";
 import { TodayCare } from "./TodayCare";
+import { weekDates, WeekPlan } from "./WeekPlan";
+import { useParentTitles } from "@/features/profile/parentTitles";
 import { useCareParentLabels } from "@/features/calendar/useCareParentLabels";
 import {
   daysAfter,
@@ -32,32 +40,6 @@ import {
   upcomingEvents,
 } from "./overview";
 
-function Section({
-  title,
-  eyebrow,
-  children,
-}: {
-  title: string;
-  eyebrow?: string;
-  children: ReactNode;
-}) {
-  return (
-    <View className="gap-4 rounded-3xl border border-forest/10 bg-white p-5">
-      {eyebrow ? (
-        <Text className="text-xs font-semibold tracking-widest text-forest">
-          {eyebrow}
-        </Text>
-      ) : null}
-      <Text
-        accessibilityRole="header"
-        className="text-xl font-semibold text-ink"
-      >
-        {title}
-      </Text>
-      {children}
-    </View>
-  );
-}
 function Notice({
   children,
   retry,
@@ -67,50 +49,11 @@ function Notice({
 }) {
   return (
     <View className="gap-3">
-      <Text accessibilityRole="alert" className="leading-6 text-muted">
+      <Text accessibilityRole="alert" className="text-muted">
         {children}
       </Text>
       <Button secondary label="Try again" onPress={retry} />
     </View>
-  );
-}
-const actionIcons = {
-  message: {
-    ios: "bubble.left",
-    android: "chat_bubble_outline",
-    web: "chat_bubble_outline",
-  },
-  calendar: {
-    ios: "calendar",
-    android: "calendar_month",
-    web: "calendar_month",
-  },
-  documents: { ios: "doc.text", android: "description", web: "description" },
-  workspace: { ios: "person.2", android: "group", web: "group" },
-} as const;
-function QuickAction({
-  label,
-  detail,
-  icon,
-  href,
-}: {
-  label: string;
-  detail: string;
-  icon: keyof typeof actionIcons;
-  href: Href;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={() => router.push(href)}
-      className="flex-1 gap-2 rounded-3xl border border-forest/10 bg-white p-3"
-      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1, minHeight: 88 })}
-    >
-      <SymbolView name={actionIcons[icon]} size={23} tintColor="#2E6B5A" />
-      <Text className="text-base font-semibold text-ink">{label}</Text>
-      <Text className="text-sm leading-5 text-muted">{detail}</Text>
-    </Pressable>
   );
 }
 export function TodayScreen() {
@@ -118,7 +61,7 @@ export function TodayScreen() {
   const parent = useSignedInParent();
   if (connection.authRequired && (!account || !parent))
     return (
-      <Screen title="Today">
+      <Screen title="Today" plain>
         <Text accessibilityRole="alert" className="p-5 text-ink">
           Your session is unavailable. Sign in again to load your day.
         </Text>
@@ -132,6 +75,7 @@ export function TodayScreen() {
   );
 }
 function Dashboard({ parent }: { parent: LocalParent }) {
+  const { colors } = useTheme();
   const account = useAccount();
   const now = useFamilyNow();
   const client = useQueryClient();
@@ -152,6 +96,15 @@ function Dashboard({ parent }: { parent: LocalParent }) {
     queryKey: ["care", date.slice(0, 7), ...scope],
     queryFn: ({ signal }) => getCareMonth(parent, date.slice(0, 7), signal),
     enabled: !!applied,
+  });
+  const week = weekDates(date);
+  const otherMonth = [week[0], week[6]]
+    .map((day) => day.slice(0, 7))
+    .find((month) => month !== date.slice(0, 7));
+  const otherCare = useQuery({
+    queryKey: ["care", otherMonth ?? "", ...scope],
+    queryFn: ({ signal }) => getCareMonth(parent, otherMonth!, signal),
+    enabled: !!applied && !!otherMonth,
   });
   const events = useQueries({
     queries: months.map((month) => ({
@@ -187,20 +140,36 @@ function Dashboard({ parent }: { parent: LocalParent }) {
     enabled: !!account,
     refetchInterval: 60000,
   });
+  const messages = useQuery({
+    queryKey: ["messages", parent, account?.user.id, account?.group.id],
+    queryFn: ({ signal }) => listMessages(parent, signal),
+    refetchInterval: 60000,
+  });
+  const readMarker = useReadMarker();
+  const personLabel = usePersonLabel();
   const allQueries = [
     library,
+    messages,
     ...events,
     ...swaps,
     ...(account ? [invitations, members] : []),
     ...(applied ? [care] : []),
+    ...(applied && otherMonth ? [otherCare] : []),
   ];
+  const { titles, chosen: titlesChosen, reload } = useParentTitles();
+  const reloadTitles = useRef(reload);
+  useEffect(() => {
+    reloadTitles.current = reload;
+  });
   const refresh = useCallback(() => {
+    reloadTitles.current();
     [
       "documents",
       "care",
       "events",
       "swaps",
       "invitations",
+      "messages",
       "group-members",
     ].forEach((key) => {
       void client.refetchQueries({ queryKey: [key], type: "active" });
@@ -213,16 +182,27 @@ function Dashboard({ parent }: { parent: LocalParent }) {
     events.flatMap((query) => query.data ?? []),
     now,
   );
+  const me = account?.user.id ?? parent;
   const requests = pendingCareRequests(
     swapsEnabled ? swaps.flatMap((query) => query.data ?? []) : [],
-    account?.user.id ?? parent,
+    me,
     now,
+  ).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  // Without a readable marker, "new" cannot be claimed; only the latest is shown.
+  const received = newestFirst(
+    receivedSince(messages.data ?? [], me, readMarker.readAt),
   );
+  const unread = readMarker.unavailable ? received.slice(0, 1) : received;
+  const showMessages =
+    !messages.isError && !readMarker.loading && unread.length > 0;
   const invites = pendingInvitations(invitations.data ?? [], now);
   const attentionFailed =
+    messages.isError ||
     (swapsEnabled && swaps.some((query) => query.isError)) ||
     (!!account && (invitations.isError || members.isError));
   const attentionLoading =
+    messages.isPending ||
+    readMarker.loading ||
     (swapsEnabled && swaps.some((query) => query.isPending)) ||
     (!!account && (invitations.isPending || members.isPending));
   const connected =
@@ -230,17 +210,31 @@ function Dashboard({ parent }: { parent: LocalParent }) {
     (account.group.kind === "family_setup" &&
       members.isSuccess &&
       members.data.length > 1);
-  const attention = requests.length + invites.length;
-  const parentLabels = useCareParentLabels();
+  const attention = requests.length + invites.length + unread.length;
+  const careLabels = useCareParentLabels();
+  const parentLabels = account
+    ? careLabels
+    : { ...careLabels, [parent]: "You" };
   const careMismatch = !!care.data && care.data.documentId !== applied?.id;
+  // Only days from the plan that is applied now; anything else stays unset.
+  const weekDays = [care, otherCare].flatMap((query) =>
+    applied && !query.isError && query.data?.documentId === applied.id
+      ? query.data.days
+      : [],
+  );
+  const weekReady =
+    library.isSuccess &&
+    (!applied || (care.isSuccess && !careMismatch)) &&
+    !(applied && otherMonth && otherCare.isPending);
   const dateLabel = new Intl.DateTimeFormat("en-AU", {
     weekday: "long",
     day: "numeric",
     month: "long",
     timeZone: timezone,
   }).format(now);
+  const openCalendar = () => router.push("/calendar");
   return (
-    <Screen title="Today">
+    <Screen title="Today" plain>
       <ScrollView
         contentContainerStyle={{
           padding: 20,
@@ -252,19 +246,16 @@ function Dashboard({ parent }: { parent: LocalParent }) {
           <RefreshControl
             refreshing={allQueries.some((query) => query.isRefetching)}
             onRefresh={refresh}
-            tintColor="#2E6B5A"
+            tintColor={colors.forest}
           />
         }
       >
-        <View className="gap-2">
-          <Text className="text-sm font-medium text-forest">{dateLabel}</Text>
-          <Text className="text-sm text-muted">
-            {account?.group.name ?? "Your shared day"} · pull down to refresh
-          </Text>
-        </View>
+        <Text className="text-sm text-muted">
+          {account ? `${dateLabel} · ${account.group.name}` : dateLabel}
+        </Text>
         {account && members.isSuccess && !connected ? (
-          <Section title="Your records start private">
-            <Text className="leading-6 text-muted">
+          <Card label="Your records start private">
+            <Text className="text-sm text-muted">
               To coordinate with your co-parent, create a family connection or
               review an invitation. You each use your own account.
             </Text>
@@ -272,52 +263,56 @@ function Dashboard({ parent }: { parent: LocalParent }) {
               label="Set up my family"
               onPress={() => router.push("/groups")}
             />
-          </Section>
+          </Card>
         ) : null}
-        <View className="gap-3">
-          <Text
-            accessibilityRole="header"
-            className="text-lg font-semibold text-ink"
+        {library.isSuccess && !applied ? null : care.data &&
+          !care.isError &&
+          !careMismatch &&
+          !library.isError ? (
+          <TodayCare
+            month={care.data}
+            date={date}
+            now={now}
+            parentLabels={parentLabels}
+          />
+        ) : (
+          <Card label="Your care plan">
+            {library.isError ? (
+              <Notice retry={refresh}>
+                Your parenting plan could not be loaded. No care arrangement has
+                been assumed.
+              </Notice>
+            ) : care.isError || careMismatch ? (
+              <Notice retry={refresh}>
+                Care is unavailable or the reviewed plan changed. Refresh to
+                check the current arrangement.
+              </Notice>
+            ) : (
+              <Text className="text-sm text-muted">Loading your plan…</Text>
+            )}
+          </Card>
+        )}
+        {weekReady ? (
+          <Card
+            label="This week’s plan"
+            action={{
+              label: titlesChosen ? "Change names" : "Set Mum & Dad",
+              onPress: () => router.push("/parent-titles"),
+            }}
           >
-            Quick actions
-          </Text>
-          <View className="flex-row gap-3">
-            <QuickAction
-              label="Write a message"
-              detail="Talk with your co-parent"
-              icon="message"
-              href="/messages"
+            <WeekPlan
+              today={date}
+              days={weekDays}
+              parentLabels={parentLabels}
+              titles={titles}
             />
-            <QuickAction
-              label="Add event or reminder"
-              detail="Plan something together"
-              icon="calendar"
-              href="/event"
-            />
-          </View>
-          <View className="flex-row gap-3">
-            <QuickAction
-              label="Parenting documents"
-              detail="Plans and agreements"
-              icon="documents"
-              href="/documents"
-            />
-            <QuickAction
-              label="My family"
-              detail="People, photos and files"
-              icon="workspace"
-              href="/family"
-            />
-          </View>
-        </View>
-        {attentionLoading || attentionFailed || attention > 0 ? (
-          <Section title="Needs your attention" eyebrow="CHECK IN">
-            <Text className="text-sm leading-5 text-muted">
-              Invitations and care requests for the next 14 days.
-            </Text>
+          </Card>
+        ) : null}
+        {attentionLoading || attentionFailed ? (
+          <Card label="Needs your attention">
             {attentionLoading ? (
-              <Text className="text-muted">
-                Checking invitations and care requests…
+              <Text className="text-sm text-muted">
+                Checking messages, invitations and care requests…
               </Text>
             ) : null}
             {attentionFailed ? (
@@ -326,180 +321,123 @@ function Dashboard({ parent }: { parent: LocalParent }) {
                 shown below; try again for the rest.
               </Notice>
             ) : null}
-            <>
-              {!attentionLoading && !attentionFailed && attention === 0 ? (
-                <Text className="leading-6 text-muted">
-                  No invitations or care requests need your response.
-                </Text>
-              ) : null}
-              {invitations.isSuccess && invites.length > 0 ? (
-                <View className="gap-2">
-                  <Text className="font-semibold text-ink">
-                    {invites.length === 1
-                      ? "An invitation is waiting"
-                      : `${invites.length} invitations are waiting`}
-                  </Text>
-                  <Text className="leading-6 text-muted">
-                    Review who invited you before joining. Nothing is shared
-                    until you accept.
-                  </Text>
-                  <Button
-                    secondary
-                    label="Review invitations"
-                    onPress={() => router.push("/groups")}
-                  />
-                </View>
-              ) : null}
-              {!swaps.some((query) => query.isError || query.isPending) &&
-              requests.length > 0 ? (
-                <View className="gap-2">
-                  <Text className="font-semibold text-ink">
-                    {requests.length} care{" "}
-                    {requests.length === 1 ? "request needs" : "requests need"}{" "}
-                    your review
-                  </Text>
-                  <Text className="leading-6 text-muted">
-                    A request does not change the care plan. Review the details
-                    before deciding.
-                  </Text>
-                  <Button
-                    secondary
-                    label="Review care requests"
-                    onPress={() =>
-                      router.push({
-                        pathname: "/swaps",
-                        params: { date: requests[0].date },
-                      })
-                    }
-                  />
-                </View>
-              ) : null}
-            </>
-          </Section>
-        ) : (
-          <Text className="text-sm text-muted">
-            No invitations or care requests need your response.
-          </Text>
-        )}
-        <Section title="Coming up" eyebrow="YOUR NEXT 14 DAYS">
-          <Text className="text-sm leading-5 text-muted">
-            Shared events and reminders. Times follow each event’s timezone.
-          </Text>
+          </Card>
+        ) : attention === 0 ? (
+          <View className="min-h-[68px] flex-row items-center gap-3 rounded-3xl bg-paper px-4 py-3">
+            <Icon
+              name={{ ios: "checkmark", android: "check", web: "check" }}
+              size={24}
+              color={colors.forest}
+            />
+            <View className="flex-1">
+              <Text className="font-bold text-base text-ink">
+                You’re all caught up
+              </Text>
+              <Text className="text-sm text-muted">
+                No new messages, and nothing needs your answer.
+              </Text>
+            </View>
+          </View>
+        ) : null}
+        {showMessages ? (
+          <AttentionRow
+            title={
+              readMarker.unavailable
+                ? `Latest message from ${personLabel(unread[0].sender)}`
+                : unread.length === 1
+                  ? `New message from ${personLabel(unread[0].sender)}`
+                  : `${unread.length} new messages`
+            }
+            detail={`${unread.length > 1 ? `${personLabel(unread[0].sender)}: ` : ""}${unread[0].subject || "General update"} · ${new Intl.DateTimeFormat(
+              "en-AU",
+              {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+                hour: "numeric",
+                minute: "2-digit",
+              },
+            ).format(new Date(unread[0].sentAt))}`}
+            icon={{
+              ios: "bubble.left",
+              android: "chat_bubble_outline",
+              web: "chat_bubble_outline",
+            }}
+            onPress={() => router.push("/messages")}
+          />
+        ) : null}
+        {invitations.isSuccess && invites.length > 0 ? (
+          <AttentionRow
+            title={
+              invites.length === 1
+                ? "An invitation is waiting"
+                : `${invites.length} invitations are waiting`
+            }
+            detail="Nothing is shared until you accept"
+            icon={{ ios: "envelope", android: "mail", web: "mail" }}
+            onPress={() => router.push("/groups")}
+          />
+        ) : null}
+        {!swaps.some((query) => query.isError || query.isPending) &&
+        requests.length > 0 ? (
+          <AttentionRow
+            title={`${requests.length} care ${requests.length === 1 ? "request needs" : "requests need"} your review`}
+            detail={`${requests.length > 1 ? "Latest from" : "From"} ${personLabel(requests[0].requester)}, for ${new Intl.DateTimeFormat(
+              "en-AU",
+              {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+                timeZone: "UTC",
+              },
+            ).format(
+              new Date(`${requests[0].date}T12:00:00Z`),
+            )}. Nothing changes until you decide`}
+            icon={{
+              ios: "arrow.left.arrow.right",
+              android: "swap_horiz",
+              web: "swap_horiz",
+            }}
+            onPress={() =>
+              router.push({
+                pathname: "/swaps",
+                params: { date: requests[0].date },
+              })
+            }
+          />
+        ) : null}
+        <QuickActions signedIn={!!account} />
+        <Card
+          label="Coming up"
+          action={{ label: "Open calendar", onPress: openCalendar }}
+        >
           {eventsLoading ? (
-            <Text className="text-muted">Loading upcoming events…</Text>
+            <Text className="text-sm text-muted">Loading upcoming events…</Text>
           ) : eventsFailed ? (
             <Notice retry={refresh}>
               Upcoming events are unavailable. Your calendar has not been
               confirmed empty.
             </Notice>
           ) : upcoming.length === 0 ? (
-            <View className="gap-2">
-              <Text className="font-semibold text-ink">
-                Nothing scheduled in the next 14 days.
-              </Text>
-              <Text className="leading-6 text-muted">
-                Add a school date, appointment or a reminder so there’s less to
-                keep in your head.
-              </Text>
-            </View>
+            <Text className="text-sm text-muted">
+              Nothing scheduled in the next 14 days.
+            </Text>
           ) : (
-            <View className="gap-4">
-              {upcoming.slice(0, 3).map((event) => {
-                const item = event.details;
-                const today = familyDate(now, item.timezone);
-                const label =
-                  item.date < today
-                    ? "Ongoing"
-                    : item.date === today
-                      ? "Today"
-                      : new Intl.DateTimeFormat("en-AU", {
-                          day: "numeric",
-                          month: "short",
-                          timeZone: "UTC",
-                        }).format(new Date(`${item.date}T12:00:00Z`));
-                return (
-                  <View
-                    key={event.id}
-                    className="flex-row gap-3 border-t border-forest/10 pt-4"
-                  >
-                    <View className="w-1 rounded-full bg-forest/30" />
-                    <View className="flex-1 gap-1">
-                      <Text className="text-xs font-semibold text-forest">
-                        {item.kind.toUpperCase()} · {label}
-                      </Text>
-                      <Text className="text-base font-semibold text-ink">
-                        {item.title}
-                      </Text>
-                      <Text className="text-sm leading-5 text-muted">
-                        {item.time || "All day"} · {item.timezone}
-                        {item.endDate !== item.date
-                          ? ` · until ${item.endDate}`
-                          : ""}
-                      </Text>
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
+            upcoming
+              .slice(0, 3)
+              .map((event, index) => (
+                <UpcomingEvent
+                  key={event.id}
+                  first={index === 0}
+                  event={event}
+                  now={now}
+                  timezone={
+                    timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
+                  }
+                />
+              ))
           )}
-          <Button
-            secondary
-            label="View full calendar"
-            onPress={() => router.push("/calendar")}
-          />
-        </Section>
-        {library.isPending ? (
-          <Section title="Your care plan">
-            <Text className="text-muted">Loading your plan…</Text>
-          </Section>
-        ) : library.isError ? (
-          <Section title="Your care plan">
-            <Notice retry={refresh}>
-              Your parenting plan could not be loaded. No care arrangement has
-              been assumed.
-            </Notice>
-          </Section>
-        ) : applied ? (
-          <Section title="Care at a glance">
-            {care.isError || careMismatch ? (
-              <Notice retry={refresh}>
-                Care is unavailable or the reviewed plan changed. Refresh to
-                check the current arrangement.
-              </Notice>
-            ) : care.isPending ? (
-              <Text className="text-muted">Loading today’s care…</Text>
-            ) : care.data ? (
-              <TodayCare
-                month={care.data}
-                date={date}
-                now={now}
-                parentLabels={parentLabels}
-              />
-            ) : null}
-            <Button
-              secondary
-              label="View care calendar"
-              onPress={() => router.push("/calendar")}
-            />
-          </Section>
-        ) : (
-          <Section title="Build your shared routine" eyebrow="GET STARTED">
-            <View className="gap-2">
-              <Text className="font-semibold text-ink">
-                No parenting plan applied
-              </Text>
-              <Text className="leading-6 text-muted">
-                Review your parenting document when you’re ready. We won’t
-                assume a schedule or handover.
-              </Text>
-            </View>
-            <Button
-              secondary
-              label="Review parenting documents"
-              onPress={() => router.push("/documents")}
-            />
-          </Section>
-        )}
+        </Card>
       </ScrollView>
     </Screen>
   );

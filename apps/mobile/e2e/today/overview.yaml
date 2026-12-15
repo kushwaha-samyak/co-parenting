@@ -14,13 +14,12 @@ name: Authenticated Today saves and reloads a reminder
     visible: Open account menu
     timeout: 30000
 - assertVisible: A little clarity for today.
-- assertVisible: Need help now
-- assertVisible: Quick exit
+- assertNotVisible: Need help now
 - takeScreenshot: today-home
 - scrollUntilVisible:
-    element: Add event or reminder
+    element: Add event
     direction: DOWN
-- tapOn: Add event or reminder
+- tapOn: Add event
 - extendedWaitUntil:
     visible: Event details
     timeout: 20000

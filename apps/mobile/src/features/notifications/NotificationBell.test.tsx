@@ -6,7 +6,7 @@ import {
 } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { listActivity, listInvitations } from "@/api/client";
-import { useAccount } from "@/features/auth/HostedGate";
+import { useAccount } from "@/features/auth/account";
 import * as SecureStore from "expo-secure-store";
 import { NotificationBell } from "./NotificationBell";
 jest.mock(
@@ -25,7 +25,7 @@ jest.mock("expo-crypto", () => ({
     input.replace(/[^a-z0-9]/gi, ""),
   ),
 }));
-jest.mock("@/features/auth/HostedGate", () => ({ useAccount: jest.fn() }));
+jest.mock("@/features/auth/account", () => ({ useAccount: jest.fn() }));
 jest.mock("@/api/client", () => ({
   listActivity: jest.fn(),
   listInvitations: jest.fn(),

@@ -163,7 +163,7 @@
       "1  Set up safely\nParent signs in, chooses country/state and reviews privacy.\nScreen: welcome + safety setup.\nOwner: identity / family.\nProof: personal account, no shared credentials.",
       "2  Create or join a family\nCreate relationship; invite the other parent; accept into the intended family.\nScreen: family setup / invite.\nProof: correct membership; pending invite grants no access.",
       "3  Choose contact settings\nReview protected-mode restrictions and minimum child details.\nScreen: safety + family settings.\nProof: restrictions checked by the API, not only hidden controls.",
-      "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nCURRENT UI (owner decision 15 December 2026): top-right saved-photo account menu includes Help and Quick exit, then verified email/workspace, profile, family/files and sign out. Signed-in titles no longer have separate Help/Exit icons.\nProof: account switch clears prior private content. Profile uses a compact back icon beside its title, with a 44-point accessible target; the full-width Back row is removed."
+      "4  Arrive at Today\nSee only the active family's care, attention and events.\nHelp and Quick exit stay reachable.\nCURRENT UI (owner decision 15 December 2026): top-right … account menu shows the saved name, photo and verified email/workspace, then Account settings, Contact us, About, Help & support, sign out and Quick exit. Emergency help is in Support. Signed-in titles no longer have separate Help/Exit icons.\nProof: account switch clears prior private content. Profile uses a compact back icon beside its title, with a 44-point accessible target; the full-width Back row is removed."
     ],
     "cards": [
       [

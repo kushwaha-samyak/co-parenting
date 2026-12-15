@@ -1,3 +1,4 @@
+import { supportEmail } from "@/features/support/contact";
 import { useContext, useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
@@ -29,6 +30,7 @@ import { SafetyContext, Screen } from "@/ui/Screen";
 import { ActionRow } from "@/ui/ActionRow";
 import { LocationField } from "./LocationField";
 import { PolicyText } from "./PolicyText";
+import { StatusText } from "@/ui/StatusText";
 
 type Schemas = components["schemas"];
 type Props = {
@@ -414,8 +416,7 @@ function SetupJourney({
             onChange={setLocation}
           />
           {!validLocation ? (
-            <Text
-              accessibilityLiveRegion="polite"
+            <StatusText
               className="text-sm text-muted"
             >
               {!location.countryCode
@@ -423,7 +424,7 @@ function SetupJourney({
                 : location.countryCode === "AU"
                   ? "Choose a state or territory to continue."
                   : "Enter a state or region, or select that none applies."}
-            </Text>
+            </StatusText>
           ) : null}
           {stage === "care" ? (
             <>
@@ -492,8 +493,8 @@ function SetupJourney({
         secondary
         label="Contact setup support"
         onPress={() => {
-          void Linking.openURL("mailto:samyak.rout@gmail.com").catch(() =>
-            setError("Email samyak.rout@gmail.com for setup support."),
+          void Linking.openURL(`mailto:${supportEmail}`).catch(() =>
+            setError(`Email ${supportEmail} for setup support.`),
           );
         }}
       />

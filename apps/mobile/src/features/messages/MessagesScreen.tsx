@@ -1,11 +1,12 @@
+import { useTheme } from "@/ui/theme";
 import { usePersonLabel } from "@/features/groups/usePersonLabel";
 import { useAccount, useSignedInParent } from "@/features/auth/HostedGate";
 import { getAccountVersion, getActiveGroup } from "@/features/auth/session";
 import { connection } from "@/features/auth/runtime";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
-import { router } from "expo-router";
-import { useCallback, useMemo } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import {
   checkDraft,
@@ -18,10 +19,38 @@ import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
 import { Composer } from "./Composer";
 import { messageRecovery } from "./recovery";
+import { newestFirst, receivedSince, useReadMarker } from "./readMarker";
 
 type Draft = components["schemas"]["Draft"];
 
+function MessageCard({
+  item,
+  sender,
+}: {
+  item: components["schemas"]["Message"];
+  sender: string;
+}) {
+  return (
+    <View className="gap-2 rounded-2xl bg-white p-5">
+      <Text className="text-xs font-semibold text-forest">
+        {sender} · {new Date(item.sentAt).toLocaleString("en-AU")}
+      </Text>
+      <Text className="text-lg font-semibold text-ink">
+        {item.subject || "General update"}
+      </Text>
+      <Text className="text-base leading-6 text-ink">{item.body}</Text>
+      <Text className="text-xs text-muted">
+        {item.check.issues.length
+          ? "Sent after reviewing concerns"
+          : "Calm and clear"}{" "}
+        · Immutable record
+      </Text>
+    </View>
+  );
+}
+
 export function MessagesScreen() {
+  const { colors } = useTheme();
   const signedInParent = useSignedInParent();
   const account = useAccount();
   const personLabel = usePersonLabel();
@@ -55,6 +84,33 @@ export function MessagesScreen() {
     enabled: canRead,
     queryFn: ({ signal }) => listMessages(parent, signal),
   });
+  const marker = useReadMarker();
+  const { markRead, readAt } = marker;
+  // Fixed when the page opens, so new messages stay visible after being marked.
+  const [newSince, setNewSince] = useState<string>();
+  useFocusEffect(useCallback(() => () => setNewSince(undefined), []));
+  useFocusEffect(
+    useCallback(() => {
+      if (!marker.loading) setNewSince((since) => since ?? readAt);
+    }, [marker.loading, readAt]),
+  );
+  const newest = messages.data && newestFirst(messages.data)[0]?.sentAt;
+  useFocusEffect(
+    useCallback(() => {
+      if (newSince !== undefined && newest) markRead(newest);
+    }, [newSince, newest, markRead]),
+  );
+  const received =
+    newSince === undefined
+      ? []
+      : newestFirst(
+          receivedSince(
+            messages.data ?? [],
+            account?.user.id ?? parent,
+            newSince,
+          ),
+        );
+  const fresh = marker.unavailable ? received.slice(0, 1) : received;
   const send = useCallback(
     async (draft: Draft, commandId: string) => {
       if (!canCompose)
@@ -92,6 +148,27 @@ export function MessagesScreen() {
         }}
         ListHeaderComponent={
           <View className="gap-5">
+            {fresh.length ? (
+              <View className="gap-3">
+                <Text
+                  accessibilityRole="header"
+                  className="text-xl font-semibold text-ink"
+                >
+                  {marker.unavailable
+                    ? "Latest message"
+                    : fresh.length === 1
+                      ? "Unread message"
+                      : "Unread messages"}
+                </Text>
+                {fresh.map((item) => (
+                  <MessageCard
+                    key={item.id}
+                    item={item}
+                    sender={personLabel(item.sender)}
+                  />
+                ))}
+              </View>
+            ) : null}
             {connection.authRequired && account ? (
               <View className="gap-3 rounded-2xl bg-white p-4">
                 <Text className="font-semibold text-ink">
@@ -128,8 +205,8 @@ export function MessagesScreen() {
                   <>
                     <Text className="text-sm leading-5 text-muted">
                       Create your family connection. Each parent signs in with
-                      their own Google account and accepts before you can message
-                      each other.
+                      their own Google account and accepts before you can
+                      message each other.
                     </Text>
                     <Button
                       secondary
@@ -162,7 +239,9 @@ export function MessagesScreen() {
             >
               Conversation record
             </Text>
-            {messages.isPending ? <ActivityIndicator color="#2E6B5A" /> : null}
+            {messages.isPending ? (
+              <ActivityIndicator color={colors.forest} />
+            ) : null}
             {messages.isError ? (
               <View className="gap-3">
                 <Text accessibilityRole="alert">
@@ -188,22 +267,7 @@ export function MessagesScreen() {
           ) : null
         }
         renderItem={({ item }) => (
-          <View className="gap-2 rounded-2xl bg-white p-5">
-            <Text className="text-xs font-semibold text-forest">
-              {personLabel(item.sender)} ·{" "}
-              {new Date(item.sentAt).toLocaleString("en-AU")}
-            </Text>
-            <Text className="text-lg font-semibold text-ink">
-              {item.subject || "General update"}
-            </Text>
-            <Text className="text-base leading-6 text-ink">{item.body}</Text>
-            <Text className="text-xs text-muted">
-              {item.check.issues.length
-                ? "Sent after reviewing concerns"
-                : "Calm and clear"}{" "}
-              · Immutable record
-            </Text>
-          </View>
+          <MessageCard item={item} sender={personLabel(item.sender)} />
         )}
       />
     </Screen>

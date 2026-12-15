@@ -7,13 +7,29 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Text as MockText, Pressable as MockPressable } from "react-native";
 import { router } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { listGroupMembers, listMessages, sendMessage } from "@/api/client";
 import { useAccount, useSignedInParent } from "@/features/auth/HostedGate";
 import { connection } from "@/features/auth/runtime";
 import { MessagesScreen } from "./MessagesScreen";
 
-jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
-jest.mock("expo-crypto", () => ({ randomUUID: () => "original-command" }));
+jest.mock("expo-router", () => ({
+  router: { push: jest.fn() },
+  useFocusEffect: (callback: () => void) =>
+    jest
+      .requireActual("react")
+      .useEffect(() => (mockFocused ? callback() : undefined), [callback]),
+}));
+let mockFocused = true;
+jest.mock("expo-crypto", () => ({
+  randomUUID: () => "original-command",
+  CryptoDigestAlgorithm: { SHA256: "SHA-256" },
+  digestStringAsync: jest.fn(async () => "scope"),
+}));
+jest.mock("expo-secure-store", () => ({
+  getItemAsync: jest.fn(),
+  setItemAsync: jest.fn(),
+}));
 jest.mock("@/ui/Screen", () => ({
   Screen: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -61,6 +77,9 @@ jest.mock("./Composer", () => ({
 const user = { id: "signed-in-parent", email: "parent@example.test" };
 const other = { id: "other-parent", email: "coparent@example.test" };
 beforeEach(() => {
+  mockFocused = true;
+  jest.mocked(SecureStore.getItemAsync).mockResolvedValue(null);
+  jest.mocked(SecureStore.setItemAsync).mockReset().mockResolvedValue();
   connection.authRequired = true;
   jest.mocked(useSignedInParent).mockReturnValue("jordan");
   jest.mocked(useAccount).mockReturnValue({
@@ -162,5 +181,69 @@ test("shows all other workspace members rather than implying a private one-to-on
   await screen.findByText("coparent@example.test");
   expect(screen.getByText("member@example.test")).toBeTruthy();
   expect(screen.getByText("Shared with")).toBeTruthy();
+  dispose();
+});
+
+const received = [
+  { id: "new", sentAt: "2026-12-31T04:00:00Z" },
+  { id: "old", sentAt: "2026-12-30T01:00:00Z" },
+].map((item) => ({
+  ...item,
+  sender: other.id,
+  subject: "",
+  body: item.id,
+  check: { issues: [] },
+})) as unknown as Awaited<ReturnType<typeof listMessages>>;
+
+test("opening Messages remembers the newest message as read on this device only", async () => {
+  jest.mocked(listMessages).mockResolvedValue(received);
+  const dispose = view();
+  await waitFor(() =>
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
+      "messages-read.scope",
+      "2026-12-31T04:00:00Z",
+    ),
+  );
+  expect(SecureStore.setItemAsync).toHaveBeenCalledTimes(1);
+  dispose();
+});
+
+test("messages loaded behind another tab stay unread", async () => {
+  mockFocused = false;
+  jest.mocked(listMessages).mockResolvedValue(received);
+  const dispose = view();
+  await screen.findByText("new");
+  expect(screen.queryByText(/^Unread message/)).toBeNull();
+  expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
+  dispose();
+});
+
+test("unread messages lead the page above the composer and stay while it is open", async () => {
+  jest.mocked(listMessages).mockResolvedValue(received);
+  jest
+    .mocked(SecureStore.getItemAsync)
+    .mockResolvedValue("2026-12-30T01:00:00Z");
+  const dispose = view();
+  await screen.findByRole("header", { name: "Unread message" });
+  await waitFor(() => expect(SecureStore.setItemAsync).toHaveBeenCalled());
+  expect(screen.getByRole("header", { name: "Unread message" })).toBeTruthy();
+  expect(screen.getAllByText("new")).toHaveLength(2);
+  expect(screen.getAllByText("old")).toHaveLength(1);
+  const order = screen
+    .getAllByText(/^(new|Composer)$/)
+    .map((node) => node.props.children);
+  expect(order).toEqual(["new", "Composer", "new"]);
+  dispose();
+});
+
+test("already read messages appear only in the conversation record", async () => {
+  jest.mocked(listMessages).mockResolvedValue(received);
+  jest
+    .mocked(SecureStore.getItemAsync)
+    .mockResolvedValue("2026-12-31T04:00:00Z");
+  const dispose = view();
+  expect(await screen.findAllByText("new")).toHaveLength(1);
+  expect(screen.queryByRole("header", { name: /^Unread message/ })).toBeNull();
+  expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
   dispose();
 });

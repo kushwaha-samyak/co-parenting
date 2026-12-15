@@ -43,7 +43,7 @@ export function EventScreen() {
     else router.replace("/calendar");
   }
   return (
-    <Screen title="Add event">
+    <Screen title="Add event" onBack={close}>
       <Stack.Screen options={{ gestureEnabled: false }} />
       {library.isPending ? (
         <Text>Loading reviewed rules…</Text>
@@ -58,7 +58,6 @@ export function EventScreen() {
               void library.refetch();
             }}
           />
-          <Button secondary label="Back to calendar" onPress={close} />
         </>
       ) : (
         <EventEditor
