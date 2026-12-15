@@ -1,13 +1,17 @@
+const themed = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
+
 module.exports = {
   content: ["./src/**/*.{ts,tsx}"],
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
       colors: {
-        forest: "#2E6B5A",
-        ink: "#1B2422",
-        paper: "#F6F7F4",
-        muted: "#55605C",
+        forest: { DEFAULT: themed("forest"), soft: themed("forest-soft") },
+        ink: themed("ink"),
+        paper: themed("paper"),
+        muted: themed("muted"),
+        care: { DEFAULT: themed("care"), ink: themed("care-ink") },
+        urgent: { DEFAULT: "#9B1C1C", soft: "#FDE7E7" },
       },
     },
   },

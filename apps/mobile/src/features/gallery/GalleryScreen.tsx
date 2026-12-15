@@ -29,6 +29,7 @@ import {
 import { Thumbnail } from "./Thumbnail";
 import { fileDate, fileKind, fileSize } from "./format";
 import { useFileTransfer } from "./useFileTransfer";
+import { StatusText } from "@/ui/StatusText";
 
 type FileRecord = components["schemas"]["FileRecord"];
 const GAP = 12;
@@ -54,16 +55,24 @@ export function GalleryScreen({
       <Screen title="Family docket" onBack={() => router.back()}>
         <View className="gap-4 p-5">
           <Text>
-            Choose or create a family in My family to open its shared docket.
+            Choose or create a family in Co-parenting to open its shared docket.
           </Text>
-          <Button label="My family" onPress={() => router.push("/family")} />
+          <Button label="Co-parenting" onPress={() => router.push("/family")} />
         </View>
+      </Screen>
+    );
+  if (!account)
+    return (
+      <Screen title="My records" onBack={() => router.back()}>
+        <Text className="p-6">
+          Sign in to view and add your photos and files.
+        </Text>
       </Screen>
     );
   return (
     <RecordsLibrary
-      key={`${account?.user.id}:${destination}:${account?.group.id}`}
-      familyId={destination === "family" ? account?.group.id : undefined}
+      key={`${account.user.id}:${destination}:${account.group.id}`}
+      familyId={destination === "family" ? account.group.id : undefined}
     />
   );
 }
@@ -204,9 +213,9 @@ function RecordsLibrary({ familyId }: { familyId?: string }) {
         <ActivityIndicator accessibilityLabel="Working on file" />
       ) : null}
       {files.isPlaceholderData ? (
-        <Text accessibilityLiveRegion="polite" className="text-sm text-muted">
+        <StatusText className="text-sm text-muted">
           Updating records…
-        </Text>
+        </StatusText>
       ) : null}
       {records.length > 0 || filtered ? (
         <GalleryControls

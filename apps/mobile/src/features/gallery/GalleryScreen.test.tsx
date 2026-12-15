@@ -484,3 +484,15 @@ test("previous gallery results never remain visible after switching accounts", a
   expect(await screen.findByLabelText("Loading gallery")).toBeVisible();
   expect(screen.queryByText("private-a.pdf")).toBeNull();
 });
+
+it("asks a signed-out adult to sign in without loading files", () => {
+  jest.mocked(useAccount).mockReturnValue(null);
+  jest.mocked(listFiles).mockClear();
+  mount();
+  expect(
+    screen.getByText("Sign in to view and add your photos and files."),
+  ).toBeTruthy();
+  expect(listFiles).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByRole("button", { name: "Go back" }));
+  expect(router.back).toHaveBeenCalled();
+});

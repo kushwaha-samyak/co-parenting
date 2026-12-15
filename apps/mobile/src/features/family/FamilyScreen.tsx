@@ -7,7 +7,7 @@ import { Screen } from "@/ui/Screen";
 export function FamilyScreen() {
   const account = useAccount();
   return (
-    <Screen title="My family">
+    <Screen title="Co-parenting">
       <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }}>
         <View className="gap-2">
           <Text className="text-lg font-semibold text-forest">
@@ -55,12 +55,12 @@ export function FamilyScreen() {
             />
           ) : null}
           <ActionRow
-            label="Parenting documents"
-            onPress={() => router.push("/documents")}
+            label="Account settings"
+            onPress={() => router.push("/settings")}
           />
           <Text className="text-sm leading-5 text-muted">
-            Review a parenting plan or agreement before applying it to your care
-            calendar.
+            Your parenting plan, orders and mediation result are in Account
+            settings, under Parenting approach.
           </Text>
         </View>
       </ScrollView>

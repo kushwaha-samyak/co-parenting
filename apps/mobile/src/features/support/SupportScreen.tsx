@@ -22,7 +22,7 @@ export function SupportScreen() {
           </Text>
           <Button label="Open safety support" onPress={safety.help} />
           <Text className="text-sm leading-5 text-muted">
-            Quick exit is in your profile menu. It hides the app; device and
+            Quick exit is at the bottom of the … menu. It hides the app; device and
             browser history can remain.
           </Text>
         </View>

@@ -3,9 +3,12 @@ import type { components } from "@/api/openapi.gen";
 import { localCareTime } from "../calendar/careTime";
 export const kindLabels = {
   plan: "Parenting plan",
-  orders: "Court orders",
-  mediation: "Mediation agreement",
+  orders: "Parenting orders",
+  mediation: "Mediation result",
 };
+export const documentKinds = Object.keys(
+  kindLabels,
+) as (keyof typeof kindLabels)[];
 export const weekdays = [
   "Sunday",
   "Monday",

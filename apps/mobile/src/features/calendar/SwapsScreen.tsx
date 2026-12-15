@@ -1,3 +1,4 @@
+import { useTheme } from "@/ui/theme";
 import { routeDate } from "./routeDate";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
@@ -13,12 +14,15 @@ import {
   type LocalParent,
 } from "@/api/client";
 import { Screen } from "@/ui/Screen";
+import { useAndroidBack } from "@/ui/useDiscardDraft";
 import { Button } from "@/ui/Button";
 import { SwapCard } from "./SwapCard";
 import { SwapEditor } from "./SwapEditor";
 import { familyDate, useFamilyNow } from "./familyClock";
 import { parentNames } from "./labels";
+import { StatusText } from "@/ui/StatusText";
 export function SwapsScreen() {
+  const { colors } = useTheme();
   const params = useLocalSearchParams<{ date?: string | string[] }>();
   const now = useFamilyNow();
   const [parent, setParent] = useState<LocalParent>("alex"),
@@ -50,6 +54,8 @@ export function SwapsScreen() {
       }),
     [],
   );
+  // A care decision with an unknown result must be resolved before leaving.
+  useAndroidBack(!editing && locks.size > 0, () => {});
   function refresh() {
     void client.invalidateQueries({ queryKey: ["swaps"] });
   }
@@ -63,7 +69,10 @@ export function SwapsScreen() {
     else router.replace("/calendar");
   }
   return (
-    <Screen title="Care requests">
+    <Screen
+      title="Care requests"
+      onBack={editing || locks.size > 0 ? undefined : close}
+    >
       <Stack.Screen
         options={{ gestureEnabled: !editing && locks.size === 0 }}
       />
@@ -89,12 +98,6 @@ export function SwapsScreen() {
           contentContainerStyle={{ padding: 20, gap: 16 }}
           ListHeaderComponent={
             <View className="gap-4">
-              <Button
-                secondary
-                label="Back to calendar"
-                disabled={locks.size > 0}
-                onPress={close}
-              />
               <Text className="text-sm text-muted">
                 Testing as {parentNames[parent]} · {month}
               </Text>
@@ -113,7 +116,7 @@ export function SwapsScreen() {
                 </Text>
               ) : null}
               {library.isPending || swaps.isPending ? (
-                <ActivityIndicator color="#2E6B5A" />
+                <ActivityIndicator color={colors.forest} />
               ) : null}
               {library.isError || swaps.isError ? (
                 <>
@@ -154,13 +157,12 @@ export function SwapsScreen() {
                 }}
               />
               {saved ? (
-                <Text
-                  accessibilityLiveRegion="polite"
+                <StatusText
                   className="font-semibold text-forest"
                 >
                   Request sent. Care stays unchanged until the other parent
                   agrees.
-                </Text>
+                </StatusText>
               ) : null}
             </View>
           }

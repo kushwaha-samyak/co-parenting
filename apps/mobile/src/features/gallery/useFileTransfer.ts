@@ -38,6 +38,11 @@ class FileTransferError extends Error {}
 
 const maxBytes = 10485760;
 
+/** Keeps the end of a long name, so the file extension survives the API limit. */
+function prefixedName(prefix: string, name: string) {
+  return prefix ? prefix + name.slice(-(200 - prefix.length)) : name;
+}
+
 export function useFileTransfer() {
   const account = useAccount()!;
   const client = useQueryClient();
@@ -180,6 +185,7 @@ export function useFileTransfer() {
     source: UploadSource,
     existing?: FileRecord,
     familyId?: string,
+    namePrefix = "",
   ) {
     const asset = await pickGalleryFile(source);
     if (!asset) return;
@@ -206,7 +212,7 @@ export function useFileTransfer() {
         bytes,
       );
       const input: Input = {
-        name: asset.name,
+        name: prefixedName(namePrefix, asset.name),
         contentType: contentType as Input["contentType"],
         size: bytes.byteLength,
         checksum: fromByteArray(new Uint8Array(digest)),
@@ -258,8 +264,11 @@ export function useFileTransfer() {
           );
         }
       }),
-    upload: (source: UploadSource = "files", familyId?: string) =>
-      run(() => choose(source, undefined, familyId)),
+    upload: (
+      source: UploadSource = "files",
+      familyId?: string,
+      namePrefix?: string,
+    ) => run(() => choose(source, undefined, familyId, namePrefix)),
     resume: (record: FileRecord) => run(() => choose("files", record)),
     retry: () => run(transfer),
     checkSaved: (record: FileRecord) =>

@@ -1,3 +1,4 @@
+import { useTheme } from "@/ui/theme";
 import { useContext, useRef, useState } from "react";
 import {
   Keyboard,
@@ -8,22 +9,31 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { SymbolView } from "expo-symbols";
 import { PrivateImage } from "@/ui/PrivateImage";
 import { useQuery } from "@tanstack/react-query";
 import { profileQueryOptions } from "./queries";
-import { router } from "expo-router";
-import { useAccount } from "@/features/auth/HostedGate";
+import { router, type Href } from "expo-router";
+import { useAccount } from "@/features/auth/account";
+import { hosted } from "@/features/auth/session";
 import { ActionRow } from "@/ui/ActionRow";
-import { SafetyActions } from "@/ui/SafetyActions";
+import { Icon } from "@/ui/Icon";
 import { SafetyContext } from "@/ui/SafetyContext";
 import { Button } from "@/ui/Button";
 
+const destinations: { label: string; href: Href }[] = [
+  { label: "Account settings", href: "/settings" },
+  { label: "Contact us", href: "/contact" },
+  { label: "About", href: "/about" },
+  { label: "Help & support", href: "/support" },
+];
+
 export function AccountMenu() {
   const account = useAccount();
-  return account ? (
-    <SignedInAccountMenu key={account.user.id} account={account} />
-  ) : null;
+  if (account)
+    return <SignedInAccountMenu key={account.user.id} account={account} />;
+  return hosted ? null : (
+    <MenuFrame name="Local preview" details={["No account is signed in."]} />
+  );
 }
 
 function SignedInAccountMenu({
@@ -31,16 +41,48 @@ function SignedInAccountMenu({
 }: {
   account: NonNullable<ReturnType<typeof useAccount>>;
 }) {
-  const safety = useContext(SafetyContext);
-  const [open, setOpen] = useState(false);
-  const [failedPhoto, setFailedPhoto] = useState("");
   const profile = useQuery(profileQueryOptions(account.user.id));
-  const photoKey = `${account.user.id}:${profile.dataUpdatedAt}`;
+  const { email } = account.user;
+  const name = profile.data?.name || email;
+  const context =
+    account.group.kind === "family_setup"
+      ? account.group.name
+      : "Personal account";
+  return (
+    <MenuFrame
+      name={name}
+      details={name === email ? [context] : [email, context]}
+      photoUrl={profile.data?.photoUrl}
+      photoKey={`${account.user.id}:${profile.dataUpdatedAt}`}
+      onSignOut={account.signOut}
+    />
+  );
+}
+
+function MenuFrame({
+  name,
+  details,
+  photoUrl,
+  photoKey = "",
+  onSignOut,
+}: {
+  name: string;
+  details: string[];
+  photoUrl?: string;
+  photoKey?: string;
+  onSignOut?: () => void;
+}) {
+  const safety = useContext(SafetyContext);
+  const { colors } = useTheme();
+  const [open, setOpen] = useState(false);
+  const [failedPhoto, setFailedPhoto] = useState<string>();
   const trigger = useRef<View>(null);
 
-  function close() {
-    setOpen(false);
-  }
+  const close = () => setOpen(false);
+  const closeThen = (action: () => void) => () => {
+    close();
+    action();
+  };
 
   return (
     <>
@@ -53,29 +95,14 @@ function SignedInAccountMenu({
           Keyboard.dismiss();
           setOpen(true);
         }}
-        className="h-12 w-12 items-center justify-center rounded-full border border-forest bg-white"
+        className="h-12 w-12 items-center justify-center rounded-full bg-forest-soft"
         style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
       >
-        {profile.data?.photoUrl && failedPhoto !== photoKey ? (
-          <PrivateImage
-            source={{ uri: profile.data.photoUrl }}
-            accessibilityLabel="Your account photo"
-            style={{ width: 40, height: 40, borderRadius: 20 }}
-            contentFit="cover"
-            recyclingKey={photoKey}
-            onError={() => setFailedPhoto(photoKey)}
-          />
-        ) : (
-          <SymbolView
-            name={{
-              ios: "person.crop.circle",
-              android: "account_circle",
-              web: "account_circle",
-            }}
-            size={28}
-            tintColor="#1F4D40"
-          />
-        )}
+        <Icon
+          name={{ ios: "ellipsis", android: "more_horiz", web: "more_horiz" }}
+          size={26}
+          color={colors.forest}
+        />
       </Pressable>
       <Modal
         visible={open}
@@ -109,13 +136,38 @@ function SignedInAccountMenu({
               style={{ flexGrow: 0, maxHeight: "85%" }}
               contentContainerStyle={{ padding: 16, gap: 4 }}
             >
-              <View className="flex-row items-center justify-between gap-3">
-                <Text
-                  accessibilityRole="header"
-                  className="text-xl font-semibold text-ink"
-                >
-                  Your account
-                </Text>
+              <View className="flex-row items-start gap-3 pb-2">
+                {photoUrl && failedPhoto !== photoKey ? (
+                  <PrivateImage
+                    source={{ uri: photoUrl }}
+                    accessibilityLabel="Your account photo"
+                    style={{ width: 48, height: 48, borderRadius: 24 }}
+                    contentFit="cover"
+                    recyclingKey={photoKey}
+                    onError={() => setFailedPhoto(photoKey)}
+                  />
+                ) : (
+                  <View className="h-12 w-12 items-center justify-center rounded-full bg-forest-soft">
+                    <Icon
+                      name={{ ios: "person", android: "person", web: "person" }}
+                      size={26}
+                      color={colors.forest}
+                    />
+                  </View>
+                )}
+                <View className="flex-1 gap-0.5">
+                  <Text
+                    accessibilityRole="header"
+                    className="text-xl font-semibold text-ink"
+                  >
+                    {name}
+                  </Text>
+                  {details.map((detail) => (
+                    <Text key={detail} className="text-sm text-muted">
+                      {detail}
+                    </Text>
+                  ))}
+                </View>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Close account menu"
@@ -126,65 +178,27 @@ function SignedInAccountMenu({
                   <Text className="text-2xl text-forest">×</Text>
                 </Pressable>
               </View>
-              <Text selectable className="text-base text-ink">
-                {account.user.email}
-              </Text>
-              <Text className="text-sm text-muted">
-                {account.group.kind === "family_setup"
-                  ? account.group.name
-                  : "Personal account"}
-              </Text>
-              <View className="flex-row items-center justify-between border-b border-gray-200 py-1">
-                <Text className="text-xs font-semibold text-muted">
-                  SAFETY TOOLS
-                </Text>
-                <SafetyActions
-                  onHelp={() => {
-                    close();
-                    safety.help();
-                  }}
-                  onExit={() => {
-                    close();
-                    safety.exit();
-                  }}
+              {destinations.map(({ label, href }) => (
+                <ActionRow
+                  key={label}
+                  label={label}
+                  onPress={closeThen(() => router.push(href))}
+                />
+              ))}
+              {onSignOut ? (
+                <Button
+                  variant="text"
+                  label="Sign out"
+                  onPress={closeThen(onSignOut)}
+                />
+              ) : null}
+              <View className="pt-2">
+                <Button
+                  secondary
+                  label="Quick exit"
+                  onPress={closeThen(safety.exit)}
                 />
               </View>
-              <ActionRow
-                label="Your profile"
-                onPress={() => {
-                  close();
-                  router.push("/profile");
-                }}
-              />
-              <ActionRow
-                label="My family"
-                onPress={() => {
-                  close();
-                  router.push("/family");
-                }}
-              />
-              <ActionRow
-                label="Location and policies"
-                onPress={() => {
-                  close();
-                  router.push("/setup");
-                }}
-              />
-              <ActionRow
-                label="My records"
-                onPress={() => {
-                  close();
-                  router.push("/gallery");
-                }}
-              />
-              <Button
-                variant="text"
-                label="Sign out"
-                onPress={() => {
-                  close();
-                  account.signOut();
-                }}
-              />
             </ScrollView>
           </SafeAreaView>
         </View>
