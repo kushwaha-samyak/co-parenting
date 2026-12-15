@@ -1,6 +1,5 @@
 import Constants from "expo-constants";
 import * as Crypto from "expo-crypto";
-import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
@@ -8,7 +7,7 @@ import {
   registerNotificationDevice,
   unregisterNotificationDevice,
 } from "@/api/client";
-import { hasSession } from "@/features/auth/session";
+import { getAccountVersion, hasSession } from "@/features/auth/session";
 const installationKey = "common-ground.notification-installation.v1";
 async function installation() {
   let id = await SecureStore.getItemAsync(installationKey);
@@ -19,13 +18,7 @@ async function installation() {
   return id;
 }
 export async function registerPhoneReminders(prompt: boolean) {
-  if (!Device.isDevice) {
-    if (prompt)
-      throw new Error(
-        "Phone reminder registration needs a physical iPhone or Android phone. Simulator permission checks do not verify push delivery.",
-      );
-    return;
-  }
+  const accountVersion = getAccountVersion();
   const projectId =
     Constants.expoConfig?.extra?.eas?.projectId ??
     Constants.easConfig?.projectId;
@@ -47,8 +40,20 @@ export async function registerPhoneReminders(prompt: boolean) {
       );
     return;
   }
-  const token = await Notifications.getExpoPushTokenAsync({ projectId });
-  await registerNotificationDevice(await installation(), token.data);
+  let token: Notifications.ExpoPushToken;
+  try {
+    token = await Notifications.getExpoPushTokenAsync({ projectId });
+  } catch {
+    throw new Error(
+      "Reminders could not be enabled. Check your connection and notification settings, then try again.",
+    );
+  }
+  const id = await installation();
+  if (accountVersion !== getAccountVersion())
+    throw new Error(
+      "Your account changed. Reopen Calendar settings to enable reminders.",
+    );
+  await registerNotificationDevice(id, token.data);
 }
 export async function unregisterPhoneReminders() {
   if (!hasSession()) return;

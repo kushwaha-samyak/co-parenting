@@ -1,0 +1,35 @@
+appId: app.tesserix.coparenting
+---
+# Run only against an owned, signed-in development device already connected to Google.
+# This checks presentation/navigation and never grants permission or writes an event.
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-calendar
+    timeout: 30000
+- openLink: commonground://calendar-connections
+- extendedWaitUntil:
+    visible: Google Calendar is connected
+    timeout: 20000
+- assertVisible: Reminders and privacy
+- assertNotVisible: 15 minutes before
+- assertNotVisible: Reconnect Google Calendar
+- tapOn: Reminders and privacy
+- scrollUntilVisible:
+    element: 15 minutes before
+    direction: DOWN
+- assertVisible: 15 minutes before
+- scrollUntilVisible:
+    element: Reminders and privacy
+    direction: UP
+- tapOn: Reminders and privacy
+- assertNotVisible: 15 minutes before
+- tapOn: Use with Apple Calendar
+- assertVisible: '.*without a second iCloud copy.*'
+- tapOn: Use with Apple Calendar
+- openLink: commonground://calendar-connect
+- extendedWaitUntil:
+    visible: Google Calendar is connected
+    timeout: 20000
+- assertVisible: Reminders and privacy
+- assertNotVisible: Open calendar connections

@@ -141,3 +141,27 @@ App reminder preferences apply to new events, independently of calendar-app
 alarms. Unknown provider outcomes do not undo the saved event. Unknown push sends
 are not replayed automatically into duplicate alerts. Source implementation is
 not live delivery evidence; see [calendar delivery](architecture/calendar-delivery.md).
+
+
+## In-app ordinary event invitations — source increment, 15 December 2026
+
+The mobile event editor offers **Share with [current other member]** for the
+existing authorised two-member collaboration scope. This does not establish a
+parental role or bypass restricted family setup. The addressed recipient accepts
+or declines in Common Ground. Pending/declined invitations create no recipient
+calendar export or timed reminder. Acceptance atomically records the response and
+queues one personal export and the recipient's configured future reminder for
+registered phones. Each person grants their own Google consent. Accepted future
+invitations can export on the recipient's first connection; ordinary history is
+not backfilled. No Google attendee is added for this mode, avoiding a second RSVP
+and duplicate personal copy. Apple Calendar displays the same Google event.
+
+Responses bind the exact event, recipient and both captured membership instances.
+Pending invitations expire at timed event end or the exclusive local all-day end.
+Terminal responses cannot switch. Same command/body replays the original result;
+changed body conflicts. A lost response retries the same choice and command.
+A discreet invitation push uses existing device opt-in, independently of timed
+reminder preferences. Neither acceptance nor decline changes care, travel consent,
+group membership or written records. Older clients retain the reviewed Google
+attendee invitation contract above. See [verification](verification/event-invitations-2026-12-15.md)
+for the distinction between source, isolated tests and live acceptance.

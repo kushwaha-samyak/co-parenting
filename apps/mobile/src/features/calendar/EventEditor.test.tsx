@@ -107,14 +107,12 @@ test("requires review of travel concerns and binds the save to the checked plan"
   );
 });
 
-test("reviews timed duration and the exact other parent before a group invitation", async () => {
-  const check = jest
-    .fn()
-    .mockResolvedValue({
-      documentId: "",
-      concerns: [],
-      confirmationRequired: false,
-    });
+test("reviews a named in-app invitation without requiring a Google connection", async () => {
+  const check = jest.fn().mockResolvedValue({
+    documentId: "",
+    concerns: [],
+    confirmationRequired: false,
+  });
   const save = jest.fn().mockResolvedValue(undefined);
   render(
     <EventEditor
@@ -123,9 +121,7 @@ test("reviews timed duration and the exact other parent before a group invitatio
       otherParent={{
         id: "parent-b",
         name: "Second parent",
-        email: "second@example.invalid",
       }}
-      inviteAvailable
       check={check}
       save={save}
       makeCommandId={() => "group-invite"}
@@ -141,14 +137,12 @@ test("reviews timed duration and the exact other parent before a group invitatio
   );
   fireEvent.press(
     screen.getByRole("checkbox", {
-      name: "Send a calendar invitation to Second parent (second@example.invalid)",
+      name: "Share with Second parent",
     }),
   );
   fireEvent.press(screen.getByRole("button", { name: "Review event" }));
   await screen.findByRole("button", { name: "Save shared event" });
-  expect(
-    screen.getByText(/Calendar invitation: second@example.invalid/),
-  ).toBeOnTheScreen();
+  expect(screen.getByText(/Invitation: Second parent/)).toBeOnTheScreen();
   fireEvent.press(screen.getByRole("button", { name: "Save shared event" }));
   await waitFor(() =>
     expect(save).toHaveBeenCalledWith(
@@ -156,7 +150,7 @@ test("reviews timed duration and the exact other parent before a group invitatio
         durationMinutes: 45,
         inviteParents: true,
         invitedParentId: "parent-b",
-        invitedParentEmail: "second@example.invalid",
+        invitationMode: "app",
       }),
       "group-invite",
     ),

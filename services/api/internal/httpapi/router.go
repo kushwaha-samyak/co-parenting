@@ -20,6 +20,8 @@ type Backend interface {
 	SaveDocument(context.Context, string, string, string, contract.DocumentInput) (contract.DocumentResult, error)
 	ApplyDocument(context.Context, string, string, string, string, contract.ApplyDocumentInput) (contract.DocumentResult, error)
 	ReadEvents(context.Context, string, string) ([]contract.CalendarEvent, error)
+	ReadEventInvitations(context.Context, string, string) ([]contract.CalendarEvent, error)
+	DecideEventInvitation(context.Context, string, string, string, string, contract.EventInvitationDecisionInput) (contract.CalendarEvent, error)
 	ReviewEvent(context.Context, string, contract.EventInput) (contract.EventReview, error)
 	SaveEvent(context.Context, string, string, string, contract.EventInput) (contract.CalendarEvent, error)
 	ReadSwaps(context.Context, string, string) ([]contract.CareSwap, error)

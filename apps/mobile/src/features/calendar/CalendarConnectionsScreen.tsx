@@ -24,13 +24,19 @@ export function CalendarConnectionsScreen() {
   const key = ["calendar-connection", account?.user.id, account?.group.id];
   const connection = useQuery({
     queryKey: key,
-    enabled: hosted,
+    enabled: hosted && !!account,
     queryFn: ({ signal }) => getCalendarConnection(signal),
   });
   const exports = useQuery({
     queryKey: ["calendar-exports", account?.user.id, account?.group.id],
-    enabled: hosted,
+    enabled: hosted && !!account,
     queryFn: ({ signal }) => getCalendarExports(signal),
+    refetchInterval: (query) =>
+      query.state.data?.items.some(
+        (item) => item.state === "pending" || item.state === "leased",
+      )
+        ? 5000
+        : false,
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -90,7 +96,7 @@ export function CalendarConnectionsScreen() {
       });
       client.setQueryData(key, updated);
       setMessage(
-        "Google Calendar connected for new events. Enable this Google calendar in Apple Calendar to see the same events there.",
+        "Google Calendar connected for new events and accepted invitations. Enable this Google calendar in Apple Calendar to see the same events there.",
       );
     });
   }
@@ -98,7 +104,7 @@ export function CalendarConnectionsScreen() {
     await perform(async () => {
       client.setQueryData(key, await saveCalendarPreferences(input));
       setMessage(
-        "Reminder and privacy choices saved. Enable this phone before creating events that need app reminders.",
+        "Choices saved for new events and newly accepted invitations. Enable this phone before scheduling reminders.",
       );
     });
   }
@@ -123,11 +129,20 @@ export function CalendarConnectionsScreen() {
         </>
       ) : (
         <CalendarConnectionPanel
-          key={JSON.stringify(connection.data.preferences)}
+          key={JSON.stringify([
+            account?.user.id,
+            account?.group.id,
+            connection.data.preferences,
+          ])}
           connection={connection.data}
           exports={exports.data?.items ?? []}
           busy={busy}
-          error={error}
+          error={
+            error ||
+            (exports.isError
+              ? "Sync status could not be refreshed. Open Manage connection to retry."
+              : "")
+          }
           message={message}
           onConnect={connect}
           onDisconnect={() =>

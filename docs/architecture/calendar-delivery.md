@@ -203,3 +203,61 @@ Android emulators are prohibited by the owner. iOS simulator checks cover only
 supported app flows. Real Google creation/readback, Google displayed by Apple
 Calendar while Common Ground is closed, recipient invitation acceptance and real
 phone push/background behaviour remain separate release acceptance.
+
+## Android connection clarity and provider acceptance — 15 December 2026
+
+Connection settings now prioritise the current Google status and explicit
+Connect action. Apple setup, reminder/privacy choices and connection management
+are expandable sections. Disclosure remains visible before consent; generic
+titles remain the default. OAuth return dismisses back to the existing connection
+screen, retaining the original verified state/code completion owner instead of
+asking for another navigation step. Pending export states refresh every five
+seconds while the app is active and stop polling when no exports are pending.
+The server's existing enabled minute relay remains the delivery clock; this is
+not an instantaneous sync guarantee or a new background-mobile dependency.
+
+A synthetic app-created event was independently displayed once in Google
+Calendar web on Android while Common Ground was force-stopped. Google branding
+was verified and published for the existing development OAuth project. Sensitive
+calendar-access verification still requires a demo video. Apple visibility,
+second-parent invitations and physical push remain separate acceptance.
+See [15 December evidence](../verification/calendar-connection-2026-12-15.md).
+
+
+## In-app acceptance increment — 15 December 2026 (development deployed)
+
+The current mobile editor uses `invitationMode: app`. The recipient reviews the
+ordinary event in Calendar → Invitations, or on its calendar date after a generic
+push tap, then accepts/declines inside Common Ground. The creator's own export can
+start at save. Recipient export and timed reminders wait for acceptance. Each
+parent connects their own Google account; Apple Calendar displays that same
+account's event. App mode sends no Google attendee and asks for no recipient email.
+Older clients using omitted/`calendar` mode retain the reviewed attendee contract.
+
+The family module owns `GET /api/v1/event-invitations` (latest 50 addressed events)
+and `POST /api/v1/events/{eventId}/invitation-decision`. Decisions require the
+expected invitation version and stable idempotency key. Scoped command replay,
+response and effects commit in one household transaction. Terminal choices cannot
+switch. Expiry uses elapsed timed duration or local next-day midnight for all-day
+ends, including DST. Both current captured membership generations are rechecked
+before reads, decisions and worker disclosure. Removing/rejoining cannot revive
+an old invitation. No care/travel authority or restricted family capability is
+created. Foreign/self responses are unavailable.
+
+Additive migration `0015_event_invitations.sql` stores captured invitation state,
+version and expiry, with application read and decision-column-only grants. Triggered
+jobs separate immediate discreet `invite` notices from timed `push` reminders.
+The existing worker handles both using its generic payload and uncertain-send
+checkpoint. Acceptance queues the recipient's personal export/reminder exactly
+once under job uniqueness. First connection includes up to 50 accepted future
+invitations; reconnect cannot resurrect existing skipped/done jobs. Preferences
+still do not reschedule ordinary historical reminders. Disabling timed reminders
+does not disable already opted-in invitation notices; unregistering the device
+blocks both at disclosure.
+
+Rollout order is migration/least-privilege verification → delivery worker → API →
+Android client. The new mobile UI must not ship against the old API. The owner approved the live migration and development rollout on 15 December 2026. On failure, stop before API/client
+activation and roll forward with a new migration; do not remove retained responses
+or replay uncertain external effects. No new scheduler/service or paid capability
+is needed. [Dated verification](../verification/event-invitations-2026-12-15.md)
+records local results and remaining two-person/native/provider acceptance.

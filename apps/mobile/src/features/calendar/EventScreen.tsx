@@ -8,7 +8,6 @@ import {
   listDocuments,
   saveEvent,
   listGroupMembers,
-  getCalendarConnection,
 } from "@/api/client";
 import { useAccount } from "@/features/auth/HostedGate";
 import { hosted } from "@/features/auth/session";
@@ -24,11 +23,6 @@ export function EventScreen() {
     queryKey: ["members", account?.group.id],
     enabled: hosted && !!account,
     queryFn: ({ signal }) => listGroupMembers(account!.group.id, signal),
-  });
-  const connection = useQuery({
-    queryKey: ["calendar-connection", account?.user.id, account?.group.id],
-    enabled: hosted && !!account,
-    queryFn: ({ signal }) => getCalendarConnection(signal),
   });
   const other =
     members.data?.length === 2
@@ -68,17 +62,15 @@ export function EventScreen() {
         </>
       ) : (
         <EventEditor
-        parentLabels={parentLabels}
+          parentLabels={parentLabels}
           otherParent={
             other
               ? {
                   id: other.id,
-                  email: other.email,
-                  name: other.name || other.email,
+                  name: other.name || "Other member",
                 }
               : undefined
           }
-          inviteAvailable={connection.data?.state === "connected"}
           date={routeDate(params.date, familyDate(new Date(), timezone))}
           timezone={timezone}
           check={(input, signal) => checkEvent("alex", input, signal)}

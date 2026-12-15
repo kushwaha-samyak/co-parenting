@@ -20,7 +20,7 @@ var (
 
 // loadEvents reads every event, or only those overlapping the month when one is given; an invalid month loads nothing so the operation reports it.
 func loadEvents(month string) loader {
-	return func(ctx context.Context, tx pgx.Tx, family string, data *state) (err error) {
+	return func(ctx context.Context, tx pgx.Tx, family string, data *state) error {
 		query, args := eventsQuery, []any{family}
 		if month != "" {
 			lower, upper, err := monthRange(month)
@@ -29,24 +29,38 @@ func loadEvents(month string) loader {
 			}
 			query, args = eventsQuery+` AND starts_on<=$3::date AND ends_on>=$2::date`, []any{family, lower, upper}
 		}
-		rows, err := tx.Query(ctx, query+` ORDER BY position`, args...)
-		if err != nil {
-			return err
-		}
-		data.Events, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (storedEvent, error) {
-			item := storedEvent{Family: family}
-			e := &item.Event
-			d := &e.Details
-			var created time.Time
-			err := row.Scan(&e.ID, &d.Kind, &d.Title, &d.Date, &d.EndDate, &d.Time, &d.Timezone, &d.Participant, &d.Notes, &d.Destination, &d.TravelScope, &d.ItineraryShared, &d.Confirmed, &d.CheckedDocumentID, &e.CreatedBy, &e.Review, &created, &d.DurationMinutes, &d.InviteParents, &d.InvitedParentId, &d.InvitedParentEmail)
-			e.CreatedAt = created.UTC().Format(time.RFC3339Nano)
-			return item, err
-		})
-		return err
+		return readEventRows(ctx, tx, family, query+` ORDER BY position`, args, data)
 	}
 }
+func loadEventInvitations(actor string) loader {
+	return func(ctx context.Context, tx pgx.Tx, family string, data *state) error {
+		query := eventsQuery + ` AND id IN (SELECT event_id FROM calendar.event_invitations WHERE family_id=$1 AND recipient_id=$2 ORDER BY (state='pending') DESC,created_at DESC LIMIT 50)`
+		return readEventRows(ctx, tx, family, query, []any{family, actor}, data)
+	}
+}
+func readEventRows(ctx context.Context, tx pgx.Tx, family, query string, args []any, data *state) error {
+	rows, err := tx.Query(ctx, query, args...)
+	if err != nil {
+		return err
+	}
+	data.Events, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (storedEvent, error) {
+		item := storedEvent{Family: family}
+		e := &item.Event
+		d := &e.Details
+		var created time.Time
+		err := row.Scan(&e.ID, &d.Kind, &d.Title, &d.Date, &d.EndDate, &d.Time, &d.Timezone, &d.Participant, &d.Notes, &d.Destination, &d.TravelScope, &d.ItineraryShared, &d.Confirmed, &d.CheckedDocumentID, &e.CreatedBy, &e.Review, &created, &d.DurationMinutes, &d.InviteParents, &d.InvitedParentId, &d.InvitedParentEmail, &d.InvitationMode, &e.Invitation)
+		e.CreatedAt = created.UTC().Format(time.RFC3339Nano)
+		return item, err
+	})
+	return err
+}
 
-const eventsQuery = `SELECT id,kind,title,starts_on::text,ends_on::text,COALESCE(to_char(local_time,'HH24:MI'),''),timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,created_at,duration_minutes,invite_parents,invited_parent_id,invited_parent_email FROM calendar.events WHERE family_id=$1`
+const eventsQuery = `SELECT id,kind,title,starts_on::text,ends_on::text,COALESCE(to_char(local_time,'HH24:MI'),''),timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,created_at,duration_minutes,invite_parents,invited_parent_id,invited_parent_email,NULLIF(invitation_mode,'calendar'),
+ (SELECT jsonb_strip_nulls(jsonb_build_object('state',i.state,'version',i.version,'expiresAt',i.expires_at,'decidedAt',i.decided_at)) FROM calendar.event_invitations i
+ JOIN identity.memberships a ON a.group_id::text=i.family_id AND a.user_id=i.creator_id AND a.instance_id=i.creator_membership_id
+ JOIN identity.memberships b ON b.group_id=a.group_id AND b.user_id=i.recipient_id AND b.instance_id=i.recipient_membership_id
+ WHERE i.family_id=e.family_id AND i.event_id=e.id AND (SELECT count(*) FROM identity.memberships m WHERE m.group_id=a.group_id)=2)
+ FROM calendar.events e WHERE family_id=$1`
 
 func loadSwaps(filter swapFilter) loader {
 	return func(ctx context.Context, tx pgx.Tx, family string, data *state) error {
@@ -118,13 +132,31 @@ func persistCalendar(ctx context.Context, tx pgx.Tx, family string, before, afte
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO calendar.events(family_id,id,kind,title,starts_on,ends_on,local_time,timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,position,created_at,duration_minutes,invite_parents,invited_parent_id,invited_parent_email) VALUES($1,$2,$3,$4,$5::date,$6::date,NULLIF($7,'')::time,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)`, family, e.ID, d.Kind, d.Title, d.Date, d.EndDate, d.Time, d.Timezone, d.Participant, d.Notes, d.Destination, d.TravelScope, d.ItineraryShared, d.Confirmed, d.CheckedDocumentID, e.CreatedBy, e.Review, len(before.Events)+i, at, d.DurationMinutes, d.InviteParents, d.InvitedParentId, d.InvitedParentEmail)
+		_, err = tx.Exec(ctx, `INSERT INTO calendar.events(family_id,id,kind,title,starts_on,ends_on,local_time,timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,position,created_at,duration_minutes,invite_parents,invited_parent_id,invited_parent_email,invitation_mode) VALUES($1,$2,$3,$4,$5::date,$6::date,NULLIF($7,'')::time,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,COALESCE($24,'calendar'))`, family, e.ID, d.Kind, d.Title, d.Date, d.EndDate, d.Time, d.Timezone, d.Participant, d.Notes, d.Destination, d.TravelScope, d.ItineraryShared, d.Confirmed, d.CheckedDocumentID, e.CreatedBy, e.Review, len(before.Events)+i, at, d.DurationMinutes, d.InviteParents, d.InvitedParentId, d.InvitedParentEmail, d.InvitationMode)
 		if err != nil {
 			var pgErr *pgconn.PgError
 			if errors.As(err, &pgErr) && pgErr.ConstraintName == "calendar_invitation_review" {
 				return ErrEventInvitation
 			}
 			return err
+		}
+	}
+	for i, item := range after.Events[:len(before.Events)] {
+		prior := before.Events[i].Event.Invitation
+		next := item.Event.Invitation
+		if prior == nil || next == nil || prior.Version == next.Version {
+			continue
+		}
+		result, err := tx.Exec(ctx, `UPDATE calendar.event_invitations SET state=$3,version=$4,decided_at=$5::timestamptz WHERE family_id=$1 AND event_id=$2 AND version=$6 AND recipient_id=$7`, family, item.Event.ID, next.State, next.Version, next.DecidedAt, prior.Version, item.Event.Details.InvitedParentId)
+		if err != nil {
+			var pgErr *pgconn.PgError
+			if errors.As(err, &pgErr) && pgErr.ConstraintName == "event_invitation_decision" {
+				return ErrEventInvitationChanged
+			}
+			return err
+		}
+		if result.RowsAffected() != 1 {
+			return ErrEventInvitationChanged
 		}
 	}
 	for i, item := range after.Swaps {
@@ -250,4 +282,22 @@ func (p *Postgres) DecideSwap(ctx context.Context, f, actor, key, id string, inp
 		return contract.CareSwap{}, err
 	}
 	return writePostgres(ctx, p, f, func(s *Store) (contract.CareSwap, error) { return s.DecideSwap(ctx, f, actor, key, id, input) })
+}
+
+// ReadEventInvitations reads the current participant's bounded inbox.
+func (p *Postgres) ReadEventInvitations(ctx context.Context, f, actor string) ([]contract.CalendarEvent, error) {
+	if err := calendarActor(ctx, actor); err != nil {
+		return nil, err
+	}
+	return readPostgres(ctx, p, f, loadEventInvitations(actor), false, func(s *Store) ([]contract.CalendarEvent, error) { return s.ReadEventInvitations(ctx, f, actor) })
+}
+
+// DecideEventInvitation commits the response and recipient delivery intent atomically.
+func (p *Postgres) DecideEventInvitation(ctx context.Context, f, actor, key, id string, in contract.EventInvitationDecisionInput) (contract.CalendarEvent, error) {
+	if err := calendarActor(ctx, actor); err != nil {
+		return contract.CalendarEvent{}, err
+	}
+	return writePostgres(ctx, p, f, func(s *Store) (contract.CalendarEvent, error) {
+		return s.DecideEventInvitation(ctx, f, actor, key, id, in)
+	})
 }

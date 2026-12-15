@@ -48,6 +48,10 @@ test("requires explicit external disclosure before opening consent and keeps saf
     screen.getByRole("button", { name: "Connect Google Calendar" }),
   );
   await waitFor(() => expect(connect).toHaveBeenCalledTimes(1));
+  expect(screen.queryByRole("radio", { name: "15 minutes before" })).toBeNull();
+  fireEvent.press(
+    screen.getByRole("button", { name: "Reminders and privacy" }),
+  );
   fireEvent.press(screen.getByRole("radio", { name: "15 minutes before" }));
   fireEvent.press(
     screen.getByRole("button", { name: "Save reminder and privacy choices" }),
@@ -57,6 +61,9 @@ test("requires explicit external disclosure before opening consent and keeps saf
       ...connection.preferences,
       reminderMinutes: 15,
     }),
+  );
+  fireEvent.press(
+    screen.getByRole("button", { name: "Use with Apple Calendar" }),
   );
   expect(
     screen.getByText(/Google account to Apple Calendar/),
@@ -81,4 +88,35 @@ test("does not claim a pending export is visible in Apple Calendar", () => {
     screen.getByText("1 event syncing to Google Calendar"),
   ).toBeOnTheScreen();
   expect(screen.queryByText("Added to Apple Calendar")).toBeNull();
+});
+
+test("connected view keeps connection management and settings out of the primary path", () => {
+  render(
+    <CalendarConnectionPanel
+      connection={{ ...connection, state: "connected" }}
+      exports={[{ eventId: "synthetic", state: "done" }]}
+      busy={false}
+      error=""
+      message=""
+      onConnect={jest.fn()}
+      onDisconnect={jest.fn()}
+      onSave={jest.fn()}
+      onEnableNotifications={jest.fn()}
+      onRefresh={jest.fn()}
+    />,
+  );
+  expect(screen.getByText("Google Calendar is connected")).toBeOnTheScreen();
+  expect(
+    screen.queryByRole("button", { name: "Reconnect Google Calendar" }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Disconnect Google Calendar" }),
+  ).toBeNull();
+  expect(
+    screen.getByText("1 event synced to Google Calendar"),
+  ).toBeOnTheScreen();
+  fireEvent.press(screen.getByRole("button", { name: "Manage connection" }));
+  expect(
+    screen.getByRole("button", { name: "Disconnect Google Calendar" }),
+  ).toBeOnTheScreen();
 });

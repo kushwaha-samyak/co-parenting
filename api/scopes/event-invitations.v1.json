@@ -1,0 +1,32 @@
+{
+  "id": "event-invitations",
+  "version": 1,
+  "owner": "services/api/internal/family",
+  "status": "development",
+  "canonicalContract": "api/openapi.yaml",
+  "specification": "docs/architecture/calendar-delivery.md",
+  "operationIds": [
+    "listEventInvitations",
+    "decideEventInvitation"
+  ],
+  "authentication": "verified-session",
+  "accessScopes": [
+    "current-group-membership",
+    "captured-membership-instance",
+    "addressed-recipient"
+  ],
+  "dataClassifications": [
+    "authorised-event-projection",
+    "event-invitation-decision"
+  ],
+  "capabilitiesGranted": [],
+  "migration": "services/api/internal/database/migrations/0015_event_invitations.sql",
+  "tests": [
+    "services/api/internal/family/event_invitations_test.go",
+    "services/api/internal/calendarlink/store_integration_test.go",
+    "services/api/internal/httpapi/events_test.go",
+    "apps/mobile/src/features/calendar/EventInvitationCard.test.tsx",
+    "apps/mobile/src/features/calendar/EventInvitationsScreen.test.tsx"
+  ],
+  "evidence": "docs/verification/event-invitations-2026-12-15.md"
+}
