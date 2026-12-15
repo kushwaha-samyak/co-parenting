@@ -77,7 +77,7 @@ export function CareCalendar({
             No applied care rules yet
           </Text>
           <Text className="leading-6 text-muted">
-            Apply a parenting plan from My family → Parenting documents to show
+            Apply a parenting plan from Account settings → Parenting approach to show
             care nights here. No schedule is assumed.
           </Text>
         </View>

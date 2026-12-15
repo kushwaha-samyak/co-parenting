@@ -1,3 +1,4 @@
+import { useTheme } from "@/ui/theme";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -10,6 +11,7 @@ import {
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import type { MessageRecovery, PendingMessage } from "./recovery";
+import { StatusText } from "@/ui/StatusText";
 
 type Draft = components["schemas"]["Draft"];
 type Check = components["schemas"]["CheckResult"];
@@ -24,6 +26,7 @@ type Props = {
 };
 
 export function Composer({ check, send, makeCommandId, recovery }: Props) {
+  const { colors } = useTheme();
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [preview, setPreview] = useState<{ key: string; result: Check }>();
@@ -229,8 +232,8 @@ export function Composer({ check, send, makeCommandId, recovery }: Props) {
       {!locked ? <Button secondary label="Done editing" onPress={Keyboard.dismiss} /> : null}
       {body.trim() && !result && !checkError && !locked ? (
         <View className="flex-row items-center gap-3">
-          <ActivityIndicator color="#2E6B5A" />
-          <Text accessibilityLiveRegion="polite">Checking your message…</Text>
+          <ActivityIndicator color={colors.forest} />
+          <StatusText>Checking your message…</StatusText>
         </View>
       ) : null}
       {checkError ? (
@@ -248,8 +251,7 @@ export function Composer({ check, send, makeCommandId, recovery }: Props) {
       ) : null}
       {result ? (
         <View className="gap-3 rounded-2xl bg-paper p-4">
-          <Text
-            accessibilityLiveRegion="polite"
+          <StatusText
             className="font-semibold text-ink"
           >
             {result.blocked
@@ -257,7 +259,7 @@ export function Composer({ check, send, makeCommandId, recovery }: Props) {
               : result.issues.length
                 ? "Review before sending"
                 : "Calm and clear"}
-          </Text>
+          </StatusText>
           {result.issues.map((issue) => (
             <View key={issue.code}>
               <Text className="font-semibold text-ink">{issue.category}</Text>
@@ -327,12 +329,11 @@ export function Composer({ check, send, makeCommandId, recovery }: Props) {
         }
       />
       {sent ? (
-        <Text
-          accessibilityLiveRegion="polite"
+        <StatusText
           className="font-semibold text-forest"
         >
           Message sent
-        </Text>
+        </StatusText>
       ) : null}
     </View>
   );

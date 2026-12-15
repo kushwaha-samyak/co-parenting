@@ -1,3 +1,4 @@
+import { useTheme } from "@/ui/theme";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import type { BottomTabBarButtonProps } from "expo-router/tabs";
@@ -16,6 +17,7 @@ export function TabButton({
   testID,
   ...props
 }: BottomTabBarButtonProps) {
+  const { colors } = useTheme();
   const selected = props["aria-selected"] === true;
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -59,16 +61,19 @@ export function TabButton({
         style={[
           styles.button,
           selected
-            ? styles.selected
+            ? { backgroundColor: colors["forest-soft"] }
             : hovered || focused || pressed
-              ? styles.hovered
+              ? { backgroundColor: colors.paper }
               : undefined,
-          focused && styles.focused,
+          focused && { borderColor: colors.forest },
         ]}
       >
         {children}
         {selected ? (
-          <View pointerEvents="none" style={styles.indicator} />
+          <View
+            pointerEvents="none"
+            style={[styles.indicator, { backgroundColor: colors.forest }]}
+          />
         ) : null}
       </Pressable>
     </Animated.View>
@@ -88,15 +93,11 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "transparent",
   },
-  selected: { backgroundColor: "#DFEDE4" },
-  hovered: { backgroundColor: "#EDF2EA" },
-  focused: { borderColor: "#2E6B5A" },
   indicator: {
     position: "absolute",
     bottom: 2,
     height: 3,
     width: 14,
     borderRadius: 2,
-    backgroundColor: "#2E6B5A",
   },
 });

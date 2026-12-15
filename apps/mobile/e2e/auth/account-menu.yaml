@@ -9,11 +9,13 @@ name: Signed-in account menu keeps Today uncluttered
 - assertVisible: Today
 - assertNotVisible: Sign out
 - tapOn: Open account menu
-- assertVisible: Your account
-- assertVisible: Your profile
-- assertVisible: Workspaces and files
+- assertVisible: Account settings
+- assertVisible: Contact us
+- assertVisible: About
+- assertVisible: Help & support
 - assertVisible: Sign out
+- assertNotVisible: Need help now
+- assertVisible: Quick exit
 - tapOn: Close account menu
 - assertNotVisible: Sign out
-- assertVisible: Need help now
-- assertVisible: Quick exit
+- assertNotVisible: Need help now

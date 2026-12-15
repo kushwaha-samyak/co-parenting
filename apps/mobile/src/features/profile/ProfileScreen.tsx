@@ -14,6 +14,7 @@ import { Screen } from "@/ui/Screen";
 import { ActionRow } from "@/ui/ActionRow";
 import { FormScroll } from "@/ui/FormScroll";
 import { FormField } from "@/ui/FormField";
+import { StatusText } from "@/ui/StatusText";
 
 export function ProfileScreen() {
   const client = useQueryClient();
@@ -142,9 +143,9 @@ export function ProfileScreen() {
               </Text>
             ) : null}
             {notice ? (
-              <Text accessibilityLiveRegion="polite" className="text-forest">
+              <StatusText className="text-forest">
                 {notice}
-              </Text>
+              </StatusText>
             ) : null}
             <View className="gap-1 rounded-3xl bg-white p-4">
               {editingName ? (

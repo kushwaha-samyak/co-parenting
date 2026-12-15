@@ -27,7 +27,6 @@ name: Authenticated notification inbox preserves the home journey
 - takeScreenshot: notifications-inbox
 - tapOn: Close notifications
 - extendedWaitUntil:
-    visible: Need help now
+    visible: Open account menu
     timeout: 15000
-- assertVisible: Quick exit
 - takeScreenshot: today-with-bell

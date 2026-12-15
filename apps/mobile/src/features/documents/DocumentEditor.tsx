@@ -1,14 +1,16 @@
 import { useRef, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Choice } from "@/ui/Choice";
 import { Checkbox } from "@/ui/Checkbox";
 import { FormScroll } from "@/ui/FormScroll";
+import { useDiscardDraft } from "@/ui/useDiscardDraft";
 import { FormField } from "@/ui/FormField";
 import { localCareTime, reviewedTime } from "../calendar/careTime";
 import {
   RulesSummary,
+  documentKinds,
   kindLabels,
   weekdays,
   neutralParentLabels,
@@ -19,6 +21,8 @@ type Input = components["schemas"]["DocumentInput"];
 type Rules = Input["rules"];
 type Props = {
   initial?: Input;
+  /** Fixes the document type when the editor is opened from that type. */
+  kind?: Input["kind"];
   revision: number;
   ordersExist?: boolean;
   parentLabels?: ParentLabels;
@@ -146,6 +150,7 @@ function stageError(step: number, input: Input) {
 }
 export function DocumentEditor({
   initial,
+  kind: fixedKind,
   revision,
   save,
   makeCommandId,
@@ -155,7 +160,9 @@ export function DocumentEditor({
   ordersExist = false,
   parentLabels = neutralParentLabels,
 }: Props) {
-  const [input, setInput] = useState<Input>(() => initial ?? empty);
+  const [input, setInput] = useState<Input>(
+    () => initial ?? { ...empty, kind: fixedKind ?? empty.kind },
+  );
   const [step, setStep] = useState(0);
   const [confirmedRevision, setConfirmedRevision] = useState<number>();
   const confirmed = confirmedRevision === revision;
@@ -250,6 +257,12 @@ export function DocumentEditor({
       }
     />
   );
+  const discard = useDiscardDraft({
+    locked: busy || uncertain || reloading,
+    title: "Discard this draft?",
+    detail: "Your unsaved document and rules will be lost.",
+    onDiscard: onCancel,
+  });
   return (
     <FormScroll step={step}>
       <Text
@@ -269,19 +282,20 @@ export function DocumentEditor({
         <>
           <Text className="leading-6 text-muted">
             Copy the relevant text from your document, then enter and review its
-            rules. File upload and automatic extraction are still in
-            development.
+            rules. Automatic extraction from files is not available yet.
           </Text>
-          <View className="gap-2">
-            {(Object.keys(kindLabels) as Input["kind"][]).map((kind) => (
-              <Choice
-                key={kind}
-                label={kindLabels[kind]}
-                selected={input.kind === kind}
-                onPress={() => update({ kind })}
-              />
-            ))}
-          </View>
+          {fixedKind ? null : (
+            <View className="gap-2">
+              {documentKinds.map((kind) => (
+                <Choice
+                  key={kind}
+                  label={kindLabels[kind]}
+                  selected={input.kind === kind}
+                  onPress={() => update({ kind })}
+                />
+              ))}
+            </View>
+          )}
           <FormField
             label="Document title"
             value={input.title}
@@ -583,20 +597,7 @@ export function DocumentEditor({
         secondary
         label="Discard draft"
         disabled={busy || uncertain || reloading}
-        onPress={() =>
-          Alert.alert(
-            "Discard this draft?",
-            "Your unsaved document and rules will be lost.",
-            [
-              { text: "Keep editing", style: "cancel" },
-              {
-                text: "Discard draft",
-                style: "destructive",
-                onPress: onCancel,
-              },
-            ],
-          )
-        }
+        onPress={discard}
       />
     </FormScroll>
   );

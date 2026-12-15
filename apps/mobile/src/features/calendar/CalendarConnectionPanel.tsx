@@ -6,6 +6,7 @@ import { Checkbox } from "@/ui/Checkbox";
 import { Choice } from "@/ui/Choice";
 import { FormField } from "@/ui/FormField";
 import { FormScroll } from "@/ui/FormScroll";
+import { StatusText } from "@/ui/StatusText";
 type Connection = components["schemas"]["CalendarConnection"];
 type Preferences = components["schemas"]["CalendarPreferences"];
 const reminderChoices = [
@@ -110,13 +111,13 @@ export function CalendarConnectionPanel({
           </Text>
         ) : null}
         {message ? (
-          <Text accessibilityLiveRegion="polite">{message}</Text>
+          <StatusText>{message}</StatusText>
         ) : null}
         {synced ? (
-          <Text accessibilityLiveRegion="polite">
+          <StatusText>
             {synced} {synced === 1 ? "event synced" : "events synced"} to Google
             Calendar
-          </Text>
+          </StatusText>
         ) : null}
         {pending ? (
           <Text>

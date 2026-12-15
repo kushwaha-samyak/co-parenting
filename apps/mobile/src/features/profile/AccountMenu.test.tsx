@@ -4,11 +4,12 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { currentProfile, updateProfilePhoto } from "@/api/client";
 import { ProfileScreen } from "./ProfileScreen";
-import { useAccount } from "@/features/auth/HostedGate";
+import { useAccount } from "@/features/auth/account";
 import { SafetyContext } from "@/ui/Screen";
 import { AccountMenu } from "./AccountMenu";
 
-jest.mock("@/features/auth/HostedGate", () => ({ useAccount: jest.fn() }));
+jest.mock("@/features/auth/account", () => ({ useAccount: jest.fn() }));
+jest.mock("@/features/auth/session", () => ({ hosted: true }));
 jest.mock("@/api/client", () => ({
   currentProfile: jest.fn(),
   updateProfilePhoto: jest.fn(),
@@ -23,6 +24,7 @@ jest.mock("expo-image-manipulator", () => ({
 }));
 jest.mock("expo-image", () => ({ Image: "Image" }));
 jest.mock("expo-symbols", () => ({ SymbolView: "SymbolView" }));
+const session = jest.requireMock("@/features/auth/session");
 const account = {
   user: { id: "parent-a", email: "parent@example.test" },
   group: { id: "family-a", name: "Our family", ownerId: "parent-a" },
@@ -39,6 +41,8 @@ const profile = {
 };
 
 beforeEach(() => {
+  jest.clearAllMocks();
+  session.hosted = true;
   jest.mocked(useAccount).mockReturnValue(account);
   jest.mocked(currentProfile).mockResolvedValue(profile);
 });
@@ -58,28 +62,47 @@ function view(safety = { exit: jest.fn(), help: jest.fn() }) {
     client.clear();
   };
 }
-test("shows the saved profile photo inside the account-menu trigger", async () => {
+function openMenu() {
+  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+}
+
+test("opens from a plain button to the saved profile name and photo", async () => {
   const dispose = view();
-  const photo = await screen.findByLabelText("Your account photo");
+  expect(screen.queryByText("Parent")).toBeNull();
+  expect(screen.queryByLabelText("Your account photo")).toBeNull();
+  openMenu();
+  expect(await screen.findByRole("header", { name: "Parent" })).toBeTruthy();
+  expect(screen.getByText("parent@example.test")).toBeTruthy();
+  const photo = screen.getByLabelText("Your account photo");
   expect(photo.props.source).toEqual({ uri: profile.photoUrl });
   expect(photo.props.cachePolicy).toBe("none");
-  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
-  expect(screen.getByText("Your account")).toBeTruthy();
+  dispose();
+});
+
+test("shows the verified email once when the profile name is unavailable", async () => {
+  jest.mocked(currentProfile).mockRejectedValue(new Error("offline"));
+  const dispose = view();
+  openMenu();
+  expect(
+    await screen.findByRole("header", { name: "parent@example.test" }),
+  ).toBeTruthy();
+  expect(screen.getAllByText("parent@example.test")).toHaveLength(1);
+  expect(screen.getByRole("button", { name: "Account settings" })).toBeTruthy();
   dispose();
 });
 
 test("falls back to the account icon when the saved image cannot load", async () => {
   const dispose = view();
+  openMenu();
   fireEvent(await screen.findByLabelText("Your account photo"), "error", {
     error: "unavailable",
   });
   expect(screen.queryByLabelText("Your account photo")).toBeNull();
-  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
-  expect(screen.getByText("Your account")).toBeTruthy();
+  expect(screen.getByRole("header", { name: "Parent" })).toBeTruthy();
   dispose();
 });
 
-test("updates the header immediately when a profile photo is removed", async () => {
+test("updates the menu immediately when a profile photo is removed", async () => {
   jest
     .mocked(updateProfilePhoto)
     .mockResolvedValue({ ...profile, photoSource: "none", photoUrl: "" });
@@ -91,17 +114,18 @@ test("updates the header immediately when a profile photo is removed", async () 
       <ProfileScreen />
     </QueryClientProvider>,
   );
-  await screen.findByLabelText("Your account photo");
-  fireEvent.press(screen.getByRole("button", { name: "Change photo" }));
+  fireEvent.press(await screen.findByRole("button", { name: "Change photo" }));
   fireEvent.press(screen.getByRole("button", { name: "Remove photo" }));
   await screen.findByText("No profile photo selected");
+  openMenu();
+  expect(screen.getByRole("header", { name: "Parent" })).toBeTruthy();
   expect(screen.queryByLabelText("Your account photo")).toBeNull();
   expect(updateProfilePhoto).toHaveBeenCalledWith({ source: "none" });
   result.unmount();
   client.clear();
 });
 
-test("never displays a cached photo belonging to the previous account", async () => {
+test("never displays a cached name or photo belonging to the previous account", async () => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
@@ -110,6 +134,7 @@ test("never displays a cached photo belonging to the previous account", async ()
       <AccountMenu />
     </QueryClientProvider>,
   );
+  openMenu();
   await screen.findByLabelText("Your account photo");
   first.unmount();
   jest.mocked(useAccount).mockReturnValue({
@@ -122,61 +147,96 @@ test("never displays a cached photo belonging to the previous account", async ()
       <AccountMenu />
     </QueryClientProvider>,
   );
+  openMenu();
+  expect(
+    screen.getByRole("header", { name: "other@example.test" }),
+  ).toBeTruthy();
+  expect(screen.queryByText("Parent")).toBeNull();
   expect(screen.queryByLabelText("Your account photo")).toBeNull();
   second.unmount();
   client.clear();
 });
 
-test("profile safety actions close the menu before opening help or quick exit", async () => {
+test("the menu ends with Quick exit, which closes it and hides the app", () => {
   const safety = { help: jest.fn(), exit: jest.fn() };
   const dispose = view(safety);
-  await screen.findByLabelText("Your account photo");
+  openMenu();
+  expect(screen.queryByText("SAFETY TOOLS")).toBeNull();
   expect(screen.queryByRole("button", { name: "Need help now" })).toBeNull();
-  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
-  fireEvent.press(screen.getByRole("button", { name: "Need help now" }));
-  expect(safety.help).toHaveBeenCalledTimes(1);
-  expect(screen.queryByText("Your account")).toBeNull();
-  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  const order = screen
+    .getAllByText(/^(Account settings|Help & support|Sign out|Quick exit)$/)
+    .map((node) => node.props.children);
+  expect(order).toEqual([
+    "Account settings",
+    "Help & support",
+    "Sign out",
+    "Quick exit",
+  ]);
   fireEvent.press(screen.getByRole("button", { name: "Quick exit" }));
   expect(safety.exit).toHaveBeenCalledTimes(1);
-  expect(screen.queryByText("Your account")).toBeNull();
+  expect(screen.queryByText("parent@example.test")).toBeNull();
   dispose();
 });
 
 test("opening the account menu dismisses the form keyboard before choosing a destination", async () => {
   const dismiss = jest.spyOn(Keyboard, "dismiss");
   const dispose = view();
-  await screen.findByLabelText("Your account photo");
-  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  openMenu();
   expect(dismiss).toHaveBeenCalledTimes(1);
   dispose();
   dismiss.mockRestore();
 });
 
 test.each([
-  ["Your profile", "/profile"],
-  ["My family", "/family"],
-  ["Location and policies", "/setup"],
-  ["My records", "/gallery"],
+  ["Account settings", "/settings"],
+  ["Contact us", "/contact"],
+  ["About", "/about"],
+  ["Help & support", "/support"],
 ])(
   "%s opens its destination and dismisses the account menu",
   async (label, path) => {
     const dispose = view();
-    await screen.findByLabelText("Your account photo");
-    fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+    openMenu();
     fireEvent.press(screen.getByRole("button", { name: label }));
     expect(router.push).toHaveBeenLastCalledWith(path);
-    expect(screen.queryByText("Your account")).toBeNull();
+    expect(screen.queryByText("parent@example.test")).toBeNull();
     dispose();
   },
 );
 
 test("Sign out calls the account owner once and dismisses the menu", async () => {
   const dispose = view();
-  await screen.findByLabelText("Your account photo");
-  fireEvent.press(screen.getByRole("button", { name: "Open account menu" }));
+  openMenu();
   fireEvent.press(screen.getByRole("button", { name: "Sign out" }));
   expect(account.signOut).toHaveBeenCalledTimes(1);
-  expect(screen.queryByText("Your account")).toBeNull();
+  expect(screen.queryByText("parent@example.test")).toBeNull();
+  dispose();
+});
+
+test("signed-in builds show no menu until the account is verified", () => {
+  jest.mocked(useAccount).mockReturnValue(null);
+  session.hosted = true;
+  const dispose = view();
+  expect(
+    screen.queryByRole("button", { name: "Open account menu" }),
+  ).toBeNull();
+  dispose();
+});
+
+test("the local preview offers the menu without inventing an account", () => {
+  jest.mocked(useAccount).mockReturnValue(null);
+  session.hosted = false;
+  const safety = { help: jest.fn(), exit: jest.fn() };
+  const dispose = view(safety);
+  openMenu();
+  fireEvent.press(screen.getByRole("button", { name: "Quick exit" }));
+  expect(safety.exit).toHaveBeenCalledTimes(1);
+  openMenu();
+  expect(screen.getByRole("header", { name: "Local preview" })).toBeTruthy();
+  expect(screen.getByText("No account is signed in.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
+  expect(currentProfile).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByRole("button", { name: "Account settings" }));
+  expect(router.push).toHaveBeenLastCalledWith("/settings");
   dispose();
 });

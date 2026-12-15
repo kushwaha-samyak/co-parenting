@@ -18,10 +18,13 @@ name: Safety support and quick exit remain reachable
 - extendedWaitUntil:
     visible: New message
     timeout: 30000
-- tapOn: Need help now
+- tapOn:
+    id: tab-support
+- tapOn: Open safety support
 - assertVisible: Call emergency services.*
 - assertVisible: Close help
 - tapOn: Close help
+- tapOn: Open account menu
 - tapOn: Quick exit
 - assertVisible: Notes
 - assertNotVisible: New message

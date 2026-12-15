@@ -1,3 +1,4 @@
+import { useTheme } from "@/ui/theme";
 import { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { ModalFrame } from "@/ui/ModalFrame";
@@ -11,7 +12,7 @@ import {
 } from "@tanstack/react-query";
 import { router, type Href } from "expo-router";
 import { listActivity, listInvitations } from "@/api/client";
-import { useAccount } from "@/features/auth/HostedGate";
+import { useAccount } from "@/features/auth/account";
 import { Button } from "@/ui/Button";
 
 const descriptions: Record<string, { title: string; href: Href }> = {
@@ -64,6 +65,7 @@ function ScopedBell({
 }: {
   account: NonNullable<ReturnType<typeof useAccount>>;
 }) {
+  const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const client = useQueryClient();
   const markerKey = ["activity-seen", account.user.id, account.group.id];
@@ -161,7 +163,7 @@ function ScopedBell({
             web: "notifications_none",
           }}
           size={24}
-          tintColor="#2E6B5A"
+          tintColor={colors.forest}
         />
         {unseen || hasInvitation ? (
           <View

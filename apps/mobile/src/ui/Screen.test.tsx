@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
-import { Screen, SafetyContext } from "./Screen";
+import { render, screen } from "@testing-library/react-native";
+import { Screen } from "./Screen";
 jest.mock("expo-symbols", () => ({ SymbolView: "SymbolView" }));
 jest.mock("@/features/auth/session", () => ({ hosted: true }));
 jest.mock("@/features/notifications/NotificationBell", () => ({
@@ -8,26 +8,22 @@ jest.mock("@/features/notifications/NotificationBell", () => ({
 jest.mock("@/features/profile/AccountMenu", () => ({
   AccountMenu: () => null,
 }));
-test("signed-in headers keep the title clear with safety tools in the profile menu", () => {
+test("signed-in headers keep the title clear with safety tools in the account menu", () => {
   render(<Screen title="Calendar">{null}</Screen>);
   expect(screen.getByRole("header", { name: "Calendar" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Need help now" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Quick exit" })).toBeNull();
 });
 
-test("local preview retains working safety controls without an account menu", () => {
+test("local preview headers leave safety tools to the account menu too", () => {
   const session = jest.requireMock("@/features/auth/session");
   session.hosted = false;
-  const exit = jest.fn(), help = jest.fn();
   try {
-    render(
-      <SafetyContext.Provider value={{ exit, help }}>
-        <Screen title="Calendar">{null}</Screen>
-      </SafetyContext.Provider>,
-    );
-    fireEvent.press(screen.getByRole("button", { name: "Need help now" }));
-    fireEvent.press(screen.getByRole("button", { name: "Quick exit" }));
-    expect(help).toHaveBeenCalledTimes(1);
-    expect(exit).toHaveBeenCalledTimes(1);
-  } finally { session.hosted = true; }
+    render(<Screen title="Today">{null}</Screen>);
+    expect(screen.getByRole("header", { name: "Today" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Need help now" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Quick exit" })).toBeNull();
+  } finally {
+    session.hosted = true;
+  }
 });

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Checkbox } from "@/ui/Checkbox";
 import { FormField } from "@/ui/FormField";
 import { FormScroll } from "@/ui/FormScroll";
+import { useDiscardDraft } from "@/ui/useDiscardDraft";
 import { reviewedTime } from "./careTime";
 import { calendarActorLabel, careInstantLabel, parentNames } from "./labels";
+import { StatusText } from "@/ui/StatusText";
 type Input = components["schemas"]["SwapInput"];
 type Preview = components["schemas"]["SwapPreview"];
 type Props = {
@@ -132,6 +134,12 @@ export function SwapEditor({
     }
   }
   const locked = sending || uncertain;
+  const discard = useDiscardDraft({
+    locked,
+    title: "Discard this request?",
+    detail: "Your unsent request will be lost.",
+    onDiscard: onCancel,
+  });
   return (
     <FormScroll step={step}>
       <Text
@@ -175,9 +183,9 @@ export function SwapEditor({
       ) : (
         <>
           {checking ? (
-            <Text accessibilityLiveRegion="polite">
+            <StatusText>
               Checking the reviewed rules…
-            </Text>
+            </StatusText>
           ) : null}
           {preview ? (
             <>
@@ -283,20 +291,7 @@ export function SwapEditor({
         secondary
         label="Discard care request draft"
         disabled={locked}
-        onPress={() =>
-          Alert.alert(
-            "Discard this request?",
-            "Your unsent request will be lost.",
-            [
-              { text: "Keep editing", style: "cancel" },
-              {
-                text: "Discard draft",
-                style: "destructive",
-                onPress: onCancel,
-              },
-            ],
-          )
-        }
+        onPress={discard}
       />
     </FormScroll>
   );

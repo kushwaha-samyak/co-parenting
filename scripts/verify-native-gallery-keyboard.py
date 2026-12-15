@@ -61,12 +61,12 @@ def main():
         def launch():
             adb("shell", "am", "force-stop", package)
             adb("shell", "am", "start", "-n", package + "/.MainActivity")
-            wait("Quick actions")
+            wait("New message")
 
         try:
             launch()
-            tap("Open account menu")
-            tap("My records")
+            tap("Co-parenting")
+            tap("My photos & files")
             wait(config.fixture_name)
             tap(resource="input-Search files")
             adb("shell", "input", "text", "UI")

@@ -32,6 +32,7 @@ test("Family offers clear destinations with the current records context", () => 
     signOut: jest.fn(),
   });
   render(<Family />);
+  expect(screen.getByRole("header", { name: "Co-parenting" })).toBeVisible();
   expect(screen.getByText("Saved records")).toBeVisible();
   expect(
     screen.getByText(
@@ -41,7 +42,7 @@ test("Family offers clear destinations with the current records context", () => 
   for (const [name, path] of [
     ["Family & invitations", "/groups"],
     ["My photos & files", "/gallery"],
-    ["Parenting documents", "/documents"],
+    ["Account settings", "/settings"],
   ]) {
     fireEvent.press(screen.getByRole("button", { name }));
     expect(router.push).toHaveBeenLastCalledWith(path);
@@ -69,12 +70,12 @@ test("a family connection offers its shared files separately from personal files
   expect(router.push).toHaveBeenLastCalledWith("/family-docket");
 });
 
-test("local review has parenting documents without an authenticated file entry", () => {
+test("local review reaches account settings without an authenticated file entry", () => {
   jest.mocked(useAccount).mockReturnValue(null);
   render(<Family />);
   expect(
     screen.queryByRole("button", { name: "My photos & files" }),
   ).toBeNull();
-  fireEvent.press(screen.getByRole("button", { name: "Parenting documents" }));
-  expect(router.push).toHaveBeenLastCalledWith("/documents");
+  fireEvent.press(screen.getByRole("button", { name: "Account settings" }));
+  expect(router.push).toHaveBeenLastCalledWith("/settings");
 });

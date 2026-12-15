@@ -2,6 +2,7 @@ import { calendarActorLabel } from "./labels";
 import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { participants } from "./EventEditor";
+import { StatusText } from "@/ui/StatusText";
 export function EventCard({
   event,
   exportState,
@@ -45,7 +46,7 @@ export function EventCard({
         </Text>
       ))}
       {exportState ? (
-        <Text accessibilityLiveRegion="polite" className="text-sm text-muted">
+        <StatusText className="text-sm text-muted">
           {
             {
               pending: "Google Calendar sync pending",
@@ -56,11 +57,10 @@ export function EventCard({
               skipped: "Calendar export stopped",
             }[exportState]
           }
-        </Text>
+        </StatusText>
       ) : null}
       {event.invitation ? (
-        <Text
-          accessibilityLiveRegion="polite"
+        <StatusText
           className="text-sm font-semibold text-forest"
         >
           {
@@ -71,7 +71,7 @@ export function EventCard({
               expired: "Invitation expired",
             }[event.invitation.state]
           }
-        </Text>
+        </StatusText>
       ) : null}
       {value.inviteParents && value.invitationMode !== "app" ? (
         <Text className="text-sm text-muted">

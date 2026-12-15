@@ -9,10 +9,16 @@ name: Verified session opens its private account profile
     text: "Open account menu"
     retryTapIfNoChange: false
 - extendedWaitUntil:
-    visible: "Your account"
+    visible: "Account settings"
     timeout: 30000
 - tapOn:
-    text: "Your profile"
+    text: "Account settings"
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Your details"
+    timeout: 30000
+- tapOn:
+    text: "Your details"
     retryTapIfNoChange: false
 - extendedWaitUntil:
     visible: "Your photo is private to your account.*"

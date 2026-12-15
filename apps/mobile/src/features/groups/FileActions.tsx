@@ -241,7 +241,7 @@ export function FileActions({
           !record.familyId &&
           !grants.data.length ? (
             <Text className="text-base text-muted">
-              Create or join a family in My family to share this file.
+              Create or join a family in Co-parenting to share this file.
             </Text>
           ) : null}
           <Button
