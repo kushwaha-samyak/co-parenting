@@ -29,7 +29,6 @@ Local, synthetic data only. Branch `feat/event-details-20261216`.
 - The remaining checks were run separately. They passed except two errors in
   `scripts/test_deploy_development.py`, which also occur on an unmodified `main`
   with this Mac's Python 3.9.
-- Disposable PostgreSQL tests were last run on 16 December and passed except two in
-  `internal/database`: `TestMigrationsAreRepeatableAndDetectChangedHistory` and
-  `TestSchemaVerificationProvesLedgerTablesAndLeastPrivilege`. They have not been
-  corrected; they probably still expect 16 migrations instead of 17.
+- The full Go integration suite passed with race detection on a new disposable
+  PostgreSQL 17.7, after two `internal/database` tests were corrected to expect 17
+  migrations instead of 16.
