@@ -21,7 +21,7 @@ class IOSBuildWorkflowTests(unittest.TestCase):
         self.assertEqual(workflow['on']['push']['branches'], ['main'])
         job = workflow['jobs']['build']
         self.assertEqual(job['if'], "github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'")
-        self.assertEqual(job['runs-on'], "${{ inputs.picker_acceptance && 'macos-15' || 'macos-26' }}")
+        self.assertEqual(job['runs-on'], "${{ inputs.picker_acceptance && 'macos-26-intel' || 'macos-26' }}")
         self.assertNotIn('secrets.', json.dumps(workflow))
         for step in job['steps']:
             if 'uses' in step:
@@ -41,6 +41,8 @@ class IOSBuildWorkflowTests(unittest.TestCase):
         self.assertIn('CODE_SIGN_IDENTITY=-', steps[built]['run'])
         self.assertNotIn('CODE_SIGNING_ALLOWED=NO', steps[built]['run'])
         self.assertIn('generic/platform=iOS Simulator', steps[built]['run'])
+        self.assertIn('ARCHS="$SIMULATOR_ARCH"', steps[built]['run'])
+        self.assertIn('-verify_arch "$SIMULATOR_ARCH"', steps[verified]['run'])
         self.assertIn('iPhoneSimulator', steps[verified]['run'])
         self.assertIn('shasum -a 256', steps[verified]['run'])
         self.assertIn('play-testing', json.dumps(steps))

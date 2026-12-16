@@ -20,7 +20,7 @@ concurrency:
 jobs:
   build:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
-    runs-on: ${{ inputs.picker_acceptance && 'macos-15' || 'macos-26' }}
+    runs-on: ${{ inputs.picker_acceptance && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 90
     defaults:
       run:
@@ -32,7 +32,12 @@ jobs:
           persist-credentials: false
       - name: Select Xcode for isolated picker acceptance
         if: inputs.picker_acceptance
-        run: echo 'DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer' >> "$GITHUB_ENV"
+        run: echo 'DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer' >> "$GITHUB_ENV"
+      - name: Select simulator architecture
+        run: |
+          architecture=$(uname -m)
+          case "$architecture" in arm64|x86_64) ;; *) exit 1 ;; esac
+          echo "SIMULATOR_ARCH=$architecture" >> "$GITHUB_ENV"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: "24"
@@ -68,12 +73,12 @@ jobs:
         run: npx expo prebuild --platform ios --no-install
       - name: Install native dependencies
         run: pod install --project-directory=ios
-      - name: Build a standalone release for Apple Silicon simulators
+      - name: Build a standalone release for the runner simulator
         run: |
           set -euo pipefail
           xcodebuild -workspace ios/CoParenting.xcworkspace -scheme CoParenting \
             -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/ios-derived" ARCHS=arm64 \
+            -derivedDataPath "$RUNNER_TEMP/ios-derived" ARCHS="$SIMULATOR_ARCH" \
             CODE_SIGN_IDENTITY=- -jobs 3 build
       - name: Verify and package the Simulator app
         run: |
@@ -82,14 +87,15 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = au.commonground.local
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$app/Info.plist")" = iPhoneSimulator
           test -s "$app/main.jsbundle"
-          xcrun lipo "$app/CoParenting" -verify_arch arm64
+          xcrun lipo "$app/CoParenting" -verify_arch "$SIMULATOR_ARCH"
           codesign --verify --deep --strict "$app"
           mkdir -p "$RUNNER_TEMP/ios-artifact"
           tar -czf "$RUNNER_TEMP/ios-artifact/co-parenting-ios-simulator.tar.gz" -C "$(dirname "$app")" CoParenting.app
           cd "$RUNNER_TEMP/ios-artifact"
           shasum -a 256 co-parenting-ios-simulator.tar.gz > co-parenting-ios-simulator.tar.gz.sha256
           printf 'commit=%s\nrun=%s/%s/actions/runs/%s\n' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > build.txt
-          printf '%s\n' 'Apple Silicon Mac Simulator only. Not installable on physical iPhones.' 'Extract the archive, then run: xcrun simctl install booted CoParenting.app' 'Launch: xcrun simctl launch booted au.commonground.local' > INSTALL.txt
+          printf 'Simulator architecture: %s. Not installable on physical iPhones.\n' "$SIMULATOR_ARCH" > INSTALL.txt
+          printf '%s\n' 'Extract the archive, then run: xcrun simctl install booted CoParenting.app' 'Launch: xcrun simctl launch booted au.commonground.local' >> INSTALL.txt
       - name: Upload Simulator app and build evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
