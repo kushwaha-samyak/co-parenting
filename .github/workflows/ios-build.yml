@@ -15,7 +15,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: co-parenting-ios-simulator-build
+  group: co-parenting-ios-${{ inputs.picker_acceptance && 'picker-acceptance' || 'simulator-build' }}
   cancel-in-progress: false
 jobs:
   build:

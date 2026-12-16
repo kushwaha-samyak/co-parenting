@@ -20,6 +20,7 @@ class IOSPickerWorkflowTests(unittest.TestCase):
         option = workflow['on']['workflow_dispatch']['inputs']['picker_acceptance']
         self.assertEqual(option['type'], 'boolean')
         self.assertFalse(option['default'])
+        self.assertIn('inputs.picker_acceptance', workflow['concurrency']['group'])
         self.assertEqual(workflow['permissions'], {'contents': 'read'})
         self.assertNotIn('secrets.', json.dumps(workflow))
         self.assertNotIn('environment', workflow['jobs']['build'])
