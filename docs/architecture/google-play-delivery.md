@@ -1,5 +1,21 @@
 # Google Play delivery
 
+## Android build memory — 17 December 2026
+
+The signed GitHub APK build exhausted the generated 512 MiB JVM metaspace limit
+and then stalled until its 90-minute job timeout. The managed Expo plugin
+`withAndroidBuildMemory` now owns generated Gradle memory properties: Gradle uses
+a 4096 MiB heap / 1536 MiB metaspace, Kotlin uses a 2048 MiB heap / 1024 MiB
+metaspace, and worker concurrency is two. Both JVMs exit on memory exhaustion
+without enabling heap dumps. These are build settings, not runtime UI or font
+changes. The combined Java ceiling is 8.5 GiB, leaving space on the standard
+16 GiB runner for Node, native compilation and the OS.
+
+The app remains generated through Expo; do not hand-edit ignored Android
+projects. Managed signing, package/certificate verification and the separate
+explicit Play publication workflow remain unchanged. See
+[build recovery evidence](../verification/build-recovery-2026-12-17.md).
+
 Current work, 11 December 2026. Co-Parenting uses Common Ground's Google-only native sign-in and private API journey. Apple login is removed at the owner's request. The owner wants a separate Apple organization eventually, but that work is paused; never configure the existing Apple team implicitly.
 
 Google Play target: TESSERIX PTY LTD, developer account `8954783266163102142`. New app: Co-Parenting, Android package `app.tesserix.coparenting`. Expo project: `@tesserix-org/co-parenting`, ID `0f493aa9-2728-42a7-b17f-00a34e224765`. The iOS bundle ID and existing simulator are unchanged.
