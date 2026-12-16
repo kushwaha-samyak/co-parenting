@@ -3,10 +3,15 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/mobile/**'
-      - '.github/workflows/ios-build.yml'
-      - 'scripts/test_ios_build_workflow.py'
+      - "apps/mobile/**"
+      - ".github/workflows/ios-build.yml"
+      - "scripts/test_ios_build_workflow.py"
   workflow_dispatch:
+    inputs:
+      picker_acceptance:
+        description: Run the event picker journey against an isolated local API
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -14,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 90
     defaults:
@@ -27,7 +32,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
           cache-dependency-path: apps/mobile/package-lock.json
       - name: Install and check mobile app
@@ -41,10 +46,16 @@ jobs:
           npx expo-doctor
           python3 -m unittest discover -s ../../scripts -p 'test_*workflow.py'
       - name: Load the shared development API configuration
+        env:
+          PICKER_ACCEPTANCE: ${{ inputs.picker_acceptance }}
         run: |
           node <<'JS'
           const fs = require('fs');
           const env = require('./eas.json').build['play-testing'].env;
+          if (process.env.PICKER_ACCEPTANCE === 'true') {
+            env.EXPO_PUBLIC_API_URL = 'http://127.0.0.1:8097';
+            env.EXPO_PUBLIC_AUTH_MODE = 'off';
+          }
           for (const [key, value] of Object.entries(env)) {
             if (!key.startsWith('EXPO_PUBLIC_') || /[\r\n]/.test(value)) throw new Error('Invalid public build configuration');
             fs.appendFileSync(process.env.GITHUB_ENV, `${key}=${value}\n`);
@@ -85,3 +96,56 @@ jobs:
           retention-days: 30
       - name: Installation instructions
         run: cat "$RUNNER_TEMP/ios-artifact/INSTALL.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        if: inputs.picker_acceptance
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        if: inputs.picker_acceptance
+        with:
+          go-version-file: services/api/go.mod
+          cache-dependency-path: services/api/go.sum
+      - name: Install pinned Maestro for picker acceptance
+        if: inputs.picker_acceptance
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip --output "$RUNNER_TEMP/maestro.zip"
+          echo '8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  '"$RUNNER_TEMP/maestro.zip" | shasum -a 256 --check
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/maestro/bin/maestro"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Verify event pickers on iOS with persisted readback
+        if: inputs.picker_acceptance
+        working-directory: .
+        run: |
+          set -euo pipefail
+          (cd services/api && go build -o "$RUNNER_TEMP/picker-api" ./cmd/api)
+          "$RUNNER_TEMP/picker-api" -listen 127.0.0.1:8097 -data "$RUNNER_TEMP/picker-family.json" > "$RUNNER_TEMP/picker-api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          python3 - <<'PY'
+          import time, urllib.request
+          for attempt in range(30):
+              try:
+                  with urllib.request.urlopen('http://127.0.0.1:8097/healthz', timeout=2) as response:
+                      if response.status == 200:
+                          break
+              except OSError:
+                  time.sleep(1)
+          else:
+              raise SystemExit('Isolated API did not become ready')
+          PY
+          device=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for runtime,items in d["devices"].items() if ".iOS-" in runtime for x in items if x["isAvailable"] and x["name"].startswith("iPhone")))')
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$RUNNER_TEMP/ios-derived/Build/Products/Release-iphonesimulator/CoParenting.app"
+          python3 scripts/verify-event-picker-native.py --platform ios --device "$device" --evidence "$RUNNER_TEMP/picker-evidence"
+      - name: Upload picker acceptance evidence
+        if: always() && inputs.picker_acceptance
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: event-picker-ios-${{ github.sha }}
+          path: ${{ runner.temp }}/picker-evidence/
+          if-no-files-found: warn
+          retention-days: 14

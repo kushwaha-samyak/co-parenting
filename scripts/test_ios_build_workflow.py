@@ -15,12 +15,12 @@ class IOSBuildWorkflowTests(unittest.TestCase):
             str(ROOT / '.github/workflows/ios-build.yml'),
         ], text=True))
 
-    def test_main_only_build_has_no_signing_or_publication_authority(self):
+    def test_main_push_and_explicit_dispatch_have_no_signing_or_publication_authority(self):
         workflow = self.workflow()
         self.assertEqual(workflow['permissions'], {'contents': 'read'})
         self.assertEqual(workflow['on']['push']['branches'], ['main'])
         job = workflow['jobs']['build']
-        self.assertEqual(job['if'], "github.ref == 'refs/heads/main'")
+        self.assertEqual(job['if'], "github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'")
         self.assertEqual(job['runs-on'], 'macos-26')
         self.assertNotIn('secrets.', json.dumps(workflow))
         for step in job['steps']:
