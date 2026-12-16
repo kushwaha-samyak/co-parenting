@@ -423,37 +423,8 @@ const fill = (label: string, value: string) =>
   fireEvent.changeText(screen.getByLabelText(label), value);
 const press = (name: string) =>
   fireEvent.press(screen.getByRole("button", { name }));
-const dateProblem =
-  "Check the dates, 24-hour time and timezone. The end date must not be earlier than the start.";
-
 test.each<[string, () => void, string]>([
   ["no title", () => {}, "Add an event title."],
-  [
-    "an impossible date",
-    () => {
-      fill("Event title", "Concert");
-      fill("Event date", "2026-02-30");
-    },
-    dateProblem,
-  ],
-  [
-    "an unknown timezone",
-    () => {
-      fill("Event title", "Concert");
-      fill("Event timezone", "Nowhere/City");
-    },
-    dateProblem,
-  ],
-  [
-    "a return before leaving",
-    () => {
-      fireEvent.press(screen.getByRole("radio", { name: "Travel" }));
-      fill("Event title", "Trip");
-      fill("Destination", "Adelaide");
-      fill("Return date", "2026-12-17");
-    },
-    dateProblem,
-  ],
   [
     "travel without a destination",
     () => {
@@ -470,27 +441,86 @@ test.each<[string, () => void, string]>([
   expect(check).not.toHaveBeenCalled();
 });
 
-test.each([
-  ["0", false],
-  ["1", true],
-  ["1440", true],
-  ["1441", false],
-])("a timed event of %s minutes is accepted: %s", async (minutes, accepted) => {
+test("an impossible date cannot be chosen before review", async () => {
+  const { check } = editor({ date: "2026-02-18" });
+  fill("Event title", "Concert");
+  press("Event date, 18 February 2026");
+  expect(screen.queryByRole("radio", { name: "30 February 2026" })).toBeNull();
+  fireEvent.press(screen.getByRole("radio", { name: "28 February 2026" }));
+  press("Use date");
+  press("Review event");
+  await waitFor(() => expect(check).toHaveBeenCalledWith(
+    expect.objectContaining({ date: "2026-02-28" }), expect.anything(),
+  ));
+});
+
+test("an unknown timezone search cannot replace the selected timezone", async () => {
   const { check } = editor({});
   fill("Event title", "Concert");
-  fill("Event time", "17:30");
-  fill("Event duration in minutes", minutes);
+  press("Event timezone, Australia/Melbourne");
+  fill("Search timezones", "Nowhere/City");
+  expect(screen.getByText("No matching timezones. Try a city or region.")).toBeTruthy();
+  expect(screen.queryByRole("radio", { name: "Nowhere/City" })).toBeNull();
+  press("Use timezone");
   press("Review event");
-  if (accepted) {
-    await screen.findByRole("button", { name: "Save shared event" });
-    expect(check).toHaveBeenCalledTimes(1);
-  } else {
-    expect(
-      screen.getByText("Add a duration between 1 and 1440 minutes."),
-    ).toBeTruthy();
-    expect(check).not.toHaveBeenCalled();
-  }
+  await waitFor(() => expect(check).toHaveBeenCalledWith(
+    expect.objectContaining({ timezone: "Australia/Melbourne" }), expect.anything(),
+  ));
 });
+
+test("a return before leaving cannot be selected or submitted", async () => {
+  const { check } = editor({});
+  fireEvent.press(screen.getByRole("radio", { name: "Travel" }));
+  fill("Event title", "Trip");
+  fill("Destination", "Adelaide");
+  press("Return date, 18 December 2026");
+  const earlier = screen.getByRole("radio", { name: "17 December 2026" });
+  expect(earlier).toBeDisabled();
+  fireEvent.press(earlier);
+  press("Use date");
+  press("Review event");
+  await waitFor(() => expect(check).toHaveBeenCalledWith(
+    expect.objectContaining({ date: "2026-12-18", endDate: "2026-12-18" }), expect.anything(),
+  ));
+});
+
+test.each([0, 1, 1440, 1441])(
+  "duration picker enforces the %i minute boundary before review",
+  async (minutes) => {
+    const { check } = editor({});
+    fill("Event title", "Concert");
+    fireEvent.press(screen.getByRole("checkbox", { name: "All-day event" }));
+    press("Event time, 09:00");
+    fireEvent.press(screen.getByRole("radio", { name: "Hour 17" }));
+    fireEvent.press(screen.getByRole("radio", { name: "Minute 30" }));
+    press("Use time");
+    press("Event duration, 30 minutes");
+    fireEvent.press(screen.getByRole("radio", { name: `Hour ${Math.floor(minutes / 60)}` }));
+    const minute = screen.getByRole("radio", { name: `Minute ${minutes % 60}` });
+    if (minutes > 1440) {
+      expect(minute).toBeDisabled();
+      fireEvent.press(minute);
+      press("Use duration");
+      press("Review event");
+      await waitFor(() => expect(check).toHaveBeenCalledWith(
+        expect.objectContaining({ time: "17:30", durationMinutes: 1440 }), expect.anything(),
+      ));
+    } else {
+      fireEvent.press(minute);
+      if (minutes === 0) {
+        expect(screen.getByRole("button", { name: "Use duration" })).toBeDisabled();
+        expect(screen.getByRole("alert")).toHaveTextContent("Choose a duration from 1 minute to 24 hours.");
+        expect(check).not.toHaveBeenCalled();
+      } else {
+        press("Use duration");
+        press("Review event");
+        await waitFor(() => expect(check).toHaveBeenCalledWith(
+          expect.objectContaining({ time: "17:30", durationMinutes: minutes }), expect.anything(),
+        ));
+      }
+    }
+  },
+);
 
 test("an unavailable review keeps the details and can be retried", async () => {
   const check = jest
