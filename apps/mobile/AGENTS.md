@@ -1,5 +1,14 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Owner typography preference
+
+Preserve the established compact, readable typography and calm visual design.
+Do not change default font sizes or the owner's active emulator font/display
+settings without explicit approval. Accessibility support must continue to
+respect other users' system preferences; do not disable text scaling. Run
+enlarged-text checks on hosted or already-isolated test devices, without
+changing the owner's active emulator or creating another local emulator.
+
 ## Repository skills and component ownership
 
 Follow root `AGENTS.md` and load `.agents/skills/expo-mobile/SKILL.md` and

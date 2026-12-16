@@ -6,6 +6,249 @@ import {
 } from "@testing-library/react-native";
 import { EventEditor } from "./EventEditor";
 
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
+
+test("chooses a real event date without typing a format", async () => {
+  const check = jest
+    .fn()
+    .mockResolvedValue({
+      documentId: "",
+      concerns: [],
+      confirmationRequired: false,
+    });
+  render(
+    <EventEditor
+      date="2026-12-18"
+      timezone="Australia/Melbourne"
+      check={check}
+      save={jest.fn()}
+      makeCommandId={() => "date-picker"}
+      onSaved={jest.fn()}
+      onCancel={jest.fn()}
+    />,
+  );
+  fireEvent.changeText(screen.getByLabelText("Event title"), "Picker meeting");
+  fireEvent.press(
+    screen.getByRole("button", { name: "Event date, 18 December 2026" }),
+  );
+  fireEvent.press(screen.getByRole("radio", { name: "24 December 2026" }));
+  fireEvent.press(screen.getByRole("button", { name: "Use date" }));
+  fireEvent.press(screen.getByRole("button", { name: "Review event" }));
+  await waitFor(() =>
+    expect(check).toHaveBeenCalledWith(
+      expect.objectContaining({
+        date: "2026-12-24",
+        endDate: "2026-12-24",
+        time: "",
+        timezone: "Australia/Melbourne",
+      }),
+      expect.anything(),
+    ),
+  );
+});
+
+test("chooses time, exact duration and timezone while retaining the wire formats", async () => {
+  const check = jest
+    .fn()
+    .mockResolvedValue({
+      documentId: "",
+      concerns: [],
+      confirmationRequired: false,
+    });
+  render(
+    <EventEditor
+      date="2026-12-18"
+      timezone="Australia/Melbourne"
+      check={check}
+      save={jest.fn()}
+      makeCommandId={() => "time-picker"}
+      onSaved={jest.fn()}
+      onCancel={jest.fn()}
+    />,
+  );
+  fireEvent.changeText(screen.getByLabelText("Event title"), "Picker meeting");
+  fireEvent.press(screen.getByRole("checkbox", { name: "All-day event" }));
+  fireEvent.press(screen.getByRole("button", { name: "Event time, 09:00" }));
+  fireEvent.press(screen.getByRole("radio", { name: "Hour 15" }));
+  fireEvent.press(screen.getByRole("radio", { name: "Minute 30" }));
+  fireEvent.press(screen.getByRole("button", { name: "Use time" }));
+  fireEvent.press(
+    screen.getByRole("button", { name: "Event duration, 30 minutes" }),
+  );
+  fireEvent.press(screen.getByRole("radio", { name: "Minute 45" }));
+  fireEvent.press(screen.getByRole("button", { name: "Use duration" }));
+  fireEvent.press(
+    screen.getByRole("button", { name: "Event timezone, Australia/Melbourne" }),
+  );
+  fireEvent.changeText(screen.getByLabelText("Search timezones"), "Brisbane");
+  fireEvent.press(screen.getByRole("radio", { name: "Australia/Brisbane" }));
+  fireEvent.press(screen.getByRole("button", { name: "Use timezone" }));
+  fireEvent.press(screen.getByRole("button", { name: "Review event" }));
+  await waitFor(() =>
+    expect(check).toHaveBeenCalledWith(
+      expect.objectContaining({
+        date: "2026-12-18",
+        time: "15:30",
+        durationMinutes: 45,
+        timezone: "Australia/Brisbane",
+      }),
+      expect.anything(),
+    ),
+  );
+});
+
+test("moving a leaving date past the return explains the adjustment and blocks earlier returns", async () => {
+  render(
+    <EventEditor
+      date="2026-12-18"
+      timezone="Australia/Melbourne"
+      check={jest.fn()}
+      save={jest.fn()}
+      makeCommandId={() => "trip-picker"}
+      onSaved={jest.fn()}
+      onCancel={jest.fn()}
+    />,
+  );
+  fireEvent.press(screen.getByRole("radio", { name: "Travel" }));
+  fireEvent.press(
+    screen.getByRole("button", { name: "Leaving date, 18 December 2026" }),
+  );
+  fireEvent.press(screen.getByRole("radio", { name: "24 December 2026" }));
+  fireEvent.press(screen.getByRole("button", { name: "Use date" }));
+  expect(
+    screen.getByText(/Return date moved to 24 December 2026/),
+  ).toBeVisible();
+  fireEvent.press(
+    screen.getByRole("button", { name: "Return date, 24 December 2026" }),
+  );
+  expect(
+    screen.getByRole("radio", { name: "23 December 2026" }),
+  ).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Previous month" })).toBeDisabled();
+});
+
+test.each(["2026-10-04", "2026-04-05"])(
+  "does not review skipped or repeated Melbourne time on %s",
+  async (date) => {
+    const check = jest.fn();
+    render(
+      <EventEditor
+        date={date}
+        timezone="Australia/Melbourne"
+        check={check}
+        save={jest.fn()}
+        makeCommandId={() => "dst-picker"}
+        onSaved={jest.fn()}
+        onCancel={jest.fn()}
+      />,
+    );
+    fireEvent.changeText(screen.getByLabelText("Event title"), "DST meeting");
+    fireEvent.press(screen.getByRole("checkbox", { name: "All-day event" }));
+    fireEvent.press(screen.getByRole("button", { name: "Event time, 09:00" }));
+    fireEvent.press(screen.getByRole("radio", { name: "Hour 2" }));
+    fireEvent.press(screen.getByRole("radio", { name: "Minute 30" }));
+    fireEvent.press(screen.getByRole("button", { name: "Use time" }));
+    fireEvent.press(screen.getByRole("button", { name: "Review event" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /Daylight-saving changes/,
+    );
+    expect(check).not.toHaveBeenCalled();
+  },
+);
+
+test.each([1, 1440])(
+  "chooses an exact %i minute duration and clears it for all-day events",
+  async (minutes) => {
+    const check = jest
+      .fn()
+      .mockResolvedValue({
+        documentId: "",
+        concerns: [],
+        confirmationRequired: false,
+      });
+    render(
+      <EventEditor
+        date="2026-12-18"
+        timezone="Australia/Melbourne"
+        check={check}
+        save={jest.fn()}
+        makeCommandId={() => "duration-picker"}
+        onSaved={jest.fn()}
+        onCancel={jest.fn()}
+      />,
+    );
+    fireEvent.changeText(screen.getByLabelText("Event title"), "Timed meeting");
+    fireEvent.press(screen.getByRole("checkbox", { name: "All-day event" }));
+    fireEvent.press(
+      screen.getByRole("button", { name: "Event duration, 30 minutes" }),
+    );
+    fireEvent.press(
+      screen.getByRole("radio", { name: `Hour ${Math.floor(minutes / 60)}` }),
+    );
+    fireEvent.press(
+      screen.getByRole("radio", { name: `Minute ${minutes % 60}` }),
+    );
+    if (minutes === 1440)
+      expect(screen.getByRole("radio", { name: "Minute 1" })).toBeDisabled();
+    fireEvent.press(screen.getByRole("button", { name: "Use duration" }));
+    fireEvent.press(screen.getByRole("button", { name: "Review event" }));
+    await waitFor(() =>
+      expect(check).toHaveBeenLastCalledWith(
+        expect.objectContaining({ durationMinutes: minutes }),
+        expect.anything(),
+      ),
+    );
+    fireEvent.press(screen.getByRole("button", { name: "Back to details" }));
+    fireEvent.press(screen.getByRole("checkbox", { name: "All-day event" }));
+    fireEvent.press(screen.getByRole("button", { name: "Review event" }));
+    await waitFor(() =>
+      expect(check).toHaveBeenLastCalledWith(
+        expect.objectContaining({ time: "", durationMinutes: undefined }),
+        expect.anything(),
+      ),
+    );
+  },
+);
+
+test("zero duration is disabled and cancelled picker changes are discarded", async () => {
+  render(
+    <EventEditor
+      date="2026-12-18"
+      timezone="Australia/Melbourne"
+      check={jest.fn()}
+      save={jest.fn()}
+      makeCommandId={() => "cancel-picker"}
+      onSaved={jest.fn()}
+      onCancel={jest.fn()}
+    />,
+  );
+  fireEvent.press(screen.getByRole("checkbox", { name: "All-day event" }));
+  fireEvent.press(
+    screen.getByRole("button", { name: "Event duration, 30 minutes" }),
+  );
+  fireEvent.press(screen.getByRole("radio", { name: "Minute 0" }));
+  expect(screen.getByRole("button", { name: "Use duration" })).toBeDisabled();
+  fireEvent(screen.getByTestId("modal-frame"), "requestClose");
+  expect(
+    screen.getByRole("button", { name: "Event duration, 30 minutes" }),
+  ).toBeVisible();
+  fireEvent.press(
+    screen.getByRole("button", { name: "Event timezone, Australia/Melbourne" }),
+  );
+  fireEvent.changeText(
+    screen.getByLabelText("Search timezones"),
+    "no-such-city",
+  );
+  expect(screen.getByText(/No matching timezones/)).toBeVisible();
+  fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+  expect(
+    screen.getByRole("button", { name: "Event timezone, Australia/Melbourne" }),
+  ).toBeVisible();
+});
+
 test("keeps an uncertain shared event frozen and retries the same command", async () => {
   const save = jest
     .fn()
@@ -130,11 +373,12 @@ test("reviews a named in-app invitation without requiring a Google connection", 
     />,
   );
   fireEvent.changeText(screen.getByLabelText("Event title"), "School meeting");
-  fireEvent.changeText(screen.getByLabelText("Event time"), "15:30");
-  fireEvent.changeText(
-    screen.getByLabelText("Event duration in minutes"),
-    "45",
-  );
+  fireEvent.press(screen.getByRole("checkbox", { name: "All-day event" }));
+  fireEvent.press(screen.getByRole("button", { name: "Event time, 09:00" }));
+  fireEvent.press(screen.getByRole("radio", { name: "Hour 15" }));
+  fireEvent.press(screen.getByRole("radio", { name: "Minute 30" }));
+  fireEvent.press(screen.getByRole("button", { name: "Use time" }));
+  fireEvent.press(screen.getByRole("radio", { name: "45 minutes" }));
   fireEvent.press(
     screen.getByRole("checkbox", {
       name: "Share with Second parent",

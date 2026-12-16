@@ -59,7 +59,7 @@ beforeEach(() => {
 });
 test.each([true, false])(
   "family details offer compact back navigation when signed in=%s",
-  async (signedIn) => {
+  (signedIn) => {
     jest.mocked(useAccount).mockReturnValue(
       signedIn
         ? {
@@ -75,17 +75,23 @@ test.each([true, false])(
         : null,
     );
     const client = new QueryClient({
-      defaultOptions: { queries: { retry: false, gcTime: 0 } },
+      defaultOptions: {
+        queries: { retry: false, gcTime: Infinity, staleTime: Infinity },
+      },
     });
-    render(
+    client.setQueryData(["groups"], []);
+    client.setQueryData(["invitations"], []);
+    const view = render(
       <QueryClientProvider client={client}>
         <GroupsScreen />
       </QueryClientProvider>,
     );
-    if (signedIn) await screen.findByText("No pending invitations.");
+    if (signedIn)
+      expect(screen.getByText("No pending invitations.")).toBeVisible();
     expect(screen.queryByText("Back")).toBeNull();
     fireEvent.press(screen.getByRole("button", { name: "Go back" }));
     expect(router.back).toHaveBeenCalledTimes(1);
+    view.unmount();
     client.clear();
   },
 );
@@ -284,15 +290,13 @@ test("family details offer the docket separately from child-profile review", asy
 });
 
 test("family roster names do not expose internal account identifiers", async () => {
-  jest
-    .mocked(listGroupMembers)
-    .mockResolvedValue([
-      {
-        id: "opaque-parent-id",
-        email: "peer@example.test",
-        name: "Parent Two",
-      },
-    ]);
+  jest.mocked(listGroupMembers).mockResolvedValue([
+    {
+      id: "opaque-parent-id",
+      email: "peer@example.test",
+      name: "Parent Two",
+    },
+  ]);
   const { client } = mountDocketFamily();
   await screen.findByText("Parent Two");
   expect(screen.queryByText("opaque-parent-id")).toBeNull();
@@ -591,7 +595,9 @@ test("parent navigation creates families only and keeps existing record areas di
     </QueryClientProvider>,
   );
   await screen.findByText("No pending invitations.");
-  expect(screen.getByRole("header", { name: "Family & invitations" })).toBeVisible();
+  expect(
+    screen.getByRole("header", { name: "Family & invitations" }),
+  ).toBeVisible();
   expect(screen.getByRole("button", { name: "My records" })).toBeVisible();
   expect(
     screen.queryByRole("button", { name: "Create a workspace" }),
@@ -645,19 +651,17 @@ test("Families never classifies an existing record area as a family based on nam
 
 function mountDocketFamily() {
   const selectGroup = jest.fn();
-  jest
-    .mocked(useAccount)
-    .mockReturnValue({
-      user: { id: "parent", email: "parent@example.test" },
-      group: {
-        id: "family",
-        name: "Two homes",
-        ownerId: "parent",
-        kind: "family_setup",
-      },
-      selectGroup,
-      signOut: jest.fn(),
-    });
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "parent", email: "parent@example.test" },
+    group: {
+      id: "family",
+      name: "Two homes",
+      ownerId: "parent",
+      kind: "family_setup",
+    },
+    selectGroup,
+    signOut: jest.fn(),
+  });
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });

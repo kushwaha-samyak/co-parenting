@@ -15,13 +15,16 @@ class IOSBuildWorkflowTests(unittest.TestCase):
             str(ROOT / '.github/workflows/ios-build.yml'),
         ], text=True))
 
-    def test_main_only_build_has_no_signing_or_publication_authority(self):
+    def test_main_push_and_explicit_dispatch_have_no_signing_or_publication_authority(self):
         workflow = self.workflow()
         self.assertEqual(workflow['permissions'], {'contents': 'read'})
         self.assertEqual(workflow['on']['push']['branches'], ['main'])
         job = workflow['jobs']['build']
-        self.assertEqual(job['if'], "github.ref == 'refs/heads/main'")
-        self.assertEqual(job['runs-on'], 'macos-26')
+        self.assertEqual(job['if'], "github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'")
+        self.assertEqual(job['runs-on'], 'macos-26-intel')
+        architecture = next(s for s in job['steps'] if s.get('name') == 'Select simulator architecture')
+        self.assertIn('architecture=arm64', architecture['run'])
+        self.assertIn('if [ "$PICKER_ACCEPTANCE"', architecture['run'])
         self.assertNotIn('secrets.', json.dumps(workflow))
         for step in job['steps']:
             if 'uses' in step:
@@ -41,6 +44,8 @@ class IOSBuildWorkflowTests(unittest.TestCase):
         self.assertIn('CODE_SIGN_IDENTITY=-', steps[built]['run'])
         self.assertNotIn('CODE_SIGNING_ALLOWED=NO', steps[built]['run'])
         self.assertIn('generic/platform=iOS Simulator', steps[built]['run'])
+        self.assertIn('ARCHS="$SIMULATOR_ARCH"', steps[built]['run'])
+        self.assertIn('-verify_arch "$SIMULATOR_ARCH"', steps[verified]['run'])
         self.assertIn('iPhoneSimulator', steps[verified]['run'])
         self.assertIn('shasum -a 256', steps[verified]['run'])
         self.assertIn('play-testing', json.dumps(steps))

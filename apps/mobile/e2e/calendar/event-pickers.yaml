@@ -1,0 +1,103 @@
+appId: ${APP_ID}
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-calendar
+    timeout: 60000
+- tapOn:
+    id: tab-calendar
+- openLink: commonground://calendar?date=2026-12-18
+- tapOn:
+    text: Open
+    optional: true
+- extendedWaitUntil:
+    visible: Add event
+    timeout: 60000
+- scrollUntilVisible:
+    element: 18 December 2026, care not set.*
+    direction: DOWN
+- tapOn: 18 December 2026, care not set.*
+- scrollUntilVisible:
+    element: 18 December 2026
+    direction: DOWN
+- scrollUntilVisible:
+    element: Add event
+    direction: UP
+- tapOn: Add event
+- scrollUntilVisible:
+    element:
+      id: input-Event title
+    direction: DOWN
+- tapOn:
+    id: input-Event title
+- inputText: ${EVENT_TITLE}
+- tapOn: Done editing
+- scrollUntilVisible:
+    element: Event date, 18 December 2026
+    direction: DOWN
+- tapOn: Event date, 18 December 2026
+- tapOn: 24 December 2026
+- scrollUntilVisible:
+    element: Use date
+    direction: DOWN
+- tapOn: Use date
+- scrollUntilVisible:
+    element: All-day event
+    direction: DOWN
+- tapOn: All-day event
+- scrollUntilVisible:
+    element: Event time, 09:00
+    direction: DOWN
+- tapOn: Event time, 09:00
+- scrollUntilVisible:
+    element: Hour 15
+    direction: DOWN
+- tapOn: Hour 15
+- scrollUntilVisible:
+    element: Minute 30
+    direction: DOWN
+- tapOn: Minute 30
+- scrollUntilVisible:
+    element: Use time
+    direction: DOWN
+- tapOn: Use time
+- scrollUntilVisible:
+    element: 45 minutes
+    direction: DOWN
+- tapOn: 45 minutes
+- scrollUntilVisible:
+    element: Event timezone, Australia/Melbourne
+    direction: DOWN
+- tapOn: Event timezone, Australia/Melbourne
+- tapOn:
+    id: input-Search timezones
+- inputText: Brisbane
+- tapOn: Done editing
+- tapOn: Australia/Brisbane
+- tapOn: Use timezone
+- scrollUntilVisible:
+    element: Review event
+    direction: DOWN
+- tapOn: Review event
+- assertVisible: Review shared event
+- assertVisible: 45 minutes
+- takeScreenshot: picker-review
+- scrollUntilVisible:
+    element: Save shared event
+    direction: DOWN
+- tapOn: Save shared event
+- extendedWaitUntil:
+    visible: Add event
+    timeout: 15000
+- openLink: commonground://calendar?date=2026-12-24
+- tapOn:
+    text: Open
+    optional: true
+- scrollUntilVisible:
+    element: ${EVENT_TITLE}
+    direction: DOWN
+- assertVisible: 15:30.*Australia/Brisbane
+- assertVisible: 45 minutes
+- takeScreenshot: picker-reopened
