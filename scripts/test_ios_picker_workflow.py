@@ -24,7 +24,7 @@ class IOSPickerWorkflowTests(unittest.TestCase):
         self.assertNotIn('secrets.', json.dumps(workflow))
         self.assertNotIn('environment', workflow['jobs']['build'])
         self.assertIn("github.event_name == 'workflow_dispatch'", workflow['jobs']['build']['if'])
-        self.assertEqual(workflow['jobs']['build']['runs-on'], "${{ inputs.picker_acceptance && 'macos-26-intel' || 'macos-26' }}")
+        self.assertEqual(workflow['jobs']['build']['runs-on'], 'macos-26-intel')
         steps = workflow['jobs']['build']['steps']
         xcode = next(s for s in steps if s.get('name') == 'Select Xcode for isolated picker acceptance')
         self.assertIn('Xcode_26.6.app', xcode['run'])
