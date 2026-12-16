@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { checkDraft, listMessages } from "./client";
 
 test("bounds the message-check wait and aborts its network request", async () => {
@@ -36,7 +37,9 @@ test("local auth-off reads use the selected synthetic actor without credentials"
  try {
   await expect(listMessages("jordan", new AbortController().signal)).resolves.toEqual([]);
   const [url, options] = fetchMock.mock.calls[0];
-  expect(url).toBe("http://127.0.0.1:8080/api/v1/messages");
+  // The Android emulator reaches the host machine through 10.0.2.2.
+  const host = Platform.OS === "android" ? "10.0.2.2" : "127.0.0.1";
+  expect(url).toBe(`http://${host}:8080/api/v1/messages`);
   const headers = new Headers(options?.headers);
   expect(headers.get("X-Local-Parent")).toBe("jordan");
   expect(headers.has("Authorization")).toBe(false);

@@ -18,6 +18,7 @@ import {
   listGroups,
   listGroupMembers,
   removeMember,
+  revokeInvitation,
 } from "@/api/client";
 
 jest.mock("expo-router", () => ({ router: { back: jest.fn() } }));
@@ -668,3 +669,54 @@ function mountDocketFamily() {
   );
   return { client, selectGroup };
 }
+
+const sentInvitation = {
+  id: "invite",
+  groupId: "family",
+  groupName: "Two homes",
+  email: "sam@example.test",
+  expiresAt: "2026-12-23T00:00:00Z",
+} as never;
+
+test("revoking a sent invitation needs confirmation and updates the list", async () => {
+  jest.mocked(listSentInvitations).mockResolvedValue([sentInvitation]);
+  const { client } = mountDocketFamily();
+  const name = "Revoke invitation to sam@example.test";
+  fireEvent.press(await screen.findByRole("button", { name }));
+  expect(revokeInvitation).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByRole("button", { name: "Keep invitation" }));
+  expect(
+    screen.queryByRole("button", { name: "Confirm invitation revocation" }),
+  ).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name }));
+  jest.mocked(listSentInvitations).mockResolvedValue([]);
+  fireEvent.press(
+    screen.getByRole("button", { name: "Confirm invitation revocation" }),
+  );
+  await screen.findByText("Invitation revoked.");
+  expect(revokeInvitation).toHaveBeenCalledTimes(1);
+  expect(revokeInvitation).toHaveBeenCalledWith("invite");
+  await screen.findByText("No pending sent invitations.");
+  client.clear();
+});
+
+test("members and sent invitations recover from a failed load", async () => {
+  jest.mocked(listGroupMembers).mockRejectedValueOnce(new Error("offline"));
+  jest.mocked(listSentInvitations).mockRejectedValueOnce(new Error("offline"));
+  const { client } = mountDocketFamily();
+  const members = await screen.findByRole("button", { name: "Retry members" });
+  const sent = await screen.findByRole("button", {
+    name: "Retry sent invitations",
+  });
+  expect(screen.queryByText("No pending sent invitations.")).toBeNull();
+  jest
+    .mocked(listGroupMembers)
+    .mockResolvedValue([
+      { id: "parent", email: "parent@example.test", name: "Pat" },
+    ]);
+  fireEvent.press(members);
+  fireEvent.press(sent);
+  await screen.findByText("Pat");
+  await screen.findByText("No pending sent invitations.");
+  client.clear();
+});

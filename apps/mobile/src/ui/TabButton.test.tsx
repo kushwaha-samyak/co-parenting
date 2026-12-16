@@ -49,18 +49,19 @@ test.each(["ios", "android"] as const)(
 );
 
 test("hover and keyboard focus provide feedback without selecting or navigating", () => {
+  const tabRole = Platform.OS === "ios" ? "button" : "tab";
   const onPress = jest.fn();
   render(
     <TabButton aria-selected={false} aria-label="Calendar" onPress={onPress}>
       <Text>Calendar</Text>
     </TabButton>,
   );
-  const tab = screen.getByRole("button", { name: "Calendar" });
+  const tab = screen.getByRole(tabRole, { name: "Calendar" });
   fireEvent(tab, "hoverIn");
   fireEvent(tab, "focus");
   expect(onPress).not.toHaveBeenCalled();
   expect(
-    screen.getByRole("button", { name: "Calendar", selected: false }),
+    screen.getByRole(tabRole, { name: "Calendar", selected: false }),
   ).toBeTruthy();
   fireEvent(tab, "blur");
   fireEvent(tab, "hoverOut");

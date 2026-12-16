@@ -13,6 +13,9 @@ import {
 } from "@/api/client";
 import { ProfileScreen } from "./ProfileScreen";
 import { router } from "expo-router";
+jest.mock("@/features/notifications/phoneRegistration", () => ({
+  unregisterPhoneReminders: async () => {},
+}));
 jest.mock("@/api/client", () => ({
   currentProfile: jest.fn(),
   updateProfilePhoto: jest.fn(),

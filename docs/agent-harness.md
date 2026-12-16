@@ -90,7 +90,7 @@ the commands below describe existing tools, not results from this setup task.
 | Detect generated contract drift | `./scripts/check-contracts.sh` |
 | API checks | Select `GOTOOLCHAIN` from `services/api/go.mod`, then in `services/api`: `go test -race ./...`, `go vet ./...`, `go build ./...`, `gofmt -l .` |
 | SQL integration | In `services/api`: `go test -race -tags=integration ./...`, with `TEST_DATABASE_URL` pointing only at an owned disposable PostgreSQL instance |
-| Mobile checks | In `apps/mobile`: `npm ci`, then `npm run typecheck`, `npm run lint`, `npm test`, `npx expo-doctor` as applicable |
+| Mobile checks | In `apps/mobile`: `npm ci`, then `npm run typecheck`, `npm run lint`, `npm test` (iOS modules), `npm run test:android` (Android modules), `npx expo-doctor` as applicable |
 | Synthetic local API | `./scripts/dev-api.sh` — loopback only |
 | Local mobile auth-off | `./scripts/dev-mobile.sh` — explicit local target; full reload after mode changes |
 | Isolated existing iOS journeys | `./scripts/test-native-isolated.sh`, optionally `documents` or `calendar`; requires installed app, Metro and the selected simulator |
