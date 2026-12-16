@@ -1,11 +1,13 @@
 import { Pressable, Text } from "react-native";
 export function Choice({
   label,
+  accessibilityLabel = label,
   selected,
   onPress,
   disabled = false,
 }: {
   label: string;
+  accessibilityLabel?: string;
   selected: boolean;
   onPress: () => void;
   disabled?: boolean;
@@ -13,7 +15,7 @@ export function Choice({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: selected, disabled }}
       disabled={disabled}
       onPress={onPress}

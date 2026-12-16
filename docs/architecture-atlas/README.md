@@ -1,5 +1,14 @@
 # Common Ground domain atlas
 
+## Event picker update — 17 December 2026
+
+Page 06's event journey uses date, time, duration and searchable IANA timezone
+pickers. Calendar day and applied-plan timezone remain the defaults. Travel
+return dates cannot precede departure; date/time wire formats, family scope,
+review and command replay remain unchanged. This is navigation/input behaviour,
+not new care or consent authority. Historical diagrams are retained. See
+[implementation and native evidence](../verification/event-pickers-2026-12-17.md).
+
 ## Calendar integration review — 13 December 2026
 
 For pages 06, 07, 12 and 13, the [calendar integration review](../architecture/calendar-integrations.md)

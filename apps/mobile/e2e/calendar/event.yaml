@@ -23,11 +23,24 @@ appId: au.commonground.local
     id: input-Event title
 - inputText: ${EVENT_TITLE}
 - tapOn: Done editing
-- tapOn:
-    id: input-Event date
-- eraseText
-- inputText: ${CARE_DATE}
-- tapOn: Done editing
+- tapOn: Event date, .*
+- tapOn: Choose month and year, .*
+- tapOn: Choose year, .*
+- runFlow:
+    when:
+      notVisible: ${CARE_YEAR}
+    commands:
+      - tapOn: Later years
+- tapOn: ${CARE_YEAR}
+- scrollUntilVisible:
+    element: ${CARE_MONTH_NAME}
+    direction: DOWN
+- tapOn: ${CARE_MONTH_NAME}
+- tapOn: ${CARE_DAY_LABEL}
+- scrollUntilVisible:
+    element: Use date
+    direction: DOWN
+- tapOn: Use date
 - scrollUntilVisible:
     element: Review event
     direction: DOWN
