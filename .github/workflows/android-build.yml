@@ -42,6 +42,10 @@ jobs:
       - name: Install mobile dependencies
         working-directory: apps/mobile
         run: npm ci
+      - name: Load private Android Firebase client configuration
+        env:
+          ANDROID_GOOGLE_SERVICES_JSON: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
+        run: python3 scripts/materialize-firebase-client.py
       - name: Check mobile app and build safeguards
         working-directory: apps/mobile
         run: |

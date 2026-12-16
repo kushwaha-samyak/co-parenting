@@ -18,7 +18,7 @@ python3 -m unittest discover -s scripts -p 'test_workflow_contract.py'
 
 node --test services/api/internal/hosted/tests/*.test.cjs
 
-python3 -m unittest discover -s scripts -p 'test_mobile_store_config.py'
+python3 -m unittest scripts/test_mobile_store_config.py scripts/test_firebase_client.py
 
 python3 -m unittest scripts/test_mobile_release.py scripts/test_mobile_workflow.py
 python3 -m unittest scripts/test_android_build_workflow.py
