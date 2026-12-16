@@ -11,7 +11,7 @@ go version
 python3 scripts/check-api-scopes.py
 python3 -m unittest discover -s scripts -p test_api_scopes.py
 (cd services/api && test -z "$(gofmt -l .)" && go test -race ./... && go vet ./... && go build ./... && go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...)
-(cd apps/mobile && npm audit && npm run test:dependencies && npm run typecheck && npm run lint && npm test && npx expo-doctor)
+(cd apps/mobile && npm audit && npm run test:dependencies && npm run typecheck && npm run lint && npm test && npm run test:android && npx expo-doctor)
 
 python3 -m unittest discover -s scripts -p 'test_deploy_development.py'
 python3 -m unittest discover -s scripts -p 'test_workflow_contract.py'

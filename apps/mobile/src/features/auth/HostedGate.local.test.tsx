@@ -5,6 +5,9 @@ import { Screen } from "@/ui/Screen";
 import { loadSession } from "./session";
 import { currentSession } from "@/api/client";
 
+jest.mock("@/features/notifications/phoneRegistration", () => ({
+  unregisterPhoneReminders: async () => {},
+}));
 jest.mock("expo-symbols", () => ({ SymbolView: "SymbolView" }));
 jest.mock("expo-web-browser", () => ({ maybeCompleteAuthSession: jest.fn() }));
 jest.mock("./session", () => ({ hosted: false, loadSession: jest.fn() }));

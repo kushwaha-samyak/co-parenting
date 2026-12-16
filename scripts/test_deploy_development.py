@@ -1,4 +1,5 @@
 import importlib.util
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -18,7 +19,7 @@ class DeploymentTests(unittest.TestCase):
         response.read.return_value = b'{"status":"ok"}'
         opener = MagicMock()
         opener.open.return_value.__enter__.return_value = response
-        denied = deploy.urllib.error.HTTPError('https://api.example.test/api/v1/session', 401, 'Unauthorized', None, None)
+        denied = deploy.urllib.error.HTTPError('https://api.example.test/api/v1/session', 401, 'Unauthorized', None, io.BytesIO())
         with patch.object(deploy.urllib.request, 'urlopen', side_effect=denied), patch.object(deploy.urllib.request, 'build_opener', return_value=opener):
             deploy.verify_boundary()
             response.read.assert_called_once_with(256)
@@ -30,7 +31,7 @@ class DeploymentTests(unittest.TestCase):
         response.read.return_value = b'<html>Sign in</html>'
         opener = MagicMock()
         opener.open.return_value.__enter__.return_value = response
-        denied = deploy.urllib.error.HTTPError('https://api.example.test/api/v1/session', 401, 'Unauthorized', None, None)
+        denied = deploy.urllib.error.HTTPError('https://api.example.test/api/v1/session', 401, 'Unauthorized', None, io.BytesIO())
         with patch.object(deploy.urllib.request, 'urlopen', side_effect=denied), patch.object(deploy.urllib.request, 'build_opener', return_value=opener):
             with self.assertRaisesRegex(SystemExit, 'liveness'):
                 deploy.verify_boundary()
