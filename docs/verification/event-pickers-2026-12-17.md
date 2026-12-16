@@ -30,7 +30,7 @@ checkout's uncommitted calendar navigation work:
   implementation. The final focused tests cover date selection, time/duration/
   timezone payloads, travel ordering, duration bounds, all-day clearing, picker
   cancellation, DST gaps/folds and existing immutable retry/invitation behaviour.
-- `npm test`: 69 suites / 361 tests passed.
+- `npm test`: 69 suites / 362 tests passed, including the keyboard/Back regression.
 - `npm run typecheck`: passed.
 - `npm run lint`: no errors; five existing import-order warnings remain in
   DocumentsScreen.test.tsx.
@@ -39,7 +39,7 @@ checkout's uncommitted calendar navigation work:
   vet/build/vulnerability checks, mobile checks and delivery-script tests.
 - `git diff --check`: passed.
 
-## Native acceptance in progress
+## Android and Google Calendar acceptance
 
 `scripts/verify-event-picker-native.py` runs the same Maestro picker journey on
 Android/iOS, then requires exactly one matching event from a loopback-only
@@ -58,5 +58,29 @@ simulator. It has read-only repository permissions and no cloud credentials,
 signing authority or store publication step. Normal main builds retain hosted
 development configuration. Maestro is pinned by release and SHA-256.
 
-Native results, large-text evidence and merge/issue status will be added after
-the real runs finish. No closure or iOS runtime claim is made by this draft.
+Android's real Maestro journey passed, including review, save, reopening and
+loopback API readback of exactly one matching synthetic event: 24 December 2026,
+15:30, 45 minutes, Australia/Brisbane. This preserves the selected wall time and
+duration rather than converting through the device timezone.
+
+The native run exposed two test-harness issues: redundant keyboard dismissal
+invoked Android Back, and newer Maestro versions prohibit absolute screenshot
+paths. The flow now uses explicit Done editing controls, relative screenshot
+names and a scoped test-output directory. A separate red/green regression also
+fixed the draft handler so Back dismisses a visible keyboard before considering
+discard. The keyboard-closed discard confirmation and locked-save protection
+remain tested. The same keyboard action is available in timezone search.
+
+At the owner's explicit request, the signed-in development app created a separate
+labelled test event for 18 December 2026, 15:30–16:15 Australia/Melbourne, kind
+Other, with synthetic notes and no invitation. Native review/save/reopen passed.
+The export progressed from pending to Google accepted. The emulator's actual
+Google Calendar then independently displayed one matching private event at
+15:30–16:15 on that date. Google correctly used the generic title Common Ground
+event under the existing privacy setting; private notes were not exported.
+An older 09:30 test was distinct from the new 15:30 test. The ChatGPT Calendar
+connector used a different account, so it was not used as acceptance evidence.
+Provider screenshots remain private/untracked under `/private/tmp/issue160-*`.
+
+Large-text and iOS native results, plus final merge/issue status, will be added
+after those runs finish. No iOS runtime claim is made by this increment.

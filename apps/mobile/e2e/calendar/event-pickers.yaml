@@ -15,6 +15,9 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: Add event
     timeout: 60000
+- scrollUntilVisible:
+    element: 18 December 2026, care not set.*
+    direction: DOWN
 - tapOn: 18 December 2026, care not set.*
 - scrollUntilVisible:
     element: 18 December 2026
@@ -44,6 +47,9 @@ appId: ${APP_ID}
     element: All-day event
     direction: DOWN
 - tapOn: All-day event
+- scrollUntilVisible:
+    element: Event time, 09:00
+    direction: DOWN
 - tapOn: Event time, 09:00
 - scrollUntilVisible:
     element: Hour 15

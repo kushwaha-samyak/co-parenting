@@ -21,7 +21,7 @@ class IOSBuildWorkflowTests(unittest.TestCase):
         self.assertEqual(workflow['on']['push']['branches'], ['main'])
         job = workflow['jobs']['build']
         self.assertEqual(job['if'], "github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'")
-        self.assertEqual(job['runs-on'], 'macos-26')
+        self.assertEqual(job['runs-on'], "${{ inputs.picker_acceptance && 'macos-15' || 'macos-26' }}")
         self.assertNotIn('secrets.', json.dumps(workflow))
         for step in job['steps']:
             if 'uses' in step:

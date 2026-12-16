@@ -20,7 +20,7 @@ concurrency:
 jobs:
   build:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-26
+    runs-on: ${{ inputs.picker_acceptance && 'macos-15' || 'macos-26' }}
     timeout-minutes: 90
     defaults:
       run:
@@ -30,6 +30,9 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Select Xcode for isolated picker acceptance
+        if: inputs.picker_acceptance
+        run: echo 'DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer' >> "$GITHUB_ENV"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: "24"
@@ -140,6 +143,7 @@ jobs:
           xcrun simctl boot "$device"
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" "$RUNNER_TEMP/ios-derived/Build/Products/Release-iphonesimulator/CoParenting.app"
+          xcrun simctl ui "$device" content_size extra-extra-extra-large
           python3 scripts/verify-event-picker-native.py --platform ios --device "$device" --evidence "$RUNNER_TEMP/picker-evidence"
       - name: Upload picker acceptance evidence
         if: always() && inputs.picker_acceptance

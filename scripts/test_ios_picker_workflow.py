@@ -24,9 +24,11 @@ class IOSPickerWorkflowTests(unittest.TestCase):
         self.assertNotIn('secrets.', json.dumps(workflow))
         self.assertNotIn('environment', workflow['jobs']['build'])
         self.assertIn("github.event_name == 'workflow_dispatch'", workflow['jobs']['build']['if'])
+        self.assertEqual(workflow['jobs']['build']['runs-on'], "${{ inputs.picker_acceptance && 'macos-15' || 'macos-26' }}")
         steps = workflow['jobs']['build']['steps']
         native = next(s for s in steps if 'verify-event-picker-native.py' in s.get('run', ''))
         self.assertIn('inputs.picker_acceptance', native['if'])
+        self.assertIn('content_size extra-extra-extra-large', native['run'])
         config = next(s for s in steps if s.get('name') == 'Load the shared development API configuration')
         self.assertIn('http://127.0.0.1:8097', config['run'])
         self.assertIn("EXPO_PUBLIC_AUTH_MODE = 'off'", config['run'])
