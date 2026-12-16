@@ -59,6 +59,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest --runInBand",
+    "test:android": "jest --runInBand --config jest.android.config.js",
     "typecheck": "tsc --noEmit",
     "test:dependencies": "node --test scripts/dependency-security.test.cjs",
     "postinstall": "patch-package --error-on-fail"

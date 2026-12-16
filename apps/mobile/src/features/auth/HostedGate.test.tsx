@@ -17,6 +17,9 @@ import { Screen } from "@/ui/Screen";
 import { router } from "expo-router";
 import { clearSession, hasSession, signOut } from "./session";
 
+jest.mock("@/features/notifications/phoneRegistration", () => ({
+  unregisterPhoneReminders: async () => {},
+}));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 jest.mock("expo-symbols", () => ({ SymbolView: "SymbolView" }));
 

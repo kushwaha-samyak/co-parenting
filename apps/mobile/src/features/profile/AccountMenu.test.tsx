@@ -8,6 +8,9 @@ import { useAccount } from "@/features/auth/account";
 import { SafetyContext } from "@/ui/Screen";
 import { AccountMenu } from "./AccountMenu";
 
+jest.mock("@/features/notifications/phoneRegistration", () => ({
+  unregisterPhoneReminders: async () => {},
+}));
 jest.mock("@/features/auth/account", () => ({ useAccount: jest.fn() }));
 jest.mock("@/features/auth/session", () => ({ hosted: true }));
 jest.mock("@/api/client", () => ({
