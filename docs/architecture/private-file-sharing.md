@@ -25,6 +25,15 @@ Direct family uploads cannot be falsely unshared; remove the source through its
 explicit confirmation to end app access. Shared ModalFrame, ActionRow and quiet
 buttons provide safe insets, keyboard handling and compact navigation.
 
+## Event attachments — 16 December 2026
+
+`GET` and `POST /api/v1/events/{eventId}/attachments` are owned by the storage
+module. Attaching records the link in `calendar.event_attachments` and, in the
+same transaction, grants the event's current members read access through the
+existing `file_shares` rules. Listing and opening use the same access check as
+every other file. Adding an event with files saves the event first, then attaches
+each file; an unknown result retries the same event command and the same files.
+
 ## Legacy record-area authority and storage
 
 Every upload belongs to its verified uploader and is private by default, even

@@ -6,10 +6,12 @@ import { hosted } from "@/features/auth/session";
 import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
 import { useEventInvitations } from "./useEventInvitations";
+import { useCareParentLabels } from "./useCareParentLabels";
 import { EventInvitationCard } from "./EventInvitationCard";
 export function EventInvitationsScreen() {
   const account = useAccount();
   const { invitations, onResponded } = useEventInvitations();
+  const parentLabels = useCareParentLabels();
   return (
     <Screen title="Event invitations" onBack={() => router.back()}>
       {!hosted || !account ? (
@@ -60,6 +62,7 @@ export function EventInvitationsScreen() {
           renderItem={({ item }) => (
             <EventInvitationCard
               event={item}
+              parentLabels={parentLabels}
               decide={(input, key) =>
                 decideEventInvitation("alex", item.id, input, key)
               }

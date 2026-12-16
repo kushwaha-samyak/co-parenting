@@ -85,6 +85,39 @@ test("compact calendar controls keep the chosen date and all three destinations"
     ),
   );
 });
+test("an event opens its own details with the day it belongs to", async () => {
+  jest.mocked(listEvents).mockResolvedValue([
+    {
+      id: "concert",
+      createdBy: "alex",
+      createdAt: "2026-12-01T00:00:00Z",
+      review: { documentId: "", concerns: [], confirmationRequired: false },
+      details: {
+        kind: "School",
+        title: "Concert",
+        date: "2026-12-13",
+        endDate: "2026-12-15",
+        time: "",
+        timezone: "Australia/Melbourne",
+        participant: "both",
+        notes: "",
+        destination: "",
+        travelScope: "",
+        itineraryShared: false,
+        confirmed: false,
+        checkedDocumentId: "",
+      },
+    },
+  ]);
+  view();
+  fireEvent.press(
+    await screen.findByRole("button", { name: "View details of Concert" }),
+  );
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: "/event-details",
+    params: { id: "concert", date: "2026-12-14" },
+  });
+});
 test("unavailable event data cannot enable creation, while settings remain reachable", async () => {
   jest.mocked(listEvents).mockRejectedValue(new Error("offline"));
   view();

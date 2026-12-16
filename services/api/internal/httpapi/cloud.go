@@ -93,6 +93,12 @@ func (c *cloud) registerGroups(group *gin.RouterGroup) {
 }
 
 func (c *cloud) registerFiles(group *gin.RouterGroup) {
+	group.GET("/events/:eventId/attachments", reply(c.endpoint, http.StatusOK, func(ctx *gin.Context) ([]contract.FileRecord, error) {
+		return c.files.EventAttachments(ctx.Request.Context(), principalOf(ctx), ctx.Param("eventId"))
+	}))
+	group.POST("/events/:eventId/attachments", replyToBody(c.endpoint, "EventAttachmentInput", 4096, http.StatusOK, func(ctx *gin.Context, in contract.EventAttachmentInput) (contract.FileRecord, error) {
+		return c.files.AttachToEvent(ctx.Request.Context(), principalOf(ctx), ctx.Param("eventId"), in.FileID)
+	}))
 	group.POST("/files/:fileId/manage", replyToBody(c.endpoint, "FileCommand", 4096, http.StatusOK, func(ctx *gin.Context, in contract.FileCommand) (contract.FileCommandResult, error) {
 		return c.files.Manage(ctx.Request.Context(), principalOf(ctx), ctx.Param("fileId"), in, ctx.GetHeader("Idempotency-Key"))
 	}))

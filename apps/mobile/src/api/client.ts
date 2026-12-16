@@ -364,6 +364,38 @@ export function listEvents(
     { headers: { "X-Local-Parent": parent }, signal },
   );
 }
+export function listEventAttachments(eventId: string, signal: AbortSignal) {
+  return request<Schemas["FileRecord"][]>(
+    `/api/v1/events/${encodeURIComponent(eventId)}/attachments`,
+    { signal },
+  );
+}
+export function attachEventFile(eventId: string, fileId: string) {
+  return request<Schemas["FileRecord"]>(
+    `/api/v1/events/${encodeURIComponent(eventId)}/attachments`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fileId }),
+    },
+  );
+}
+export function listTravelRegions(country: string, signal: AbortSignal) {
+  return request<Schemas["TravelRegions"]>(
+    `/api/v1/travel-regions?country=${encodeURIComponent(country)}`,
+    { headers: { "X-Local-Parent": "alex" }, signal },
+  );
+}
+export function listTravelCities(
+  country: string,
+  region: string,
+  signal: AbortSignal,
+) {
+  return request<Schemas["TravelCities"]>(
+    `/api/v1/travel-cities?country=${encodeURIComponent(country)}&region=${encodeURIComponent(region)}`,
+    { headers: { "X-Local-Parent": "alex" }, signal },
+  );
+}
 export function checkEvent(
   parent: LocalParent,
   input: Schemas["EventInput"],

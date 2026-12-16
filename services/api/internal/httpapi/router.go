@@ -9,6 +9,7 @@ import (
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/care"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/contract"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/message"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/places"
 )
 
 type Backend interface {
@@ -30,12 +31,26 @@ type Backend interface {
 	DecideSwap(context.Context, string, string, string, string, contract.SwapDecisionInput) (contract.CareSwap, error)
 }
 
-type routerConfig struct{ local bool }
+// Places suggests region and city names for a country code.
+type Places interface {
+	Regions(ctx context.Context, country string) ([]string, error)
+	Cities(ctx context.Context, country, region string) ([]string, error)
+}
+
+type routerConfig struct {
+	local  bool
+	places Places
+}
 
 type RouterOption func(*routerConfig)
 
 // WithLocalActors lets an unauthenticated loopback server pick a synthetic parent; hosted routers must not use it.
 func WithLocalActors() RouterOption { return func(c *routerConfig) { c.local = true } }
+
+// WithPlaces replaces the public place lists.
+func WithPlaces(source Places) RouterOption {
+	return func(c *routerConfig) { c.places = source }
+}
 
 type server struct {
 	endpoint
@@ -44,7 +59,7 @@ type server struct {
 
 // NewRouter requires a verified principal unless WithLocalActors is set; local actor headers are not authentication.
 func NewRouter(store Backend, options ...RouterOption) (*gin.Engine, error) {
-	var config routerConfig
+	config := routerConfig{places: places.New()}
 	for _, option := range options {
 		option(&config)
 	}
@@ -73,6 +88,14 @@ func NewRouter(store Backend, options ...RouterOption) (*gin.Engine, error) {
 	s.registerMessages(router.Group("/api/v1/messages", actor))
 	s.registerDocuments(router.Group("/api/v1/documents", actor))
 	s.registerEvents(router, actor)
+	router.GET("/api/v1/travel-regions", actor, reply(s.endpoint, http.StatusOK, func(c *gin.Context) (contract.TravelRegions, error) {
+		names, err := config.places.Regions(c.Request.Context(), c.Query("country"))
+		return contract.TravelRegions{Regions: names}, err
+	}))
+	router.GET("/api/v1/travel-cities", actor, reply(s.endpoint, http.StatusOK, func(c *gin.Context) (contract.TravelCities, error) {
+		names, err := config.places.Cities(c.Request.Context(), c.Query("country"), c.Query("region"))
+		return contract.TravelCities{Cities: names}, err
+	}))
 	s.registerSwaps(router, actor)
 	return router, nil
 }

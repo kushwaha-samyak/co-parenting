@@ -1,15 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Checkbox } from "@/ui/Checkbox";
-import { Choice } from "@/ui/Choice";
+import { SelectField } from "@/ui/SelectField";
 import { FormField } from "@/ui/FormField";
 import { FormScroll } from "@/ui/FormScroll";
 import { useDiscardDraft } from "@/ui/useDiscardDraft";
 import { reviewedTime } from "./careTime";
+import { itineraryProblem, newStop } from "./itinerary";
+import { ItineraryView } from "./ItineraryView";
+import { TravelFields } from "./TravelFields";
+import { parentNames, participantLabel, type ParentLabels } from "./labels";
 import { StatusText } from "@/ui/StatusText";
 type Input = components["schemas"]["EventInput"];
+type Person = Exclude<Input["participant"], "both">;
 type Review = components["schemas"]["EventReview"];
 export const eventKinds: Input["kind"][] = [
   "School",
@@ -20,19 +25,8 @@ export const eventKinds: Input["kind"][] = [
   "Handover",
   "Other",
 ];
-export const participants = {
-  alex: "Alex",
-  jordan: "Jordan",
-  both: "Both parents",
-  child: "Child with school or carer",
-};
-const travelScopes = {
-  within_state: "Within state",
-  interstate: "Interstate",
-  overseas: "Overseas",
-};
 type Props = {
-  parentLabels?: Record<"alex" | "jordan", string>;
+  parentLabels?: ParentLabels;
   otherParent?: { id: string; name: string };
   date: string;
   timezone: string;
@@ -41,19 +35,25 @@ type Props = {
   makeCommandId: () => string;
   onSaved: () => void;
   onCancel: () => void;
+  /** Attachment controls, shown while the details are being edited. */
+  attachments?: ReactNode;
+  attachmentNames?: string[];
+  attachmentsBusy?: boolean;
 };
 export function EventEditor({
   date,
   timezone,
   otherParent,
-  parentLabels = { alex: "Alex", jordan: "Jordan" },
+  parentLabels = parentNames,
   check,
   save,
   makeCommandId,
   onSaved,
   onCancel,
+  attachments,
+  attachmentNames = [],
+  attachmentsBusy = false,
 }: Props) {
-  const participantLabels = { ...participants, ...parentLabels };
   const [input, setInput] = useState<Input>({
     kind: "School",
     title: "",
@@ -69,6 +69,7 @@ export function EventEditor({
     confirmed: false,
     checkedDocumentId: "",
   });
+  const [going, setGoing] = useState<Person[]>(["alex", "jordan"]);
   const [duration, setDuration] = useState("30");
   const [step, setStep] = useState(0),
     [review, setReview] = useState<Review>(),
@@ -86,15 +87,35 @@ export function EventEditor({
     setConfirmed(false);
     setError("");
   }
+  // A parent attending and the child going with a carer are alternatives.
+  function choosePerson(person: Person, checked: boolean) {
+    const others = going.filter(
+      (item) =>
+        item !== person &&
+        (!checked || (item === "child") === (person === "child")),
+    );
+    const next = checked ? [...others, person] : others;
+    setGoing(next);
+    update(
+      next.length ? { participant: next.length === 2 ? "both" : next[0] } : {},
+    );
+  }
   function kind(value: Input["kind"]) {
     update({
       kind: value,
       ...(value === "Travel"
-        ? { time: "", durationMinutes: undefined, travelScope: "within_state" }
+        ? {
+            time: "",
+            durationMinutes: undefined,
+            travelScope: "interstate",
+            itinerary: [newStop(false)],
+          }
         : {
             destination: "",
             travelScope: "",
             itineraryShared: false,
+            travelChecklist: undefined,
+            itinerary: undefined,
             endDate: input.date,
           }),
     });
@@ -123,18 +144,23 @@ export function EventEditor({
       setError("Add an event title.");
       return;
     }
+    if (!going.length) {
+      setError("Choose who is going.");
+      return;
+    }
     try {
       reviewedTime(input.date + " " + (input.time || "12:00"), input.timezone);
       reviewedTime(input.endDate + " 12:00", input.timezone);
       if (input.endDate < input.date) throw new Error();
     } catch {
       setError(
-        "Check the dates, 24-hour time and timezone. The end date must not be earlier than the start.",
+        "Check the dates and 24-hour time. The end date must not be earlier than the start.",
       );
       return;
     }
-    if (input.kind === "Travel" && !input.destination.trim()) {
-      setError("Add the travel destination.");
+    const problem = input.kind === "Travel" ? itineraryProblem(input) : "";
+    if (problem) {
+      setError(problem);
       return;
     }
     controller.current?.abort();
@@ -228,17 +254,12 @@ export function EventEditor({
             This records a shared event. It does not change care or grant travel
             consent.
           </Text>
-          <Text className="font-semibold text-ink">Event type</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {eventKinds.map((value) => (
-              <Choice
-                key={value}
-                label={value}
-                selected={input.kind === value}
-                onPress={() => kind(value)}
-              />
-            ))}
-          </View>
+          <SelectField
+            label="Event type"
+            value={input.kind}
+            options={eventKinds}
+            onChange={kind}
+          />
           {input.kind === "Handover" ? (
             <Text className="leading-6 text-muted">
               This adds a calendar note. To change care, send a care swap
@@ -251,6 +272,15 @@ export function EventEditor({
             maxLength={200}
             onChangeText={(title) => update({ title })}
           />
+          <FormField
+            label="Event notes"
+            hint="Optional. Only include details the other parent needs."
+            multiline
+            value={input.notes}
+            maxLength={4000}
+            onChangeText={(notes) => update({ notes })}
+          />
+          {attachments}
           <FormField
             label={input.kind === "Travel" ? "Leaving date" : "Event date"}
             hint="YYYY-MM-DD"
@@ -314,61 +344,20 @@ export function EventEditor({
               </Text>
             </>
           ) : null}
-          <FormField
-            label="Event timezone"
-            hint="Use the family timezone, for example Australia/Melbourne"
-            value={input.timezone}
-            autoCapitalize="none"
-            onChangeText={(timezone) => update({ timezone })}
-          />
           {input.kind === "Travel" ? (
-            <>
-              <FormField
-                label="Destination"
-                value={input.destination}
-                maxLength={200}
-                onChangeText={(destination) => update({ destination })}
-              />
-              <View className="flex-row flex-wrap gap-2">
-                {(
-                  Object.keys(travelScopes) as (keyof typeof travelScopes)[]
-                ).map((value) => (
-                  <Choice
-                    key={value}
-                    label={travelScopes[value]}
-                    selected={input.travelScope === value}
-                    onPress={() => update({ travelScope: value })}
-                  />
-                ))}
-              </View>
-              <Checkbox
-                label="I have shared stay details and an itinerary"
-                checked={input.itineraryShared}
-                onChange={(itineraryShared) => update({ itineraryShared })}
-              />
-            </>
+            <TravelFields input={input} onChange={update} />
           ) : null}
-          <Text className="font-semibold text-ink">Who is going?</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {(Object.keys(participants) as Input["participant"][]).map(
-              (value) => (
-                <Choice
-                  key={value}
-                  label={participantLabels[value]}
-                  selected={input.participant === value}
-                  onPress={() => update({ participant: value })}
-                />
-              ),
-            )}
+          <View className="gap-1">
+            <Text className="font-semibold text-ink">Who is going?</Text>
+            {(["alex", "jordan", "child"] as const).map((person) => (
+              <Checkbox
+                key={person}
+                label={participantLabel(person, parentLabels)}
+                checked={going.includes(person)}
+                onChange={(checked) => choosePerson(person, checked)}
+              />
+            ))}
           </View>
-          <FormField
-            label="Event notes"
-            hint="Only include details the other parent needs."
-            multiline
-            value={input.notes}
-            maxLength={4000}
-            onChangeText={(notes) => update({ notes })}
-          />
         </>
       ) : (
         <>
@@ -386,7 +375,7 @@ export function EventEditor({
                 : ""} · {input.time || "All day"} · {input.timezone}
             </Text>
             <Text className="text-muted">
-              {participantLabels[input.participant]}
+              {participantLabel(input.participant, parentLabels)}
             </Text>
             {input.durationMinutes ? (
               <Text>{input.durationMinutes} minutes</Text>
@@ -397,18 +386,18 @@ export function EventEditor({
                 accepts in Common Ground
               </Text>
             ) : null}
-            {input.destination ? (
-              <Text className="text-ink">{input.destination}</Text>
-            ) : null}
+            {input.itinerary ? <ItineraryView stops={input.itinerary} /> : null}
             {input.notes ? (
               <Text className="leading-6 text-ink">{input.notes}</Text>
             ) : null}
+            {attachmentNames.length ? (
+              <Text className="leading-6 text-ink">
+                Attachments shared with both parents:{" "}
+                {attachmentNames.join(", ")}
+              </Text>
+            ) : null}
           </View>
-          {checking ? (
-            <StatusText>
-              Checking event details…
-            </StatusText>
-          ) : null}
+          {checking ? <StatusText>Checking event details…</StatusText> : null}
           {review?.concerns.map((concern) => (
             <Text key={concern} className="leading-6 text-ink">
               {concern}
@@ -436,7 +425,8 @@ export function EventEditor({
       ) : null}
       {step === 0 ? (
         <Button
-          label="Review event"
+          label={attachmentsBusy ? "Uploading attachment…" : "Review event"}
+          disabled={attachmentsBusy}
           onPress={() => {
             void reviewEvent();
           }}

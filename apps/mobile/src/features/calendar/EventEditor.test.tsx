@@ -4,7 +4,13 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { EventEditor } from "./EventEditor";
+
+jest.mock("@/api/client", () => ({
+  listTravelRegions: async () => ({ regions: [] }),
+  listTravelCities: async () => ({ cities: [] }),
+}));
 
 test("keeps an uncertain shared event frozen and retries the same command", async () => {
   const save = jest
@@ -27,6 +33,7 @@ test("keeps an uncertain shared event frozen and retries the same command", asyn
       onCancel={jest.fn()}
     />,
   );
+  expect(screen.queryByLabelText("Event timezone")).toBeNull();
   fireEvent.changeText(screen.getByLabelText("Event title"), "School concert");
   fireEvent.press(screen.getByRole("button", { name: "Review event" }));
   await screen.findByRole("button", { name: "Save shared event" });
@@ -62,28 +69,34 @@ test("keeps an uncertain shared event frozen and retries the same command", asyn
 
 test("requires review of travel concerns and binds the save to the checked plan", async () => {
   const save = jest.fn().mockResolvedValue(undefined);
+  const client = new QueryClient({
+    defaultOptions: { queries: { gcTime: Infinity } },
+  });
   render(
-    <EventEditor
-      date="2026-12-18"
-      timezone="Australia/Melbourne"
-      check={async () => ({
-        documentId: "reviewed-plan",
-        concerns: ["Your applied document requires 21 days of notice."],
-        confirmationRequired: true,
-      })}
-      save={save}
-      makeCommandId={() => "trip-one"}
-      onSaved={jest.fn()}
-      onCancel={jest.fn()}
-    />,
+    <QueryClientProvider client={client}>
+      <EventEditor
+        date="2026-12-18"
+        timezone="Australia/Melbourne"
+        check={async () => ({
+          documentId: "reviewed-plan",
+          concerns: ["Your applied document requires 21 days of notice."],
+          confirmationRequired: true,
+        })}
+        save={save}
+        makeCommandId={() => "trip-one"}
+        onSaved={jest.fn()}
+        onCancel={jest.fn()}
+      />
+    </QueryClientProvider>,
   );
+  fireEvent.press(screen.getByRole("button", { name: "Event type" }));
   fireEvent.press(screen.getByRole("radio", { name: "Travel" }));
   fireEvent.changeText(
     screen.getByLabelText("Event title"),
     "Trip to Adelaide",
   );
-  fireEvent.changeText(screen.getByLabelText("Destination"), "Adelaide");
-  fireEvent.press(screen.getByRole("radio", { name: "Interstate" }));
+  fireEvent.press(screen.getByRole("button", { name: "State or territory" }));
+  fireEvent.press(screen.getByRole("radio", { name: "South Australia" }));
   fireEvent.press(screen.getByRole("button", { name: "Review event" }));
   await screen.findByText("Your applied document requires 21 days of notice.");
   expect(
@@ -98,7 +111,7 @@ test("requires review of travel concerns and binds the save to the checked plan"
       expect.objectContaining({
         kind: "Travel",
         travelScope: "interstate",
-        destination: "Adelaide",
+        destination: "South Australia",
         checkedDocumentId: "reviewed-plan",
         confirmed: true,
       }),

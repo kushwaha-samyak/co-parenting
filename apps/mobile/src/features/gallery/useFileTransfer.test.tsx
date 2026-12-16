@@ -257,3 +257,20 @@ test("a filed upload keeps its type prefix and extension within the name limit",
   expect(name).toMatch(/^Parenting plan - x+\.jpg$/);
   hook.unmount();
 });
+
+test("a caller that receives the file gets the verified record, also after a retry", async () => {
+  const ready = { id: "upload", status: "ready" } as never;
+  jest
+    .mocked(completeUpload)
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValue(ready);
+  const onReady = jest.fn();
+  const hook = mount();
+  await act(() => hook.result.current.upload("files", undefined, "", onReady));
+  expect(onReady).not.toHaveBeenCalled();
+  expect(hook.result.current.canRetry).toBe(true);
+  await act(() => hook.result.current.retry());
+  expect(onReady).toHaveBeenCalledTimes(1);
+  expect(onReady).toHaveBeenCalledWith(ready);
+  expect(hook.result.current.message).toBe("");
+});

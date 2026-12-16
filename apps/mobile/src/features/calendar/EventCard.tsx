@@ -1,14 +1,24 @@
-import { calendarActorLabel } from "./labels";
+import {
+  calendarActorLabel,
+  exportStateLabels,
+  invitationStateLabels,
+  participantLabel,
+  type ParentLabels,
+} from "./labels";
 import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
-import { participants } from "./EventEditor";
+import { ActionRow } from "@/ui/ActionRow";
 import { StatusText } from "@/ui/StatusText";
 export function EventCard({
   event,
   exportState,
+  onOpen,
+  parentLabels,
 }: {
   event: components["schemas"]["CalendarEvent"];
   exportState?: components["schemas"]["CalendarExport"]["state"];
+  onOpen?: () => void;
+  parentLabels?: ParentLabels;
 }) {
   const value = event.details;
   return (
@@ -28,7 +38,7 @@ export function EventCard({
       {value.durationMinutes ? (
         <Text className="text-muted">{value.durationMinutes} minutes</Text>
       ) : null}
-      <Text className="text-muted">{participants[value.participant]}</Text>
+      <Text className="text-muted">{participantLabel(value.participant, parentLabels)}</Text>
       {value.endDate !== value.date ? (
         <Text className="text-muted">
           {value.date} to {value.endDate}
@@ -38,7 +48,12 @@ export function EventCard({
         <Text className="text-ink">Destination: {value.destination}</Text>
       ) : null}
       {value.notes ? (
-        <Text className="leading-6 text-ink">{value.notes}</Text>
+        <Text
+          className="leading-6 text-ink"
+          numberOfLines={onOpen ? 3 : undefined}
+        >
+          {value.notes}
+        </Text>
       ) : null}
       {event.review.concerns.map((concern) => (
         <Text key={concern} className="text-sm leading-5 text-muted">
@@ -47,30 +62,14 @@ export function EventCard({
       ))}
       {exportState ? (
         <StatusText className="text-sm text-muted">
-          {
-            {
-              pending: "Google Calendar sync pending",
-              leased: "Google Calendar sync pending",
-              done: "Google Calendar accepted this event",
-              attention: "Google Calendar sync needs review",
-              failed: "Google Calendar sync needs review",
-              skipped: "Calendar export stopped",
-            }[exportState]
-          }
+          {exportStateLabels[exportState]}
         </StatusText>
       ) : null}
       {event.invitation ? (
         <StatusText
           className="text-sm font-semibold text-forest"
         >
-          {
-            {
-              pending: "Awaiting invitation response",
-              accepted: "Invitation accepted",
-              declined: "Invitation declined",
-              expired: "Invitation expired",
-            }[event.invitation.state]
-          }
+          {invitationStateLabels[event.invitation.state]}
         </StatusText>
       ) : null}
       {value.inviteParents && value.invitationMode !== "app" ? (
@@ -82,6 +81,13 @@ export function EventCard({
       <Text className="text-xs text-muted">
         Added by {calendarActorLabel(event.createdBy)}
       </Text>
+      {onOpen ? (
+        <ActionRow
+          label="View details"
+          accessibilityLabel={`View details of ${value.title}`}
+          onPress={onOpen}
+        />
+      ) : null}
     </View>
   );
 }

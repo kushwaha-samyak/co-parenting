@@ -252,6 +252,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/travel-regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Names to help fill in a trip outside Australia. Comes from a public list, is not a legal or verified catalogue, and can be empty. The chosen country is not sent to the list's provider. */
+        get: operations["listTravelRegions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{eventId}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        /** @description Files attached to an event that the caller can currently open. A removed or no longer shared file is left out. */
+        get: operations["listEventAttachments"];
+        put?: never;
+        /** @description Attaches the caller's own verified file and shares it, read-only, with the event's current members. Repeating the same request returns the same attachment and never renews a share that was stopped. */
+        post: operations["attachEventFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/travel-cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description City and place names for a listed state or region, or for a whole country when no region is given. Suggestions from a public list, which can be empty. An unlisted region returns an empty list and is never sent to the list's provider. */
+        get: operations["listTravelCities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events": {
         parameters: {
             query?: never;
@@ -1469,6 +1523,32 @@ export interface components {
         };
         /** @enum {string} */
         EventKind: "School" | "Reminder" | "Health" | "Travel" | "Activities" | "Handover" | "Other";
+        TravelRegions: {
+            regions: string[];
+        };
+        TravelCities: {
+            cities: string[];
+        };
+        EventAttachmentInput: {
+            fileId: string;
+        };
+        TripStop: {
+            country: string;
+            /** @description Required for a trip inside Australia. */
+            region: string;
+            city: string;
+            /** @description Blank when not yet known. */
+            arriveOn: string;
+            /** @description Blank when not yet known. */
+            leaveOn: string;
+            /** @enum {string} */
+            transport: "" | "flight" | "train" | "bus" | "car" | "ferry" | "other";
+            /** @description How the travellers reach this stop, such as a flight number. */
+            transportDetails: string;
+            stay: string;
+        };
+        /** @enum {string} */
+        TravelChecklistItem: "dates_shared" | "transport_booked" | "contact_shared" | "health_ready" | "passport_valid" | "entry_checked" | "insurance_arranged" | "consent_checked";
         EventInput: {
             kind: components["schemas"]["EventKind"];
             title: string;
@@ -1495,6 +1575,10 @@ export interface components {
             /** @enum {string} */
             travelScope: "" | "within_state" | "interstate" | "overseas";
             itineraryShared: boolean;
+            /** @description Preparation steps the creating parent ticked for a Travel event. A coordination aid only; never evidence of consent, authority or permission to travel. Each step must apply to the travel scope. */
+            travelChecklist?: components["schemas"]["TravelChecklistItem"][];
+            /** @description Ordered stops for a Travel event. Shared coordination details only; never consent or permission to travel, and never sent to connected calendars. */
+            itinerary?: components["schemas"]["TripStop"][];
             confirmed: boolean;
             /** @description Must match the current applied version for a Travel event. */
             checkedDocumentId: string;
@@ -2486,6 +2570,149 @@ export interface operations {
             };
             409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listTravelRegions: {
+        parameters: {
+            query: {
+                /** @description ISO 3166-1 alpha-2 country code */
+                country: string;
+            };
+            header: {
+                "X-Local-Parent": components["parameters"]["LocalParent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description States or regions in alphabetical order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravelRegions"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listEventAttachments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Attached files, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileRecord"][];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    attachEventFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventAttachmentInput"];
+            };
+        };
+        responses: {
+            /** @description The attached file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileRecord"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
+            /** @description Event or file unavailable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The upload is incomplete or the event has ten attachments. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["Unavailable"];
+        };
+    };
+    listTravelCities: {
+        parameters: {
+            query: {
+                /** @description ISO 3166-1 alpha-2 country code */
+                country: string;
+                /** @description A name returned by listTravelRegions */
+                region?: string;
+            };
+            header: {
+                "X-Local-Parent": components["parameters"]["LocalParent"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cities and places in alphabetical order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TravelCities"];
+                };
+            };
+            400: components["responses"]["Invalid"];
+            403: components["responses"]["FamilyAuthorityReviewRequired"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["Unavailable"];
         };

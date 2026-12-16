@@ -32,6 +32,7 @@ type Pending = {
   command: string;
   group: string;
   recordId?: string;
+  onReady?: (record: FileRecord) => void;
 };
 
 class FileTransferError extends Error {}
@@ -112,12 +113,19 @@ export function useFileTransfer() {
     }
   }
 
+  // The caller decides what happens next, so the general "saved" message would mislead.
+  function deliver(current: Pending, saved: FileRecord) {
+    if (!current.onReady) return;
+    setMessage("");
+    current.onReady(saved);
+  }
+
   async function transfer() {
     const current = pending.current;
     if (!current || !active()) return;
     if (current.recordId) {
       try {
-        await completeUpload(current.group, current.recordId);
+        const saved = await completeUpload(current.group, current.recordId);
         if (!active()) return;
         removePickerCopy(current.file.uri);
         pending.current = null;
@@ -125,6 +133,7 @@ export function useFileTransfer() {
           setCanRetry(false);
           setMessage("Saved upload verified.");
           await refresh(current.group);
+          if (active()) deliver(current, saved);
         }
         return;
       } catch (error) {
@@ -140,6 +149,7 @@ export function useFileTransfer() {
       : await prepareUpload(current.group, current.input, current.command);
     if (!active()) return;
     current.recordId = ticket.file.id;
+    let saved = ticket.file;
     if (ticket.file.status !== "ready") {
       const uploadController = new AbortController();
       controller.current = uploadController;
@@ -166,7 +176,7 @@ export function useFileTransfer() {
         clearTimeout(timer);
       }
       if (!active()) return;
-      await completeUpload(current.group, ticket.file.id);
+      saved = await completeUpload(current.group, ticket.file.id);
     }
     if (!active()) return;
     removePickerCopy(current.file.uri);
@@ -179,6 +189,7 @@ export function useFileTransfer() {
         ? "Saved to the family docket."
         : "Saved privately. Open the file to share it.",
     );
+    deliver(current, saved);
   }
 
   async function choose(
@@ -186,6 +197,7 @@ export function useFileTransfer() {
     existing?: FileRecord,
     familyId?: string,
     namePrefix = "",
+    onReady?: Pending["onReady"],
   ) {
     const asset = await pickGalleryFile(source);
     if (!asset) return;
@@ -240,6 +252,7 @@ export function useFileTransfer() {
         command: Crypto.randomUUID(),
         group: account.group.id,
         recordId: existing?.id,
+        onReady,
       };
       setCanRetry(true);
     } catch (error) {
@@ -268,7 +281,8 @@ export function useFileTransfer() {
       source: UploadSource = "files",
       familyId?: string,
       namePrefix?: string,
-    ) => run(() => choose(source, undefined, familyId, namePrefix)),
+      onReady?: Pending["onReady"],
+    ) => run(() => choose(source, undefined, familyId, namePrefix, onReady)),
     resume: (record: FileRecord) => run(() => choose("files", record)),
     retry: () => run(transfer),
     checkSaved: (record: FileRecord) =>

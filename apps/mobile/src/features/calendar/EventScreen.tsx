@@ -1,9 +1,13 @@
 import { routeDate } from "./routeDate";
-import { Text } from "react-native";
+import { useState } from "react";
+import { Alert, Text } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
+import type { components } from "@/api/openapi.gen";
 import {
+  APIError,
+  attachEventFile,
   checkEvent,
   listDocuments,
   saveEvent,
@@ -13,10 +17,32 @@ import { useAccount } from "@/features/auth/HostedGate";
 import { hosted } from "@/features/auth/session";
 import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
+import { DraftAttachments } from "./DraftAttachments";
 import { EventEditor } from "./EventEditor";
 import { useCareParentLabels } from "./useCareParentLabels";
 import { familyDate } from "./familyClock";
+type FileRecord = components["schemas"]["FileRecord"];
+
+/**
+ * Attaches files to a saved event and returns the names that were refused.
+ * Unknown results are thrown, so the editor retries the same event safely.
+ */
+async function attachAll(eventId: string, files: FileRecord[]) {
+  const refused: string[] = [];
+  for (const file of files) {
+    try {
+      await attachEventFile(eventId, file.id);
+    } catch (error) {
+      if (!(error instanceof APIError) || error.status >= 500) throw error;
+      refused.push(file.name);
+    }
+  }
+  return refused;
+}
+
 export function EventScreen() {
+  const [files, setFiles] = useState<FileRecord[]>([]);
+  const [uploading, setUploading] = useState(false);
   const account = useAccount();
   const parentLabels = useCareParentLabels();
   const members = useQuery({
@@ -75,10 +101,41 @@ export function EventScreen() {
           check={(input, signal) => checkEvent("alex", input, signal)}
           save={async (input, key) => {
             const saved = await saveEvent("alex", input, key);
+            const refused = await attachAll(saved.id, files);
+            if (refused.length)
+              Alert.alert(
+                "Event saved without every attachment",
+                `${refused.join(", ")} could not be attached. Open the event to try again.`,
+              );
             void client.invalidateQueries({ queryKey: ["calendar-exports"] });
             return saved;
           }}
           makeCommandId={Crypto.randomUUID}
+          attachmentNames={files.map((file) => file.name)}
+          attachmentsBusy={uploading}
+          attachments={
+            account ? (
+              <DraftAttachments
+                files={files}
+                onAdd={(file) =>
+                  setFiles((current) => [
+                    ...current.filter((item) => item.id !== file.id),
+                    file,
+                  ])
+                }
+                onRemove={(id) =>
+                  setFiles((current) =>
+                    current.filter((item) => item.id !== id),
+                  )
+                }
+                onBusy={setUploading}
+              />
+            ) : (
+              <Text className="leading-6 text-muted">
+                Sign in to add attachments.
+              </Text>
+            )
+          }
           onCancel={close}
           onSaved={() => {
             void client.invalidateQueries({ queryKey: ["events"] });
