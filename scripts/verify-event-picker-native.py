@@ -33,7 +33,7 @@ def main():
         '-e', f'APP_ID={app}', '-e', f'EVENT_TITLE={title}',
         '-e', f'EVIDENCE_PATH={args.evidence}',
         str(root / 'apps/mobile/e2e/calendar/event-pickers.yaml'),
-    ], check=True, env=env, timeout=600)
+    ], check=True, env=env, timeout=900)
     request = urllib.request.Request(args.api_url.rstrip('/') + '/api/v1/events?month=2026-12', headers={'X-Local-Parent': 'alex'})
     with urllib.request.urlopen(request, timeout=15) as response:
         events = json.load(response)

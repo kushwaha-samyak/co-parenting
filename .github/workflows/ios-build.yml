@@ -124,12 +124,31 @@ jobs:
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           chmod +x "$RUNNER_TEMP/maestro/bin/maestro"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Build isolated API for picker acceptance
+        if: inputs.picker_acceptance
+        timeout-minutes: 15
+        working-directory: services/api
+        run: go build -o "$RUNNER_TEMP/picker-api" ./cmd/api
+      - name: Boot hosted picker simulator
+        if: inputs.picker_acceptance
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; d=json.load(sys.stdin); runtimes=sorted((r for r in d["devices"] if ".iOS-" in r),key=lambda r:tuple(int(n) for n in r.split("iOS-")[-1].split("-")),reverse=True); print(next(x["udid"] for r in runtimes for x in d["devices"][r] if x["isAvailable"] and x["name"].startswith("iPhone")))')
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$RUNNER_TEMP/ios-derived/Build/Products/Release-iphonesimulator/CoParenting.app"
+          xcrun simctl ui "$device" content_size extra-extra-extra-large
+          echo "PICKER_DEVICE_ID=$device" >> "$GITHUB_ENV"
       - name: Verify event pickers on iOS with persisted readback
         if: inputs.picker_acceptance
+        timeout-minutes: 15
+        env:
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: "300000"
+          MAESTRO_DISABLE_UPDATE_CHECK: "true"
         working-directory: .
         run: |
           set -euo pipefail
-          (cd services/api && go build -o "$RUNNER_TEMP/picker-api" ./cmd/api)
           "$RUNNER_TEMP/picker-api" -listen 127.0.0.1:8097 -data "$RUNNER_TEMP/picker-family.json" > "$RUNNER_TEMP/picker-api.log" 2>&1 &
           api_pid=$!
           trap 'kill "$api_pid" 2>/dev/null || true' EXIT
@@ -145,12 +164,7 @@ jobs:
           else:
               raise SystemExit('Isolated API did not become ready')
           PY
-          device=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for runtime,items in d["devices"].items() if ".iOS-" in runtime for x in items if x["isAvailable"] and x["name"].startswith("iPhone")))')
-          xcrun simctl boot "$device"
-          xcrun simctl bootstatus "$device" -b
-          xcrun simctl install "$device" "$RUNNER_TEMP/ios-derived/Build/Products/Release-iphonesimulator/CoParenting.app"
-          xcrun simctl ui "$device" content_size extra-extra-extra-large
-          python3 scripts/verify-event-picker-native.py --platform ios --device "$device" --evidence "$RUNNER_TEMP/picker-evidence"
+          python3 scripts/verify-event-picker-native.py --platform ios --device "$PICKER_DEVICE_ID" --evidence "$RUNNER_TEMP/picker-evidence"
       - name: Upload picker acceptance evidence
         if: always() && inputs.picker_acceptance
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
