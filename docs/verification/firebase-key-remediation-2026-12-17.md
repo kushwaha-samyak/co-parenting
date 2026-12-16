@@ -25,7 +25,16 @@ includes that local file; fork checks and iOS workflows receive no secret.
 Malformed, empty, foreign-app and server-credential payloads fail without being
 written or logged. The focused writer/store/workflow tests passed. Expo Doctor
 also passed all 21 checks with no local client file, verifying fork/iOS checks
-need no replacement secret. Full build/history/revocation results are pending.
+need no replacement secret. `./scripts/check.sh` passed from a clean detached worktree (the original
+checkout contains an unrelated ignored Go helper that fails its gofmt scan).
+The gate passed Go race/vet/build/vulnerability checks, typecheck/lint,
+78 suites / 514 tests on the iOS Jest preset and separately the Android preset,
+21/21 Expo Doctor checks, and delivery tests. A two-commit redacted Gitleaks
+scan reported no new leaks. The seven newly merged main tests expecting typed
+event fields failed first, then passed after conversion to real picker
+interactions: impossible dates, unknown timezone search, disabled earlier travel
+return and 0/1/1440/1441-minute duration boundaries remain asserted. Full signed
+replacement build/history/revocation results are pending.
 
 Replacement instructions and direct console links are in
 [the client configuration guide](../../apps/mobile/firebase/README.md).
