@@ -75,7 +75,8 @@
           }
         }
       ],
-      "./plugins/withPushPrivacy"
+      "./plugins/withPushPrivacy",
+      "./plugins/withAndroidBuildMemory"
     ],
     "experiments": {
       "typedRoutes": true,

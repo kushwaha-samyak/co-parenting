@@ -119,12 +119,14 @@ containing `tesserix`, `sam123ben` or `samyak`, use
 conventional commit subject under 72 characters; never add AI attribution or
 `Co-Authored-By` metadata.
 
-## Public repository and development CI
+## Repository visibility and development CI
 
-On 14 December 2026, the owner explicitly approved keeping
-`kushwaha-samyak/co-parenting` public. This supersedes the earlier temporary-public
-CI workflow and its requirement to restore private visibility. Leave this
-repository public unless the owner explicitly requests a visibility change.
+On 17 December 2026, the owner explicitly requested temporary public visibility
+to run the named build/deployment checks, followed by restoring private
+visibility when those checks finish. This supersedes the 14 December request to
+keep `kushwaha-samyak/co-parenting` public. Keep the repository private after the
+authorised temporary CI window; future visibility changes require explicit
+owner instruction.
 
 - Before publication of changes, inspect source and Git history for credentials,
   secrets and private family data. Resolve findings before publishing; keep
