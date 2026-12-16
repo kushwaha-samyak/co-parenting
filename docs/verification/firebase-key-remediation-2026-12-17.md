@@ -17,7 +17,8 @@ A replacement was created with identical restrictions. Its value was transferred
 programmatically into repository Actions secret ANDROID_GOOGLE_SERVICES_JSON
 without displaying it. A synthetic Firebase installation using the replacement
 was accepted (HTTP 200); returned credentials were not displayed or retained.
-The prior key remains active until the replacement binary is verified.
+The prior key was retained only until the replacement binary was verified;
+revocation is now confirmed below.
 
 Android build/explicit Play workflows now materialize the ignored client JSON
 with owner-only permissions and validate the project/package. The EAS upload
@@ -41,4 +42,41 @@ Replacement instructions and direct console links are in
 Distributed Android binaries necessarily contain a client API key. Source secret
 storage does not replace Google's application/API restrictions or app authorization.
 History rewriting cannot erase independent clones or GitHub cached pull-request
-references; those need separate cache removal by GitHub Support if retained.
+references. GitHub still serves the old commit by hash; the owner explicitly
+accepted that remaining cache limitation after confirmed revocation.
+
+
+## Completed rotation and history audit
+
+The existing emulator's debug binary rebuilt successfully. Before installing in
+place, the signer matched the installed app; resource inspection confirmed the
+replacement key was present and the old value absent. Signed-in navigation
+reopened after installation, app/session data were preserved, and font scale
+remained 1.0. No new emulator was created.
+
+The exact old Google key was deleted only after these checks. An independent
+Firebase request rejected it as invalid (HTTP 400), while the replacement still
+registered successfully (HTTP 200). GitHub alert #1 read back resolved/revoked.
+Neither key value was displayed. ANDROID_GOOGLE_SERVICES_JSON contains the
+replacement; no new AWS secret service/cost was introduced.
+
+A protected mirror rewrote 45 affected branch/tag refs atomically with explicit
+leases. All names were preserved and no branch protection setting changed.
+The audit scanned 3,979 reachable objects, found zero old/new credential matches,
+and found no commits for the removed client JSON path. Latest main's source
+tree was identical before/after rewriting (67e43ef after the rewrite). Recovery
+bundle and redacted evidence remain owner-only under the local private temporary
+remediation directory. Collaborators must use rewritten history; do not merge
+old history back into it.
+
+## EAS archive correction
+
+Signed CI runs 49934850187 / 49935548049 failed because EAS CLI 28.2.0 reads
+.easignore from the Git repository root, not apps/mobile. The initial app-local
+rule therefore did not include the ignored client file. A synthetic fixture
+using the actual pinned EAS GitClient archiver reproduced the omission first.
+Moving the policy to root fixes inclusion while excluding local environment
+files, signing credentials, generated native folders and Git metadata. The same
+real archiver regression is required before APK/Play builds; it never copies or
+reads the real client configuration. Focused writer/store/archive and workflow
+checks passed. Final hosted signed APK and iOS runtime acceptance remain pending.

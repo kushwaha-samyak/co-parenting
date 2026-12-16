@@ -5,7 +5,7 @@ workflows materialize it from the repository Actions secret
 `ANDROID_GOOGLE_SERVICES_JSON` using `scripts/materialize-firebase-client.py`.
 The writer checks project/package identity, refuses server credentials, writes
 with owner-only permissions and never logs the configuration. Fork checks and
-iOS builds do not receive the secret. `.easignore` includes the materialized file
+iOS builds do not receive the secret. The repository-root `.easignore` includes the materialized file
 in the private Android build upload; do not commit it.
 
 For local Android builds, download the Android app's google-services.json from

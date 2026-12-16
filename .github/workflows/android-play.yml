@@ -43,6 +43,8 @@ jobs:
         run: python3 -m unittest scripts/test_mobile_release.py scripts/test_mobile_store_config.py scripts/test_mobile_workflow.py
       - name: Install pinned EAS CLI
         run: npm install --global eas-cli@28.2.0
+      - name: Verify EAS archive includes only the intended private client
+        run: python3 -m unittest scripts/test_eas_archive.py
       - name: Build and publish the exact commit to Play internal testing
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
