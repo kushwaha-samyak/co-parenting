@@ -28,6 +28,7 @@ def main():
     subprocess.run([
         'maestro', 'test', '--udid', args.device,
         '--debug-output', str(args.evidence / 'maestro'),
+        '--test-output-dir', str(args.evidence / 'run'),
         '--format', 'junit', '--output', str(args.evidence / 'junit.xml'),
         '-e', f'APP_ID={app}', '-e', f'EVENT_TITLE={title}',
         '-e', f'EVIDENCE_PATH={args.evidence}',

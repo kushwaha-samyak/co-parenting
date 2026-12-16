@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef } from "react";
-import { Alert, BackHandler } from "react-native";
+import { Alert, BackHandler, Keyboard } from "react-native";
 
 export type DraftExit = { locked: boolean; leave: () => void };
 /** Lets an open draft take over the back arrow of the Screen around it. */
@@ -50,7 +50,13 @@ export function useDiscardDraft({
   useEffect(() => {
     latest.current = discard;
   });
-  useAndroidBack(true, discard);
+  useAndroidBack(true, () => {
+    if (Keyboard.isVisible()) {
+      Keyboard.dismiss();
+      return;
+    }
+    discard();
+  });
   useEffect(() => {
     register?.({ locked, leave: () => latest.current() });
     return () => register?.(undefined);
