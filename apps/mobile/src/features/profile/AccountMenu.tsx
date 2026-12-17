@@ -95,7 +95,7 @@ function MenuFrame({
           Keyboard.dismiss();
           setOpen(true);
         }}
-        className="h-12 w-12 items-center justify-center rounded-full bg-forest-soft"
+        className="h-12 w-11 items-center justify-center"
         style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
       >
         <Icon
@@ -131,7 +131,7 @@ function MenuFrame({
           >
             <ScrollView
               accessibilityViewIsModal
-              className="mt-12 w-80 max-w-full rounded-3xl border border-forest/10 bg-white"
+              className="mt-12 w-80 max-w-full rounded-3xl border border-line bg-white"
               keyboardShouldPersistTaps="handled"
               style={{ flexGrow: 0, maxHeight: "85%" }}
               contentContainerStyle={{ padding: 16, gap: 4 }}

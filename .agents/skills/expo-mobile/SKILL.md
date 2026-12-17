@@ -32,7 +32,7 @@ For API, worker, mobile data-flow and delivery changes, load the repository
 
 ## Native interaction and recovery
 
-Keep the five-tab paper/forest language and persistent safety actions. Use
+Follow [the design system](../../../docs/design/design-system.md) (read its code map first), keep the five tabs and persistent safety actions. Use
 accessible roles, labels and selected/disabled states, safe areas, keyboard-aware
 forms, at least 44-point targets, enlarged text and reduced motion. Test the
 keyboard open and actual platform back behavior. Use virtualized lists for

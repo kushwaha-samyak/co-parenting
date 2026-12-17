@@ -189,7 +189,7 @@ export function SwapEditor({
           ) : null}
           {preview ? (
             <>
-              <View className="gap-3 rounded-3xl bg-white p-5">
+              <View className="gap-3">
                 <Text className="text-xl font-semibold text-ink">
                   Overnight care: {parentNames[preview.from]} →{" "}
                   {parentNames[preview.to]}

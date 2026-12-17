@@ -13,7 +13,7 @@ export function SupportScreen() {
         contentContainerStyle={{ padding: 20, gap: 20 }}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="gap-4 rounded-3xl bg-white p-5">
+        <View className="gap-4 rounded-[20px] bg-forest-soft p-5">
           <Text
             accessibilityRole="header"
             className="text-xl font-semibold text-ink"
@@ -26,7 +26,7 @@ export function SupportScreen() {
             browser history can remain.
           </Text>
         </View>
-        <View className="gap-3 rounded-3xl bg-white p-4">
+        <View className="gap-3">
           <Button
             variant="text"
             label="How message checks work"

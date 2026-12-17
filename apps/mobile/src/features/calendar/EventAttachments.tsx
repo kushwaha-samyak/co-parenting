@@ -15,7 +15,7 @@ type FileRecord = components["schemas"]["FileRecord"];
 export function EventAttachments({ eventId }: { eventId: string }) {
   const account = useAccount();
   return (
-    <View className="gap-3 rounded-3xl bg-white p-5">
+    <View className="gap-3">
       <Text
         accessibilityRole="header"
         className="text-lg font-semibold text-ink"

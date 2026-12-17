@@ -30,7 +30,7 @@ export function ParentTitlesScreen() {
           days”. Only you see this, on this device.
         </Text>
         {groups.map(({ heading, name, preference }) => (
-          <View key={heading} className="gap-3 rounded-3xl bg-white p-5">
+          <View key={heading} className="gap-3">
             <Text
               accessibilityRole="header"
               className="text-lg font-semibold text-ink"

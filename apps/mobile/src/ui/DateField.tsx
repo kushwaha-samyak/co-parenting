@@ -183,7 +183,7 @@ function DatePicker({
             })}
           </View>
         ) : (
-          <View className="gap-2 rounded-3xl bg-white p-2">
+          <View className="gap-2 rounded-2xl border border-line bg-white p-2">
             <View className="flex-row">
               {["M", "T", "W", "T", "F", "S", "S"].map((day, i) => (
                 <Text

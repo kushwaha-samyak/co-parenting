@@ -9,6 +9,7 @@ module.exports = {
         forest: { DEFAULT: themed("forest"), soft: themed("forest-soft") },
         ink: themed("ink"),
         paper: themed("paper"),
+        line: themed("line"),
         muted: themed("muted"),
         care: { DEFAULT: themed("care"), ink: themed("care-ink") },
         urgent: { DEFAULT: "#9B1C1C", soft: "#FDE7E7" },

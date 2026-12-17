@@ -38,7 +38,7 @@ export function ParentingApproachScreen() {
                 accessibilityHint={approaches[id].detail}
                 accessibilityState={{ checked: selected }}
                 onPress={() => setUnsaved(!choose(id))}
-                className={`flex-row items-center gap-3 rounded-3xl border-2 bg-white p-4 ${selected ? "border-forest" : "border-gray-200"}`}
+                className={`flex-row items-center gap-3 rounded-2xl border-2 bg-white p-4 ${selected ? "border-forest" : "border-gray-200"}`}
                 style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
               >
                 <View className="flex-1 gap-1">
@@ -71,7 +71,7 @@ export function ParentingApproachScreen() {
           </Text>
         ) : null}
         {approach ? (
-          <View className="rounded-3xl bg-white p-5">
+          <View>
             <Text
               accessibilityRole="header"
               className="pb-1 text-lg font-semibold text-ink"

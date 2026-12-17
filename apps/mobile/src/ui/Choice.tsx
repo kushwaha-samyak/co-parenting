@@ -19,7 +19,7 @@ export function Choice({
       accessibilityState={{ checked: selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`min-h-12 justify-center rounded-full border px-4 py-3 ${selected ? "border-forest bg-forest" : "border-gray-300 bg-white"}`}
+      className={`min-h-12 justify-center rounded-full border px-4 py-3 ${selected ? "border-ink bg-ink" : "border-gray-300 bg-white"}`}
       style={({ pressed }) => ({
         opacity: disabled ? 0.45 : pressed ? 0.7 : 1,
       })}

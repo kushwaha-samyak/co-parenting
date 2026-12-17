@@ -143,7 +143,7 @@ export function DocumentsScreen() {
           }
           ListEmptyComponent={
             !library.isPending && !library.isError ? (
-              <View className="gap-3 rounded-3xl bg-white p-5">
+              <View className="gap-3">
                 <Text className="text-xl font-semibold text-ink">
                   Your documents start here
                 </Text>
@@ -155,7 +155,7 @@ export function DocumentsScreen() {
             ) : null
           }
           renderItem={({ item }) => (
-            <View className="gap-3 rounded-3xl bg-white p-5">
+            <View className="gap-3">
               <Text className="text-sm font-semibold text-forest">
                 {item.id === library.data?.appliedDocumentId
                   ? "APPLIED TO CARE"

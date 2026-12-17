@@ -386,7 +386,7 @@ export function EventEditor({
         </>
       ) : (
         <>
-          <View className="gap-3 rounded-3xl bg-white p-5">
+          <View className="gap-3">
             <Text className="text-sm font-semibold text-forest">
               {input.kind}
             </Text>

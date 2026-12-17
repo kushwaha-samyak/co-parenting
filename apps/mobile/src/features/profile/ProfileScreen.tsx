@@ -110,7 +110,7 @@ export function ProfileScreen() {
           </>
         ) : profile.data ? (
           <>
-            <View className="flex-row items-center gap-4 rounded-3xl bg-white p-4">
+            <View className="flex-row items-center gap-4 rounded-2xl border border-line bg-white p-4">
               {profile.data.photoUrl ? (
                 <PrivateImage
                   source={{ uri: profile.data.photoUrl }}
@@ -147,7 +147,7 @@ export function ProfileScreen() {
                 {notice}
               </StatusText>
             ) : null}
-            <View className="gap-1 rounded-3xl bg-white p-4">
+            <View className="gap-1 rounded-2xl border border-line bg-white p-4">
               {editingName ? (
                 <View className="gap-3">
                   <FormField

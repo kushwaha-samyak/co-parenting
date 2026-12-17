@@ -13,7 +13,7 @@ export function AboutScreen() {
       onBack={() => (router.canGoBack() ? router.back() : router.replace("/"))}
     >
       <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }}>
-        <View className="gap-3 rounded-3xl bg-white p-5">
+        <View className="gap-3">
           <Text
             accessibilityRole="header"
             className="text-xl font-semibold text-ink"
@@ -31,7 +31,7 @@ export function AboutScreen() {
           ) : null}
         </View>
         {hosted ? (
-          <View className="gap-3 rounded-3xl bg-white p-5">
+          <View className="gap-3">
             <PolicyButtons />
           </View>
         ) : null}

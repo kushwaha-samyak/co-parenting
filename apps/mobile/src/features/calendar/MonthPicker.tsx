@@ -55,7 +55,7 @@ export function MonthPicker({
             Find a past date or plan ahead.
           </Text>
         </View>
-        <View className="gap-5 rounded-3xl bg-white p-4">
+        <View className="gap-5">
           <Button
             label={`Choose year, ${year}`}
             variant="secondary"

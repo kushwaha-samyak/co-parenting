@@ -103,12 +103,12 @@ function RoundAction({
         style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
       >
         <View
-          className={`h-14 w-14 items-center justify-center rounded-full ${strong ? "bg-forest" : "bg-forest-soft"}`}
+          className="h-14 w-full items-center justify-center rounded-2xl bg-forest-soft"
         >
           <Icon
             name={icon}
             size={24}
-            color={strong ? "#FFFFFF" : colors.forest}
+            color={strong ? colors.forest : colors.ink}
           />
         </View>
         <Text className="text-center font-semibold text-sm text-ink">

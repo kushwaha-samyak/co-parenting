@@ -177,7 +177,7 @@ export function Composer({ check, send, makeCommandId, recovery }: Props) {
   }
 
   if (!ready) return (
-    <View className="gap-3 rounded-3xl bg-white p-5">
+    <View className="gap-3">
       <Text accessibilityRole={recoveryError ? "alert" : undefined}>
         {recoveryError
           ? "Protected message recovery could not be loaded. Retry before writing another message."
@@ -188,7 +188,7 @@ export function Composer({ check, send, makeCommandId, recovery }: Props) {
   );
 
   return (
-    <View className="gap-4 rounded-3xl bg-white p-5">
+    <View className="gap-4">
       <Text
         accessibilityRole="header"
         className="text-xl font-semibold text-ink"

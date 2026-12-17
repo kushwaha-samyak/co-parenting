@@ -43,7 +43,7 @@ export function TodayCare({
     name(parent) === "You" ? "you" : name(parent);
   if (!month.documentId)
     return (
-      <View className="gap-2 rounded-3xl bg-paper p-5">
+      <View className="gap-2">
         <Text className="font-bold text-lg text-ink">
           Make room for a shared plan
         </Text>
@@ -74,7 +74,7 @@ export function TodayCare({
   const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return (
     <View
-      className={`gap-1 rounded-[28px] p-5 ${mine ? "bg-forest" : "bg-care"}`}
+      className={`gap-1 rounded-[20px] p-5 ${mine ? "bg-forest" : "bg-care"}`}
     >
       {next ? (
         <Text className={`font-semibold text-base ${text}`}>{status}</Text>
