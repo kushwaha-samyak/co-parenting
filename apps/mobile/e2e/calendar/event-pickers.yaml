@@ -41,15 +41,10 @@ appId: ${APP_ID}
       id: input-Event title
     timeout: 60000
 - takeScreenshot: picker-details-open
-- scrollUntilVisible:
-    element:
-      id: input-Event title
-    direction: DOWN
-    centerElement: true
-- waitForAnimationToEnd
 - tapOn:
     id: input-Event title
 - inputText: ${EVENT_TITLE}
+- assertVisible: ${EVENT_TITLE}
 - tapOn: Done editing
 - scrollUntilVisible:
     element: Event date, 18 December 2026
