@@ -1,2 +1,8 @@
 * @Sam123ben @RanjeetSinghKushwaha
 /.github/ @Sam123ben @RanjeetSinghKushwaha
+
+# Mobile design system: owner-only
+/docs/design/design-system.md @Sam123ben
+/apps/mobile/tailwind.config.js @Sam123ben
+/apps/mobile/src/global.css @Sam123ben
+/apps/mobile/src/ui/theme.tsx @Sam123ben
