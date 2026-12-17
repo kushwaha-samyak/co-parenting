@@ -164,3 +164,19 @@ The native subprocess now has a bounded 30-minute budget inside a 35-minute
 workflow step so startup does not consume the complete journey's execution time.
 This is a synthetic acceptance harness budget, not an application response-time
 claim. iOS native completion is still pending.
+
+
+Run 49961307646 passed title entry, date selection and applying 24 December.
+After toggling all-day, its failing accessibility capture still reported the
+previous checked state with no time control, while the later screenshot showed
+the unchecked control, Event time 09:00 and a restored title keyboard. The next
+scroll had raced the modal/React accessibility update.
+
+The journey now waits for the applied date/time/timezone labels after each
+modal closes, dismisses a restored keyboard only when Done editing is present,
+and waits for the timed control after toggling all-day. Scroll/navigation waits
+are bounded at 60 seconds for this hosted driver. Reopened time and duration
+are scrolled into view separately and still asserted. Exact independent saved
+values remain mandatory. This changes test synchronization, not application
+behavior or the owner's fonts. iOS acceptance remains pending, separately from
+PR verification and the new manual-only build policy.
