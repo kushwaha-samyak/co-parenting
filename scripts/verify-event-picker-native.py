@@ -34,7 +34,7 @@ def main():
             '-e', f'APP_ID={app}', '-e', f'EVENT_TITLE={title}',
             '-e', f'EVIDENCE_PATH={args.evidence}',
             str(root / 'apps/mobile/e2e/calendar/event-pickers.yaml'),
-        ], check=True, env=env, timeout=900)
+        ], check=True, env=env, timeout=1800)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         if args.platform == 'ios':
             try:

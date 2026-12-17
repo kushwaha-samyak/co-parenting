@@ -14,18 +14,24 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: 18 December 2026, care not set.*
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: 18 December 2026, care not set.*
 - scrollUntilVisible:
     element: 18 December 2026
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element: Add event
     direction: UP
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - extendedWaitUntil:
     visible:
@@ -49,56 +55,74 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: Event date, 18 December 2026
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: Event date, 18 December 2026
 - tapOn: 24 December 2026
 - scrollUntilVisible:
     element: Use date
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: Use date
 - scrollUntilVisible:
     element: All-day event
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: All-day event
 - scrollUntilVisible:
     element: Event time, 09:00
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: Event time, 09:00
 - scrollUntilVisible:
     element: Hour 15
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: Hour 15
 - scrollUntilVisible:
     element: Minute 30
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: Minute 30
 - scrollUntilVisible:
     element: Use time
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: Use time
 - scrollUntilVisible:
     element: 45 minutes
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: 45 minutes
 - scrollUntilVisible:
     element: Event timezone, Australia/Melbourne
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: Event timezone, Australia/Melbourne
 - tapOn:
@@ -110,7 +134,9 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: Review event
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: Review event
 - assertVisible: Review shared event
@@ -119,7 +145,9 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: Save shared event
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: Save shared event
 - extendedWaitUntil:
@@ -128,18 +156,24 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: Add event
     direction: UP
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element: 24 December 2026, care not set.*
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - tapOn: 24 December 2026, care not set.*
 - scrollUntilVisible:
     element: ${EVENT_TITLE}
     direction: DOWN
-    centerElement: true
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
 - waitForAnimationToEnd
 - assertVisible: 15:30.*Australia/Brisbane
 - assertVisible: 45 minutes

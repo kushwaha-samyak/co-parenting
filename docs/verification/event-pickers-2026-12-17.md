@@ -148,3 +148,19 @@ showed no keyboard and no Done editing action. The flow now taps the already
 visible input directly and requires the entered title before keyboard dismissal.
 No application runtime, typography or owner settings changed. Native iOS
 save/reopen/readback acceptance remains pending.
+
+
+Run 49957421079 passed title entry (including the entered-value assertion),
+keyboard dismissal and selection of 24 December. It failed the forced-centered,
+100%-visibility scroll predicate for Use date. The captured hierarchy and
+screenshot contained the enabled action at y=699–749, with a scroll indicator
+over its bottom edge. The flow now scrolls slowly only as needed, accepts 60%
+visibility (keeping the tap center inside the visible control) and does not
+force centering. Exact selected values, review/save, reopened UI and independent
+API readback remain mandatory.
+
+The hosted Intel simulator also spends several minutes starting its test driver.
+The native subprocess now has a bounded 30-minute budget inside a 35-minute
+workflow step so startup does not consume the complete journey's execution time.
+This is a synthetic acceptance harness budget, not an application response-time
+claim. iOS native completion is still pending.
