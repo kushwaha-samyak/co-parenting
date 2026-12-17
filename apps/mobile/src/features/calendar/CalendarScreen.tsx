@@ -1,14 +1,13 @@
 import { useTheme } from "@/ui/theme";
 import { useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   getCareMonth,
@@ -70,10 +69,12 @@ export function CalendarScreen() {
   const calendar = useQuery({
     queryKey: ["care", month],
     enabled: library.isSuccess,
+    placeholderData: keepPreviousData,
     queryFn: ({ signal }) => getCareMonth("alex", month, signal),
   });
   const events = useQuery({
     queryKey: ["events", month],
+    placeholderData: keepPreviousData,
     queryFn: ({ signal }) => listEvents("alex", month, signal),
   });
   const failed =
@@ -257,9 +258,11 @@ export function CalendarScreen() {
               </Pressable>
             </View>
             {!failed && (library.isPending || calendar.isPending) ? (
-              <ActivityIndicator
+              <View
+                accessible
                 accessibilityLabel="Loading care calendar"
-                color={colors.forest}
+                accessibilityRole="progressbar"
+                className="h-[390px] rounded-2xl bg-forest-soft opacity-60"
               />
             ) : null}
             {failed ? (
@@ -318,7 +321,12 @@ export function CalendarScreen() {
               ))}
             </ScrollView>
             {events.isPending ? (
-              <Text>Loading shared events…</Text>
+              <View
+                accessible
+                accessibilityLabel="Loading shared events"
+                accessibilityRole="progressbar"
+                className="h-40 rounded-2xl bg-forest-soft opacity-60"
+              />
             ) : events.isError ? (
               <View className="gap-3">
                 <Text accessibilityRole="alert">
