@@ -116,3 +116,11 @@ now centers scroll targets and waits for animation completion, matching the
 repository's existing native document/message flows. No product typography or
 owner device settings changed. Native acceptance remains open until the full
 save/reopen/readback finishes.
+
+
+Run 49945943698 captured a delayed iOS Open in Co-Parenting confirmation over
+Calendar. The optional immediate Open tap had run before that OS prompt appeared.
+The journey now selects 18 December directly in Calendar, then selects the saved
+24 December after returning from the editor. This preserves calendar-default,
+picker, save and reopened-result assertions and removes the unrelated external
+deep-link handshake. The independent persisted-value readback is unchanged.
