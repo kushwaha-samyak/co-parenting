@@ -15,6 +15,7 @@ python3 -m unittest discover -s scripts -p test_api_scopes.py
 
 python3 -m unittest discover -s scripts -p 'test_deploy_development.py'
 python3 -m unittest discover -s scripts -p 'test_workflow_contract.py'
+python3 -m unittest scripts/test_picker_artifact_source.py
 
 node --test services/api/internal/hosted/tests/*.test.cjs
 

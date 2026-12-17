@@ -25,7 +25,18 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: Add event
     direction: UP
-- tapOn: Add event
+- extendedWaitUntil:
+    visible:
+      text: Add event
+      enabled: true
+    timeout: 60000
+- tapOn:
+    text: Add event
+    enabled: true
+- extendedWaitUntil:
+    visible: Event details
+    timeout: 60000
+- takeScreenshot: picker-details-open
 - scrollUntilVisible:
     element:
       id: input-Event title

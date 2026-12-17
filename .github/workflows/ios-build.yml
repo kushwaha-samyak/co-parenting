@@ -12,6 +12,10 @@ on:
         description: Run the event picker journey against an isolated local API
         type: boolean
         default: false
+      reuse_verified_picker_build:
+        description: Reuse the verified picker binary only if runtime inputs match
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -21,6 +25,9 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: macos-26-intel
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: 90
     defaults:
       run:
@@ -56,6 +63,7 @@ jobs:
           npm test
           npx expo-doctor
           python3 -m unittest discover -s ../../scripts -p 'test_*workflow.py'
+          python3 -m unittest discover -s ../../scripts -p 'test_picker_artifact_source.py'
       - name: Load the shared development API configuration
         env:
           PICKER_ACCEPTANCE: ${{ inputs.picker_acceptance }}
@@ -72,11 +80,31 @@ jobs:
             fs.appendFileSync(process.env.GITHUB_ENV, `${key}=${value}\n`);
           }
           JS
+      - name: Load the verified picker simulator artifact
+        if: inputs.reuse_verified_picker_build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PICKER_ACCEPTANCE: ${{ inputs.picker_acceptance }}
+        run: |
+          set -euo pipefail
+          test "$PICKER_ACCEPTANCE" = true
+          python3 ../../scripts/verify-picker-artifact-source.py
+          gh run download 49931211156 --name co-parenting-ios-simulator-9661d8e08f9b9114e902707ba00ec833c76a75f5 --dir "$RUNNER_TEMP/picker-verified"
+          cd "$RUNNER_TEMP/picker-verified"
+          grep -qx 'commit=9661d8e08f9b9114e902707ba00ec833c76a75f5' build.txt
+          shasum -a 256 --check co-parenting-ios-simulator.tar.gz.sha256
+          mkdir -p "$RUNNER_TEMP/ios-derived/Build/Products/Release-iphonesimulator"
+          tar -xzf co-parenting-ios-simulator.tar.gz -C "$RUNNER_TEMP/ios-derived/Build/Products/Release-iphonesimulator"
+          echo 'APP_SOURCE_COMMIT=9661d8e08f9b9114e902707ba00ec833c76a75f5' >> "$GITHUB_ENV"
       - name: Generate the iOS project
+        if: ${{ !inputs.reuse_verified_picker_build }}
         run: npx expo prebuild --platform ios --no-install
       - name: Install native dependencies
+        if: ${{ !inputs.reuse_verified_picker_build }}
         run: pod install --project-directory=ios
       - name: Build a standalone release for the runner simulator
+        if: ${{ !inputs.reuse_verified_picker_build }}
         run: |
           set -euo pipefail
           xcodebuild -workspace ios/CoParenting.xcworkspace -scheme CoParenting \
@@ -96,7 +124,7 @@ jobs:
           tar -czf "$RUNNER_TEMP/ios-artifact/co-parenting-ios-simulator.tar.gz" -C "$(dirname "$app")" CoParenting.app
           cd "$RUNNER_TEMP/ios-artifact"
           shasum -a 256 co-parenting-ios-simulator.tar.gz > co-parenting-ios-simulator.tar.gz.sha256
-          printf 'commit=%s\nrun=%s/%s/actions/runs/%s\n' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > build.txt
+          printf 'commit=%s\nharness_commit=%s\nrun=%s/%s/actions/runs/%s\n' "${APP_SOURCE_COMMIT:-$GITHUB_SHA}" "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > build.txt
           printf 'Simulator architecture: %s. Not installable on physical iPhones.\n' "$SIMULATOR_ARCH" > INSTALL.txt
           printf '%s\n' 'Extract the archive, then run: xcrun simctl install booted CoParenting.app' 'Launch: xcrun simctl launch booted au.commonground.local' >> INSTALL.txt
       - name: Upload Simulator app and build evidence
@@ -169,10 +197,20 @@ jobs:
           PY
           python3 scripts/verify-event-picker-native.py --platform ios --device "$PICKER_DEVICE_ID" --evidence "$RUNNER_TEMP/picker-evidence"
       - name: Upload picker acceptance evidence
+        id: picker_evidence
+        continue-on-error: true
         if: always() && inputs.picker_acceptance
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: event-picker-ios-${{ github.sha }}
           path: ${{ runner.temp }}/picker-evidence/
           if-no-files-found: warn
+          retention-days: 14
+      - name: Retry picker evidence upload after transport failure
+        if: always() && inputs.picker_acceptance && steps.picker_evidence.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: event-picker-ios-${{ github.sha }}
+          path: ${{ runner.temp }}/picker-evidence/
+          if-no-files-found: error
           retention-days: 14
