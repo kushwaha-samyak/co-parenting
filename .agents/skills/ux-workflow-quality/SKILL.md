@@ -5,7 +5,7 @@ description: Use for user-facing flows, forms, navigation, dashboards, account o
 
 # UX workflow quality
 
-Work with the product's current design system and stack skill. Apply this to the
+Work with the product's current design system and stack skill. For the mobile app that is `docs/design/design-system.md`, which is mandatory and owner-controlled. Apply this to the
 changed journey, not as permission to redesign the application. Start with the
 user's goal, their authority/context, the action and its observable outcome.
 

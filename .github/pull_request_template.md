@@ -16,6 +16,10 @@ privacy-safe error/log evidence, and sensitive storage/cleanup behavior using th
 security-guardrails skill. State any development cost or backup impact; defaults
 add no paid services or app-owned backups.
 
+## Design system
+
+Mobile UI changes: confirm they follow [the design system](../docs/design/design-system.md) with no new colours, sizes, radii or themes; otherwise explain the owner-approved exception.
+
 ## Remaining acceptance
 
 State unverified criteria, policy decisions, migration/release implications and

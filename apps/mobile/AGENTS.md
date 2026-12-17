@@ -9,6 +9,15 @@ respect other users' system preferences; do not disable text scaling. Run
 enlarged-text checks on hosted or already-isolated test devices, without
 changing the owner's active emulator or creating another local emulator.
 
+## Design system (mandatory, owner-controlled)
+
+All mobile UI must follow [`docs/design/design-system.md`](../../docs/design/design-system.md).
+Read it first, use only its tokens and `src/ui` components, and open your final
+message by stating the work follows it. Do not add raw hex colours, font sizes,
+radii, shadows, themes or fonts, and do not edit the design system, `tailwind.config.js`,
+`src/global.css` or `src/ui/theme.tsx`; those are owner-only. If the task needs
+something the system lacks, stop and ask. The typography preference below still applies.
+
 ## Repository skills and component ownership
 
 Follow root `AGENTS.md` and load `.agents/skills/expo-mobile/SKILL.md` and

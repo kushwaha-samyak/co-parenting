@@ -62,6 +62,11 @@ must not block work. Never commit machine-specific indexes/settings.
   A true one-line exception must be stated, not silently used.
 - Keep transport thin, domain rules authoritative on the server, and contracts
   generated from `api/openapi.yaml`. Never edit generated contracts manually.
+- **Mobile UI follows the [design system](docs/design/design-system.md)** (owner-adopted
+  2026-12-17). Read it before any mobile UI work, use only its tokens and components,
+  and say in your final message that the work follows it. Never edit it or its token
+  files (`tailwind.config.js`, `global.css`, `theme.tsx`); if a task needs a
+  deviation, stop and ask the owner. This binds every agent and requester.
 - Use shared mobile controls in `apps/mobile/src/ui` and feature-owned components
   for recurring journeys. Centralize shared business knowledge; avoid generic
   flag-heavy components, forwarding-only layers and speculative packages.
