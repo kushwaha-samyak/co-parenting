@@ -131,3 +131,11 @@ runtime fingerprint already excludes. Shared Verify and explicit native picker
 acceptance still exercise test changes. Shipping mobile inputs and native build
 workflow changes continue to trigger native builds. This avoids recompiling an
 unchanged app on each test-flow correction.
+
+
+Run 49949585193 stayed in Calendar and opened the event editor. Its capture and
+accessibility hierarchy both contained Event details and the unique
+input-Event title control, but the heading visibility predicate timed out.
+Readiness now waits for the navigation animation and that interactive input
+identifier. Date/time/duration, review/save, reopened-result and exact persisted
+readback assertions remain unchanged; the static heading was not a data outcome.
