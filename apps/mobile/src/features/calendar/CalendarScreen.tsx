@@ -21,6 +21,7 @@ import { Screen } from "@/ui/Screen";
 import { Icon } from "@/ui/Icon";
 import { Button } from "@/ui/Button";
 import { Choice } from "@/ui/Choice";
+import { CalendarSkeleton } from "./CalendarSkeleton";
 import { CareCalendar } from "./CareCalendar";
 import { EventInvitationCard } from "./EventInvitationCard";
 import { useCalendarExports } from "./useCalendarExports";
@@ -258,12 +259,7 @@ export function CalendarScreen() {
               </Pressable>
             </View>
             {!failed && (library.isPending || calendar.isPending) ? (
-              <View
-                accessible
-                accessibilityLabel="Loading care calendar"
-                accessibilityRole="progressbar"
-                className="h-[390px] rounded-2xl bg-forest-soft opacity-60"
-              />
+              <CalendarSkeleton label="Loading care calendar" />
             ) : null}
             {failed ? (
               <View className="gap-3">
