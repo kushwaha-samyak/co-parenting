@@ -7,9 +7,9 @@ import type { SymbolViewProps } from "expo-symbols";
 import { Icon } from "@/ui/Icon";
 
 const icons: Record<string, SymbolViewProps["name"]> = {
-  index: { ios: "house.fill", android: "home", web: "home" },
+  index: { ios: "house", android: "home", web: "home" },
   messages: {
-    ios: "bubble.left.and.bubble.right.fill",
+    ios: "bubble.left.and.bubble.right",
     android: "chat",
     web: "chat",
   },
@@ -18,8 +18,8 @@ const icons: Record<string, SymbolViewProps["name"]> = {
     android: "calendar_month",
     web: "calendar_month",
   },
-  family: { ios: "person.2.fill", android: "group", web: "group" },
-  support: { ios: "heart.fill", android: "favorite", web: "favorite" },
+  family: { ios: "person.2", android: "group", web: "group" },
+  support: { ios: "heart", android: "favorite", web: "favorite" },
 };
 
 export default function TabsLayout() {
@@ -29,11 +29,12 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={({ route }) => ({
-        tabBarIcon: ({ color, size }) => (
+        tabBarIcon: ({ color, size, focused }) => (
           <Icon
             name={icons[route.name] ?? icons.index}
             color={color}
             size={size}
+            weight={focused ? "semibold" : "regular"}
           />
         ),
         tabBarButton: (props) => <TabButton {...props} />,
@@ -49,6 +50,8 @@ export default function TabsLayout() {
           backgroundColor: "#FFFFFF",
           borderTopColor: colors.line,
           elevation: 0,
+          shadowOpacity: 0,
+          borderTopWidth: 1,
         },
         tabBarLabel: ({ color, children }) => (
           <Text

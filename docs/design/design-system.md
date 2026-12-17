@@ -74,6 +74,7 @@ scalable; never disable text scaling.
   banners 12–14; day cells and avatars fully round.
 - **Elevation:** none. Depth comes from tint and hairlines.
 - **Icons:** 24 px, outline, stroke 1.6 (1.9–2 when active or on a tint).
+- **Platform parity:** iOS and Android share one look. iOS uses outline SF Symbols (never `.fill`), `semibold` when active, via `Icon`'s `weight`; Android keeps Material Symbols. No serif or platform-specific fonts; the sign-in screen follows the same tokens (`WelcomeScreen.tsx` reads them from `theme.tsx`). The splash background is white (`app.json`).
 - **Motion:** 150–200 ms fades or slides only; no bounce; honour reduced motion.
 
 ## Components
@@ -146,8 +147,8 @@ Reusables) is an owner decision.
   permission to bypass this file.
 - **Rollout status (2026-12-17):** tokens, header, buttons, form controls, tab bar and
   card patterns are applied app-wide, and the five tabs and Add event were checked
-  on the Android emulator. iOS has not been run, and screens not yet reviewed
-  visually may still need polish. Report any screen that deviates.
+  on the Android emulator. iOS styling is aligned in code but has not been run, and screens
+  not yet reviewed visually may still need polish. Report any screen that deviates.
 - **Not yet enforced by CI.** Compliance relies on the instructions above and
   CODEOWNERS review. A lint rule against raw hex and font sizes is a recommended
   follow-up.
