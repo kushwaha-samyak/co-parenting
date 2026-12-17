@@ -6,6 +6,8 @@ import { Choice } from "@/ui/Choice";
 import { Checkbox } from "@/ui/Checkbox";
 import { FormScroll } from "@/ui/FormScroll";
 import { useDiscardDraft } from "@/ui/useDiscardDraft";
+import { DateField } from "@/ui/DateField";
+import { TimeField } from "@/ui/TimeField";
 import { FormField } from "@/ui/FormField";
 import { localCareTime, reviewedTime } from "../calendar/careTime";
 import {
@@ -80,13 +82,17 @@ function reviewedRules(rules: Rules): Rules {
     })),
   };
 }
-function displayedTime(value: string, timezone: string) {
-  if (!value.includes("T")) return value;
-  try {
-    return localCareTime(value, timezone);
-  } catch {
-    return value;
-  }
+/** The date and clock time of a period boundary. Either is "" until chosen. */
+function boundaryParts(value: string, timezone: string) {
+  let local = value;
+  if (value.includes("T"))
+    try {
+      local = localCareTime(value, timezone);
+    } catch {
+      local = "";
+    }
+  const [date = "", time = ""] = local.split(" ");
+  return { date, time };
 }
 function stageError(step: number, input: Input) {
   if (
@@ -95,7 +101,7 @@ function stageError(step: number, input: Input) {
       !input.sourceText.trim() ||
       !validDate(input.signedDate))
   )
-    return "Add a title, source text and a valid signed date (YYYY-MM-DD).";
+    return "Add a title, source text and a valid signed date.";
   const r = input.rules;
   if (
     step === 1 &&
@@ -120,6 +126,13 @@ function stageError(step: number, input: Input) {
       return "Enter whole notice periods: changes 1–720 hours; travel and information 0–365 days.";
     if (r.callDays.length && !/^([01]\d|2[0-3]):[0-5]\d$/.test(r.callTime))
       return "Add a valid call time (HH:MM) for the selected days.";
+    const unfinished = (value: string) => {
+      if (value.includes("T")) return false;
+      const { date, time } = boundaryParts(value, r.timezone);
+      return !date || !time;
+    };
+    if (r.overrides.some((item) => unfinished(item.start) || unfinished(item.end)))
+      return "Choose a date and a time for the start and end of each special care period.";
     try {
       const intervals = reviewedRules(r).overrides;
       if (
@@ -147,6 +160,37 @@ function stageError(step: number, input: Input) {
     }
   }
   return "";
+}
+function BoundaryFields({
+  label,
+  timezone,
+  value,
+  minimumDate,
+  onChange,
+}: {
+  label: string;
+  timezone: string;
+  value: string;
+  minimumDate?: string;
+  onChange: (value: string) => void;
+}) {
+  const { date, time } = boundaryParts(value, timezone);
+  return (
+    <>
+      <DateField
+        label={`${label} date`}
+        value={date}
+        minimumDate={minimumDate}
+        onChange={(next) => onChange(`${next} ${time}`)}
+      />
+      <TimeField
+        label={`${label} time`}
+        zone={timezone}
+        value={time}
+        onChange={(next) => onChange(`${date} ${next}`)}
+      />
+    </>
+  );
 }
 export function DocumentEditor({
   initial,
@@ -302,12 +346,10 @@ export function DocumentEditor({
             maxLength={200}
             onChangeText={(title) => update({ title })}
           />
-          <FormField
+          <DateField
             label="Signed date"
-            hint="YYYY-MM-DD"
             value={input.signedDate}
-            onChangeText={(signedDate) => update({ signedDate })}
-            autoCapitalize="none"
+            onChange={(signedDate) => update({ signedDate })}
           />
           <FormField
             label="Source text"
@@ -326,12 +368,10 @@ export function DocumentEditor({
             the parent whose week starts at that handover. Other recurring
             patterns are not supported yet.
           </Text>
-          <FormField
+          <DateField
             label="Care start date"
-            hint="YYYY-MM-DD"
             value={input.rules.anchorDate}
-            onChangeText={(anchorDate) => rule({ anchorDate })}
-            autoCapitalize="none"
+            onChange={(anchorDate) => rule({ anchorDate })}
           />
           <Choice
             label={`First week with ${parentLabels.alex}`}
@@ -449,19 +489,21 @@ export function DocumentEditor({
                   maxLength={120}
                   onChangeText={(title) => change({ title })}
                 />
-                <FormField
+                <BoundaryFields
                   label={`Period ${i + 1} start`}
-                  hint={`Date and 24-hour time in ${input.rules.timezone}, e.g. 2026-12-24 15:00`}
-                  value={displayedTime(item.start, input.rules.timezone)}
-                  onChangeText={(start) => change({ start })}
-                  autoCapitalize="none"
+                  timezone={input.rules.timezone}
+                  value={item.start}
+                  onChange={(start) => change({ start })}
                 />
-                <FormField
+                <BoundaryFields
                   label={`Period ${i + 1} end`}
-                  hint="YYYY-MM-DD HH:MM"
-                  value={displayedTime(item.end, input.rules.timezone)}
-                  onChangeText={(end) => change({ end })}
-                  autoCapitalize="none"
+                  timezone={input.rules.timezone}
+                  value={item.end}
+                  minimumDate={
+                    boundaryParts(item.start, input.rules.timezone).date ||
+                    undefined
+                  }
+                  onChange={(end) => change({ end })}
                 />
                 <Choice
                   label={`Care in period ${i + 1}: ${parentLabels.alex}`}

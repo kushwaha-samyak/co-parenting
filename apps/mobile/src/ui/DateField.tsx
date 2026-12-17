@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Button } from "@/ui/Button";
 import { Choice } from "@/ui/Choice";
-import { EventPickerFrame } from "./EventPickerFrame";
+import { PickerFrame } from "./PickerFrame";
 
-export function eventDateLabel(value: string) {
+/** Reads a YYYY-MM-DD value as "18 December 2026". */
+export function dateLabel(value: string) {
   return new Intl.DateTimeFormat("en-AU", {
     day: "numeric",
     month: "long",
@@ -19,19 +20,42 @@ const months = Array.from({ length: 12 }, (_, index) =>
   ),
 );
 
+function today() {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join("-");
+}
+
+function limits(minimumDate?: string, maximumDate?: string) {
+  if (minimumDate && maximumDate)
+    return `Choose a date from ${dateLabel(minimumDate)} to ${dateLabel(maximumDate)}.`;
+  if (minimumDate) return `Choose ${dateLabel(minimumDate)} or later.`;
+  return maximumDate ? `Choose ${dateLabel(maximumDate)} or earlier.` : "";
+}
+
 function DatePicker({
   value,
   minimumDate,
+  maximumDate,
+  clearable,
   onSelect,
   onClose,
 }: {
   value: string;
   minimumDate?: string;
+  maximumDate?: string;
+  clearable?: boolean;
   onSelect: (value: string) => void;
   onClose: () => void;
 }) {
   const [selected, setSelected] = useState(value);
-  const [month, setMonth] = useState(value.slice(0, 7));
+  const [month, setMonth] = useState(() => {
+    let start = value || today();
+    if (maximumDate && start > maximumDate) start = maximumDate;
+    if (minimumDate && start < minimumDate) start = minimumDate;
+    return start.slice(0, 7);
+  });
   const [mode, setMode] = useState<"days" | "months" | "years">("days");
   const year = Number(month.slice(0, 4));
   const [firstYear, setFirstYear] = useState(
@@ -43,6 +67,11 @@ function DatePicker({
     Date.UTC(year, Number(month.slice(5, 7)), 0),
   ).getUTCDate();
   const minimumMonth = minimumDate?.slice(0, 7) ?? "1900-01";
+  const maximumMonth = maximumDate?.slice(0, 7) ?? "2200-12";
+  const outside = (date: string) =>
+    (!!minimumDate && date < minimumDate) ||
+    (!!maximumDate && date > maximumDate);
+  const note = limits(minimumDate, maximumDate);
   const monthLabel = `${months[Number(month.slice(5, 7)) - 1]} ${year}`;
   function move(delta: number) {
     const next = new Date(`${month}-01T12:00:00Z`);
@@ -50,13 +79,9 @@ function DatePicker({
     setMonth(next.toISOString().slice(0, 7));
   }
   return (
-    <EventPickerFrame title="Choose a date" onClose={onClose}>
+    <PickerFrame title="Choose a date" onClose={onClose}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
-        {minimumDate ? (
-          <Text className="text-base text-muted">
-            Return on or after {eventDateLabel(minimumDate)}.
-          </Text>
-        ) : null}
+        {note ? <Text className="text-base text-muted">{note}</Text> : null}
         <View className="flex-row flex-wrap items-center gap-2">
           <Button
             label="Previous month"
@@ -67,7 +92,7 @@ function DatePicker({
           <Button
             label="Next month"
             variant="text"
-            disabled={month === "2200-12"}
+            disabled={month >= maximumMonth}
             onPress={() => move(1)}
           />
         </View>
@@ -98,7 +123,7 @@ function DatePicker({
               <Button
                 label="Later years"
                 variant="text"
-                disabled={lastYear === 2200}
+                disabled={lastYear >= Number(maximumMonth.slice(0, 4))}
                 onPress={() => setFirstYear(firstYear + 12)}
               />
             </View>
@@ -121,7 +146,10 @@ function DatePicker({
                   <Choice
                     label={String(value)}
                     selected={value === year}
-                    disabled={value < Number(minimumMonth.slice(0, 4))}
+                    disabled={
+                      value < Number(minimumMonth.slice(0, 4)) ||
+                      value > Number(maximumMonth.slice(0, 4))
+                    }
                     onPress={() => {
                       setMonth(`${value}-${month.slice(5, 7)}`);
                       setMode("months");
@@ -137,21 +165,22 @@ function DatePicker({
             accessibilityLabel="Month"
             className="flex-row flex-wrap gap-2"
           >
-            {months.map((label, i) => (
-              <View key={label} style={{ width: "45%", flexGrow: 1 }}>
-                <Choice
-                  label={label}
-                  selected={Number(month.slice(5, 7)) === i + 1}
-                  disabled={
-                    `${year}-${String(i + 1).padStart(2, "0")}` < minimumMonth
-                  }
-                  onPress={() => {
-                    setMonth(`${year}-${String(i + 1).padStart(2, "0")}`);
-                    setMode("days");
-                  }}
-                />
-              </View>
-            ))}
+            {months.map((label, i) => {
+              const option = `${year}-${String(i + 1).padStart(2, "0")}`;
+              return (
+                <View key={label} style={{ width: "45%", flexGrow: 1 }}>
+                  <Choice
+                    label={label}
+                    selected={month === option}
+                    disabled={option < minimumMonth || option > maximumMonth}
+                    onPress={() => {
+                      setMonth(option);
+                      setMode("days");
+                    }}
+                  />
+                </View>
+              );
+            })}
           </View>
         ) : (
           <View className="gap-2 rounded-3xl bg-white p-2">
@@ -180,7 +209,7 @@ function DatePicker({
                         label={String(day)}
                         date={date}
                         selected={selected === date}
-                        disabled={!!minimumDate && date < minimumDate}
+                        disabled={outside(date)}
                         onPress={() => setSelected(date)}
                       />
                     );
@@ -194,11 +223,22 @@ function DatePicker({
           accessibilityLiveRegion="polite"
           className="text-center text-lg font-semibold text-ink"
         >
-          {eventDateLabel(selected)}
+          {selected ? dateLabel(selected) : "No date chosen"}
         </Text>
-        <Button label="Use date" onPress={() => onSelect(selected)} />
+        <Button
+          label="Use date"
+          disabled={!selected || outside(selected)}
+          onPress={() => onSelect(selected)}
+        />
+        {clearable && value ? (
+          <Button
+            label="Clear date"
+            variant="text"
+            onPress={() => onSelect("")}
+          />
+        ) : null}
       </ScrollView>
-    </EventPickerFrame>
+    </PickerFrame>
   );
 }
 
@@ -218,7 +258,7 @@ function Day({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={eventDateLabel(date)}
+      accessibilityLabel={dateLabel(date)}
       accessibilityState={{ checked: selected, disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -234,29 +274,39 @@ function Day({
   );
 }
 
-export function EventDateField({
+/** Every date in the app is chosen here. An empty value means not chosen yet. */
+export function DateField({
   label,
   value,
   minimumDate,
+  maximumDate,
+  clearable,
+  disabled,
   onChange,
 }: {
   label: string;
   value: string;
   minimumDate?: string;
+  maximumDate?: string;
+  clearable?: boolean;
+  disabled?: boolean;
   onChange: (value: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button
-        label={`${label}, ${eventDateLabel(value)}`}
+        label={`${label}, ${value ? dateLabel(value) : "not chosen"}`}
         secondary
+        disabled={disabled}
         onPress={() => setOpen(true)}
       />
       {open ? (
         <DatePicker
           value={value}
           minimumDate={minimumDate}
+          maximumDate={maximumDate}
+          clearable={clearable}
           onClose={() => setOpen(false)}
           onSelect={(date) => {
             onChange(date);

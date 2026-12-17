@@ -17,6 +17,8 @@ import { Screen } from "@/ui/Screen";
 import { Button } from "@/ui/Button";
 import { Checkbox } from "@/ui/Checkbox";
 import { Choice } from "@/ui/Choice";
+import { DateField } from "@/ui/DateField";
+import { TimeField } from "@/ui/TimeField";
 import { FormField } from "@/ui/FormField";
 import { useReviewCommand } from "./useReviewCommand";
 type Schema = components["schemas"];
@@ -253,7 +255,11 @@ function ReviewDetail({
       Schema["AccessReviewProposalInput"]["reason"] | null
     >(null),
     [reference, setReference] = useState(""),
-    [expiry, setExpiry] = useState("");
+    [expiryDate, setExpiryDate] = useState(""),
+    [expiryTime, setExpiryTime] = useState(""),
+    [openedAt] = useState(() => Date.now());
+  const utcDay = (days: number) =>
+    new Date(openedAt + days * 86400000).toISOString().slice(0, 10);
   const [checks, setChecks] = useState({
     identityChecked: false,
     authorityChecked: false,
@@ -362,14 +368,27 @@ function ReviewDetail({
             maxLength={80}
           />
           {outcome === "approve_access" ? (
-            <FormField
-              label="Access expiry in UTC"
-              hint="Use YYYY-MM-DDTHH:mm:ssZ, within 90 days. No default is applied."
-              value={expiry}
-              onChangeText={setExpiry}
-              editable={!disabled}
-              maxLength={30}
-            />
+            <>
+              <Text className="text-sm text-muted">
+                Access ends at this UTC date and time, within 90 days. No
+                default is applied.
+              </Text>
+              <DateField
+                label="Access expiry date"
+                value={expiryDate}
+                minimumDate={utcDay(0)}
+                maximumDate={utcDay(90)}
+                disabled={disabled}
+                onChange={setExpiryDate}
+              />
+              <TimeField
+                label="Access expiry time"
+                zone="UTC"
+                value={expiryTime}
+                disabled={disabled}
+                onChange={setExpiryTime}
+              />
+            </>
           ) : null}
           {(Object.keys(checks) as (keyof typeof checks)[]).map((key) => (
             <Checkbox
@@ -396,7 +415,8 @@ function ReviewDetail({
               !reference ||
               (outcome === "approve_access" &&
                 (!Object.values(checks).every(Boolean) ||
-                  !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(expiry)))
+                  !expiryDate ||
+                  !expiryTime))
             }
             onPress={() => {
               if (outcome && reason)
@@ -411,7 +431,7 @@ function ReviewDetail({
                       reason,
                       verificationReference: reference,
                       ...(outcome === "approve_access"
-                        ? { expiresAt: expiry }
+                        ? { expiresAt: `${expiryDate}T${expiryTime}:00Z` }
                         : {}),
                     },
                     key,

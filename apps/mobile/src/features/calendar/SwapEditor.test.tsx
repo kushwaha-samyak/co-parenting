@@ -5,6 +5,11 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { SwapEditor } from "./SwapEditor";
+
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 const preview = {
   start: "2026-12-18T17:00:00+11:00",
   end: "2026-12-19T17:00:00+11:00",
@@ -105,22 +110,25 @@ const reason = (value: string) =>
     value,
   );
 
-test("a missing reason or impossible date is explained before anything is checked", () => {
-  const { check } = editor({});
+test("a missing reason is explained, and the care date comes from the calendar", async () => {
+  const { check } = editor({ date: "2026-02-18" });
   press("Review care request");
   expect(
     screen.getByText("Add a short reason for the request."),
   ).toBeTruthy();
-  reason("Work trip");
-  fireEvent.changeText(
-    screen.getByLabelText("Care request date"),
-    "2026-02-30",
-  );
-  press("Review care request");
-  expect(
-    screen.getByText("Choose a valid care date (YYYY-MM-DD)."),
-  ).toBeTruthy();
   expect(check).not.toHaveBeenCalled();
+  reason("Work trip");
+  press("Care request date, 18 February 2026");
+  expect(screen.queryByRole("radio", { name: "30 February 2026" })).toBeNull();
+  fireEvent.press(screen.getByRole("radio", { name: "28 February 2026" }));
+  press("Use date");
+  press("Review care request");
+  await waitFor(() =>
+    expect(check).toHaveBeenCalledWith(
+      expect.objectContaining({ date: "2026-02-28" }),
+      expect.anything(),
+    ),
+  );
 });
 
 test("blocked wording cannot be sent and returns with the text intact", async () => {

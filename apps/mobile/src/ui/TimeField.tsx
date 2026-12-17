@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { Button } from "@/ui/Button";
 import { Choice } from "@/ui/Choice";
-import { EventPickerFrame } from "./EventPickerFrame";
+import { PickerFrame } from "./PickerFrame";
 
 function clock(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
@@ -13,6 +13,7 @@ function HoursMinutesPicker({
   minimum,
   maximum,
   title,
+  note,
   confirmLabel,
   onSelect,
   onClose,
@@ -21,6 +22,7 @@ function HoursMinutesPicker({
   minimum: number;
   maximum: number;
   title: string;
+  note: string;
   confirmLabel: string;
   onSelect: (value: number) => void;
   onClose: () => void;
@@ -30,7 +32,7 @@ function HoursMinutesPicker({
   const total = hours * 60 + minutes;
   const valid = total >= minimum && total <= maximum;
   return (
-    <EventPickerFrame title={title} onClose={onClose}>
+    <PickerFrame title={title} onClose={onClose}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         <Text
           accessibilityLiveRegion="polite"
@@ -39,9 +41,7 @@ function HoursMinutesPicker({
           {clock(total)}
         </Text>
         <Text className="text-base leading-6 text-muted">
-          {minimum === 0
-            ? "24-hour time in the event timezone."
-            : "Elapsed duration in hours and minutes, including any daylight-saving change."}
+          {note}
         </Text>
         <Text
           accessibilityRole="header"
@@ -102,24 +102,33 @@ function HoursMinutesPicker({
           onPress={() => onSelect(total)}
         />
       </ScrollView>
-    </EventPickerFrame>
+    </PickerFrame>
   );
 }
 
-export function EventTimeField({
+/** An empty value means not chosen yet; the clock then opens at 09:00. */
+export function TimeField({
+  label,
+  zone,
   value,
+  disabled,
   onChange,
 }: {
+  label: string;
+  /** Where the time applies, for example "UTC". */
+  zone: string;
   value: string;
+  disabled?: boolean;
   onChange: (value: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [hours, minutes] = value.split(":").map(Number);
+  const [hours, minutes] = (value || "09:00").split(":").map(Number);
   return (
     <>
       <Button
-        label={`Event time, ${value}`}
+        label={`${label}, ${value || "not chosen"}`}
         secondary
+        disabled={disabled}
         onPress={() => setOpen(true)}
       />
       {open ? (
@@ -127,7 +136,8 @@ export function EventTimeField({
           value={hours * 60 + minutes}
           minimum={0}
           maximum={1439}
-          title="Choose event time"
+          title="Choose a time"
+          note={`24-hour time in ${zone}.`}
           confirmLabel="Use time"
           onClose={() => setOpen(false)}
           onSelect={(value) => {
@@ -140,7 +150,7 @@ export function EventTimeField({
   );
 }
 
-export function EventDurationField({
+export function DurationField({
   value,
   onChange,
 }: {
@@ -181,6 +191,7 @@ export function EventDurationField({
           minimum={1}
           maximum={1440}
           title="Choose duration"
+          note="Elapsed duration in hours and minutes, including any daylight-saving change."
           confirmLabel="Use duration"
           onClose={() => setOpen(false)}
           onSelect={(value) => {

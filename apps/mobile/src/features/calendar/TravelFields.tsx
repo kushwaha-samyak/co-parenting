@@ -64,6 +64,8 @@ export function TravelFields({
         key={overseas ? "international" : "domestic"}
         stops={input.itinerary ?? [newStop(overseas)]}
         overseas={overseas}
+        tripStart={input.date}
+        tripEnd={input.endDate}
         onChange={setStops}
       />
       {overseas ? null : (

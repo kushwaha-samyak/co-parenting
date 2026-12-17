@@ -12,9 +12,9 @@ name: Applied care appears on Today and month navigation stays usable
     element: With (Alex|Jordan) now
     direction: DOWN
 - scrollUntilVisible:
-    element: View care calendar
+    element: Open calendar
     direction: DOWN
-- tapOn: View care calendar
+- tapOn: Open calendar
 - assertVisible: Reviewed care.*Australia/Melbourne
 - tapOn: Next month
 - assertNotVisible: ${CURRENT_MONTH_LABEL}

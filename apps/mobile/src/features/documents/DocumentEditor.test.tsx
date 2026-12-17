@@ -7,6 +7,10 @@ import {
 import { DocumentEditor } from "./DocumentEditor";
 import type { components } from "@/api/openapi.gen";
 
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 type Input = components["schemas"]["DocumentInput"];
 const reviewed: Input = {
   kind: "plan",
@@ -136,7 +140,7 @@ test("blocks incomplete source before final review", () => {
     screen.getByRole("button", { name: "Continue to care pattern" }),
   );
   expect(screen.getByRole("alert")).toHaveTextContent(
-    "Add a title, source text and a valid signed date (YYYY-MM-DD).",
+    "Add a title, source text and a valid signed date.",
   );
   expect(screen.queryByText("Care pattern")).toBeNull();
 });
@@ -169,7 +173,7 @@ test("requires fresh review when the loaded library revision changes", () => {
   ).toBeDisabled();
 });
 
-test("keeps an incomplete special care time editable instead of crashing", () => {
+test("a special care period needs both a date and a time, with no default filled in", () => {
   render(
     <DocumentEditor
       initial={{
@@ -179,7 +183,7 @@ test("keeps an incomplete special care time editable instead of crashing", () =>
           overrides: [
             {
               title: "Holiday",
-              start: "2026-12-24T15:00:00+11:00",
+              start: "",
               end: "2026-12-25T15:00:00+11:00",
               parent: "alex",
             },
@@ -200,14 +204,90 @@ test("keeps an incomplete special care time editable instead of crashing", () =>
   fireEvent.press(
     screen.getByRole("button", { name: "Continue to other terms" }),
   );
-  fireEvent.changeText(screen.getByLabelText("Period 1 start"), "2026-12-24T");
-  expect(screen.getByLabelText("Period 1 start")).toHaveDisplayValue(
-    "2026-12-24T",
+  const press = (name: string) =>
+    fireEvent.press(screen.getByRole("button", { name }));
+  const incomplete =
+    "Choose a date and a time for the start and end of each special care period.";
+  press("Period 1 start time, not chosen");
+  fireEvent.press(screen.getByRole("radio", { name: "Hour 15" }));
+  press("Use time");
+  press("Review document");
+  expect(screen.getByRole("alert")).toHaveTextContent(incomplete);
+  // The end is stored as an instant and shown in the family timezone.
+  press("Period 1 end date, 25 December 2026");
+  fireEvent.press(screen.getByRole("radio", { name: "26 December 2026" }));
+  press("Use date");
+  expect(
+    screen.getByRole("button", { name: "Period 1 end time, 15:00" }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Period 1 start date, not chosen" }),
+  ).toBeTruthy();
+});
+
+test("calendar choices save the reviewed dates and period times", async () => {
+  const save = jest.fn().mockResolvedValue(undefined);
+  render(
+    <DocumentEditor
+      initial={{
+        ...reviewed,
+        rules: {
+          ...reviewed.rules,
+          overrides: [
+            {
+              title: "Holiday",
+              start: "2026-12-24T15:00:00+11:00",
+              end: "2026-12-25T15:00:00+11:00",
+              parent: "alex",
+            },
+          ],
+        },
+      }}
+      revision={4}
+      save={save}
+      makeCommandId={() => "dates"}
+      onCancel={jest.fn()}
+      onSaved={jest.fn()}
+      onRefresh={jest.fn()}
+    />,
   );
-  fireEvent.press(screen.getByRole("button", { name: "Review document" }));
-  expect(screen.getByRole("alert")).toHaveTextContent(
-    "Each special care period needs a title, a valid start and a later end.",
+  const press = (name: string) =>
+    fireEvent.press(screen.getByRole("button", { name }));
+  const choose = (field: string, day: string) => {
+    press(field);
+    fireEvent.press(screen.getByRole("radio", { name: day }));
+    press("Use date");
+  };
+  choose("Signed date, 1 December 2026", "2 December 2026");
+  press("Continue to care pattern");
+  choose("Care start date, 7 December 2026", "14 December 2026");
+  press("Continue to other terms");
+  press("Period 1 end date, 25 December 2026");
+  expect(
+    screen.getByRole("radio", { name: "23 December 2026" }),
+  ).toBeDisabled();
+  fireEvent.press(screen.getByRole("radio", { name: "26 December 2026" }));
+  press("Use date");
+  press("Review document");
+  fireEvent.press(
+    screen.getByRole("checkbox", {
+      name: "I checked these rules against the source",
+    }),
   );
+  press("Save reference document");
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+  expect(save.mock.calls[0][0]).toMatchObject({
+    signedDate: "2026-12-02",
+    rules: {
+      anchorDate: "2026-12-14",
+      overrides: [
+        {
+          start: "2026-12-24T15:00:00+11:00",
+          end: "2026-12-26T15:00:00+11:00",
+        },
+      ],
+    },
+  });
 });
 
 test("reviewed care rules use account/co-parent labels rather than demo names", () => {

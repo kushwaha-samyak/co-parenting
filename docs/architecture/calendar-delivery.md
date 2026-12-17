@@ -3,15 +3,24 @@
 ## Event date and time pickers — 17 December 2026
 
 Issue #160 replaces exact-format event inputs with feature-owned, in-app
-date, clock, elapsed-duration and searchable timezone pickers. The applied
-plan still supplies the initial timezone and the calendar supplies the initial
-date. Date-only values stay `YYYY-MM-DD`; clock values stay `HH:MM` in the chosen
+date, clock and elapsed-duration pickers. The timezone picker it also added was
+removed the same day: the applied plan supplies the event timezone, which the
+review shows but the form does not ask for. The calendar supplies the initial
+date. Date-only values stay `YYYY-MM-DD`; clock values stay `HH:MM` in that
 IANA timezone. No conversion through the device timezone is introduced.
 All-day selection clears both clock and duration. Timed duration remains an
 integer from 1 to 1440 elapsed minutes, including across daylight-saving changes.
 The existing unambiguous-wall-time check rejects skipped and repeated clock
 times before server review. Travel return choices before departure are disabled;
 moving departure past return adjusts return and immediately explains the change.
+
+Every date in the app now uses the same shared calendar (`src/ui/DateField.tsx`):
+event and trip dates, itinerary stops, care requests, signed and care start dates,
+special care periods and the reviewer's access expiry. Where a date needs a time,
+`src/ui/TimeField.tsx` collects it separately. An unset date or time reads "not
+chosen" and is never filled in by default. Itinerary stop dates are optional, can
+be cleared, and are limited to the trip and the stop order. The formats sent to
+the API are unchanged, and the server still checks them.
 
 Picker state is transient and discarded on Cancel/native Back. Safety actions,
 semantic selection/disabled labels and scrollable, unconstrained-height controls

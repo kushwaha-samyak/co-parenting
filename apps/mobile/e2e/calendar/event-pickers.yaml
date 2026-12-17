@@ -161,6 +161,20 @@ appId: ${APP_ID}
     visibilityPercentage: 60
     speed: 20
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element: 15:30.*Australia/Melbourne
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
 - assertVisible: 15:30.*Australia/Melbourne
+- scrollUntilVisible:
+    element: 45 minutes
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
 - assertVisible: 45 minutes
 - takeScreenshot: picker-reopened

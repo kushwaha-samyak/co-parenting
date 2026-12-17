@@ -13,8 +13,8 @@ import { ItineraryView } from "./ItineraryView";
 import { TravelFields } from "./TravelFields";
 import { parentNames, participantLabel, type ParentLabels } from "./labels";
 import { StatusText } from "@/ui/StatusText";
-import { EventDateField, eventDateLabel } from "./EventDateField";
-import { EventTimeField, EventDurationField } from "./EventTimeFields";
+import { DateField, dateLabel } from "@/ui/DateField";
+import { TimeField, DurationField } from "@/ui/TimeField";
 type Input = components["schemas"]["EventInput"];
 type Person = Exclude<Input["participant"], "both">;
 type Review = components["schemas"]["EventReview"];
@@ -284,7 +284,7 @@ export function EventEditor({
             onChangeText={(notes) => update({ notes })}
           />
           {attachments}
-          <EventDateField
+          <DateField
             label={input.kind === "Travel" ? "Leaving date" : "Event date"}
             value={input.date}
             onChange={(date) => {
@@ -292,7 +292,7 @@ export function EventEditor({
                 input.kind === "Travel" && input.endDate < date;
               setDateNotice(
                 moveReturn
-                  ? `Return date moved to ${eventDateLabel(date)} because it cannot be before the leaving date.`
+                  ? `Return date moved to ${dateLabel(date)} because it cannot be before the leaving date.`
                   : "",
               );
               update({
@@ -312,7 +312,7 @@ export function EventEditor({
             </Text>
           ) : null}
           {input.kind === "Travel" ? (
-            <EventDateField
+            <DateField
               label="Return date"
               value={input.endDate}
               minimumDate={input.date}
@@ -331,7 +331,9 @@ export function EventEditor({
                 }
               />
               {input.time ? (
-                <EventTimeField
+                <TimeField
+                  label="Event time"
+                  zone="the event timezone"
                   value={input.time}
                   onChange={(time) => update({ time })}
                 />
@@ -339,7 +341,7 @@ export function EventEditor({
             </>
           )}
           {input.time ? (
-            <EventDurationField
+            <DurationField
               value={duration}
               onChange={(value) => {
                 setDuration(value);

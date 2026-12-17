@@ -5,13 +5,18 @@ name: Apply the reviewed reference and reopen persisted care
 - launchApp:
     permissions:
       all: deny
-- tapOn:
-    id: tab-family
-    retryTapIfNoChange: true
 - extendedWaitUntil:
-    visible: Open documents
-    timeout: 15000
-- tapOn: Open documents
+    visible:
+      id: tab-calendar
+    timeout: 60000
+- tapOn:
+    id: tab-calendar
+    retryTapIfNoChange: true
+- scrollUntilVisible:
+    element: Review parenting documents
+    direction: DOWN
+    centerElement: true
+- tapOn: Review parenting documents
 - tapOn: Review ${DOCUMENT_TITLE}, version 1
 - scrollUntilVisible:
     element: Apply reviewed rules
@@ -31,7 +36,7 @@ name: Apply the reviewed reference and reopen persisted care
     enabled: true
     retryTapIfNoChange: true
 - assertVisible: APPLIED TO CARE
-- tapOn: Back to Family
+- tapOn: Go back
 - tapOn:
     id: tab-calendar
     retryTapIfNoChange: true

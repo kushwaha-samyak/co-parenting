@@ -173,14 +173,17 @@ async function pick(field: string, name: string) {
 }
 const pickRegion = (name: string) => pick("State or region", name);
 const pickCity = (name: string) => pick("City or place", name);
-async function twoCountries() {
-  press("button", "Return date, 18 December 2026");
-  press("radio", "28 December 2026");
+function date(field: string, day: string) {
+  press("button", field);
+  press("radio", day);
   press("button", "Use date");
+}
+async function twoCountries() {
+  date("Return date, 18 December 2026", "28 December 2026");
   press("radio", "International");
   country("Singapore");
-  fill("Arrive on", "2026-12-18");
-  fill("Leave on", "2026-12-20");
+  date("Arrive on, not chosen", "18 December 2026");
+  date("Leave on, not chosen", "20 December 2026");
   choose("Transport to this stop", "Flight");
   fill("Flight or service details", "XX 123");
   press("button", "Add another stop");
@@ -193,7 +196,9 @@ async function twoCountries() {
 test("several countries and cities are reviewed as one ordered itinerary", async () => {
   const check = mount();
   await twoCountries();
-  expect(screen.getByLabelText("Arrive on").props.value).toBe("2026-12-20");
+  expect(
+    screen.getByRole("button", { name: "Arrive on, 20 December 2026" }),
+  ).toBeTruthy();
   const input = await reviewed(check);
   expect(input.destination).toBe("Singapore → Ubud");
   expect(input.itinerary).toEqual([
@@ -247,14 +252,9 @@ test.each([
     "Choose where stop 3 is.",
   ],
   [
-    "a stop before the previous one",
-    () => fill("Arrive on", "2026-12-19"),
-    "Check the dates for stop 2. Stops must be in order and within the trip.",
-  ],
-  [
-    "a stop after the trip",
-    () => fill("Leave on", "2026-12-29"),
-    "Check the dates for stop 2. Stops must be in order and within the trip.",
+    "a stop left outside a shortened trip",
+    () => date("Return date, 28 December 2026", "19 December 2026"),
+    "Check the dates for stop 1. Stops must be in order and within the trip.",
   ],
 ])("%s is explained before review", async (_, arrange, message) => {
   const check = mount();
@@ -349,4 +349,15 @@ test("an unlisted city can be typed, and a failed city list does not block", asy
   await screen.findByText(/could not be loaded/);
   fill("City or place", "Hahndorf");
   expect((await reviewed(check)).destination).toBe("Hahndorf, South Australia");
+});
+
+test("stop dates stay in order and inside the trip, and can be cleared", async () => {
+  const check = mount();
+  await twoCountries();
+  press("button", "Arrive on, 20 December 2026");
+  expect(screen.getByRole("radio", { name: "19 December 2026" })).toBeDisabled();
+  expect(screen.getByRole("radio", { name: "28 December 2026" })).toBeEnabled();
+  expect(screen.getByRole("radio", { name: "29 December 2026" })).toBeDisabled();
+  press("button", "Clear date");
+  expect((await reviewed(check)).itinerary[1].arriveOn).toBe("");
 });

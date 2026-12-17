@@ -50,7 +50,7 @@ def main():
     saved = [item for item in events if item['details']['title'] == title]
     if len(saved) != 1:
         raise AssertionError('Expected exactly one event from the picker journey.')
-    expected = {'date': '2026-12-24', 'endDate': '2026-12-24', 'time': '15:30', 'durationMinutes': 45, 'timezone': 'Australia/Brisbane'}
+    expected = {'date': '2026-12-24', 'endDate': '2026-12-24', 'time': '15:30', 'durationMinutes': 45, 'timezone': 'Australia/Melbourne'}
     if any(saved[0]['details'].get(key) != value for key, value in expected.items()):
         raise AssertionError('Saved picker values did not match the reviewed values.')
     report = {'platform': args.platform, 'savedEventCount': len(saved), 'details': expected, 'uiReopened': True}

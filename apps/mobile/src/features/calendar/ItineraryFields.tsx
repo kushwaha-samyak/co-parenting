@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { ActionRow } from "@/ui/ActionRow";
 import { Button } from "@/ui/Button";
+import { DateField } from "@/ui/DateField";
 import { FormField } from "@/ui/FormField";
+import { RevealContext } from "@/ui/FormScroll";
 import { SelectField } from "@/ui/SelectField";
 import {
   maxStops,
@@ -19,14 +21,41 @@ const transports = Object.keys(transportLabels) as TripStop["transport"][];
 export function ItineraryFields({
   stops,
   overseas,
+  tripStart,
+  tripEnd,
   onChange,
 }: {
   stops: TripStop[];
   overseas: boolean;
+  tripStart: string;
+  tripEnd: string;
   onChange: (stops: TripStop[]) => void;
 }) {
   const [active, setActive] = useState(0);
   const open = Math.min(active, stops.length - 1);
+  // Stops are in order, so a stop cannot begin before the last date already set.
+  const earliest =
+    stops
+      .slice(0, open)
+      .flatMap((stop) => [stop.arriveOn, stop.leaveOn])
+      .filter(Boolean)
+      .pop() ?? tripStart;
+  const reveal = useContext(RevealContext);
+  const card = useRef<View>(null);
+  const moved = useRef(false);
+  // The other stops fold away, so bring the start of the newly opened one into view.
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    const frame = requestAnimationFrame(() => {
+      if (card.current) reveal(card.current);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, stops.length, reveal]);
+  function openStop(index: number) {
+    moved.current = true;
+    setActive(index);
+  }
   function edit(patch: Partial<TripStop>) {
     onChange(
       stops.map((stop, index) =>
@@ -36,7 +65,7 @@ export function ItineraryFields({
   }
   function add() {
     onChange([...stops, newStop(overseas, stops[stops.length - 1].leaveOn)]);
-    setActive(stops.length);
+    openStop(stops.length);
   }
   return (
     <View className="gap-3">
@@ -50,10 +79,15 @@ export function ItineraryFields({
             key={index}
             label={`${index + 1}. ${stopPlace(stop) || "Place not chosen"}`}
             accessibilityLabel={`Edit stop ${index + 1}: ${stopPlace(stop) || "place not chosen"}`}
-            onPress={() => setActive(index)}
+            onPress={() => openStop(index)}
           />
         ) : (
-          <View key={index} className="gap-4 rounded-3xl bg-white p-4">
+          <View
+            key={index}
+            ref={card}
+            collapsable={false}
+            className="gap-4 rounded-3xl bg-white p-4"
+          >
             <Text
               accessibilityRole="header"
               className="text-lg font-semibold text-ink"
@@ -66,17 +100,24 @@ export function ItineraryFields({
               overseas={overseas}
               onChange={edit}
             />
-            <FormField
+            <Text className="text-sm text-muted">
+              Dates for this stop are optional.
+            </Text>
+            <DateField
               label="Arrive on"
-              hint="Optional. YYYY-MM-DD"
               value={stop.arriveOn}
-              onChangeText={(arriveOn) => edit({ arriveOn })}
+              minimumDate={earliest}
+              maximumDate={tripEnd}
+              clearable
+              onChange={(arriveOn) => edit({ arriveOn })}
             />
-            <FormField
+            <DateField
               label="Leave on"
-              hint="Optional. YYYY-MM-DD"
               value={stop.leaveOn}
-              onChangeText={(leaveOn) => edit({ leaveOn })}
+              minimumDate={stop.arriveOn || earliest}
+              maximumDate={tripEnd}
+              clearable
+              onChange={(leaveOn) => edit({ leaveOn })}
             />
             <SelectField
               label="Transport to this stop"
@@ -110,7 +151,7 @@ export function ItineraryFields({
                 label={`Remove stop ${index + 1}`}
                 onPress={() => {
                   onChange(stops.filter((_, item) => item !== index));
-                  setActive(Math.max(0, index - 1));
+                  openStop(Math.max(0, index - 1));
                 }}
               />
             ) : null}
