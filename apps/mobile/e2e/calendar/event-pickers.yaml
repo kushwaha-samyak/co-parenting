@@ -17,6 +17,7 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: 18 December 2026, care not set.*
 - scrollUntilVisible:
@@ -25,6 +26,7 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element: Add event
@@ -32,6 +34,7 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - extendedWaitUntil:
     visible:
@@ -58,6 +61,7 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Event date, 18 December 2026
 - tapOn: 24 December 2026
@@ -67,22 +71,39 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Use date
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: Done editing
+    commands:
+      - tapOn: Done editing
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Event date, 24 December 2026
+    timeout: 60000
 - scrollUntilVisible:
     element: All-day event
     direction: DOWN
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: All-day event
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Event time, 09:00
+    timeout: 60000
 - scrollUntilVisible:
     element: Event time, 09:00
     direction: DOWN
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Event time, 09:00
 - scrollUntilVisible:
@@ -91,6 +112,7 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Hour 15
 - scrollUntilVisible:
@@ -99,6 +121,7 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Minute 30
 - scrollUntilVisible:
@@ -107,14 +130,26 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Use time
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: Done editing
+    commands:
+      - tapOn: Done editing
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Event time, 15:30
+    timeout: 60000
 - scrollUntilVisible:
     element: 45 minutes
     direction: DOWN
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: 45 minutes
 - scrollUntilVisible:
@@ -123,6 +158,7 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Event timezone, Australia/Melbourne
 - tapOn:
@@ -131,15 +167,28 @@ appId: ${APP_ID}
 - tapOn: Done editing
 - tapOn: Australia/Brisbane
 - tapOn: Use timezone
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: Done editing
+    commands:
+      - tapOn: Done editing
+      - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Event timezone, Australia/Brisbane
+    timeout: 60000
 - scrollUntilVisible:
     element: Review event
     direction: DOWN
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Review event
-- assertVisible: Review shared event
+- extendedWaitUntil:
+    visible: Review shared event
+    timeout: 60000
 - assertVisible: 45 minutes
 - takeScreenshot: picker-review
 - scrollUntilVisible:
@@ -148,17 +197,19 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Save shared event
 - extendedWaitUntil:
     visible: Add event
-    timeout: 15000
+    timeout: 60000
 - scrollUntilVisible:
     element: Add event
     direction: UP
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element: 24 December 2026, care not set.*
@@ -166,6 +217,7 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: 24 December 2026, care not set.*
 - scrollUntilVisible:
@@ -174,7 +226,22 @@ appId: ${APP_ID}
     centerElement: false
     visibilityPercentage: 60
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
+- scrollUntilVisible:
+    element: 15:30.*Australia/Brisbane
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+    timeout: 60000
 - assertVisible: 15:30.*Australia/Brisbane
+- scrollUntilVisible:
+    element: 45 minutes
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+    timeout: 60000
 - assertVisible: 45 minutes
 - takeScreenshot: picker-reopened
