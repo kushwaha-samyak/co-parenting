@@ -84,3 +84,35 @@ Provider screenshots remain private/untracked under `/private/tmp/issue160-*`.
 
 Large-text and iOS native results, plus final merge/issue status, will be added
 after those runs finish. No iOS runtime claim is made by this increment.
+
+
+## Hosted iOS test follow-up
+
+Run 49931211156 built, architecture-checked and packaged the x86_64 simulator
+app, then failed to locate input-Event title after Add event. Artifact upload
+independently failed with ENOTFOUND, so that run did not establish native
+acceptance. The test now waits for an enabled Add event and the Event details
+screen before scrolling to the field, captures an iOS failure screenshot, and
+retries artifact transport once without ignoring the native test result.
+
+The opt-in verified-binary reuse path is for this test-harness correction only.
+The known binary's runtime fingerprint matches current tracked mobile inputs,
+including sources, assets, configuration, native plugins and dependency lockfile.
+Only test/docs/ignore files, the added Android Jest script, and the Android-only
+Firebase file are excluded. Runtime or native/build-input changes reject reuse.
+The fixed prior run's archive checksum, bundle ID, simulator platform,
+architecture and codesign are checked. Binary source commit and test-harness
+commit are recorded separately. It has read-only contents/artifact access, no
+cloud/store secrets, and is refused outside explicit picker acceptance. This
+avoids recompiling an unchanged app while preserving actual save/reopen/readback
+acceptance, which is still pending in this increment.
+
+
+Run 49941871824 verified the matching cached binary and passed form readiness,
+title entry and date selection. It then overscrolled the time control between
+scrollUntilVisible and tap; the captured iOS hierarchy omitted that now-offscreen
+control while the screenshot showed the duration and later fields. The flow
+now centers scroll targets and waits for animation completion, matching the
+repository's existing native document/message flows. No product typography or
+owner device settings changed. Native acceptance remains open until the full
+save/reopen/readback finishes.

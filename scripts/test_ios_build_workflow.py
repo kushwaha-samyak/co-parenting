@@ -51,6 +51,31 @@ class IOSBuildWorkflowTests(unittest.TestCase):
         self.assertIn('play-testing', json.dumps(steps))
         self.assertEqual(steps[uploaded]['with']['if-no-files-found'], 'error')
 
+    def test_reuse_is_explicit_read_only_and_preserves_binary_provenance(self):
+        workflow = self.workflow()
+        reuse = workflow["on"]["workflow_dispatch"]["inputs"]["reuse_verified_picker_build"]
+        self.assertEqual(reuse, {"description": "Reuse the verified picker binary only if runtime inputs match", "type": "boolean", "default": False})
+        job = workflow["jobs"]["build"]
+        self.assertEqual(job["permissions"], {"contents": "read", "actions": "read"})
+        steps = job["steps"]
+        loaded = next(step for step in steps if step.get("name") == "Load the verified picker simulator artifact")
+        self.assertEqual(loaded["if"], "inputs.reuse_verified_picker_build")
+        self.assertIn('test "$PICKER_ACCEPTANCE" = true', loaded["run"])
+        self.assertLess(loaded["run"].index("verify-picker-artifact-source.py"), loaded["run"].index("gh run download"))
+        self.assertIn("49931211156", loaded["run"])
+        self.assertIn("shasum -a 256 --check", loaded["run"])
+        self.assertIn("APP_SOURCE_COMMIT=9661d8e", loaded["run"])
+        for name in ("Generate the iOS project", "Install native dependencies", "Build a standalone release for the runner simulator"):
+            step = next(step for step in steps if step.get("name") == name)
+            self.assertEqual(step["if"], "${{ !inputs.reuse_verified_picker_build }}")
+        accepted = next(step for step in steps if step.get("name") == "Verify event pickers on iOS with persisted readback")
+        self.assertNotIn("continue-on-error", accepted)
+        upload = next(step for step in steps if step.get("id") == "picker_evidence")
+        retry = next(step for step in steps if step.get("name") == "Retry picker evidence upload after transport failure")
+        self.assertTrue(upload["continue-on-error"])
+        self.assertIn("steps.picker_evidence.outcome == 'failure'", retry["if"])
+        self.assertNotIn("continue-on-error", retry)
+
 
 if __name__ == '__main__':
     unittest.main()

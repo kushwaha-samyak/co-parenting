@@ -18,18 +18,37 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: 18 December 2026, care not set.*
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: 18 December 2026, care not set.*
 - scrollUntilVisible:
     element: 18 December 2026
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - scrollUntilVisible:
     element: Add event
     direction: UP
-- tapOn: Add event
+    centerElement: true
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      text: Add event
+      enabled: true
+    timeout: 60000
+- tapOn:
+    text: Add event
+    enabled: true
+- extendedWaitUntil:
+    visible: Event details
+    timeout: 60000
+- takeScreenshot: picker-details-open
 - scrollUntilVisible:
     element:
       id: input-Event title
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn:
     id: input-Event title
 - inputText: ${EVENT_TITLE}
@@ -37,39 +56,57 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: Event date, 18 December 2026
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: Event date, 18 December 2026
 - tapOn: 24 December 2026
 - scrollUntilVisible:
     element: Use date
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: Use date
 - scrollUntilVisible:
     element: All-day event
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: All-day event
 - scrollUntilVisible:
     element: Event time, 09:00
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: Event time, 09:00
 - scrollUntilVisible:
     element: Hour 15
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: Hour 15
 - scrollUntilVisible:
     element: Minute 30
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: Minute 30
 - scrollUntilVisible:
     element: Use time
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: Use time
 - scrollUntilVisible:
     element: 45 minutes
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: 45 minutes
 - scrollUntilVisible:
     element: Event timezone, Australia/Melbourne
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: Event timezone, Australia/Melbourne
 - tapOn:
     id: input-Search timezones
@@ -80,6 +117,8 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: Review event
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: Review event
 - assertVisible: Review shared event
 - assertVisible: 45 minutes
@@ -87,6 +126,8 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: Save shared event
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - tapOn: Save shared event
 - extendedWaitUntil:
     visible: Add event
@@ -98,6 +139,8 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: ${EVENT_TITLE}
     direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
 - assertVisible: 15:30.*Australia/Brisbane
 - assertVisible: 45 minutes
 - takeScreenshot: picker-reopened

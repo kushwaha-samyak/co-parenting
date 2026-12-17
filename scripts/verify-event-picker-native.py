@@ -25,15 +25,25 @@ def main():
     title = 'Picker acceptance ' + uuid.uuid4().hex[:12]
     app = 'au.commonground.local' if args.platform == 'ios' else 'app.tesserix.coparenting'
     env = {**os.environ, 'MAESTRO_CLI_NO_ANALYTICS': '1', 'MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED': 'true'}
-    subprocess.run([
-        'maestro', 'test', '--udid', args.device,
-        '--debug-output', str(args.evidence / 'maestro'),
-        '--test-output-dir', str(args.evidence / 'run'),
-        '--format', 'junit', '--output', str(args.evidence / 'junit.xml'),
-        '-e', f'APP_ID={app}', '-e', f'EVENT_TITLE={title}',
-        '-e', f'EVIDENCE_PATH={args.evidence}',
-        str(root / 'apps/mobile/e2e/calendar/event-pickers.yaml'),
-    ], check=True, env=env, timeout=900)
+    try:
+        subprocess.run([
+            'maestro', 'test', '--udid', args.device,
+            '--debug-output', str(args.evidence / 'maestro'),
+            '--test-output-dir', str(args.evidence / 'run'),
+            '--format', 'junit', '--output', str(args.evidence / 'junit.xml'),
+            '-e', f'APP_ID={app}', '-e', f'EVENT_TITLE={title}',
+            '-e', f'EVIDENCE_PATH={args.evidence}',
+            str(root / 'apps/mobile/e2e/calendar/event-pickers.yaml'),
+        ], check=True, env=env, timeout=900)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        if args.platform == 'ios':
+            try:
+                subprocess.run(['xcrun', 'simctl', 'io', args.device, 'screenshot',
+                                str(args.evidence / 'picker-failure.png')],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        raise
     request = urllib.request.Request(args.api_url.rstrip('/') + '/api/v1/events?month=2026-12', headers={'X-Local-Parent': 'alex'})
     with urllib.request.urlopen(request, timeout=15) as response:
         events = json.load(response)
