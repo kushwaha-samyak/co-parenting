@@ -52,7 +52,11 @@ class FirebaseClientTests(unittest.TestCase):
                 str(ROOT / "apps/mobile/node_modules/yaml"), str(ROOT / ".github/workflows" / name),
             ], text=True))
             job = workflow["jobs"][job_name]
-            self.assertEqual(job["if"], "github.ref == 'refs/heads/main'")
+            expected_guard = {
+                "android-build.yml": "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'",
+                "android-play.yml": "github.ref == 'refs/heads/main'",
+            }[name]
+            self.assertEqual(job["if"], expected_guard)
             self.assertNotIn("ANDROID_GOOGLE_SERVICES_JSON", job.get("env", {}))
             steps = job["steps"]
             index = next(i for i, step in enumerate(steps) if "materialize-firebase-client.py" in step.get("run", ""))

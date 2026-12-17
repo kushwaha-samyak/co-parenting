@@ -108,6 +108,37 @@ For behavior changes use TDD. Documentation-only work needs local link/path,
 frontmatter/template and diff checks plus realistic instruction scenario review;
 starting mobile/cloud services does not add evidence for changed prose.
 
+## Manual native builds
+
+Native iOS Simulator and Android APK workflows run only through
+`workflow_dispatch`. Feature pushes, PRs and merges do not start native builds,
+and native builds are not PR gates. The required `verify` check retains the
+shared source, unit, type, lint and delivery checks. Native/provider acceptance
+is separate evidence when the feature needs it.
+
+From this repository, select the feature branch for an iOS simulator build:
+
+```sh
+gh workflow run ios-build.yml --ref feature/my-change
+```
+
+For a signed Android APK, dispatch the workflow from main and choose the feature
+source with its input:
+
+```sh
+gh workflow run android-build.yml --ref main -f source_ref=feature/my-change
+```
+
+Android signing remains in the existing main-only `google-play` environment.
+No environment or branch-protection setting changes are needed. Its artifact
+name and receipt identify the actual checked-out source commit; the receipt also
+records the workflow commit. Both workflows retain their build checks and
+artifact verification. Neither publishes to a store.
+
+The GitHub Actions **Run workflow** controls provide the same options. The
+separate optional iOS picker-acceptance input is a manual native test, not a
+required PR check.
+
 ## Handoff format
 
 Report the concrete outcome and issue, commands actually run and results,

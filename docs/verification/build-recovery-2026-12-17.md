@@ -86,3 +86,28 @@ development functions (API, migrate, google-signup, delivery, workflow-start),
 reported Active/Successful, health 200 and anonymous session 401. No new schema
 migration or production/store publication was performed. Later merged E2E-only
 changes do not change the shipped mobile runtime or backend source.
+
+
+## Manual native builds — owner update
+
+The owner clarified that feature development must not automatically build iOS
+or Android and that native builds must not gate PRs. Both build workflows now
+use workflow_dispatch only; pushes, PRs and merges do not trigger them. The
+repository's actual required status-check rule is verify only and was not
+changed. Shared verification remains automatic.
+
+A manual iOS run can select a feature branch directly. A manual Android run
+starts from main with source_ref selecting the feature branch/tag/commit.
+This preserves the existing main-only google-play signing environment without
+changing its policy or credential settings. APK receipts/artifact names record
+the actual checked-out source commit, separately from the workflow commit.
+See [the harness commands](../agent-harness.md#manual-native-builds).
+
+The unnecessary automatic normal iOS build 49961980598 was cancelled after this
+clarification. The previously verified successful native artifacts above remain
+valid for their recorded source. Explicit picker acceptance 49961307646 remains
+a separate manually requested runtime test, not a PR gate.
+
+Regression tests first failed on the remaining push triggers; after removal,
+eight workflow safeguards and three picker-source tests passed. YAML parsing,
+relative documentation links and git diff --check passed.

@@ -1,16 +1,12 @@
 name: Build Android APK
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/mobile/**'
-      - '!apps/mobile/e2e/**'
-      - '.easignore'
-      - 'scripts/test_eas_archive.py'
-      - 'api/openapi.yaml'
-      - '.github/workflows/android-build.yml'
-      - 'scripts/test_android_build_workflow.py'
   workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Branch, tag or commit in this repository to build
+        type: string
+        required: true
+        default: main
 permissions:
   contents: read
 concurrency:
@@ -18,15 +14,18 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     environment: google-play
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.source_ref }}
           persist-credentials: false
+      - name: Record the checked-out source commit
+        id: source
+        run: printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '24'
@@ -75,6 +74,8 @@ jobs:
           eas build --platform android --profile team-testing --local --non-interactive \
             --output "$RUNNER_TEMP/android-artifact/co-parenting-dev.apk"
       - name: Verify signature and Android package
+        env:
+          BUILD_SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/36.0.0"
@@ -87,14 +88,14 @@ jobs:
             echo '::error::Refusing a debuggable APK'; exit 1
           fi
           head -n 1 "$RUNNER_TEMP/android-badging.txt" > "$RUNNER_TEMP/android-artifact/package.txt"
-          printf 'commit=%s\nrun=%s/%s/actions/runs/%s\n' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" \
+          printf 'commit=%s\nworkflow_commit=%s\nrun=%s/%s/actions/runs/%s\n' "$BUILD_SOURCE_COMMIT" "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" \
             > "$RUNNER_TEMP/android-artifact/build.txt"
           cd "$RUNNER_TEMP/android-artifact"
           sha256sum co-parenting-dev.apk > co-parenting-dev.apk.sha256
       - name: Upload installable APK and build evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: co-parenting-android-${{ github.sha }}
+          name: co-parenting-android-${{ steps.source.outputs.commit }}
           path: ${{ runner.temp }}/android-artifact/
           if-no-files-found: error
           retention-days: 30

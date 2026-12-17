@@ -15,14 +15,12 @@ class IOSBuildWorkflowTests(unittest.TestCase):
             str(ROOT / '.github/workflows/ios-build.yml'),
         ], text=True))
 
-    def test_main_push_and_explicit_dispatch_have_no_signing_or_publication_authority(self):
+    def test_manual_dispatch_has_no_signing_or_publication_authority(self):
         workflow = self.workflow()
         self.assertEqual(workflow['permissions'], {'contents': 'read'})
-        self.assertEqual(workflow['on']['push']['branches'], ['main'])
-        self.assertIn('apps/mobile/**', workflow['on']['push']['paths'])
-        self.assertIn('!apps/mobile/e2e/**', workflow['on']['push']['paths'])
+        self.assertEqual(set(workflow['on']), {'workflow_dispatch'})
         job = workflow['jobs']['build']
-        self.assertEqual(job['if'], "github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'")
+        self.assertEqual(job['if'], "github.event_name == 'workflow_dispatch'")
         self.assertEqual(job['runs-on'], 'macos-26-intel')
         architecture = next(s for s in job['steps'] if s.get('name') == 'Select simulator architecture')
         self.assertIn('architecture=arm64', architecture['run'])
