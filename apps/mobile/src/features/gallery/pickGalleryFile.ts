@@ -2,14 +2,16 @@ import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { File, Paths } from "expo-file-system";
+import { officeFileTypes } from "./format";
 
 export type UploadSource = "camera" | "photos" | "files";
-export const supportedFileTypes = [
+export const supportedFileTypes: string[] = [
   "application/pdf",
   "image/png",
   "image/jpeg",
   "text/plain",
-] as const;
+  ...officeFileTypes,
+];
 
 export class FileSelectionError extends Error {}
 

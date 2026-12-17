@@ -31,7 +31,7 @@ var kindFilters = map[string]string{
 	"":         "",
 	"all":      "",
 	"image":    ` AND f.content_type LIKE 'image/%'`,
-	"document": ` AND f.content_type IN ('application/pdf','text/plain')`,
+	"document": ` AND f.content_type NOT LIKE 'image/%'`,
 }
 
 type cursor struct {

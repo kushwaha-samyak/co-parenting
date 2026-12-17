@@ -1650,8 +1650,13 @@
             "type": "string"
           },
           "contentType": {
+            "description": "The server checks the uploaded bytes match this type. Word and Excel files with macros are refused, as are password-locked docx and xlsx files.",
             "enum": [
+              "application/msword",
               "application/pdf",
+              "application/vnd.ms-excel",
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
               "image/jpeg",
               "image/png",
               "text/plain"

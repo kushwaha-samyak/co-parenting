@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
+import { fileTypesHint } from "@/features/gallery/format";
 import type { UploadSource } from "@/features/gallery/pickGalleryFile";
 import type { useFileTransfer } from "@/features/gallery/useFileTransfer";
 import { ActionRow } from "@/ui/ActionRow";
@@ -41,10 +42,8 @@ export function AddAttachment({
             label="Choose from photos"
             onPress={() => pick("photos")}
           />
-          <ActionRow label="Choose a file" onPress={() => pick("files")} />
-          <Text className="text-sm text-muted">
-            PDF, PNG, JPEG or text · Up to 10 MiB.
-          </Text>
+          <ActionRow label="Choose a PDF, Word or Excel file" onPress={() => pick("files")} />
+          <Text className="text-sm text-muted">{fileTypesHint}</Text>
         </View>
       ) : null}
       {transfer.cameraDenied ? (

@@ -121,7 +121,16 @@ test("the file picker restricts types and uses an owned readable cache copy", as
     .mockResolvedValue({ canceled: false, assets: [asset] });
   expect(await pickGalleryFile("files")).toEqual(asset);
   expect(DocumentPicker.getDocumentAsync).toHaveBeenCalledWith({
-    type: ["application/pdf", "image/png", "image/jpeg", "text/plain"],
+    type: [
+      "application/pdf",
+      "image/png",
+      "image/jpeg",
+      "text/plain",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ],
     multiple: false,
     copyToCacheDirectory: true,
   });

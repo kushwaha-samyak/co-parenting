@@ -113,8 +113,7 @@ func (s *Service) ticket(ctx context.Context, f contract.FileRecord) (out contra
 func (s *Service) Prepare(ctx context.Context, p identity.Principal, input contract.FileInput, command string) (out contract.FileUpload, err error) {
 	input.Name = strings.TrimSpace(input.Name)
 	digest, e := base64.StdEncoding.DecodeString(input.Checksum)
-	allowed := map[string]bool{"application/pdf": true, "image/png": true, "image/jpeg": true, "text/plain": true}
-	if input.Name == "" || len([]rune(input.Name)) > 200 || !allowed[string(input.ContentType)] || input.Size < 1 || input.Size > 10485760 || e != nil || len(digest) != 32 || command == "" || len(command) > 128 {
+	if input.Name == "" || len([]rune(input.Name)) > 200 || !acceptedTypes[string(input.ContentType)] || input.Size < 1 || input.Size > maxFileSize || e != nil || len(digest) != 32 || command == "" || len(command) > 128 {
 		return out, identity.ErrInvalid
 	}
 	p, err = s.destination(ctx, p, input.FamilyID)

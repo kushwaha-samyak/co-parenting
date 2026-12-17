@@ -4,8 +4,9 @@ import { router } from "expo-router";
 import { listFiles } from "@/api/client";
 import type { components } from "@/api/openapi.gen";
 import { useAccount } from "@/features/auth/HostedGate";
-import { fileDate, fileSize } from "@/features/gallery/format";
+import { fileDate, fileSize, fileTypesHint } from "@/features/gallery/format";
 import { useFileTransfer } from "@/features/gallery/useFileTransfer";
+import { FileReader } from "@/features/reader/FileReader";
 import { ActionRow } from "@/ui/ActionRow";
 import { Button } from "@/ui/Button";
 import { useTheme } from "@/ui/theme";
@@ -107,6 +108,7 @@ function SignedInFiles({
           );
         })
       )}
+      <FileReader transfer={transfer} />
       <Button
         label="Upload a file"
         disabled={transfer.busy}
@@ -145,8 +147,7 @@ function SignedInFiles({
         />
       ) : null}
       <Text className="text-sm text-muted">
-        PDF, PNG, JPEG or text, up to 10 MiB. Files stay private to you until
-        you share them.
+        {fileTypesHint} Files stay private to you until you share them.
       </Text>
       <ActionRow
         label="Share or delete in My records"

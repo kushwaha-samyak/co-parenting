@@ -104,3 +104,42 @@ func TestFilesRequireMembershipAndVerifiedUploadBeforeSharedDownload(t *testing.
 		t.Fatal("revoked member obtained a new access link")
 	}
 }
+
+func TestWordAndExcelUploadsReopenInTheLibraryAsDocuments(t *testing.T) {
+	pool := testdb.New(t)
+	conn, err := pool.Acquire(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = database.Migrate(t.Context(), conn.Conn())
+	conn.Release()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool = testdb.App(t, pool)
+	alice, err := identity.New(pool).Resolve(t.Context(), "files-alice", "alice@example.test", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	objects := &testObjects{}
+	files := New(pool, objects)
+	for _, kind := range []string{wordType, excelType, oldWordType, oldExcelType} {
+		input := contract.FileInput{Name: "synthetic", ContentType: contract.FileInputContentType(kind), Size: 4, Checksum: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+		upload, err := files.Prepare(t.Context(), alice, input, kind)
+		if err != nil {
+			t.Fatal(err)
+		}
+		objects.object = Object{Encrypted: true, DetectedType: "application/zip", Size: 4, ContentType: kind, Checksum: input.Checksum}
+		if _, err := files.Complete(t.Context(), alice, upload.File.ID); err != ErrMismatch {
+			t.Fatalf("unverified %s accepted: %v", kind, err)
+		}
+		objects.object.DetectedType = kind
+		if _, err := files.Complete(t.Context(), alice, upload.File.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	page, err := files.List(t.Context(), alice, Query{Kind: "document"})
+	if err != nil || len(page.Files) != 4 {
+		t.Fatalf("documents=%d err=%v", len(page.Files), err)
+	}
+}

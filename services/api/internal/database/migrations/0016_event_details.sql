@@ -18,3 +18,9 @@ CREATE TABLE calendar.event_attachments (
 );
 CREATE INDEX event_attachments_file ON calendar.event_attachments(file_id);
 GRANT SELECT,INSERT ON calendar.event_attachments TO co_parenting_app;
+ALTER TABLE storage.files DROP CONSTRAINT files_content_type_check;
+ALTER TABLE storage.files ADD CONSTRAINT files_content_type_check CHECK(content_type IN (
+ 'application/pdf','image/jpeg','image/png','text/plain',
+ 'application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+ 'application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+));

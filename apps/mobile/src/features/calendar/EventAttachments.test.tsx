@@ -78,7 +78,7 @@ test("sharing is explained before choosing, and a failed attach keeps the upload
   expect(
     screen.getByText("Both parents can open files you attach here."),
   ).toBeTruthy();
-  press("Choose a file");
+  press("Choose a PDF, Word or Excel file");
   expect(mockUpload).toHaveBeenCalledWith(
     "files",
     undefined,

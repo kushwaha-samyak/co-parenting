@@ -5,6 +5,13 @@ test.each([
   ["image/jpeg", "Photo"],
   ["application/pdf", "PDF"],
   ["text/plain", "Text"],
+  ["application/msword", "Word"],
+  [
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "Word",
+  ],
+  ["application/vnd.ms-excel", "Excel"],
+  ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Excel"],
 ])("%s is labelled %s", (type, label) => expect(fileKind(type)).toBe(label));
 
 test.each([

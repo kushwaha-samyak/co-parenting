@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { useFileTransfer } from "@/features/gallery/useFileTransfer";
+import { FileReader } from "@/features/reader/FileReader";
 import { Button } from "@/ui/Button";
 import { AddAttachment, maxAttachments } from "./AddAttachment";
 import { AttachmentRow } from "./AttachmentRow";
@@ -44,6 +45,7 @@ export function DraftAttachments({
           />
         </View>
       ))}
+      <FileReader transfer={transfer} />
       {files.length < maxAttachments ? (
         <AddAttachment
           transfer={transfer}

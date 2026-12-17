@@ -132,10 +132,14 @@ const (
 
 // Defines values for FileInputContentType.
 const (
-	Applicationpdf FileInputContentType = "application/pdf"
-	Imagejpeg      FileInputContentType = "image/jpeg"
-	Imagepng       FileInputContentType = "image/png"
-	Textplain      FileInputContentType = "text/plain"
+	Applicationmsword                                                  FileInputContentType = "application/msword"
+	Applicationpdf                                                     FileInputContentType = "application/pdf"
+	ApplicationvndMsExcel                                              FileInputContentType = "application/vnd.ms-excel"
+	ApplicationvndOpenxmlformatsOfficedocumentSpreadsheetmlSheet       FileInputContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+	ApplicationvndOpenxmlformatsOfficedocumentWordprocessingmlDocument FileInputContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+	Imagejpeg                                                          FileInputContentType = "image/jpeg"
+	Imagepng                                                           FileInputContentType = "image/png"
+	Textplain                                                          FileInputContentType = "text/plain"
 )
 
 // Defines values for FileRecordStatus.
@@ -726,7 +730,9 @@ type FileCommandResult struct {
 
 // FileInput defines model for FileInput.
 type FileInput struct {
-	Checksum    string               `json:"checksum"`
+	Checksum string `json:"checksum"`
+
+	// ContentType The server checks the uploaded bytes match this type. Word and Excel files with macros are refused, as are password-locked docx and xlsx files.
 	ContentType FileInputContentType `json:"contentType"`
 
 	// FamilyID Explicit Family docket destination. Omit for a personal owner-private upload, independent of the active family context. Current family parent membership is required; ready uploads are automatically available to that family's parents.
@@ -735,7 +741,7 @@ type FileInput struct {
 	Size     int64   `json:"size"`
 }
 
-// FileInputContentType defines model for FileInput.ContentType.
+// FileInputContentType The server checks the uploaded bytes match this type. Word and Excel files with macros are refused, as are password-locked docx and xlsx files.
 type FileInputContentType string
 
 // FileLink A fresh authorised signed URL valid for 600 seconds. Previously issued links survive permission changes until expiry.

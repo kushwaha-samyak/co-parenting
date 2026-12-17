@@ -98,7 +98,7 @@ test.each([
     "unsupported",
     {},
     { ...asset, mimeType: "video/mp4" },
-    /PDF, PNG, JPEG or plain text/,
+    /PDF, Word, Excel, PNG, JPEG or plain text/,
   ],
 ])("a file that is %s is refused and its copy removed", async (_, file, picked, message) => {
   Object.assign(mockFile, file);

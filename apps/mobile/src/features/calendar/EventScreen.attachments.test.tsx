@@ -83,7 +83,7 @@ async function mount() {
 }
 function add(name: string) {
   press("Add attachment");
-  press("Choose a file");
+  press("Choose a PDF, Word or Excel file");
   act(() => mockUpload.mock.calls.at(-1)![3](file(name)));
 }
 async function reviewAndSave() {

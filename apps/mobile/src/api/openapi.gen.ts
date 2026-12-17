@@ -1420,8 +1420,11 @@ export interface components {
              */
             familyId?: string;
             name: string;
-            /** @enum {string} */
-            contentType: "application/pdf" | "image/jpeg" | "image/png" | "text/plain";
+            /**
+             * @description The server checks the uploaded bytes match this type. Word and Excel files with macros are refused, as are password-locked docx and xlsx files.
+             * @enum {string}
+             */
+            contentType: "application/msword" | "application/pdf" | "application/vnd.ms-excel" | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "image/jpeg" | "image/png" | "text/plain";
             size: number;
             checksum: string;
         };

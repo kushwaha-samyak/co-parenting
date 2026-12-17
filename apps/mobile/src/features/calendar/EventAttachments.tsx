@@ -4,6 +4,7 @@ import { APIError, attachEventFile, listEventAttachments } from "@/api/client";
 import type { components } from "@/api/openapi.gen";
 import { useAccount } from "@/features/auth/HostedGate";
 import { useFileTransfer } from "@/features/gallery/useFileTransfer";
+import { FileReader } from "@/features/reader/FileReader";
 import { Button } from "@/ui/Button";
 import { AddAttachment, maxAttachments } from "./AddAttachment";
 import { AttachmentRow } from "./AttachmentRow";
@@ -79,6 +80,7 @@ function Attached({ eventId, scope }: { eventId: string; scope: string[] }) {
       ) : (
         <Text className="text-muted">No attachments yet.</Text>
       )}
+      <FileReader transfer={transfer} />
       {attach.isError ? (
         <>
           <Text accessibilityRole="alert" className="leading-6 text-ink">

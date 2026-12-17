@@ -34,6 +34,29 @@ existing `file_shares` rules. Listing and opening use the same access check as
 every other file. Adding an event with files saves the event first, then attaches
 each file; an unknown result retries the same event command and the same files.
 
+## Word and Excel files — 17 December 2026
+
+Every upload path also accepts `.doc`, `.docx`, `.xls` and `.xlsx`, up to 10 MiB.
+Before such a file becomes ready, the API reads all its bytes and checks for the
+declared Word or Excel structure. It refuses files with macros and password-locked
+`.docx`/`.xlsx` files, and it never decompresses content. This is a type check, not
+a virus scan.
+
+Opening a `.docx` or `.xlsx` shows its text and tables inside the app on both
+phones (`features/reader`). Each open reauthorises the file, reads it into memory,
+and drops it when the reader closes; nothing is written to the phone or sent to a
+viewer service. Unpacking is capped at 10 MiB, and document types and deep nesting
+are refused. The reader says what it leaves out: pictures, charts, headers,
+comments, hidden sheets, rows or columns, and list numbering. It is a simple view,
+not the original layout.
+
+"Open in another app", and the older `.doc` and `.xls`, leave the app. iOS opens the
+signed link in the in-app browser, which offers "Open in…". Android downloads one
+temporary copy to the private cache and gives the chosen app read access to that
+copy only. The copy is deleted before the next open and when the parent leaves the
+screen or changes account; process death can leave it until the next open. The
+receiving app can keep its own copy, as with any download.
+
 ## Legacy record-area authority and storage
 
 Every upload belongs to its verified uploader and is private by default, even
@@ -130,7 +153,7 @@ regenerate the ignored native project from current Expo configuration before
 building. A JS update cannot change native permissions.
 
 Camera and album selections are converted locally to JPEG, including HEIC source
-photos. Gallery accepts one PDF, PNG, JPEG or plain-text file at a time, bounded
+photos. Gallery accepts one PDF, Word, Excel, PNG, JPEG or plain-text file at a time, bounded
 to 10 MiB. Choosing a file preserves source bytes. Photos use the same private
 reservation, checksum, upload, completion and explicit workspace-share commands
 as documents; this is separate from the planned Moments consent/release domain.
