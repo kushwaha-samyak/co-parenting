@@ -75,15 +75,15 @@ appId: ${APP_ID}
 - waitForAnimationToEnd
 - tapOn: Use date
 - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Event date, 24 December 2026
+    timeout: 60000
 - runFlow:
     when:
       visible: Done editing
     commands:
       - tapOn: Done editing
       - waitForAnimationToEnd
-- extendedWaitUntil:
-    visible: Event date, 24 December 2026
-    timeout: 60000
 - scrollUntilVisible:
     element: All-day event
     direction: DOWN
@@ -134,15 +134,15 @@ appId: ${APP_ID}
 - waitForAnimationToEnd
 - tapOn: Use time
 - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Event time, 15:30
+    timeout: 60000
 - runFlow:
     when:
       visible: Done editing
     commands:
       - tapOn: Done editing
       - waitForAnimationToEnd
-- extendedWaitUntil:
-    visible: Event time, 15:30
-    timeout: 60000
 - scrollUntilVisible:
     element: 45 minutes
     direction: DOWN
@@ -168,15 +168,15 @@ appId: ${APP_ID}
 - tapOn: Australia/Brisbane
 - tapOn: Use timezone
 - waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Event timezone, Australia/Brisbane
+    timeout: 60000
 - runFlow:
     when:
       visible: Done editing
     commands:
       - tapOn: Done editing
       - waitForAnimationToEnd
-- extendedWaitUntil:
-    visible: Event timezone, Australia/Brisbane
-    timeout: 60000
 - scrollUntilVisible:
     element: Review event
     direction: DOWN
