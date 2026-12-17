@@ -15,16 +15,16 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
             str(ROOT / '.github/workflows/android-build.yml'),
         ], text=True))
 
-    def test_only_main_builds_receive_signing_access(self):
+    def test_manual_main_workflow_builds_selected_feature_source(self):
         workflow = self.workflow()
-        self.assertEqual(set(workflow['on']), {'push', 'workflow_dispatch'})
-        self.assertEqual(workflow['on']['push']['branches'], ['main'])
-        self.assertIn('apps/mobile/**', workflow['on']['push']['paths'])
-        self.assertIn('!apps/mobile/e2e/**', workflow['on']['push']['paths'])
+        self.assertEqual(set(workflow['on']), {'workflow_dispatch'})
+        source = workflow['on']['workflow_dispatch']['inputs']['source_ref']
+        self.assertEqual(source['type'], 'string')
+        self.assertEqual(source['default'], 'main')
         self.assertEqual(workflow['permissions'], {'contents': 'read'})
         self.assertFalse(workflow['concurrency']['cancel-in-progress'])
         job = workflow['jobs']['build']
-        self.assertEqual(job['if'], "github.ref == 'refs/heads/main'")
+        self.assertEqual(job['if'], "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'")
         self.assertEqual(job['environment'], 'google-play')
         self.assertNotIn('EXPO_TOKEN', job.get('env', {}))
         for step in job['steps']:
@@ -32,7 +32,15 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
                 self.assertRegex(step['uses'], r'@[0-9a-f]{40}$')
         checkout = job['steps'][0]
         self.assertFalse(checkout['with']['persist-credentials'])
-        self.assertEqual(checkout['with']['ref'], '${{ github.sha }}')
+        self.assertEqual(checkout['with']['ref'], '${{ inputs.source_ref }}')
+        source_step = next(step for step in job['steps'] if step.get('id') == 'source')
+        self.assertIn('git rev-parse HEAD', source_step['run'])
+        self.assertIn('GITHUB_OUTPUT', source_step['run'])
+        upload = next(step for step in job['steps'] if step.get('uses', '').startswith('actions/upload-artifact@'))
+        self.assertIn('steps.source.outputs.commit', upload['with']['name'])
+        receipt = next(step for step in job['steps'] if step.get('name') == 'Verify signature and Android package')
+        self.assertEqual(receipt['env']['BUILD_SOURCE_COMMIT'], '${{ steps.source.outputs.commit }}')
+        self.assertIn('$BUILD_SOURCE_COMMIT', receipt['run'])
         android = next(s for s in job['steps'] if s.get('uses', '').startswith('android-actions/setup-android@'))
         packages = android['with']['packages'].split()
         self.assertNotIn('tools', packages)

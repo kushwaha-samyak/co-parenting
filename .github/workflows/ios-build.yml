@@ -1,12 +1,5 @@
 name: Build iOS Simulator app
 on:
-  push:
-    branches: [main]
-    paths:
-      - "apps/mobile/**"
-      - "!apps/mobile/e2e/**"
-      - ".github/workflows/ios-build.yml"
-      - "scripts/test_ios_build_workflow.py"
   workflow_dispatch:
     inputs:
       picker_acceptance:
@@ -24,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26-intel
     permissions:
       contents: read
