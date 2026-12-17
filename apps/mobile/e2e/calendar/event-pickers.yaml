@@ -8,10 +8,6 @@ appId: ${APP_ID}
     timeout: 60000
 - tapOn:
     id: tab-calendar
-- openLink: commonground://calendar?date=2026-12-18
-- tapOn:
-    text: Open
-    optional: true
 - extendedWaitUntil:
     visible: Add event
     timeout: 60000
@@ -132,10 +128,17 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: Add event
     timeout: 15000
-- openLink: commonground://calendar?date=2026-12-24
-- tapOn:
-    text: Open
-    optional: true
+- scrollUntilVisible:
+    element: Add event
+    direction: UP
+    centerElement: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: 24 December 2026, care not set.*
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn: 24 December 2026, care not set.*
 - scrollUntilVisible:
     element: ${EVENT_TITLE}
     direction: DOWN

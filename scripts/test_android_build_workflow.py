@@ -19,6 +19,8 @@ class AndroidBuildWorkflowTests(unittest.TestCase):
         workflow = self.workflow()
         self.assertEqual(set(workflow['on']), {'push', 'workflow_dispatch'})
         self.assertEqual(workflow['on']['push']['branches'], ['main'])
+        self.assertIn('apps/mobile/**', workflow['on']['push']['paths'])
+        self.assertIn('!apps/mobile/e2e/**', workflow['on']['push']['paths'])
         self.assertEqual(workflow['permissions'], {'contents': 'read'})
         self.assertFalse(workflow['concurrency']['cancel-in-progress'])
         job = workflow['jobs']['build']

@@ -19,6 +19,8 @@ class IOSBuildWorkflowTests(unittest.TestCase):
         workflow = self.workflow()
         self.assertEqual(workflow['permissions'], {'contents': 'read'})
         self.assertEqual(workflow['on']['push']['branches'], ['main'])
+        self.assertIn('apps/mobile/**', workflow['on']['push']['paths'])
+        self.assertIn('!apps/mobile/e2e/**', workflow['on']['push']['paths'])
         job = workflow['jobs']['build']
         self.assertEqual(job['if'], "github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'")
         self.assertEqual(job['runs-on'], 'macos-26-intel')
