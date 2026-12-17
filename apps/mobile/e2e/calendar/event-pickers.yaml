@@ -15,7 +15,7 @@ appId: ${APP_ID}
     element: 18 December 2026, care not set.*
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -24,7 +24,7 @@ appId: ${APP_ID}
     element: 18 December 2026
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -32,7 +32,7 @@ appId: ${APP_ID}
     element: Add event
     direction: UP
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -59,7 +59,7 @@ appId: ${APP_ID}
     element: Event date, 18 December 2026
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -69,7 +69,7 @@ appId: ${APP_ID}
     element: Use date
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -88,7 +88,7 @@ appId: ${APP_ID}
     element: All-day event
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -101,7 +101,7 @@ appId: ${APP_ID}
     element: Event time, 09:00
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -110,7 +110,7 @@ appId: ${APP_ID}
     element: Hour 15
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -119,7 +119,7 @@ appId: ${APP_ID}
     element: Minute 30
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -128,9 +128,14 @@ appId: ${APP_ID}
     element: Use time
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 70%
+    end: 50%, 45%
+    duration: 1000
 - waitForAnimationToEnd
 - tapOn: Use time
 - waitForAnimationToEnd
@@ -147,7 +152,7 @@ appId: ${APP_ID}
     element: 45 minutes
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -156,7 +161,7 @@ appId: ${APP_ID}
     element: Event timezone, Australia/Melbourne
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -181,7 +186,7 @@ appId: ${APP_ID}
     element: Review event
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -195,7 +200,7 @@ appId: ${APP_ID}
     element: Save shared event
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -207,7 +212,7 @@ appId: ${APP_ID}
     element: Add event
     direction: UP
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -215,7 +220,7 @@ appId: ${APP_ID}
     element: 24 December 2026, care not set.*
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -224,7 +229,7 @@ appId: ${APP_ID}
     element: ${EVENT_TITLE}
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - waitForAnimationToEnd
@@ -232,7 +237,7 @@ appId: ${APP_ID}
     element: 15:30.*Australia/Brisbane
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - assertVisible: 15:30.*Australia/Brisbane
@@ -240,7 +245,7 @@ appId: ${APP_ID}
     element: 45 minutes
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
     timeout: 60000
 - assertVisible: 45 minutes
