@@ -139,3 +139,12 @@ input-Event title control, but the heading visibility predicate timed out.
 Readiness now waits for the navigation animation and that interactive input
 identifier. Date/time/duration, review/save, reopened-result and exact persisted
 readback assertions remain unchanged; the static heading was not a data outcome.
+
+
+Run 49952680707 passed editor readiness, but a redundant centered scroll moved
+the already-visible title input behind the fixed header. Its hierarchy placed
+the input at y=99–149 while the form viewport began at y=186; the screenshot
+showed no keyboard and no Done editing action. The flow now taps the already
+visible input directly and requires the entered title before keyboard dismissal.
+No application runtime, typography or owner settings changed. Native iOS
+save/reopen/readback acceptance remains pending.
