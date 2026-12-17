@@ -40,7 +40,7 @@ export function EventDetails({
   const addedBy =
     event.createdBy === account?.user.id ? "You" : personLabel(event.createdBy);
   return (
-    <View className="gap-5 rounded-3xl bg-white p-5">
+    <View className="gap-5">
       <View className="gap-1">
         <Text className="text-sm font-semibold text-forest">{value.kind}</Text>
         <Text

@@ -86,7 +86,7 @@ export function ItineraryFields({
             key={index}
             ref={card}
             collapsable={false}
-            className="gap-4 rounded-3xl bg-white p-4"
+            className="gap-4 rounded-2xl border border-line bg-white p-4"
           >
             <Text
               accessibilityRole="header"

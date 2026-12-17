@@ -97,7 +97,7 @@ export function SwapCard({
     }
   }
   return (
-    <View className="gap-4 rounded-3xl bg-white p-5">
+    <View className="gap-4 rounded-2xl border border-line bg-white p-4">
       <Text className="text-sm font-semibold text-forest">
         {swap.status === "requested"
           ? `Waiting for ${calendarActorLabel(swap.recipient)}`

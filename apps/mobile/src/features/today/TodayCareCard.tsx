@@ -26,7 +26,7 @@ export function TodayCareCard() {
     library.data &&
     calendar.data.documentId !== library.data.appliedDocumentId;
   return (
-    <View className="gap-4 rounded-3xl bg-white p-5">
+    <View className="gap-4 rounded-2xl border border-line bg-white p-4">
       {library.isError || calendar.isError || mismatch ? (
         <>
           <Text accessibilityRole="alert" className="leading-6 text-muted">

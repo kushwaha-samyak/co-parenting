@@ -60,11 +60,9 @@ export function TabButton({
         onPressOut={() => setPressed(false)}
         style={[
           styles.button,
-          selected
+          hovered || focused || pressed
             ? { backgroundColor: colors["forest-soft"] }
-            : hovered || focused || pressed
-              ? { backgroundColor: colors.paper }
-              : undefined,
+            : undefined,
           focused && { borderColor: colors.forest },
         ]}
       >
@@ -95,9 +93,9 @@ const styles = StyleSheet.create({
   },
   indicator: {
     position: "absolute",
-    bottom: 2,
-    height: 3,
-    width: 14,
-    borderRadius: 2,
+    bottom: 3,
+    height: 5,
+    width: 5,
+    borderRadius: 3,
   },
 });

@@ -153,7 +153,7 @@ function ScopedBell({
           void feed.refetch();
           void invitations.refetch();
         }}
-        className="h-12 w-12 items-center justify-center rounded-full border border-forest/20 bg-white"
+        className="h-12 w-11 items-center justify-center"
         style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
       >
         <SymbolView
@@ -174,7 +174,7 @@ function ScopedBell({
         ) : null}
       </Pressable>
       <ModalFrame visible={open} onClose={() => setOpen(false)}>
-            <View className="gap-3 border-b border-forest/10 p-5">
+            <View className="gap-3 border-b border-line p-5">
               <View className="flex-row items-center justify-between gap-3">
                 <Text
                   accessibilityRole="header"
@@ -279,7 +279,7 @@ function ScopedBell({
                     />
                   </View>
                 ) : (
-                  <View className="gap-3 rounded-3xl bg-white p-5">
+                  <View className="gap-3">
                     <Text className="text-lg font-semibold text-ink">
                       You’re up to date
                     </Text>
@@ -301,7 +301,7 @@ function ScopedBell({
                       setOpen(false);
                       router.push(description?.href ?? "/family");
                     }}
-                    className="gap-2 rounded-3xl border border-forest/10 bg-white p-5"
+                    className="gap-2 rounded-2xl border border-line bg-white p-4"
                     style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
                   >
                     {isNew ? (

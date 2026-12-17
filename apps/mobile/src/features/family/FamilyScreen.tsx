@@ -18,7 +18,7 @@ export function FamilyScreen() {
           </Text>
         </View>
         {account ? (
-          <View className="gap-2 rounded-3xl bg-white p-5">
+          <View className="gap-2">
             <Text
               accessibilityRole="header"
               className="text-lg font-semibold text-ink"
@@ -35,7 +35,7 @@ export function FamilyScreen() {
             />
           </View>
         ) : null}
-        <View className="gap-2 rounded-3xl bg-white p-5">
+        <View className="gap-2">
           <Text
             accessibilityRole="header"
             className="text-lg font-semibold text-ink"

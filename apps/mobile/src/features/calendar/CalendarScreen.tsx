@@ -150,7 +150,7 @@ export function CalendarScreen() {
                 accessibilityHint="Opens the month and year picker"
                 accessibilityState={{ expanded: pickingMonth }}
                 onPress={() => setPickingMonth(true)}
-                className="min-h-11 flex-1 flex-row items-center justify-center gap-1 rounded-2xl bg-forest-soft px-2 py-2"
+                className="min-h-11 flex-1 flex-row items-center justify-center gap-1 rounded-2xl px-2 py-2"
                 style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
               >
                 <Text className="shrink text-center text-lg font-semibold text-ink">

@@ -22,7 +22,7 @@ export function EventCard({
 }) {
   const value = event.details;
   return (
-    <View className="gap-3 rounded-3xl bg-white p-5">
+    <View className="gap-3 rounded-2xl border border-line bg-white p-4">
       <Text className="text-sm font-semibold text-forest">
         {value.kind} · shared event
       </Text>

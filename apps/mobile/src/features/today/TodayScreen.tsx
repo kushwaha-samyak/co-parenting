@@ -254,7 +254,7 @@ function Dashboard({ parent }: { parent: LocalParent }) {
           {account ? `${dateLabel} · ${account.group.name}` : dateLabel}
         </Text>
         {account && members.isSuccess && !connected ? (
-          <Card label="Your records start private">
+          <Card hero label="Your records start private">
             <Text className="text-sm text-muted">
               To coordinate with your co-parent, create a family connection or
               review an invitation. You each use your own account.
@@ -323,7 +323,7 @@ function Dashboard({ parent }: { parent: LocalParent }) {
             ) : null}
           </Card>
         ) : attention === 0 ? (
-          <View className="min-h-[68px] flex-row items-center gap-3 rounded-3xl bg-paper px-4 py-3">
+          <View className="min-h-[44px] flex-row items-center gap-3">
             <Icon
               name={{ ios: "checkmark", android: "check", web: "check" }}
               size={24}

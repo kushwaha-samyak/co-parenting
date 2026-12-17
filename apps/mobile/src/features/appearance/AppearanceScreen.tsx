@@ -30,7 +30,7 @@ export function AppearanceScreen() {
                 accessibilityHint={theme.detail}
                 accessibilityState={{ checked: selected }}
                 onPress={() => setUnsaved(!choose(id))}
-                className={`min-h-20 flex-row items-center gap-4 rounded-3xl border-2 bg-white p-4 ${selected ? "border-forest" : "border-gray-200"}`}
+                className={`min-h-20 flex-row items-center gap-4 rounded-2xl border-2 bg-white p-4 ${selected ? "border-forest" : "border-gray-200"}`}
                 style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
               >
                 <View className="flex-row">

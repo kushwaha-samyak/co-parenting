@@ -173,7 +173,7 @@ export function SetupGate({
     return (
       <Screen title="Location and policies" onBack={onDone}>
         <FormScroll step={0}>
-          <View className="gap-3 rounded-3xl bg-white p-4">
+          <View className="gap-3">
             <Text className="text-sm font-semibold text-forest">
               YOUR RESIDENCE
             </Text>
@@ -186,7 +186,7 @@ export function SetupGate({
               onPress={() => setEditing("residence")}
             />
           </View>
-          <View className="gap-3 rounded-3xl bg-white p-4">
+          <View className="gap-3">
             <Text className="text-sm font-semibold text-forest">
               CARE LOCATION
             </Text>
@@ -204,7 +204,7 @@ export function SetupGate({
             These are your private declarations, not verified legal authority.
             Moving overseas does not automatically remove a parent.
           </Text>
-          <View className="gap-2 rounded-3xl bg-white p-4">
+          <View className="gap-2">
             <Text className="text-sm font-semibold text-forest">
               PRIVACY AND TERMS
             </Text>

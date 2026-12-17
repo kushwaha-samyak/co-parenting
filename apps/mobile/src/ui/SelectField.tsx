@@ -42,8 +42,8 @@ export function SelectField<Value extends string>({
   if (alwaysShow) shown.push(alwaysShow);
   return (
     <View className="gap-2">
-      <Text className="font-semibold text-ink">{label}</Text>
-      <View className="overflow-hidden rounded-2xl border border-gray-300 bg-white">
+      <Text className="text-sm font-medium text-ink">{label}</Text>
+      <View className="overflow-hidden rounded-xl border border-gray-300 bg-white">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={label}
@@ -88,7 +88,7 @@ export function SelectField<Value extends string>({
             className={searchable ? "max-h-96" : ""}
           >
             {searchable ? (
-              <View className="border-t border-gray-200 p-3">
+              <View className="border-t border-line p-3">
                 <FormField
                   label={`Search ${label.toLowerCase()}`}
                   value={search}
@@ -114,7 +114,7 @@ export function SelectField<Value extends string>({
                   setOpen(false);
                   if (option !== value) onChange(option);
                 }}
-                className="min-h-12 flex-row items-center justify-between gap-3 border-t border-gray-200 px-4 py-3"
+                className="min-h-12 flex-row items-center justify-between gap-3 border-t border-line px-4 py-3"
                 style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
               >
                 <Text

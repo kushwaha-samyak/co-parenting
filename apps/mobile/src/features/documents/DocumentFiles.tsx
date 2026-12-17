@@ -18,7 +18,7 @@ type Kind = components["schemas"]["DocumentKind"];
 export function DocumentFiles({ kind }: { kind: Kind }) {
   const account = useAccount();
   return (
-    <View className="gap-3 rounded-3xl bg-white p-5">
+    <View className="gap-3">
       <Text
         accessibilityRole="header"
         className="text-lg font-semibold text-ink"

@@ -81,16 +81,39 @@ scalable; never disable text scaling.
 | Component | Rule |
 | --- | --- |
 | **Primary button** | Full width, 52 high, `ink` fill, white 16/600 text, radius 14. One per screen. |
-| **Secondary button** | Same size, white fill, 1 px `#D5D8E0` border, `ink` text. |
+| **Secondary button** | Same size, white fill, 1 px `border-gray-300`, `ink` text. |
 | **Link** | `forest`, 14/600, no underline. |
 | **Hero card** | `forest-soft`, radius 20, padding 20: title, one short paragraph, one primary button. |
 | **List row** | 16/600 title, optional 13 `muted` subtitle, chevron right, hairline above and below the group; icon sits in a 40 pt `forest-soft` rounded square. |
+| **Item card** | Only for repeated items (events, swaps, notifications): radius 16, 1 px `line` border, padding 16, white. Page sections are flat, never boxed. |
+| **Form field** | Label 14/500; input radius 12, 1 px `border-gray-300`, `ink` 2 px border on focus; selects and choices follow the same border. |
+| **Choice / checkbox** | Selected = `ink` fill with a white check (not blue); checkbox is a 24 pt rounded box. |
 | **Section header** | 17/600 left, optional link right. |
 | **Header** | Bell and more icons top right (no circles, unread dot in `forest`), then the screen title. |
 | **Tab bar** | White, `line` top border, 5 tabs, active = `ink` icon and bold label plus a 5 pt `forest` dot. No highlight pill. |
 | **Day cell** | Round; today `ink` fill with white number; event dot `forest`. |
 | **Empty state** | One hero card with a 48 pt white icon square, title, one sentence, one action. |
 | **Status text** | Existing `StatusText`; errors use `urgent`, never blue. |
+
+## Where it lives in code
+
+Start here; do not re-derive styles from screens.
+
+| Concern | File |
+| --- | --- |
+| Token values (colour) | `apps/mobile/src/ui/theme.tsx` (owner-only), mirrored in `src/global.css` |
+| Token names for classes | `apps/mobile/tailwind.config.js` (owner-only) |
+| Screen header and title | `src/ui/Screen.tsx` |
+| Buttons | `src/ui/Button.tsx` |
+| Form controls | `src/ui/FormField.tsx`, `Choice.tsx`, `Checkbox.tsx`, `SelectField.tsx`, `DateField.tsx` |
+| Tab bar | `src/app/(tabs)/_layout.tsx`, `src/ui/TabButton.tsx` |
+| Section and hero card | `src/features/today/Card.tsx` (`hero` prop) |
+| Shortcut tiles | `src/features/today/QuickActions.tsx` |
+
+**Component library.** shadcn/ui is web-only. Its conventions (variants, focus
+ring, 44 pt targets, restrained borders) are implemented natively in `src/ui`
+with NativeWind. No UI library is added; adopting one (for example React Native
+Reusables) is an owner decision.
 
 ## Screen patterns
 
@@ -121,12 +144,12 @@ scalable; never disable text scaling.
   state in the final message that the work follows it, and **stop and ask** instead
   of deviating. A user request to restyle is a request to the owner, not
   permission to bypass this file.
-- **Rollout status:** this document is the standard; existing screens still carry
-  the earlier look until each is migrated. Migrate screen by screen, with iOS and
-  Android evidence, rather than editing tokens first and breaking unmigrated
-  screens.
+- **Rollout status (2026-12-17):** tokens, header, buttons, form controls, tab bar and
+  card patterns are applied app-wide, and the five tabs and Add event were checked
+  on the Android emulator. iOS has not been run, and screens not yet reviewed
+  visually may still need polish. Report any screen that deviates.
 - **Not yet enforced by CI.** Compliance relies on the instructions above and
   CODEOWNERS review. A lint rule against raw hex and font sizes is a recommended
   follow-up.
 
-Change log: 2026-12-17 — initial adoption of Direction C.
+Change log: 2026-12-17 — initial adoption of Direction C; app alignment and code map added.

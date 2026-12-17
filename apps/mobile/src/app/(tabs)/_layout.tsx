@@ -39,7 +39,7 @@ export default function TabsLayout() {
         tabBarButton: (props) => <TabButton {...props} />,
         tabBarButtonTestID: `tab-${route.name}`,
         headerShown: false,
-        tabBarActiveTintColor: colors.forest,
+        tabBarActiveTintColor: colors.ink,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
           height: 72 + Math.max(0, fontScale - 1) * 24 + insets.bottom,
@@ -47,7 +47,7 @@ export default function TabsLayout() {
           paddingBottom: Math.max(insets.bottom, 8),
           paddingHorizontal: 4,
           backgroundColor: "#FFFFFF",
-          borderTopColor: colors["forest-soft"],
+          borderTopColor: colors.line,
           elevation: 0,
         },
         tabBarLabel: ({ color, children }) => (
@@ -58,7 +58,7 @@ export default function TabsLayout() {
             minimumFontScale={0.8}
             style={{
               color,
-              fontWeight: "600",
+              fontWeight: "500",
               fontSize: 11,
               marginTop: 2,
             }}

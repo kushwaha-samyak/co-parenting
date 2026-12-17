@@ -19,12 +19,11 @@ export { SafetyContext } from "./SafetyContext";
 export function Screen({
   title,
   onBack,
-  plain = false,
   children,
 }: {
   title: string;
   onBack?: () => void;
-  /** White canvas for screens whose cards supply their own tint. */
+  /** Kept for existing callers; every screen is white in the design system. */
   plain?: boolean;
   children: ReactNode;
 }) {
@@ -34,14 +33,11 @@ export function Screen({
   return (
     <SafeAreaView
       edges={["top", "left", "right"]}
-      className={`flex-1 ${plain ? "bg-white" : "bg-paper"}`}
+      className="flex-1 bg-paper"
     >
       <View className="gap-1 px-5 pb-3 pt-1">
-        <View className="flex-row items-center justify-between gap-3">
-          <Text className="text-sm font-semibold tracking-widest text-forest">
-            COMMON GROUND
-          </Text>
-          <View className="flex-row items-center gap-2">
+        <View className="flex-row items-center justify-end gap-3">
+          <View className="flex-row items-center gap-1">
             <NotificationBell />
             <AccountMenu />
           </View>
@@ -72,7 +68,7 @@ export function Screen({
           ) : null}
           <Text
             accessibilityRole="header"
-            className="flex-1 font-semibold text-3xl text-ink"
+            className="flex-1 font-bold text-[34px] leading-[38px] tracking-tight text-ink"
           >
             {title}
           </Text>

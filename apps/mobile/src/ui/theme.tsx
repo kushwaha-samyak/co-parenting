@@ -10,8 +10,8 @@ import * as SecureStore from "expo-secure-store";
 import { vars } from "nativewind";
 
 /**
- * `forest` is the theme's accent. `care` marks time with the other parent.
- * Safety colours are deliberately not themed, so help looks the same everywhere.
+ * Values follow docs/design/design-system.md (owner-only). `forest` is the accent;
+ * `care` marks time with the other parent. Safety colours are never themed.
  */
 export const themes = {
   blue: {
@@ -22,7 +22,8 @@ export const themes = {
       "forest-soft": "#E7EBFB",
       ink: "#14182B",
       muted: "#565C73",
-      paper: "#F6F6FA",
+      paper: "#FFFFFF",
+      line: "#ECECEF",
       care: "#FFC4B0",
       "care-ink": "#4A1608",
     },
@@ -35,7 +36,8 @@ export const themes = {
       "forest-soft": "#E3EFEA",
       ink: "#1B2422",
       muted: "#55605C",
-      paper: "#F6F7F4",
+      paper: "#FFFFFF",
+      line: "#ECECEF",
       care: "#FBE0A6",
       "care-ink": "#3D2B00",
     },
@@ -48,7 +50,8 @@ export const themes = {
       "forest-soft": "#F5E8F3",
       ink: "#271724",
       muted: "#67566A",
-      paper: "#FAF6F8",
+      paper: "#FFFFFF",
+      line: "#ECECEF",
       care: "#FFD0B0",
       "care-ink": "#4A2008",
     },

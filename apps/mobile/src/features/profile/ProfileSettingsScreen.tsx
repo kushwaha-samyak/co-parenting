@@ -17,7 +17,7 @@ export function ProfileSettingsScreen() {
     >
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
         {account ? (
-          <View className="rounded-3xl bg-white p-5">
+          <View>
             <ActionRow
               label="Your details"
               onPress={() => router.push("/profile")}
@@ -27,7 +27,7 @@ export function ProfileSettingsScreen() {
             </Text>
           </View>
         ) : null}
-        <View className="rounded-3xl bg-white p-5">
+        <View>
           <ActionRow
             label="Parenting approach"
             onPress={() => router.push("/parenting-approach")}
@@ -37,7 +37,7 @@ export function ProfileSettingsScreen() {
             Includes your parenting plan, orders and mediation result.
           </Text>
         </View>
-        <View className="rounded-3xl bg-white p-5">
+        <View>
           <ActionRow
             label="Mum and Dad"
             onPress={() => router.push("/parent-titles")}
@@ -46,7 +46,7 @@ export function ProfileSettingsScreen() {
             The words used for each parent’s days on Today.
           </Text>
         </View>
-        <View className="rounded-3xl bg-white p-5">
+        <View>
           <ActionRow
             label="App theme"
             onPress={() => router.push("/appearance")}
@@ -56,7 +56,7 @@ export function ProfileSettingsScreen() {
           </Text>
         </View>
         {account ? (
-          <View className="rounded-3xl bg-white p-5">
+          <View>
             <ActionRow
               label="Location and policies"
               onPress={() => router.push("/setup")}

@@ -19,8 +19,8 @@ export function Button({
 }: Props) {
   const appearance = variant ?? (secondary ? "secondary" : "primary");
   const surface = {
-    primary: "bg-forest",
-    secondary: "border border-forest bg-white",
+    primary: "bg-ink",
+    secondary: "border border-gray-300 bg-white",
     text: "",
   }[appearance];
   return (
@@ -29,13 +29,13 @@ export function Button({
       accessibilityState={{ ...accessibilityState, disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`min-h-12 justify-center rounded-2xl px-5 py-3 ${surface}`}
+      className={`min-h-[52px] justify-center rounded-[14px] px-5 py-3 ${surface}`}
       style={({ pressed }) => ({
         opacity: disabled ? 0.45 : pressed ? 0.75 : 1,
       })}
     >
       <Text
-        className={`text-center text-base font-semibold ${appearance === "primary" ? "text-white" : "text-forest"}`}
+        className={`text-center text-base font-semibold ${appearance === "primary" ? "text-white" : appearance === "text" ? "text-forest" : "text-ink"}`}
       >
         {label}
       </Text>

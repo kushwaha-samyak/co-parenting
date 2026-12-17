@@ -82,7 +82,7 @@ export function CareCalendar({
           </Text>
         </View>
       )}
-      <View className="gap-2 rounded-3xl bg-white p-3">
+      <View className="gap-2">
         <View className="flex-row">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
             <Text
@@ -136,7 +136,7 @@ export function CareCalendar({
           </View>
         ))}
       </View>
-      <View className="gap-3 rounded-3xl bg-white p-5">
+      <View className="gap-3">
         <Text
           accessibilityRole="header"
           className="text-xl font-semibold text-ink"

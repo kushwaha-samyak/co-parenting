@@ -4,16 +4,19 @@ import { Pressable, Text, View } from "react-native";
 export function Card({
   label,
   action,
+  hero = false,
   children,
 }: {
   label: string;
+  /** The one tinted card that carries the screen's primary action. */
+  hero?: boolean;
   action?: { label: string; onPress: () => void };
   children: ReactNode;
 }) {
   return (
-    <View className="gap-2 rounded-3xl bg-paper p-4">
+    <View className={hero ? "gap-3 rounded-[20px] bg-forest-soft p-5" : "gap-2"}>
       <View className="flex-row flex-wrap items-center justify-between gap-x-3">
-        <Text accessibilityRole="header" className="font-bold text-lg text-ink">
+        <Text accessibilityRole="header" className="font-semibold text-[17px] text-ink">
           {label}
         </Text>
         {action ? (

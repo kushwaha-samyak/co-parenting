@@ -15,7 +15,7 @@ export function ContactScreen() {
       onBack={() => (router.canGoBack() ? router.back() : router.replace("/"))}
     >
       <ScrollView contentContainerStyle={{ padding: 20, gap: 20 }}>
-        <View className="gap-4 rounded-3xl bg-white p-5">
+        <View className="gap-4">
           <Text className="text-base leading-6 text-ink">
             Questions, problems or feedback about the app? Send us an email.
           </Text>
@@ -41,7 +41,7 @@ export function ContactScreen() {
             Please leave out private details about your children or family.
           </Text>
         </View>
-        <View className="gap-4 rounded-3xl bg-white p-5">
+        <View className="gap-4">
           <Text className="text-base leading-6 text-ink">
             Email is not for emergencies. If you need help now, use safety
             support.
