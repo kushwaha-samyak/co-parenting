@@ -124,3 +124,10 @@ The journey now selects 18 December directly in Calendar, then selects the saved
 24 December after returning from the editor. This preserves calendar-default,
 picker, save and reopened-result assertions and removes the unrelated external
 deep-link handshake. The independent persisted-value readback is unchanged.
+
+
+Native build push filters now exclude apps/mobile/e2e-only changes, which the
+runtime fingerprint already excludes. Shared Verify and explicit native picker
+acceptance still exercise test changes. Shipping mobile inputs and native build
+workflow changes continue to trigger native builds. This avoids recompiling an
+unchanged app on each test-flow correction.

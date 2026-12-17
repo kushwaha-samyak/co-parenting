@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'apps/mobile/**'
+      - '!apps/mobile/e2e/**'
       - '.easignore'
       - 'scripts/test_eas_archive.py'
       - 'api/openapi.yaml'
