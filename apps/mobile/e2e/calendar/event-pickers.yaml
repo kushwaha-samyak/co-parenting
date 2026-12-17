@@ -35,8 +35,10 @@ appId: ${APP_ID}
 - tapOn:
     text: Add event
     enabled: true
+- waitForAnimationToEnd
 - extendedWaitUntil:
-    visible: Event details
+    visible:
+      id: input-Event title
     timeout: 60000
 - takeScreenshot: picker-details-open
 - scrollUntilVisible:
