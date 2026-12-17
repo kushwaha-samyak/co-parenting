@@ -15,6 +15,10 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => mockParams,
 }));
 jest.mock("expo-symbols", () => ({ SymbolView: "SymbolView" }));
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("@/features/auth/HostedGate", () => ({ useAccount: () => null }));
 jest.mock("@/features/auth/session", () => ({ hosted: false }));
 jest.mock("@/ui/Screen", () => ({
@@ -209,4 +213,66 @@ test("an event outage is never shown as a free day", async () => {
     await screen.findByRole("button", { name: "Retry shared events" }),
   );
   await screen.findByText("No shared events on this day.");
+});
+
+test.each([
+  ["2024", "Feb", "2024-02"],
+  ["2030", "Jun", "2030-06"],
+])("jumping to %s %s loads that month only after confirmation", async (year, label, month) => {
+  view();
+  await screen.findByText("No applied care rules yet");
+  fireEvent.press(screen.getByRole("button", { name: "Choose month and year, December 2026" }));
+  fireEvent.press(screen.getByRole("button", { name: "Choose year, 2026" }));
+  fireEvent.press(screen.getByRole("radio", { name: year }));
+  fireEvent.press(screen.getByRole("radio", { name: label }));
+  expect(listEvents).not.toHaveBeenCalledWith("alex", month, expect.anything());
+  fireEvent.press(screen.getByRole("button", { name: "Show month" }));
+  await waitFor(() => expect(listEvents).toHaveBeenCalledWith("alex", month, expect.anything()));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Add event" })).toBeEnabled());
+  fireEvent.press(screen.getByRole("button", { name: "Add event" }));
+  expect(router.push).toHaveBeenLastCalledWith({ pathname: "/event", params: { date: `${month}-01` } });
+});
+
+test("cancel and Android back discard a month choice, and reopening starts at the displayed month", async () => {
+  view();
+  await screen.findByText("No applied care rules yet");
+  const open = () => fireEvent.press(screen.getByRole("button", { name: "Choose month and year, December 2026" }));
+  open();
+  fireEvent.press(screen.getByRole("radio", { name: "Jan" }));
+  fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+  open();
+  expect(screen.getByRole("radio", { name: "Dec" })).toBeChecked();
+  fireEvent.press(screen.getByRole("radio", { name: "Mar" }));
+  fireEvent(screen.getByTestId("modal-frame"), "requestClose");
+  expect(screen.queryByRole("button", { name: "Show month" })).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name: "Add event" }));
+  expect(router.push).toHaveBeenLastCalledWith({ pathname: "/event", params: { date: "2026-12-14" } });
+});
+
+test.each(["1900-01-01", "2200-12-31"])("year browsing stays inside the supported range at %s", async (date) => {
+  mockParams = { date, opened: "1" };
+  view();
+  await screen.findByText("No applied care rules yet");
+  fireEvent.press(screen.getByRole("button", { name: /Choose month and year/ }));
+  fireEvent.press(screen.getByRole("button", { name: /Choose year/ }));
+  expect(screen.getByRole("button", { name: date.startsWith("1900") ? "Earlier years" : "Later years" })).toBeDisabled();
+  expect(screen.queryByRole("radio", { name: "1899" })).toBeNull();
+  expect(screen.queryByRole("radio", { name: "2201" })).toBeNull();
+});
+
+test("year pages allow distant dates and preserve the draft year until a year is chosen", async () => {
+  view();
+  await screen.findByText("No applied care rules yet");
+  fireEvent.press(screen.getByRole("button", { name: /Choose month and year/ }));
+  expect(screen.getByRole("button", { name: "Need help now" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Quick exit" })).toBeVisible();
+  fireEvent.press(screen.getByRole("button", { name: "Choose year, 2026" }));
+  fireEvent.press(screen.getByRole("button", { name: "Earlier years" }));
+  expect(screen.getByRole("radio", { name: "2008" })).toBeVisible();
+  fireEvent.press(screen.getByRole("button", { name: "Later years" }));
+  fireEvent.press(screen.getByRole("button", { name: "Later years" }));
+  fireEvent.press(screen.getByRole("radio", { name: "2040" }));
+  expect(screen.getByRole("button", { name: "Choose year, 2040" })).toBeVisible();
+  fireEvent.press(screen.getByRole("button", { name: "Show month" }));
+  await waitFor(() => expect(listEvents).toHaveBeenCalledWith("alex", "2040-12", expect.anything()));
 });

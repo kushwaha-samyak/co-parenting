@@ -15,23 +15,26 @@ appId: ${APP_ID}
     element: 18 December 2026, care not set.*
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: 18 December 2026, care not set.*
 - scrollUntilVisible:
     element: 18 December 2026
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element: Add event
     direction: UP
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - extendedWaitUntil:
     visible:
@@ -56,8 +59,9 @@ appId: ${APP_ID}
     element: Event date, 18 December 2026
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Event date, 18 December 2026
 - tapOn: 24 December 2026
@@ -65,116 +69,159 @@ appId: ${APP_ID}
     element: Use date
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Use date
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Event date, 24 December 2026
+    timeout: 60000
+- runFlow:
+    when:
+      visible: Done editing
+    commands:
+      - tapOn: Done editing
+      - waitForAnimationToEnd
 - scrollUntilVisible:
     element: All-day event
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: All-day event
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Event time, 09:00
+    timeout: 60000
 - scrollUntilVisible:
     element: Event time, 09:00
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Event time, 09:00
 - scrollUntilVisible:
     element: Hour 15
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Hour 15
 - scrollUntilVisible:
     element: Minute 30
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Minute 30
 - scrollUntilVisible:
     element: Use time
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 70%
+    end: 50%, 45%
+    duration: 1000
 - waitForAnimationToEnd
 - tapOn: Use time
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: Event time, 15:30
+    timeout: 60000
+- runFlow:
+    when:
+      visible: Done editing
+    commands:
+      - tapOn: Done editing
+      - waitForAnimationToEnd
 - scrollUntilVisible:
     element: 45 minutes
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: 45 minutes
 - scrollUntilVisible:
     element: Review event
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Review event
-- assertVisible: Review shared event
+- extendedWaitUntil:
+    visible: Review shared event
+    timeout: 60000
 - assertVisible: 45 minutes
 - takeScreenshot: picker-review
 - scrollUntilVisible:
     element: Save shared event
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: Save shared event
 - extendedWaitUntil:
     visible: Add event
-    timeout: 15000
+    timeout: 60000
 - scrollUntilVisible:
     element: Add event
     direction: UP
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element: 24 December 2026, care not set.*
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: 24 December 2026, care not set.*
 - scrollUntilVisible:
     element: ${EVENT_TITLE}
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
+    timeout: 60000
 - waitForAnimationToEnd
 - scrollUntilVisible:
     element: 15:30.*Australia/Melbourne
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
-- waitForAnimationToEnd
+    timeout: 60000
 - assertVisible: 15:30.*Australia/Melbourne
 - scrollUntilVisible:
     element: 45 minutes
     direction: DOWN
     centerElement: false
-    visibilityPercentage: 60
+    visibilityPercentage: 100
     speed: 20
-- waitForAnimationToEnd
+    timeout: 60000
 - assertVisible: 45 minutes
 - takeScreenshot: picker-reopened

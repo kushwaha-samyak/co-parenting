@@ -14,7 +14,7 @@ import { router } from "expo-router";
 import { listFiles } from "@/api/client";
 import type { components } from "@/api/openapi.gen";
 import { useAccount } from "@/features/auth/HostedGate";
-import { ActionRow } from "@/ui/ActionRow";
+import { SourceTiles, type Source } from "@/ui/SourceTile";
 import type { FileShortcut } from "@/features/groups/FileActions";
 import { Button } from "@/ui/Button";
 import { Screen } from "@/ui/Screen";
@@ -32,6 +32,29 @@ import { useFileTransfer } from "./useFileTransfer";
 import { StatusText } from "@/ui/StatusText";
 
 type FileRecord = components["schemas"]["FileRecord"];
+const UPLOAD_SOURCES = [
+  {
+    source: "camera",
+    label: "Take a photo",
+    icon: { ios: "camera.fill", android: "photo_camera", web: "photo_camera" },
+  },
+  {
+    source: "photos",
+    label: "Choose from photos",
+    icon: {
+      ios: "photo.on.rectangle",
+      android: "photo_library",
+      web: "photo_library",
+    },
+  },
+  {
+    source: "files",
+    label: "Choose a file",
+    icon: { ios: "doc.fill", android: "description", web: "description" },
+  },
+] satisfies (Pick<Source, "label" | "icon"> & {
+  source: "camera" | "photos" | "files";
+})[];
 const GAP = 12;
 const PADDING = 20;
 
@@ -160,32 +183,18 @@ function RecordsLibrary({ familyId }: { familyId?: string }) {
         onPress={() => setAdding(!adding)}
       />
       {adding ? (
-        <View className="gap-1">
-          <ActionRow
-            label="Take a photo"
+        <View className="gap-3">
+          <SourceTiles
             disabled={transfer.busy}
-            onPress={() => {
-              setAdding(false);
-              void transfer.upload("camera", familyId);
-            }}
+            sources={UPLOAD_SOURCES.map(({ source, ...rest }) => ({
+              ...rest,
+              onPress: () => {
+                setAdding(false);
+                void transfer.upload(source, familyId);
+              },
+            }))}
           />
-          <ActionRow
-            label="Choose from photos"
-            disabled={transfer.busy}
-            onPress={() => {
-              setAdding(false);
-              void transfer.upload("photos", familyId);
-            }}
-          />
-          <ActionRow
-            label="Choose a file"
-            disabled={transfer.busy}
-            onPress={() => {
-              setAdding(false);
-              void transfer.upload("files", familyId);
-            }}
-          />
-          <Text className="text-sm text-muted">
+          <Text className="text-center text-sm text-muted">
             {fileTypesHint} Photos are saved as JPEG.
           </Text>
         </View>

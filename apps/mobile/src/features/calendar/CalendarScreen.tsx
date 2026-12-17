@@ -31,6 +31,7 @@ import { eventKinds } from "./EventEditor";
 import { familyDate, useFamilyNow } from "./familyClock";
 import { routeDate } from "./routeDate";
 import { useCareParentLabels } from "./useCareParentLabels";
+import { MonthPicker } from "./MonthPicker";
 export function CalendarScreen() {
   const { colors } = useTheme();
   const account = useAccount();
@@ -55,11 +56,17 @@ export function CalendarScreen() {
   )?.rules.timezone;
   const [chosen, setChosen] = useState<{ request: string; date: string }>(),
     [filter, setFilter] = useState<string>("All");
+  const [pickingMonth, setPickingMonth] = useState(false);
   const setDate = (date: string) => setChosen({ request, date });
   const selectedDate =
       (chosen?.request === request ? chosen.date : undefined) ??
       routeDate(params.date, familyDate(now, timezone)),
     month = selectedDate.slice(0, 7);
+  const monthLabel = new Intl.DateTimeFormat("en-AU", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T12:00:00Z`));
   const calendar = useQuery({
     queryKey: ["care", month],
     enabled: library.isSuccess,
@@ -98,6 +105,17 @@ export function CalendarScreen() {
   }
   return (
     <Screen title="Calendar">
+      {pickingMonth ? (
+        <MonthPicker
+          key={month}
+          month={month}
+          onClose={() => setPickingMonth(false)}
+          onSelect={(date) => {
+            setDate(date);
+            setPickingMonth(false);
+          }}
+        />
+      ) : null}
       <FlatList
         data={selectedEvents}
         keyExtractor={(event) => event.id}
@@ -126,16 +144,28 @@ export function CalendarScreen() {
                   color={colors.forest}
                 />
               </Pressable>
-              <Text
-                accessibilityRole="header"
-                className="flex-1 text-center text-xl font-semibold text-ink"
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Choose month and year, ${monthLabel}`}
+                accessibilityHint="Opens the month and year picker"
+                accessibilityState={{ expanded: pickingMonth }}
+                onPress={() => setPickingMonth(true)}
+                className="min-h-11 flex-1 flex-row items-center justify-center gap-1 rounded-2xl bg-forest-soft px-2 py-2"
+                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
               >
-                {new Intl.DateTimeFormat("en-AU", {
-                  month: "long",
-                  year: "numeric",
-                  timeZone: "UTC",
-                }).format(new Date(`${month}-01T12:00:00Z`))}
-              </Text>
+                <Text className="shrink text-center text-lg font-semibold text-ink">
+                  {monthLabel}
+                </Text>
+                <Icon
+                  name={{
+                    ios: "chevron.down",
+                    android: "expand_more",
+                    web: "expand_more",
+                  }}
+                  size={18}
+                  color={colors.forest}
+                />
+              </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Next month"

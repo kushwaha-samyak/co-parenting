@@ -164,3 +164,40 @@ The native subprocess now has a bounded 30-minute budget inside a 35-minute
 workflow step so startup does not consume the complete journey's execution time.
 This is a synthetic acceptance harness budget, not an application response-time
 claim. iOS native completion is still pending.
+
+
+Run 49961307646 passed title entry, date selection and applying 24 December.
+After toggling all-day, its failing accessibility capture still reported the
+previous checked state with no time control, while the later screenshot showed
+the unchecked control, Event time 09:00 and a restored title keyboard. The next
+scroll had raced the modal/React accessibility update.
+
+The journey now waits for the applied date/time/timezone labels after each
+modal closes, dismisses a restored keyboard only when Done editing is present,
+and waits for the timed control after toggling all-day. Scroll/navigation waits
+are bounded at 60 seconds for this hosted driver. Reopened time and duration
+are scrolled into view separately and still asserted. Exact independent saved
+values remain mandatory. This changes test synchronization, not application
+behavior or the owner's fonts. iOS acceptance remains pending, separately from
+PR verification and the new manual-only build policy.
+
+
+Run 49966973594 passed date application, timed-field readiness, hour 15 and
+minute 30 selection. Use time remained in its modal: its frame was y=749–798
+while the modal viewport ended at y=769, leaving the tap center outside the
+scroll area. The required applied 15:30 assertion correctly failed.
+
+Inspection of the pinned Maestro 2.14.0 source found
+`visibilityPercentageNormalized = (visibilityPercentage / 100).toDouble()`:
+integer division made the prior 60% setting zero, matching the command log.
+Its visibility calculation also reported this parent-clipped button as fully
+inside the device window. The flow now uses 100% and performs an explicit slow
+upward gesture inside the picker body before confirming time, bringing the
+end-of-content action above the fixed footer. The applied-time assertion and
+independent persisted-value readback remain unchanged.
+
+[Upstream normalization source](https://github.com/mobile-dev-inc/Maestro/blob/cli-2.14.0/maestro-orchestra-models/src/main/java/maestro/orchestra/Commands.kt#L138).
+No application/dependency/font change was made. Native iOS acceptance remains
+pending and is not a PR gate. The existing verified binary can be used only
+with its matching Calendar-feature baseline; a later unrelated My records
+feature changed runtime inputs and is not covered by that binary's receipt.
