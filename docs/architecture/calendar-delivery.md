@@ -21,6 +21,17 @@ writes. No API/schema, dependency, native configuration or persistent draft
 changes are needed. [Dated evidence](../verification/event-pickers-2026-12-17.md)
 distinguishes implementation from platform acceptance.
 
+## Month navigation — 17 December 2026
+
+Calendar's month/year heading opens a theme-aware month picker. Parents choose
+a month and year, browse years in groups of twelve (1900–2200), and confirm
+with Show month. Confirmation selects that month's first day and uses the
+existing scoped calendar/event queries. Cancellation and native Back preserve
+the previous selected date; reopening resets abandoned choices. Help and Quick
+exit remain available inside the picker. Previous/next month and Today retain
+their existing behavior. No API, persistence or care-rule contract changes.
+See [dated verification](../verification/calendar-month-picker-2026-12-17.md).
+
 Source implementation: 13 December 2026, for [issue #89](https://github.com/kushwaha-samyak/co-parenting/issues/89), with the necessary connection/reminder capabilities from #88, #41 and #51.
 Development API/worker deployment was verified on 14 December 2026.
 [Deployment evidence](../verification/2026-12-14-calendar-development-deployment.md)

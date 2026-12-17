@@ -9,6 +9,17 @@ review and command replay remain unchanged. This is navigation/input behaviour,
 not new care or consent authority. Historical diagrams are retained. See
 [implementation and native evidence](../verification/event-pickers-2026-12-17.md).
 
+## Calendar navigation update — 17 December 2026
+
+Page 06's month/day journey now includes a tappable month/year header. The
+mobile picker offers month choices and paged year choices within the existing
+1900–2200 date range. Confirming opens the first day of that month; Cancel or
+native Back discards the choice. Previous/next month and Today remain available.
+This changes navigation only; care rules and authorised event reads remain with
+their existing owners. Historical diagrams are unchanged. See the
+[navigation verification](../verification/calendar-month-picker-2026-12-17.md)
+for platform evidence and limitations.
+
 ## Calendar integration review — 13 December 2026
 
 For pages 06, 07, 12 and 13, the [calendar integration review](../architecture/calendar-integrations.md)
