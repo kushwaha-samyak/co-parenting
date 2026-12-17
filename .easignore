@@ -67,7 +67,7 @@ coverage.out
 *.mobileprovision
 *.pem
 credentials.json
-/.git/
+/.git
 
 # Only this client configuration is materialized privately for Android builds.
 !/apps/mobile/firebase/android-client.json
