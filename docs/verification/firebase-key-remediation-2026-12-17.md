@@ -34,8 +34,8 @@ The gate passed Go race/vet/build/vulnerability checks, typecheck/lint,
 scan reported no new leaks. The seven newly merged main tests expecting typed
 event fields failed first, then passed after conversion to real picker
 interactions: impossible dates, unknown timezone search, disabled earlier travel
-return and 0/1/1440/1441-minute duration boundaries remain asserted. Full signed
-replacement build/history/revocation results are pending.
+return and 0/1/1440/1441-minute duration boundaries remain asserted. Signed
+replacement build, history audit and revocation results are recorded below.
 
 Replacement instructions and direct console links are in
 [the client configuration guide](../../apps/mobile/firebase/README.md).
@@ -79,4 +79,12 @@ Moving the policy to root fixes inclusion while excluding local environment
 files, signing credentials, generated native folders and Git metadata. The same
 real archiver regression is required before APK/Play builds; it never copies or
 reads the real client configuration. Focused writer/store/archive and workflow
-checks passed. Final hosted signed APK and iOS runtime acceptance remain pending.
+checks passed. Hosted signed APK run 49950843186 passed. Independent checksum,
+release-signature,
+package and nondebuggable checks passed; programmatic resource inspection
+confirmed the replacement key and absence of the revoked key. See
+[build recovery](build-recovery-2026-12-17.md) for exact build receipts.
+
+The owner accepted the remaining GitHub commit-cache limitation after revocation;
+no GitHub Support escalation is required. The replacement stays in Actions secret
+ANDROID_GOOGLE_SERVICES_JSON, and the repository remains public.
