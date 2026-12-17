@@ -1,9 +1,10 @@
 # Build/deployment recovery — 17 December 2026
 
 The owner requested investigation of the failed development and google-play
-environment badges, then explicitly authorised temporary public visibility to
-run the workflows and restoration to private when they finish. Billing and
-spending settings were not changed. The source/history publication scan found
+environment badges. The current owner instruction is to keep this repository
+public; it supersedes the earlier temporary-public/private restoration request.
+Billing and spending settings were not changed. The source/history publication
+scan found
 28 candidates, reviewed as synthetic test values, SHA-256 artifact hashes and
 the documented restricted Firebase client API key; no unresolved finding was
 published. Reports remain redacted and untracked in `/private/tmp`.
@@ -43,8 +44,8 @@ native project was hand-edited and no ABI, signing, app UI or font was changed.
 
 `npm test`: 70 suites / 363 tests passed. Typecheck, lint (existing warnings
 only), Android workflow/store safeguards and `git diff --check` passed.
-The corrected signed APK run remains to be verified after this change reaches
-main; do not treat config/unit checks as a successful release build.
+The corrected signed APK has since passed hosted compilation and independent
+verification; final receipts are recorded below.
 
 ## Isolated iOS acceptance infrastructure
 
@@ -59,6 +60,54 @@ only on this isolated hosted simulator; the owner's active emulator stays at
 its original 1.0 font scale.
 
 The separate Google Play publication workflow was not dispatched. No production
-release, new paid service, subscription, app-owned backup or credential change
-was introduced. Final native/build results and private-visibility readback will
-be appended after the remaining checks finish.
+release, new paid service, subscription or app-owned backup was introduced.
+The repository remains public. Native runtime acceptance is recorded separately
+from successful build/deployment checks.
+
+## Verified shipping-source builds
+
+For main ff0116d1a43d70d982312b53d349c6d933d234f0:
+
+- Verify 49950843185 and Deploy development 49950843165 passed.
+- Android APK 49950843186 passed. Downloaded artifact checksum matched its
+  receipt: `64fc5f1a8dd9b58b6c9e322aaed96b3c9e2b64bd39ac8b3facd071e61c9260ba`.
+  Independent `apksigner verify` passed with the existing release signer;
+  `aapt dump badging` confirmed app.tesserix.coparenting and no debuggable flag.
+  Programmatic resource comparison confirmed the replacement Firebase key is
+  present and the revoked key absent, without displaying either value.
+- iOS Simulator 49950843103 passed. Downloaded archive checksum matched its
+  receipt: `8537da8467c7e0a7b7281bde4d8a8d5533bc201ca0e0b8c4eb0363fc346e5286`.
+  Independent plist, `lipo -archs` and `codesign --verify --deep --strict`
+  checks confirmed au.commonground.local, iPhoneSimulator, arm64 and valid signing.
+
+Protected machine-readable receipts remain outside the repository. Independent
+AWS verification matched deterministic local ZIP hashes to all five existing
+development functions (API, migrate, google-signup, delivery, workflow-start),
+reported Active/Successful, health 200 and anonymous session 401. No new schema
+migration or production/store publication was performed. Later merged E2E-only
+changes do not change the shipped mobile runtime or backend source.
+
+
+## Manual native builds — owner update
+
+The owner clarified that feature development must not automatically build iOS
+or Android and that native builds must not gate PRs. Both build workflows now
+use workflow_dispatch only; pushes, PRs and merges do not trigger them. The
+repository's actual required status-check rule is verify only and was not
+changed. Shared verification remains automatic.
+
+A manual iOS run can select a feature branch directly. A manual Android run
+starts from main with source_ref selecting the feature branch/tag/commit.
+This preserves the existing main-only google-play signing environment without
+changing its policy or credential settings. APK receipts/artifact names record
+the actual checked-out source commit, separately from the workflow commit.
+See [the harness commands](../agent-harness.md#manual-native-builds).
+
+The unnecessary automatic normal iOS build 49961980598 was cancelled after this
+clarification. The previously verified successful native artifacts above remain
+valid for their recorded source. Explicit picker acceptance 49961307646 remains
+a separate manually requested runtime test, not a PR gate.
+
+Regression tests first failed on the remaining push triggers; after removal,
+eight workflow safeguards and three picker-source tests passed. YAML parsing,
+relative documentation links and git diff --check passed.

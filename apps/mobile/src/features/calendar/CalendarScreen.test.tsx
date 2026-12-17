@@ -6,6 +6,7 @@ import {
 } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { router } from "expo-router";
+import type { components } from "@/api/openapi.gen";
 import { CalendarScreen } from "./CalendarScreen";
 import { getCareMonth, listDocuments, listEvents } from "@/api/client";
 let mockParams = { date: "2026-12-14", opened: "1" };
@@ -143,4 +144,69 @@ test("opening an event from Today replaces a day chosen earlier in the calendar"
   mockParams = { date: "2026-12-14", opened: "2" };
   rerender(ui());
   expect(await screen.findByText("December 2026")).toBeTruthy();
+});
+
+const shared = (
+  id: string,
+  kind: "School" | "Health",
+  title: string,
+): components["schemas"]["CalendarEvent"] => ({
+    id,
+    review: { documentId: "", concerns: [], confirmationRequired: false },
+    createdBy: "alex",
+    createdAt: "2026-12-01T00:00:00Z",
+    details: {
+      kind,
+      title,
+      date: "2026-12-14",
+      endDate: "2026-12-14",
+      time: "",
+      timezone: "Australia/Melbourne",
+      participant: "both",
+      notes: "",
+      destination: "",
+      travelScope: "",
+      itineraryShared: false,
+      confirmed: false,
+      checkedDocumentId: "",
+    },
+  });
+
+test("filtering narrows the chosen day without hiding what is empty", async () => {
+  jest
+    .mocked(listEvents)
+    .mockResolvedValue([
+      shared("one", "School", "Concert"),
+      shared("two", "Health", "Dentist"),
+    ]);
+  view();
+  await screen.findByText("Concert");
+  fireEvent.press(screen.getByRole("radio", { name: "Health events" }));
+  expect(screen.queryByText("Concert")).toBeNull();
+  expect(screen.getByText("Dentist")).toBeTruthy();
+  fireEvent.press(screen.getByRole("radio", { name: "Travel events" }));
+  expect(screen.getByText("No travel events on this day.")).toBeTruthy();
+  fireEvent.press(screen.getByRole("radio", { name: "All events" }));
+  expect(screen.getByText("Concert")).toBeTruthy();
+});
+
+test("a care outage is separate from events and can be retried", async () => {
+  jest.mocked(getCareMonth).mockRejectedValueOnce(new Error("offline"));
+  jest
+    .mocked(listEvents)
+    .mockResolvedValue([shared("one", "School", "Concert")]);
+  view();
+  await screen.findByText(/Care could not be loaded/);
+  expect(screen.getByText("Concert")).toBeTruthy();
+  fireEvent.press(screen.getByRole("button", { name: "Retry care calendar" }));
+  await screen.findByText("No applied care rules yet");
+});
+
+test("an event outage is never shown as a free day", async () => {
+  jest.mocked(listEvents).mockRejectedValueOnce(new Error("offline"));
+  view();
+  fireEvent.press(
+    await screen.findByRole("button", { name: "Retry shared events" }),
+  );
+  await screen.findByText("No shared events on this day.");
 });

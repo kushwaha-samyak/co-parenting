@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { Alert, BackHandler, Text } from "react-native";
+import { Alert, BackHandler, Keyboard, Text } from "react-native";
 import { Button } from "./Button";
 import { Screen } from "./Screen";
 import { useAndroidBack, useDiscardDraft } from "./useDiscardDraft";
@@ -69,6 +69,15 @@ test("a draft being saved cannot be left by the arrow or phone Back", () => {
   );
   expect(back()).toBeDisabled();
   expect(pressPhoneBack()).toBe(true);
+  expect(Alert.alert).not.toHaveBeenCalled();
+});
+
+test("phone Back dismisses the keyboard before asking to discard the draft", () => {
+  const dismiss = jest.spyOn(Keyboard, "dismiss").mockImplementation(() => {});
+  jest.spyOn(Keyboard, "isVisible").mockReturnValue(true);
+  render(<Draft onDiscard={jest.fn()} />);
+  expect(pressPhoneBack()).toBe(true);
+  expect(dismiss).toHaveBeenCalledTimes(1);
   expect(Alert.alert).not.toHaveBeenCalled();
 });
 

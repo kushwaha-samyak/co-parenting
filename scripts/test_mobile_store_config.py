@@ -20,19 +20,11 @@ class StoreReleaseContract(unittest.TestCase):
         self.assertEqual(app["android"]["package"], "app.tesserix.coparenting")
         self.assertGreaterEqual(app["android"]["versionCode"], 1)
 
-    def test_android_push_has_the_matching_public_firebase_client(self):
+    def test_android_push_configuration_is_provisioned_outside_git(self):
         app = json.loads((ROOT / "apps/mobile/app.json").read_text())["expo"]
-        path = ROOT / "apps/mobile" / app["android"]["googleServicesFile"]
-        raw = path.read_text()
-        client = json.loads(raw)
-        self.assertEqual(client["project_info"]["project_id"], "co-parenting-517401")
-        self.assertEqual(client["project_info"]["project_number"], "185081039449")
-        self.assertEqual(len(client["client"]), 1)
-        identity = client["client"][0]["client_info"]
-        self.assertEqual(identity["android_client_info"]["package_name"], app["android"]["package"])
-        self.assertTrue(identity["mobilesdk_app_id"].startswith("1:185081039449:android:"))
-        for forbidden in ("private_key", "client_secret", "refresh_token", "service_account"):
-            self.assertNotIn(forbidden, raw)
+        self.assertEqual(app["android"]["googleServicesFile"], "./firebase/android-client.json")
+        self.assertIn("/firebase/android-client.json", (ROOT / "apps/mobile/.gitignore").read_text())
+        self.assertIn("!/apps/mobile/firebase/android-client.json", (ROOT / ".easignore").read_text())
         self.assertIn("expo-notifications", [entry if isinstance(entry, str) else entry[0] for entry in app["plugins"]])
 
     def test_splashscreen_has_an_explicit_packaged_image(self):

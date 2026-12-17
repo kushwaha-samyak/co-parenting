@@ -18,6 +18,7 @@ import {
   listGroups,
   listGroupMembers,
   removeMember,
+  revokeInvitation,
 } from "@/api/client";
 
 jest.mock("expo-router", () => ({ router: { back: jest.fn() } }));
@@ -59,7 +60,7 @@ beforeEach(() => {
 });
 test.each([true, false])(
   "family details offer compact back navigation when signed in=%s",
-  async (signedIn) => {
+  (signedIn) => {
     jest.mocked(useAccount).mockReturnValue(
       signedIn
         ? {
@@ -75,17 +76,23 @@ test.each([true, false])(
         : null,
     );
     const client = new QueryClient({
-      defaultOptions: { queries: { retry: false, gcTime: 0 } },
+      defaultOptions: {
+        queries: { retry: false, gcTime: Infinity, staleTime: Infinity },
+      },
     });
-    render(
+    client.setQueryData(["groups"], []);
+    client.setQueryData(["invitations"], []);
+    const view = render(
       <QueryClientProvider client={client}>
         <GroupsScreen />
       </QueryClientProvider>,
     );
-    if (signedIn) await screen.findByText("No pending invitations.");
+    if (signedIn)
+      expect(screen.getByText("No pending invitations.")).toBeVisible();
     expect(screen.queryByText("Back")).toBeNull();
     fireEvent.press(screen.getByRole("button", { name: "Go back" }));
     expect(router.back).toHaveBeenCalledTimes(1);
+    view.unmount();
     client.clear();
   },
 );
@@ -284,15 +291,13 @@ test("family details offer the docket separately from child-profile review", asy
 });
 
 test("family roster names do not expose internal account identifiers", async () => {
-  jest
-    .mocked(listGroupMembers)
-    .mockResolvedValue([
-      {
-        id: "opaque-parent-id",
-        email: "peer@example.test",
-        name: "Parent Two",
-      },
-    ]);
+  jest.mocked(listGroupMembers).mockResolvedValue([
+    {
+      id: "opaque-parent-id",
+      email: "peer@example.test",
+      name: "Parent Two",
+    },
+  ]);
   const { client } = mountDocketFamily();
   await screen.findByText("Parent Two");
   expect(screen.queryByText("opaque-parent-id")).toBeNull();
@@ -591,7 +596,9 @@ test("parent navigation creates families only and keeps existing record areas di
     </QueryClientProvider>,
   );
   await screen.findByText("No pending invitations.");
-  expect(screen.getByRole("header", { name: "Family & invitations" })).toBeVisible();
+  expect(
+    screen.getByRole("header", { name: "Family & invitations" }),
+  ).toBeVisible();
   expect(screen.getByRole("button", { name: "My records" })).toBeVisible();
   expect(
     screen.queryByRole("button", { name: "Create a workspace" }),
@@ -645,19 +652,17 @@ test("Families never classifies an existing record area as a family based on nam
 
 function mountDocketFamily() {
   const selectGroup = jest.fn();
-  jest
-    .mocked(useAccount)
-    .mockReturnValue({
-      user: { id: "parent", email: "parent@example.test" },
-      group: {
-        id: "family",
-        name: "Two homes",
-        ownerId: "parent",
-        kind: "family_setup",
-      },
-      selectGroup,
-      signOut: jest.fn(),
-    });
+  jest.mocked(useAccount).mockReturnValue({
+    user: { id: "parent", email: "parent@example.test" },
+    group: {
+      id: "family",
+      name: "Two homes",
+      ownerId: "parent",
+      kind: "family_setup",
+    },
+    selectGroup,
+    signOut: jest.fn(),
+  });
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
@@ -668,3 +673,54 @@ function mountDocketFamily() {
   );
   return { client, selectGroup };
 }
+
+const sentInvitation = {
+  id: "invite",
+  groupId: "family",
+  groupName: "Two homes",
+  email: "sam@example.test",
+  expiresAt: "2026-12-23T00:00:00Z",
+} as never;
+
+test("revoking a sent invitation needs confirmation and updates the list", async () => {
+  jest.mocked(listSentInvitations).mockResolvedValue([sentInvitation]);
+  const { client } = mountDocketFamily();
+  const name = "Revoke invitation to sam@example.test";
+  fireEvent.press(await screen.findByRole("button", { name }));
+  expect(revokeInvitation).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByRole("button", { name: "Keep invitation" }));
+  expect(
+    screen.queryByRole("button", { name: "Confirm invitation revocation" }),
+  ).toBeNull();
+  fireEvent.press(screen.getByRole("button", { name }));
+  jest.mocked(listSentInvitations).mockResolvedValue([]);
+  fireEvent.press(
+    screen.getByRole("button", { name: "Confirm invitation revocation" }),
+  );
+  await screen.findByText("Invitation revoked.");
+  expect(revokeInvitation).toHaveBeenCalledTimes(1);
+  expect(revokeInvitation).toHaveBeenCalledWith("invite");
+  await screen.findByText("No pending sent invitations.");
+  client.clear();
+});
+
+test("members and sent invitations recover from a failed load", async () => {
+  jest.mocked(listGroupMembers).mockRejectedValueOnce(new Error("offline"));
+  jest.mocked(listSentInvitations).mockRejectedValueOnce(new Error("offline"));
+  const { client } = mountDocketFamily();
+  const members = await screen.findByRole("button", { name: "Retry members" });
+  const sent = await screen.findByRole("button", {
+    name: "Retry sent invitations",
+  });
+  expect(screen.queryByText("No pending sent invitations.")).toBeNull();
+  jest
+    .mocked(listGroupMembers)
+    .mockResolvedValue([
+      { id: "parent", email: "parent@example.test", name: "Pat" },
+    ]);
+  fireEvent.press(members);
+  fireEvent.press(sent);
+  await screen.findByText("Pat");
+  await screen.findByText("No pending sent invitations.");
+  client.clear();
+});

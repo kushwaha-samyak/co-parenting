@@ -1,0 +1,73 @@
+node_modules
+.expo/
+dist/
+coverage/
+.DS_Store
+.env
+.env.*
+!.env.example
+.local/
+*.log
+
+# Agent-specific local settings and indexes
+.claude/
+.claude.*
+.codex/
+.codex.*
+.graft/
+graft/
+.rtk/
+.headroom/
+
+# Build, test and tool caches
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+.eslintcache
+*.tsbuildinfo
+.turbo/
+.npm/
+.nyc_output/
+test-results/
+playwright-report/
+artifacts/
+.tmp/
+tmp/
+
+# Native generated dependencies and outputs
+Pods/
+DerivedData/
+.gradle/
+.kotlin/
+
+# Claude instruction overrides and local native reports
+CLAUDE.md
+CLAUDE.local.md
+build/
+xcuserdata/
+*.xcuserstate
+*.xcactivitylog
+*.profraw
+*.coverprofile
+coverage.out
+/services/api/api
+
+# EAS archives the Git repository root, including this monorepo's mobile project.
+/apps/mobile/ios/
+/apps/mobile/android/
+/apps/mobile/expo-env.d.ts
+.metro-health-check*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+credentials.json
+/.git
+
+# Only this client configuration is materialized privately for Android builds.
+!/apps/mobile/firebase/android-client.json

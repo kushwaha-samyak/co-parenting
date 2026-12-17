@@ -41,3 +41,9 @@ example
 # generated native folders
 /ios
 /android
+
+# Supplied privately for Android builds
+/firebase/android-client.json
+
+# Local EAS signing material
+credentials.json

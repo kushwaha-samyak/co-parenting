@@ -1,0 +1,166 @@
+appId: ${APP_ID}
+---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-calendar
+    timeout: 60000
+- tapOn:
+    id: tab-calendar
+- extendedWaitUntil:
+    visible: Add event
+    timeout: 60000
+- scrollUntilVisible:
+    element: 18 December 2026, care not set.*
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: 18 December 2026, care not set.*
+- scrollUntilVisible:
+    element: 18 December 2026
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: Add event
+    direction: UP
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      text: Add event
+      enabled: true
+    timeout: 60000
+- tapOn:
+    text: Add event
+    enabled: true
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible:
+      id: input-Event title
+    timeout: 60000
+- takeScreenshot: picker-details-open
+- tapOn:
+    id: input-Event title
+- inputText: ${EVENT_TITLE}
+- assertVisible: ${EVENT_TITLE}
+- tapOn: Done editing
+- scrollUntilVisible:
+    element: Event date, 18 December 2026
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: Event date, 18 December 2026
+- tapOn: 24 December 2026
+- scrollUntilVisible:
+    element: Use date
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: Use date
+- scrollUntilVisible:
+    element: All-day event
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: All-day event
+- scrollUntilVisible:
+    element: Event time, 09:00
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: Event time, 09:00
+- scrollUntilVisible:
+    element: Hour 15
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: Hour 15
+- scrollUntilVisible:
+    element: Minute 30
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: Minute 30
+- scrollUntilVisible:
+    element: Use time
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: Use time
+- scrollUntilVisible:
+    element: 45 minutes
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: 45 minutes
+- scrollUntilVisible:
+    element: Review event
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: Review event
+- assertVisible: Review shared event
+- assertVisible: 45 minutes
+- takeScreenshot: picker-review
+- scrollUntilVisible:
+    element: Save shared event
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: Save shared event
+- extendedWaitUntil:
+    visible: Add event
+    timeout: 15000
+- scrollUntilVisible:
+    element: Add event
+    direction: UP
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: 24 December 2026, care not set.*
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- tapOn: 24 December 2026, care not set.*
+- scrollUntilVisible:
+    element: ${EVENT_TITLE}
+    direction: DOWN
+    centerElement: false
+    visibilityPercentage: 60
+    speed: 20
+- waitForAnimationToEnd
+- assertVisible: 15:30.*Australia/Melbourne
+- assertVisible: 45 minutes
+- takeScreenshot: picker-reopened

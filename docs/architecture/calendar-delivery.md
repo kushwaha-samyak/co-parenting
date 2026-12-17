@@ -1,5 +1,26 @@
 # Calendar export, parent invitations and app reminders
 
+## Event date and time pickers — 17 December 2026
+
+Issue #160 replaces exact-format event inputs with feature-owned, in-app
+date, clock, elapsed-duration and searchable timezone pickers. The applied
+plan still supplies the initial timezone and the calendar supplies the initial
+date. Date-only values stay `YYYY-MM-DD`; clock values stay `HH:MM` in the chosen
+IANA timezone. No conversion through the device timezone is introduced.
+All-day selection clears both clock and duration. Timed duration remains an
+integer from 1 to 1440 elapsed minutes, including across daylight-saving changes.
+The existing unambiguous-wall-time check rejects skipped and repeated clock
+times before server review. Travel return choices before departure are disabled;
+moving departure past return adjusts return and immediately explains the change.
+
+Picker state is transient and discarded on Cancel/native Back. Safety actions,
+semantic selection/disabled labels and scrollable, unconstrained-height controls
+remain available. The existing verified-scope client, authoritative event review,
+command identity and unknown-save recovery remain the owners of data access and
+writes. No API/schema, dependency, native configuration or persistent draft
+changes are needed. [Dated evidence](../verification/event-pickers-2026-12-17.md)
+distinguishes implementation from platform acceptance.
+
 Source implementation: 13 December 2026, for [issue #89](https://github.com/kushwaha-samyak/co-parenting/issues/89), with the necessary connection/reminder capabilities from #88, #41 and #51.
 Development API/worker deployment was verified on 14 December 2026.
 [Deployment evidence](../verification/2026-12-14-calendar-development-deployment.md)

@@ -31,22 +31,26 @@ appId: au.commonground.local
 - inputText: ${EVENT_TITLE}
 - tapOn: Done editing
 - scrollUntilVisible:
-    element:
-      id: input-Event time
+    element: All-day event
     direction: DOWN
-- tapOn:
-    id: input-Event time
-- inputText: "15:30"
-- tapOn: Done editing
+- tapOn: All-day event
+- tapOn: Event time, 09:00
 - scrollUntilVisible:
-    element:
-      id: input-Event duration in minutes
+    element: Hour 15
     direction: DOWN
-- tapOn:
-    id: input-Event duration in minutes
-- eraseText
-- inputText: "45"
-- tapOn: Done editing
+- tapOn: Hour 15
+- scrollUntilVisible:
+    element: Minute 30
+    direction: DOWN
+- tapOn: Minute 30
+- scrollUntilVisible:
+    element: Use time
+    direction: DOWN
+- tapOn: Use time
+- scrollUntilVisible:
+    element: 45 minutes
+    direction: DOWN
+- tapOn: 45 minutes
 - scrollUntilVisible:
     element: Review event
     direction: DOWN

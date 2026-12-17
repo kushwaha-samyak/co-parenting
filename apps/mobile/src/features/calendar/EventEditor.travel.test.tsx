@@ -12,6 +12,10 @@ jest.mock("@/api/client", () => ({
   listTravelRegions: jest.fn(),
   listTravelCities: jest.fn(),
 }));
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 const cities = jest.mocked(listTravelCities);
 const cityNames: Record<string, string[]> = {
   "AU/South Australia": ["Adelaide", "Glenelg"],
@@ -170,7 +174,9 @@ async function pick(field: string, name: string) {
 const pickRegion = (name: string) => pick("State or region", name);
 const pickCity = (name: string) => pick("City or place", name);
 async function twoCountries() {
-  fill("Return date", "2026-12-28");
+  press("button", "Return date, 18 December 2026");
+  press("radio", "28 December 2026");
+  press("button", "Use date");
   press("radio", "International");
   country("Singapore");
   fill("Arrive on", "2026-12-18");

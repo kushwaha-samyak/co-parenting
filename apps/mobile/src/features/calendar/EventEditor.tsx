@@ -13,6 +13,8 @@ import { ItineraryView } from "./ItineraryView";
 import { TravelFields } from "./TravelFields";
 import { parentNames, participantLabel, type ParentLabels } from "./labels";
 import { StatusText } from "@/ui/StatusText";
+import { EventDateField, eventDateLabel } from "./EventDateField";
+import { EventTimeField, EventDurationField } from "./EventTimeFields";
 type Input = components["schemas"]["EventInput"];
 type Person = Exclude<Input["participant"], "both">;
 type Review = components["schemas"]["EventReview"];
@@ -70,7 +72,8 @@ export function EventEditor({
     checkedDocumentId: "",
   });
   const [going, setGoing] = useState<Person[]>(["alex", "jordan"]);
-  const [duration, setDuration] = useState("30");
+  const [duration, setDuration] = useState(30);
+  const [dateNotice, setDateNotice] = useState("");
   const [step, setStep] = useState(0),
     [review, setReview] = useState<Review>(),
     [confirmed, setConfirmed] = useState(false),
@@ -154,7 +157,7 @@ export function EventEditor({
       if (input.endDate < input.date) throw new Error();
     } catch {
       setError(
-        "Check the dates and 24-hour time. The end date must not be earlier than the start.",
+        "Choose a valid date and an unambiguous time in the event timezone. Daylight-saving changes can skip or repeat some times.",
       );
       return;
     }
@@ -281,46 +284,66 @@ export function EventEditor({
             onChangeText={(notes) => update({ notes })}
           />
           {attachments}
-          <FormField
+          <EventDateField
             label={input.kind === "Travel" ? "Leaving date" : "Event date"}
-            hint="YYYY-MM-DD"
             value={input.date}
-            onChangeText={(date) =>
+            onChange={(date) => {
+              const moveReturn =
+                input.kind === "Travel" && input.endDate < date;
+              setDateNotice(
+                moveReturn
+                  ? `Return date moved to ${eventDateLabel(date)} because it cannot be before the leaving date.`
+                  : "",
+              );
               update({
                 date,
-                ...(input.kind !== "Travel" ? { endDate: date } : {}),
-              })
-            }
+                ...(input.kind !== "Travel" || moveReturn
+                  ? { endDate: date }
+                  : {}),
+              });
+            }}
           />
+          {dateNotice ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              className="text-base text-muted"
+            >
+              {dateNotice}
+            </Text>
+          ) : null}
           {input.kind === "Travel" ? (
-            <FormField
+            <EventDateField
               label="Return date"
-              hint="YYYY-MM-DD, included in the trip"
               value={input.endDate}
-              onChangeText={(endDate) => update({ endDate })}
+              minimumDate={input.date}
+              onChange={(endDate) => update({ endDate })}
             />
           ) : (
-            <FormField
-              label="Event time"
-              hint="24-hour HH:MM, or leave blank for all day"
-              value={input.time}
-              onChangeText={(time) =>
-                update({
-                  time,
-                  durationMinutes: time ? Number(duration) : undefined,
-                })
-              }
-            />
+            <>
+              <Checkbox
+                label="All-day event"
+                checked={!input.time}
+                onChange={(allDay) =>
+                  update({
+                    time: allDay ? "" : "09:00",
+                    durationMinutes: allDay ? undefined : duration,
+                  })
+                }
+              />
+              {input.time ? (
+                <EventTimeField
+                  value={input.time}
+                  onChange={(time) => update({ time })}
+                />
+              ) : null}
+            </>
           )}
           {input.time ? (
-            <FormField
-              label="Event duration in minutes"
-              hint="Elapsed duration, including any daylight-saving change"
+            <EventDurationField
               value={duration}
-              keyboardType="number-pad"
-              onChangeText={(value) => {
+              onChange={(value) => {
                 setDuration(value);
-                update({ durationMinutes: Number(value) });
+                update({ durationMinutes: value });
               }}
             />
           ) : null}
