@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'apps/mobile/**'
+      - '.easignore'
+      - 'scripts/test_eas_archive.py'
       - 'api/openapi.yaml'
       - '.github/workflows/android-build.yml'
       - 'scripts/test_android_build_workflow.py'
@@ -59,6 +61,8 @@ jobs:
           python3 -m unittest discover -s ../../scripts -p 'test_mobile_store_config.py'
       - name: Install pinned EAS CLI
         run: npm install --global eas-cli@28.2.0
+      - name: Verify EAS archive includes only the intended private client
+        run: python3 -m unittest scripts/test_eas_archive.py
       - name: Build signed APK on the GitHub runner
         working-directory: apps/mobile
         env:

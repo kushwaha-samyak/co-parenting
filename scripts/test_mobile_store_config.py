@@ -24,7 +24,7 @@ class StoreReleaseContract(unittest.TestCase):
         app = json.loads((ROOT / "apps/mobile/app.json").read_text())["expo"]
         self.assertEqual(app["android"]["googleServicesFile"], "./firebase/android-client.json")
         self.assertIn("/firebase/android-client.json", (ROOT / "apps/mobile/.gitignore").read_text())
-        self.assertIn("!firebase/android-client.json", (ROOT / "apps/mobile/.easignore").read_text())
+        self.assertIn("!/apps/mobile/firebase/android-client.json", (ROOT / ".easignore").read_text())
         self.assertIn("expo-notifications", [entry if isinstance(entry, str) else entry[0] for entry in app["plugins"]])
 
     def test_splashscreen_has_an_explicit_packaged_image(self):
