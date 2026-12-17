@@ -6,10 +6,13 @@ export function Icon({
   name,
   size,
   color,
+  weight,
 }: {
   name: SymbolViewProps["name"];
   size: number;
   color: SymbolViewProps["tintColor"];
+  /** iOS only; Android symbols use their own weight. */
+  weight?: SymbolViewProps["weight"];
 }) {
   const { fontScale } = useWindowDimensions();
   return (
@@ -17,6 +20,7 @@ export function Icon({
       name={name}
       size={Platform.OS === "android" ? size / fontScale : size}
       tintColor={color}
+      weight={Platform.OS === "ios" ? weight : undefined}
       style={{
         width: size,
         height: size,

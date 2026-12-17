@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Image,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,8 +10,11 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { themes } from "@/ui/theme";
 
-const green = "#2E6B5A";
+const c = themes.blue.colors;
+const green = c.forest;
+const edge = "#D1D5DB";
 type Props = {
   busy: boolean;
   error: string;
@@ -74,8 +76,8 @@ export function WelcomeScreen({ busy, error, onGoogle, children }: Props) {
                 onPressOut={() => setPressed(false)}
                 style={{
                   ...styles.google,
-                  backgroundColor: hovered || focused ? "#EDF2EA" : "#FFFFFF",
-                  borderColor: focused ? green : "#DCE5DC",
+                  backgroundColor: hovered || focused ? c["forest-soft"] : "#FFFFFF",
+                  borderColor: focused ? c.ink : edge,
                   opacity: busy ? 0.65 : pressed ? 0.75 : 1,
                 }}
               >
@@ -119,7 +121,7 @@ export function WelcomeScreen({ busy, error, onGoogle, children }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#F6F7F4" },
+  safe: { flex: 1, backgroundColor: c.paper },
   page: {
     flexGrow: 1,
     paddingHorizontal: 20,
@@ -153,7 +155,7 @@ const styles = StyleSheet.create({
     height: 20,
     borderTopRightRadius: 12,
     borderBottomLeftRadius: 12,
-    backgroundColor: "#A7BA99",
+    backgroundColor: "#8FA3EE",
     top: 6,
     left: 13,
     transform: [{ rotate: "18deg" }],
@@ -162,54 +164,54 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: "600",
     letterSpacing: -0.7,
-    color: green,
+    color: c.ink,
   },
   hero: { alignItems: "center", gap: 14 },
   eyebrow: {
     fontSize: 10,
     letterSpacing: 1.8,
     fontWeight: "600",
-    color: "#61735E",
+    color: c.muted,
     textAlign: "center",
   },
   headline: {
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
-    fontSize: 36,
-    lineHeight: 42,
-    letterSpacing: -1.9,
-    color: "#264B3D",
+    fontSize: 34,
+    lineHeight: 38,
+    fontWeight: "700",
+    letterSpacing: -0.7,
+    color: c.ink,
     textAlign: "center",
   },
   subtitle: {
     fontSize: 14,
     lineHeight: 22,
-    color: "#657061",
+    color: c.muted,
     textAlign: "center",
   },
-  auth: { gap: 18, borderRadius: 28, backgroundColor: "#FFFFFF", padding: 20 },
+  auth: { gap: 18, borderRadius: 20, backgroundColor: c["forest-soft"], padding: 20 },
   dividerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  divider: { flex: 1, height: 1, backgroundColor: "#DBDFD3" },
-  authHeading: { fontSize: 12, color: "#56624F", fontWeight: "500" },
+  divider: { flex: 1, height: 1, backgroundColor: "#CBD3F5" },
+  authHeading: { fontSize: 12, color: c.muted, fontWeight: "500" },
   providers: { flexDirection: "row", gap: 28, justifyContent: "center" },
   provider: { flex: 1 },
   google: {
-    minHeight: 56,
+    minHeight: 52,
     flexDirection: "row",
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 12,
-    borderRadius: 16,
-    borderWidth: 2,
+    borderRadius: 14,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
   googleIcon: { width: 24, height: 24 },
-  googleLabel: { flexShrink: 1, fontSize: 16, fontWeight: "600", color: green },
-  note: { fontSize: 11, color: "#6F7868", textAlign: "center", lineHeight: 18 },
+  googleLabel: { flexShrink: 1, fontSize: 16, fontWeight: "600", color: c.ink },
+  note: { fontSize: 11, color: c.muted, textAlign: "center", lineHeight: 18 },
   error: {
     fontSize: 13,
     lineHeight: 20,
-    color: "#9C3D2F",
+    color: "#9B1C1C",
     textAlign: "center",
   },
   footer: {
@@ -223,11 +225,11 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: "#8AA27A",
+    backgroundColor: c.forest,
   },
   footerText: {
     fontSize: 10,
-    color: "#697660",
+    color: c.muted,
     flexShrink: 1,
     textAlign: "center",
     lineHeight: 16,
