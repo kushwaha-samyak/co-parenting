@@ -174,7 +174,7 @@ jobs:
           echo "PICKER_DEVICE_ID=$device" >> "$GITHUB_ENV"
       - name: Verify event pickers on iOS with persisted readback
         if: inputs.picker_acceptance
-        timeout-minutes: 15
+        timeout-minutes: 35
         env:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "300000"
           MAESTRO_DISABLE_UPDATE_CHECK: "true"

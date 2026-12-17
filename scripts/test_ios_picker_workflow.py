@@ -32,7 +32,7 @@ class IOSPickerWorkflowTests(unittest.TestCase):
         native = next(s for s in steps if 'verify-event-picker-native.py' in s.get('run', ''))
         self.assertIn('inputs.picker_acceptance', native['if'])
         self.assertGreaterEqual(int(native['env']['MAESTRO_DRIVER_STARTUP_TIMEOUT']), 300000)
-        self.assertEqual(native['timeout-minutes'], 15)
+        self.assertEqual(native['timeout-minutes'], 35)
         boot = next(s for s in steps if s.get('name') == 'Boot hosted picker simulator')
         self.assertIn('content_size extra-extra-extra-large', boot['run'])
         self.assertEqual(boot['timeout-minutes'], 10)
