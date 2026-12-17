@@ -106,3 +106,13 @@ commit are recorded separately. It has read-only contents/artifact access, no
 cloud/store secrets, and is refused outside explicit picker acceptance. This
 avoids recompiling an unchanged app while preserving actual save/reopen/readback
 acceptance, which is still pending in this increment.
+
+
+Run 49941871824 verified the matching cached binary and passed form readiness,
+title entry and date selection. It then overscrolled the time control between
+scrollUntilVisible and tap; the captured iOS hierarchy omitted that now-offscreen
+control while the screenshot showed the duration and later fields. The flow
+now centers scroll targets and waits for animation completion, matching the
+repository's existing native document/message flows. No product typography or
+owner device settings changed. Native acceptance remains open until the full
+save/reopen/readback finishes.
