@@ -626,6 +626,119 @@ paths:
           $ref: '#/components/responses/TooLarge'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /api/v1/travel-regions:
+    get:
+      operationId: listTravelRegions
+      tags: [Calendar]
+      description: Names to help fill in a trip outside Australia. Comes from a public list, is not a legal or verified catalogue, and can be empty. The chosen country is not sent to the list's provider.
+      parameters:
+        - $ref: '#/components/parameters/LocalParent'
+        - name: country
+          in: query
+          required: true
+          description: ISO 3166-1 alpha-2 country code
+          schema: { type: string, pattern: '^[A-Z]{2}$' }
+      responses:
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '200':
+          description: States or regions in alphabetical order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TravelRegions' }
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/events/{eventId}/attachments:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema: { type: string, minLength: 1, maxLength: 128 }
+    get:
+      operationId: listEventAttachments
+      tags: [Calendar]
+      x-hosted-only: true
+      description: Files attached to an event that the caller can currently open. A removed or no longer shared file is left out.
+      responses:
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '401':
+          description: Authentication required.
+        '200':
+          description: Attached files, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/FileRecord' }
+    post:
+      operationId: attachEventFile
+      tags: [Calendar]
+      x-hosted-only: true
+      description: Attaches the caller's own verified file and shares it, read-only, with the event's current members. Repeating the same request returns the same attachment and never renews a share that was stopped.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EventAttachmentInput' }
+      responses:
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '401':
+          description: Authentication required.
+        '200':
+          description: The attached file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FileRecord' }
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '404':
+          description: Event or file unavailable.
+        '409':
+          description: The upload is incomplete or the event has ten attachments.
+  /api/v1/travel-cities:
+    get:
+      operationId: listTravelCities
+      tags: [Calendar]
+      description: City and place names for a listed state or region, or for a whole country when no region is given. Suggestions from a public list, which can be empty. An unlisted region returns an empty list and is never sent to the list's provider.
+      parameters:
+        - $ref: '#/components/parameters/LocalParent'
+        - name: country
+          in: query
+          required: true
+          description: ISO 3166-1 alpha-2 country code
+          schema: { type: string, pattern: '^[A-Z]{2}$' }
+        - name: region
+          in: query
+          description: A name returned by listTravelRegions
+          schema: { type: string, maxLength: 80 }
+      responses:
+        '403':
+          $ref: '#/components/responses/FamilyAuthorityReviewRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '200':
+          description: Cities and places in alphabetical order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TravelCities' }
+        '400':
+          $ref: '#/components/responses/Invalid'
+        '503':
+          $ref: '#/components/responses/Unavailable'
   /api/v1/events:
     get:
       operationId: listEvents
@@ -4568,10 +4681,15 @@ components:
         contentType:
           type: string
           enum:
+            - application/msword
             - application/pdf
+            - application/vnd.ms-excel
+            - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+            - application/vnd.openxmlformats-officedocument.wordprocessingml.document
             - image/jpeg
             - image/png
             - text/plain
+          description: The server checks the uploaded bytes match this type. Word and Excel files with macros are refused, as are password-locked docx and xlsx files.
         size:
           type: integer
           minimum: 1
@@ -4819,6 +4937,48 @@ components:
     EventKind:
       type: string
       enum: [School, Reminder, Health, Travel, Activities, Handover, Other]
+    TravelRegions:
+      type: object
+      additionalProperties: false
+      required: [regions]
+      properties:
+        regions:
+          type: array
+          items: { type: string, minLength: 1, maxLength: 80 }
+    TravelCities:
+      type: object
+      additionalProperties: false
+      required: [cities]
+      properties:
+        cities:
+          type: array
+          items: { type: string, minLength: 1, maxLength: 80 }
+    EventAttachmentInput:
+      type: object
+      additionalProperties: false
+      required: [fileId]
+      properties:
+        fileId: { type: string, minLength: 1, maxLength: 128, x-go-name: FileID }
+    TripStop:
+      type: object
+      additionalProperties: false
+      required: [country, region, city, arriveOn, leaveOn, transport, transportDetails, stay]
+      properties:
+        country: { type: string, minLength: 1, maxLength: 80 }
+        region: { type: string, maxLength: 80, description: Required for a trip inside Australia. }
+        city: { type: string, maxLength: 80 }
+        arriveOn: { type: string, pattern: '^$|^\d{4}-\d{2}-\d{2}$', description: Blank when not yet known. }
+        leaveOn: { type: string, pattern: '^$|^\d{4}-\d{2}-\d{2}$', description: Blank when not yet known. }
+        transport:
+          type: string
+          enum: ['', flight, train, bus, car, ferry, other]
+          x-enum-varnames: [TransportUnknown, TransportFlight, TransportTrain, TransportBus, TransportCar, TransportFerry, TransportOther]
+        transportDetails: { type: string, maxLength: 120, description: 'How the travellers reach this stop, such as a flight number.' }
+        stay: { type: string, maxLength: 200 }
+    TravelChecklistItem:
+      type: string
+      enum: [dates_shared, transport_booked, contact_shared, health_ready, passport_valid, entry_checked, insurance_arranged, consent_checked]
+      x-enum-varnames: [TravelDatesShared, TravelTransportBooked, TravelContactShared, TravelHealthReady, TravelPassportValid, TravelEntryChecked, TravelInsuranceArranged, TravelConsentChecked]
     EventInput:
       type: object
       additionalProperties: false
@@ -4880,6 +5040,20 @@ components:
           x-enum-varnames: [TravelNotApplicable, TravelWithinState, TravelInterstate, TravelOverseas]
         itineraryShared:
           type: boolean
+        travelChecklist:
+          type: array
+          maxItems: 8
+          uniqueItems: true
+          description: Preparation steps the creating parent ticked for a Travel event. A coordination aid only; never evidence of consent, authority or permission to travel. Each step must apply to the travel scope.
+          items:
+            $ref: '#/components/schemas/TravelChecklistItem'
+        itinerary:
+          type: array
+          minItems: 1
+          maxItems: 12
+          description: Ordered stops for a Travel event. Shared coordination details only; never consent or permission to travel, and never sent to connected calendars.
+          items:
+            $ref: '#/components/schemas/TripStop'
         confirmed:
           type: boolean
         checkedDocumentId:

@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import * as Crypto from "expo-crypto";
 import { router } from "expo-router";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { EventCard } from "./EventCard";
+import type { ParentLabels } from "./labels";
 type Event = components["schemas"]["CalendarEvent"];
 type Decision = components["schemas"]["EventInvitationDecisionInput"];
 export function EventInvitationCard({
@@ -12,11 +13,18 @@ export function EventInvitationCard({
   exportState,
   decide,
   onResponded,
+  onOpen,
+  parentLabels,
+  renderEvent,
 }: {
   event: Event;
   exportState?: components["schemas"]["CalendarExport"]["state"];
   decide: (input: Decision, key: string) => Promise<Event>;
   onResponded: (event: Event) => void;
+  onOpen?: () => void;
+  parentLabels?: ParentLabels;
+  /** Replaces the summary card while keeping the same response controls. */
+  renderEvent?: (event: Event) => ReactNode;
 }) {
   const [result, setResult] = useState<Event>();
   const [busy, setBusy] = useState(false);
@@ -70,7 +78,14 @@ export function EventInvitationCard({
   }
   return (
     <View className="gap-3">
-      <EventCard event={current} exportState={exportState} />
+      {renderEvent?.(current) ?? (
+        <EventCard
+          event={current}
+          exportState={exportState}
+          onOpen={onOpen}
+          parentLabels={parentLabels}
+        />
+      )}
       {pending ? (
         <>
           <Text className="text-base leading-6 text-ink">

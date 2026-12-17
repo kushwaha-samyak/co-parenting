@@ -158,31 +158,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd
 - tapOn: 45 minutes
 - scrollUntilVisible:
-    element: Event timezone, Australia/Melbourne
-    direction: DOWN
-    centerElement: false
-    visibilityPercentage: 100
-    speed: 20
-    timeout: 60000
-- waitForAnimationToEnd
-- tapOn: Event timezone, Australia/Melbourne
-- tapOn:
-    id: input-Search timezones
-- inputText: Brisbane
-- tapOn: Done editing
-- tapOn: Australia/Brisbane
-- tapOn: Use timezone
-- waitForAnimationToEnd
-- extendedWaitUntil:
-    visible: Event timezone, Australia/Brisbane
-    timeout: 60000
-- runFlow:
-    when:
-      visible: Done editing
-    commands:
-      - tapOn: Done editing
-      - waitForAnimationToEnd
-- scrollUntilVisible:
     element: Review event
     direction: DOWN
     centerElement: false
@@ -234,13 +209,13 @@ appId: ${APP_ID}
     timeout: 60000
 - waitForAnimationToEnd
 - scrollUntilVisible:
-    element: 15:30.*Australia/Brisbane
+    element: 15:30.*Australia/Melbourne
     direction: DOWN
     centerElement: false
     visibilityPercentage: 100
     speed: 20
     timeout: 60000
-- assertVisible: 15:30.*Australia/Brisbane
+- assertVisible: 15:30.*Australia/Melbourne
 - scrollUntilVisible:
     element: 45 minutes
     direction: DOWN

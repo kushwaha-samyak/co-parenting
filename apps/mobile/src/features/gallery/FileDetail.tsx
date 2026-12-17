@@ -4,6 +4,7 @@ import type { components } from "@/api/openapi.gen";
 import { FileActions, type FileShortcut } from "@/features/groups/FileActions";
 import { useAccount } from "@/features/auth/HostedGate";
 import { usePersonLabel } from "@/features/groups/usePersonLabel";
+import { FileReader } from "@/features/reader/FileReader";
 import { Button } from "@/ui/Button";
 import { Thumbnail } from "./Thumbnail";
 import { fileDate, fileKind, fileSize } from "./format";
@@ -66,6 +67,7 @@ export function FileDetail({
               </Text>
             ) : null}
           </View>
+          <FileReader transfer={transfer} />
           {transfer.message ? (
             <Text accessibilityRole="alert">{transfer.message}</Text>
           ) : null}

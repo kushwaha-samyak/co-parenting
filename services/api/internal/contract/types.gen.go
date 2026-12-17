@@ -132,10 +132,14 @@ const (
 
 // Defines values for FileInputContentType.
 const (
-	Applicationpdf FileInputContentType = "application/pdf"
-	Imagejpeg      FileInputContentType = "image/jpeg"
-	Imagepng       FileInputContentType = "image/png"
-	Textplain      FileInputContentType = "text/plain"
+	Applicationmsword                                                  FileInputContentType = "application/msword"
+	Applicationpdf                                                     FileInputContentType = "application/pdf"
+	ApplicationvndMsExcel                                              FileInputContentType = "application/vnd.ms-excel"
+	ApplicationvndOpenxmlformatsOfficedocumentSpreadsheetmlSheet       FileInputContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+	ApplicationvndOpenxmlformatsOfficedocumentWordprocessingmlDocument FileInputContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+	Imagejpeg                                                          FileInputContentType = "image/jpeg"
+	Imagepng                                                           FileInputContentType = "image/png"
+	Textplain                                                          FileInputContentType = "text/plain"
 )
 
 // Defines values for FileRecordStatus.
@@ -202,6 +206,29 @@ const (
 const (
 	DecisionAgree   SwapDecisionInputDecision = "agreed"
 	DecisionDecline SwapDecisionInputDecision = "declined"
+)
+
+// Defines values for TravelChecklistItem.
+const (
+	TravelConsentChecked    TravelChecklistItem = "consent_checked"
+	TravelContactShared     TravelChecklistItem = "contact_shared"
+	TravelDatesShared       TravelChecklistItem = "dates_shared"
+	TravelEntryChecked      TravelChecklistItem = "entry_checked"
+	TravelHealthReady       TravelChecklistItem = "health_ready"
+	TravelInsuranceArranged TravelChecklistItem = "insurance_arranged"
+	TravelPassportValid     TravelChecklistItem = "passport_valid"
+	TravelTransportBooked   TravelChecklistItem = "transport_booked"
+)
+
+// Defines values for TripStopTransport.
+const (
+	TransportBus     TripStopTransport = "bus"
+	TransportCar     TripStopTransport = "car"
+	TransportFerry   TripStopTransport = "ferry"
+	TransportFlight  TripStopTransport = "flight"
+	TransportOther   TripStopTransport = "other"
+	TransportTrain   TripStopTransport = "train"
+	TransportUnknown TripStopTransport = ""
 )
 
 // Defines values for ListFilesParamsScope.
@@ -602,6 +629,11 @@ type Error struct {
 	Message string `json:"message"`
 }
 
+// EventAttachmentInput defines model for EventAttachmentInput.
+type EventAttachmentInput struct {
+	FileID string `json:"fileId"`
+}
+
 // EventInput defines model for EventInput.
 type EventInput struct {
 	// CheckedDocumentID Must match the current applied version for a Travel event.
@@ -620,17 +652,23 @@ type EventInput struct {
 	InvitationMode *EventInputInvitationMode `json:"invitationMode,omitempty"`
 
 	// InviteParents Explicitly invite the reviewed other current member. invitationMode app waits for in-app acceptance; an omitted mode preserves legacy Google invitations. Never changes care or consent.
-	InviteParents      *bool                 `json:"inviteParents,omitempty"`
-	InvitedParentEmail *string               `json:"invitedParentEmail,omitempty"`
-	InvitedParentId    *string               `json:"invitedParentId,omitempty"`
-	ItineraryShared    bool                  `json:"itineraryShared"`
-	Kind               EventKind             `json:"kind"`
-	Notes              string                `json:"notes"`
-	Participant        EventInputParticipant `json:"participant"`
-	Time               string                `json:"time"`
-	Timezone           string                `json:"timezone"`
-	Title              string                `json:"title"`
-	TravelScope        EventInputTravelScope `json:"travelScope"`
+	InviteParents      *bool   `json:"inviteParents,omitempty"`
+	InvitedParentEmail *string `json:"invitedParentEmail,omitempty"`
+	InvitedParentId    *string `json:"invitedParentId,omitempty"`
+
+	// Itinerary Ordered stops for a Travel event. Shared coordination details only; never consent or permission to travel, and never sent to connected calendars.
+	Itinerary       *[]TripStop           `json:"itinerary,omitempty"`
+	ItineraryShared bool                  `json:"itineraryShared"`
+	Kind            EventKind             `json:"kind"`
+	Notes           string                `json:"notes"`
+	Participant     EventInputParticipant `json:"participant"`
+	Time            string                `json:"time"`
+	Timezone        string                `json:"timezone"`
+	Title           string                `json:"title"`
+
+	// TravelChecklist Preparation steps the creating parent ticked for a Travel event. A coordination aid only; never evidence of consent, authority or permission to travel. Each step must apply to the travel scope.
+	TravelChecklist *[]TravelChecklistItem `json:"travelChecklist,omitempty"`
+	TravelScope     EventInputTravelScope  `json:"travelScope"`
 }
 
 // EventInputInvitationMode app uses in-app acceptance and separate personal calendar projections; calendar or omission preserves the reviewed Google attendee invitation.
@@ -692,7 +730,9 @@ type FileCommandResult struct {
 
 // FileInput defines model for FileInput.
 type FileInput struct {
-	Checksum    string               `json:"checksum"`
+	Checksum string `json:"checksum"`
+
+	// ContentType The server checks the uploaded bytes match this type. Word and Excel files with macros are refused, as are password-locked docx and xlsx files.
 	ContentType FileInputContentType `json:"contentType"`
 
 	// FamilyID Explicit Family docket destination. Omit for a personal owner-private upload, independent of the active family context. Current family parent membership is required; ready uploads are automatically available to that family's parents.
@@ -701,7 +741,7 @@ type FileInput struct {
 	Size     int64   `json:"size"`
 }
 
-// FileInputContentType defines model for FileInput.ContentType.
+// FileInputContentType The server checks the uploaded bytes match this type. Word and Excel files with macros are refused, as are password-locked docx and xlsx files.
 type FileInputContentType string
 
 // FileLink A fresh authorised signed URL valid for 600 seconds. Previously issued links survive permission changes until expiry.
@@ -1120,6 +1160,41 @@ type SwapPreview struct {
 	To        Parent        `json:"to"`
 }
 
+// TravelChecklistItem defines model for TravelChecklistItem.
+type TravelChecklistItem string
+
+// TravelCities defines model for TravelCities.
+type TravelCities struct {
+	Cities []string `json:"cities"`
+}
+
+// TravelRegions defines model for TravelRegions.
+type TravelRegions struct {
+	Regions []string `json:"regions"`
+}
+
+// TripStop defines model for TripStop.
+type TripStop struct {
+	// ArriveOn Blank when not yet known.
+	ArriveOn string `json:"arriveOn"`
+	City     string `json:"city"`
+	Country  string `json:"country"`
+
+	// LeaveOn Blank when not yet known.
+	LeaveOn string `json:"leaveOn"`
+
+	// Region Required for a trip inside Australia.
+	Region    string            `json:"region"`
+	Stay      string            `json:"stay"`
+	Transport TripStopTransport `json:"transport"`
+
+	// TransportDetails How the travellers reach this stop, such as a flight number.
+	TransportDetails string `json:"transportDetails"`
+}
+
+// TripStopTransport defines model for TripStop.Transport.
+type TripStopTransport string
+
 // User defines model for User.
 type User struct {
 	Email string `json:"email"`
@@ -1388,6 +1463,23 @@ type DecideSwapParams struct {
 	IdempotencyKey CommandKey  `json:"Idempotency-Key"`
 }
 
+// ListTravelCitiesParams defines parameters for ListTravelCities.
+type ListTravelCitiesParams struct {
+	// Country ISO 3166-1 alpha-2 country code
+	Country string `form:"country" json:"country"`
+
+	// Region A name returned by listTravelRegions
+	Region       *string     `form:"region,omitempty" json:"region,omitempty"`
+	XLocalParent LocalParent `json:"X-Local-Parent"`
+}
+
+// ListTravelRegionsParams defines parameters for ListTravelRegions.
+type ListTravelRegionsParams struct {
+	// Country ISO 3166-1 alpha-2 country code
+	Country      string      `form:"country" json:"country"`
+	XLocalParent LocalParent `json:"X-Local-Parent"`
+}
+
 // AppealChildAccessReviewJSONRequestBody defines body for AppealChildAccessReview for application/json ContentType.
 type AppealChildAccessReviewJSONRequestBody = AccessReviewAppealInput
 
@@ -1420,6 +1512,9 @@ type PreviewEventJSONRequestBody = EventInput
 
 // CreateEventJSONRequestBody defines body for CreateEvent for application/json ContentType.
 type CreateEventJSONRequestBody = EventInput
+
+// AttachEventFileJSONRequestBody defines body for AttachEventFile for application/json ContentType.
+type AttachEventFileJSONRequestBody = EventAttachmentInput
 
 // DecideEventInvitationJSONRequestBody defines body for DecideEventInvitation for application/json ContentType.
 type DecideEventInvitationJSONRequestBody = EventInvitationDecisionInput

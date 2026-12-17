@@ -21,7 +21,7 @@ type Report struct {
 // Verify proves the canonical migration ledger, required tables and runtime grants.
 // It is read-only and runs through the migration role, not the application role.
 func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
-	report := Report{Schemas: []string{"calendar_link", "authority", "governance", "activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"calendar.event_invitations", "calendar_link.connections", "calendar_link.devices", "calendar_link.jobs", "authority.reviewer_bindings", "authority.reviewer_binding_events", "authority.cases", "authority.proposals", "authority.decisions", "authority.child_access", "authority.commands", "family.child_slots", "family.child_profiles", "governance.countries", "governance.australian_subdivisions", "governance.residences", "governance.care_declarations", "governance.commands", "reliability.outbox", "reliability.invitation_emails", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.profile_photos", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "storage.file_shares", "storage.file_share_members", "storage.file_commands", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
+	report := Report{Schemas: []string{"calendar_link", "authority", "governance", "activity", "reliability", "calendar", "communication", "family", "identity", "migration", "parenting", "storage"}, Tables: []string{"calendar.event_invitations", "calendar.event_attachments", "calendar_link.connections", "calendar_link.devices", "calendar_link.jobs", "authority.reviewer_bindings", "authority.reviewer_binding_events", "authority.cases", "authority.proposals", "authority.decisions", "authority.child_access", "authority.commands", "family.child_slots", "family.child_profiles", "governance.countries", "governance.australian_subdivisions", "governance.residences", "governance.care_declarations", "governance.commands", "reliability.outbox", "reliability.invitation_emails", "activity.events", "family.households", "family.document_commands", "communication.messages", "parenting.documents", "identity.users", "identity.profile_photos", "identity.groups", "identity.memberships", "identity.invitations", "identity.membership_events", "storage.files", "storage.file_shares", "storage.file_share_members", "storage.file_commands", "calendar.events", "calendar.swaps", "calendar.commands", "migration.schema_versions"}, Migrations: map[string]string{}}
 	if err := conn.QueryRow(ctx, `SELECT current_database(),current_user`).Scan(&report.Database, &report.Role); err != nil {
 		return report, fmt.Errorf("read database identity")
 	}
@@ -76,6 +76,10 @@ func Verify(ctx context.Context, conn *pgx.Conn) (Report, error) {
  has_column_privilege('co_parenting_app','identity.profile_photos','image_data','UPDATE') AND
  NOT has_column_privilege('co_parenting_app','identity.profile_photos','user_id','UPDATE') AND
  NOT has_table_privilege('co_parenting_app','identity.profile_photos','DELETE') AND
+ has_table_privilege('co_parenting_app','calendar.event_attachments','SELECT') AND
+ has_table_privilege('co_parenting_app','calendar.event_attachments','INSERT') AND
+ NOT has_table_privilege('co_parenting_app','calendar.event_attachments','UPDATE') AND
+ NOT has_table_privilege('co_parenting_app','calendar.event_attachments','DELETE') AND
  has_table_privilege('co_parenting_app','calendar.event_invitations','SELECT') AND
  has_column_privilege('co_parenting_app','calendar.event_invitations','state','UPDATE') AND
  has_column_privilege('co_parenting_app','calendar.event_invitations','version','UPDATE') AND

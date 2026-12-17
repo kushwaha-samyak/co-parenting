@@ -15,11 +15,24 @@ appId: au.commonground.local
     retryTapIfNoChange: true
 - tapOn: Care requests
 - tapOn: New care request
-- tapOn:
-    id: input-Care request date
-- eraseText
-- inputText: ${CARE_DATE}
-- tapOn: Done editing
+- tapOn: Care request date, .*
+- tapOn: Choose month and year, .*
+- tapOn: Choose year, .*
+- runFlow:
+    when:
+      notVisible: ${CARE_YEAR}
+    commands:
+      - tapOn: Later years
+- tapOn: ${CARE_YEAR}
+- scrollUntilVisible:
+    element: ${CARE_MONTH_NAME}
+    direction: DOWN
+- tapOn: ${CARE_MONTH_NAME}
+- tapOn: ${CARE_DAY_LABEL}
+- scrollUntilVisible:
+    element: Use date
+    direction: DOWN
+- tapOn: Use date
 - tapOn:
     id: input-Reason for the care request
 - inputText: ${REQUEST_REASON}

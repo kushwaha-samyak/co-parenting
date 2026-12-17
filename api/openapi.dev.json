@@ -1328,6 +1328,21 @@
         ],
         "type": "object"
       },
+      "EventAttachmentInput": {
+        "additionalProperties": false,
+        "properties": {
+          "fileId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string",
+            "x-go-name": "FileID"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "type": "object"
+      },
       "EventInput": {
         "additionalProperties": false,
         "properties": {
@@ -1383,6 +1398,15 @@
             "minLength": 1,
             "type": "string"
           },
+          "itinerary": {
+            "description": "Ordered stops for a Travel event. Shared coordination details only; never consent or permission to travel, and never sent to connected calendars.",
+            "items": {
+              "$ref": "#/components/schemas/TripStop"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "type": "array"
+          },
           "itineraryShared": {
             "type": "boolean"
           },
@@ -1421,6 +1445,15 @@
             "maxLength": 200,
             "minLength": 1,
             "type": "string"
+          },
+          "travelChecklist": {
+            "description": "Preparation steps the creating parent ticked for a Travel event. A coordination aid only; never evidence of consent, authority or permission to travel. Each step must apply to the travel scope.",
+            "items": {
+              "$ref": "#/components/schemas/TravelChecklistItem"
+            },
+            "maxItems": 8,
+            "type": "array",
+            "uniqueItems": true
           },
           "travelScope": {
             "enum": [
@@ -1617,8 +1650,13 @@
             "type": "string"
           },
           "contentType": {
+            "description": "The server checks the uploaded bytes match this type. Word and Excel files with macros are refused, as are password-locked docx and xlsx files.",
             "enum": [
+              "application/msword",
               "application/pdf",
+              "application/vnd.ms-excel",
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
               "image/jpeg",
               "image/png",
               "text/plain"
@@ -2972,6 +3010,133 @@
           "recipient",
           "check",
           "noticeHours"
+        ],
+        "type": "object"
+      },
+      "TravelChecklistItem": {
+        "enum": [
+          "dates_shared",
+          "transport_booked",
+          "contact_shared",
+          "health_ready",
+          "passport_valid",
+          "entry_checked",
+          "insurance_arranged",
+          "consent_checked"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "TravelDatesShared",
+          "TravelTransportBooked",
+          "TravelContactShared",
+          "TravelHealthReady",
+          "TravelPassportValid",
+          "TravelEntryChecked",
+          "TravelInsuranceArranged",
+          "TravelConsentChecked"
+        ]
+      },
+      "TravelCities": {
+        "additionalProperties": false,
+        "properties": {
+          "cities": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "cities"
+        ],
+        "type": "object"
+      },
+      "TravelRegions": {
+        "additionalProperties": false,
+        "properties": {
+          "regions": {
+            "items": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "regions"
+        ],
+        "type": "object"
+      },
+      "TripStop": {
+        "additionalProperties": false,
+        "properties": {
+          "arriveOn": {
+            "description": "Blank when not yet known.",
+            "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "city": {
+            "maxLength": 80,
+            "type": "string"
+          },
+          "country": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "leaveOn": {
+            "description": "Blank when not yet known.",
+            "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "region": {
+            "description": "Required for a trip inside Australia.",
+            "maxLength": 80,
+            "type": "string"
+          },
+          "stay": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "transport": {
+            "enum": [
+              "",
+              "flight",
+              "train",
+              "bus",
+              "car",
+              "ferry",
+              "other"
+            ],
+            "type": "string",
+            "x-enum-varnames": [
+              "TransportUnknown",
+              "TransportFlight",
+              "TransportTrain",
+              "TransportBus",
+              "TransportCar",
+              "TransportFerry",
+              "TransportOther"
+            ]
+          },
+          "transportDetails": {
+            "description": "How the travellers reach this stop, such as a flight number.",
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "region",
+          "city",
+          "arriveOn",
+          "leaveOn",
+          "transport",
+          "transportDetails",
+          "stay"
         ],
         "type": "object"
       },
@@ -5602,6 +5767,206 @@
         "tags": [
           "Calendar"
         ]
+      }
+    },
+    "/api/v1/events/{eventId}/attachments": {
+      "get": {
+        "description": "Files attached to an event that the caller can currently open. A removed or no longer shared file is left out.",
+        "operationId": "listEventAttachments",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FileRecord"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Attached files, oldest first"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "eventId",
+          "required": true,
+          "schema": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Attaches the caller's own verified file and shares it, read-only, with the event's current members. Repeating the same request returns the same attachment and never renews a share that was stopped.",
+        "operationId": "attachEventFile",
+        "parameters": [
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventAttachmentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileRecord"
+                }
+              }
+            },
+            "description": "The attached file"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "404": {
+            "description": "Event or file unavailable."
+          },
+          "409": {
+            "description": "The upload is incomplete or the event has ten attachments."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ],
+        "x-hosted-only": true
       }
     },
     "/api/v1/events/{eventId}/invitation-decision": {
@@ -11853,6 +12218,207 @@
               }
             },
             "description": "Abusive request wording must be revised"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
+    "/api/v1/travel-cities": {
+      "get": {
+        "description": "City and place names for a listed state or region, or for a whole country when no region is given. Suggestions from a public list, which can be empty. An unlisted region returns an empty list and is never sent to the list's provider.",
+        "operationId": "listTravelCities",
+        "parameters": [
+          {
+            "description": "ISO 3166-1 alpha-2 country code",
+            "in": "query",
+            "name": "country",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A name returned by listTravelRegions",
+            "in": "query",
+            "name": "region",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravelCities"
+                }
+              }
+            },
+            "description": "Cities and places in alphabetical order"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "tags": [
+          "Calendar"
+        ]
+      }
+    },
+    "/api/v1/travel-regions": {
+      "get": {
+        "description": "Names to help fill in a trip outside Australia. Comes from a public list, is not a legal or verified catalogue, and can be empty. The chosen country is not sent to the list's provider.",
+        "operationId": "listTravelRegions",
+        "parameters": [
+          {
+            "description": "ISO 3166-1 alpha-2 country code",
+            "in": "query",
+            "name": "country",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional active group; membership is checked by the server. Defaults to the signed-in user’s private workspace.",
+            "in": "header",
+            "name": "X-Group-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravelRegions"
+                }
+              }
+            },
+            "description": "States or regions in alphabetical order"
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sign in with an authorized development account."
           },
           "500": {
             "$ref": "#/components/responses/InternalError"

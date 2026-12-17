@@ -51,3 +51,13 @@ through ShadowLog using synthetic private markers. This is native unit evidence,
 not a full iOS/Android app/device acceptance run. A new Android binary is required;
 an OTA JavaScript update does not install this privacy patch. No hosted build,
 paid service or cloud backup is needed for the test.
+
+## Opening link recorded before mount — 17 December 2026
+
+On Android, Expo Router looks up the opening link while its first screen is still
+rendering. If the link arrives before that screen mounts, React drops the update
+and shows "Can't perform a React state update on a component that hasn't mounted
+yet". `expo-router+57.0.32.patch` holds the link and records it on mount. Links
+that arrive later behave as before. `expo-router-initial-link.test.tsx` reproduces
+the early link and fails without the patch. This is JavaScript only, so no new
+native build is needed.

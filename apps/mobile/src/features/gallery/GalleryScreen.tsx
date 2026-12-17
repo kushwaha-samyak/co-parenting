@@ -27,7 +27,7 @@ import {
   type Sort,
 } from "./GalleryControls";
 import { Thumbnail } from "./Thumbnail";
-import { fileDate, fileKind, fileSize } from "./format";
+import { fileDate, fileKind, fileSize, fileTypesHint } from "./format";
 import { useFileTransfer } from "./useFileTransfer";
 import { StatusText } from "@/ui/StatusText";
 
@@ -195,7 +195,7 @@ function RecordsLibrary({ familyId }: { familyId?: string }) {
             }))}
           />
           <Text className="text-center text-sm text-muted">
-            PDF, PNG, JPEG or text · Up to 10 MiB. Photos are saved as JPEG.
+            {fileTypesHint} Photos are saved as JPEG.
           </Text>
         </View>
       ) : null}

@@ -61,8 +61,32 @@ func (s *S3) Head(ctx context.Context, key string) (Object, error) {
 		return Object{}, errors.New("file content verification unavailable")
 	}
 	detected := strings.Split(http.DetectContentType(prefix), ";")[0]
+	if declared := aws.ToString(value.ContentType); isOffice(declared) && aws.ToInt64(value.ContentLength) <= maxFileSize {
+		data, err := s.read(ctx, key)
+		if err != nil {
+			return Object{}, err
+		}
+		if officeMatches(declared, data) {
+			detected = declared
+		}
+	}
 	return Object{Size: aws.ToInt64(value.ContentLength), ContentType: aws.ToString(value.ContentType), Checksum: aws.ToString(value.ChecksumSHA256), Encrypted: value.ServerSideEncryption == types.ServerSideEncryptionAes256, DetectedType: detected}, nil
 }
+
+// read fetches one whole object, bounded by the upload limit.
+func (s *S3) read(ctx context.Context, key string) ([]byte, error) {
+	object, err := s.client.GetObject(ctx, &s3.GetObjectInput{Bucket: aws.String(s.bucket), Key: aws.String(key)})
+	if err != nil {
+		return nil, errors.New("file content verification unavailable")
+	}
+	defer object.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(object.Body, maxFileSize))
+	if err != nil {
+		return nil, errors.New("file content verification unavailable")
+	}
+	return data, nil
+}
+
 func (s *S3) Download(ctx context.Context, key, disposition string) (string, error) {
 	result, err := s.signer.PresignGetObject(ctx, &s3.GetObjectInput{Bucket: aws.String(s.bucket), Key: aws.String(key), ResponseContentDisposition: aws.String(disposition)}, func(o *s3.PresignOptions) { o.Expires = downloadLease })
 	if err != nil {

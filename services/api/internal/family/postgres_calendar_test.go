@@ -296,3 +296,33 @@ func TestCalendarSQLRejectsInvalidTravelClockAndUnknownActor(t *testing.T) {
 		t.Fatal("rejected SQL changed event", err)
 	}
 }
+
+func TestPostgresTravelDetailsReopenExactlyAndAreConstrained(t *testing.T) {
+	admin, app, store, owner, partner, _ := calendarSQLFixture(t)
+	ctx := identity.WithPrincipal(t.Context(), owner)
+	date := time.Now().UTC().AddDate(0, 0, 7).Format(time.DateOnly)
+	steps := []contract.TravelChecklistItem{contract.TravelDatesShared, contract.TravelPassportValid}
+	stops := []contract.TripStop{{Country: "Singapore", City: "Singapore", ArriveOn: date, LeaveOn: date, Transport: "flight", TransportDetails: "XX 123"}, {Country: "Indonesia", Region: "Bali", Stay: "Synthetic hotel"}}
+	input := contract.EventInput{Kind: "Travel", Title: "Synthetic trip", Date: date, EndDate: date, Timezone: "Australia/Melbourne", Participant: "child", Destination: "Bali, Indonesia", TravelScope: "overseas", Confirmed: true, TravelChecklist: &steps, Itinerary: &stops}
+	trip, err := store.SaveEvent(ctx, owner.Group.ID, owner.User.Id, "trip", input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if replay, err := store.SaveEvent(ctx, owner.Group.ID, owner.User.Id, "trip", input); err != nil || !reflect.DeepEqual(replay, trip) {
+		t.Fatalf("replay %v %+v", err, replay)
+	}
+	events, err := NewPostgres(app).ReadEvents(identity.WithPrincipal(t.Context(), partner), owner.Group.ID, date[:7])
+	if err != nil || len(events) != 1 || !reflect.DeepEqual(events[0], trip) || !reflect.DeepEqual(*events[0].Details.TravelChecklist, steps) {
+		t.Fatalf("reopened %v %+v", err, events)
+	}
+	for _, sql := range []string{
+		`UPDATE calendar.events SET travel_checklist=ARRAY['approved_by_court']`,
+		`UPDATE calendar.events SET travel_scope='interstate'`,
+		`UPDATE calendar.events SET itinerary='[]'`,
+		`UPDATE calendar.events SET itinerary='{"country":"Japan"}'`,
+	} {
+		if _, err := admin.Exec(t.Context(), sql); err == nil {
+			t.Fatal("SQL accepted", sql)
+		}
+	}
+}

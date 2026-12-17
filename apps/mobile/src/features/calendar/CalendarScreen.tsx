@@ -14,7 +14,6 @@ import {
   getCareMonth,
   listDocuments,
   listEvents,
-  getCalendarExports,
   decideEventInvitation,
 } from "@/api/client";
 import { hosted } from "@/features/auth/session";
@@ -25,6 +24,7 @@ import { Button } from "@/ui/Button";
 import { Choice } from "@/ui/Choice";
 import { CareCalendar } from "./CareCalendar";
 import { EventInvitationCard } from "./EventInvitationCard";
+import { useCalendarExports } from "./useCalendarExports";
 import { useEventInvitations } from "./useEventInvitations";
 import { EventCard } from "./EventCard";
 import { eventKinds } from "./EventEditor";
@@ -40,18 +40,7 @@ export function CalendarScreen() {
     (item) => item.invitation?.state === "pending",
   ).length;
   const parentLabels = useCareParentLabels();
-  const exports = useQuery({
-    queryKey: ["calendar-exports", account?.user.id, account?.group.id],
-    enabled: hosted && !!account,
-    queryFn: ({ signal }) => getCalendarExports(signal),
-    retry: false,
-    refetchInterval: (query) =>
-      query.state.data?.items.some(
-        (item) => item.state === "pending" || item.state === "leased",
-      )
-        ? 5000
-        : false,
-  });
+  const exports = useCalendarExports();
   const params = useLocalSearchParams<{
     date?: string | string[];
     opened?: string;
@@ -107,6 +96,12 @@ export function CalendarScreen() {
     const date = new Date(`${month}-01T12:00:00Z`);
     date.setUTCMonth(date.getUTCMonth() + delta);
     setDate(date.toISOString().slice(0, 10));
+  }
+  function openEvent(id: string) {
+    router.push({
+      pathname: "/event-details",
+      params: { id, date: selectedDate },
+    });
   }
   return (
     <Screen title="Calendar">
@@ -354,10 +349,9 @@ export function CalendarScreen() {
           item.details.invitedParentId === account?.user.id ? (
             <EventInvitationCard
               event={item}
-              exportState={
-                exports.data?.items.find((value) => value.eventId === item.id)
-                  ?.state
-              }
+              parentLabels={parentLabels}
+              exportState={exports.stateOf(item.id)}
+              onOpen={() => openEvent(item.id)}
               decide={(input, key) =>
                 decideEventInvitation("alex", item.id, input, key)
               }
@@ -366,16 +360,15 @@ export function CalendarScreen() {
           ) : (
             <EventCard
               event={item}
-              exportState={
-                exports.data?.items.find((value) => value.eventId === item.id)
-                  ?.state
-              }
+              parentLabels={parentLabels}
+              exportState={exports.stateOf(item.id)}
+              onOpen={() => openEvent(item.id)}
             />
           )
         }
         ListFooterComponent={
           <View className="gap-3">
-            {hosted && exports.isError ? (
+            {hosted && exports.failed ? (
               <Text>
                 Calendar sync status could not be loaded. Your shared events
                 remain saved in the app.

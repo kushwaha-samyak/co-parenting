@@ -14,6 +14,7 @@ import (
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/governance"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/identity"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/message"
+	"github.com/kushwaha-samyak/co-parenting/services/api/internal/places"
 	"github.com/kushwaha-samyak/co-parenting/services/api/internal/storage"
 )
 
@@ -86,7 +87,8 @@ var localErrors = errorTable{
 		rule(409, "event_invitation_changed", "This event invitation changed. Refresh before responding again.", family.ErrEventInvitationChanged),
 		rule(409, "event_invitation_review_required", "Review the current invitation recipient and sharing choice before saving this event.", family.ErrEventInvitation),
 		rule(409, "event_review_required", "Review the event concerns and confirm before saving.", family.ErrEventReview),
-		rule(400, "invalid_input", "Check the required fields, dates and limits before trying again.", errBadRequest, family.ErrCalendarInput, message.ErrInvalid, family.ErrInvalidDocument, care.ErrInvalid),
+		rule(400, "invalid_input", "Check the required fields, dates and limits before trying again.", errBadRequest, family.ErrCalendarInput, message.ErrInvalid, family.ErrInvalidDocument, care.ErrInvalid, places.ErrInvalid),
+		rule(503, "places_unavailable", "This list could not be loaded. Type the place instead.", places.ErrUnavailable),
 		rule(409, "document_review_required", "Check the terms against your document and confirm the review.", family.ErrReviewRequired),
 		rule(409, "library_changed", "The document library changed. Refresh and review the current version before applying.", family.ErrRevision),
 		rule(409, "stale_plan", "The applied document changed. Refresh and review the current rules before continuing.", family.ErrStalePlan),
@@ -106,6 +108,7 @@ var cloudErrors = errorTable{
 		rule(409, "command_conflict", "This command conflicts with an existing action. Refresh before trying again.", identity.ErrConflict, governance.ErrConflict),
 		rule(409, "stale_revision", "Setup changed. Refresh the current details before submitting a new command.", governance.ErrStale),
 		rule(409, "development_limit", "The development account or workspace limit has been reached.", identity.ErrLimit),
+		rule(409, "attachment_limit", "An event can have up to 10 attachments.", storage.ErrAttachmentLimit),
 		rule(409, "upload_incomplete", "The file upload is not complete. Resume the upload or check again.", storage.ErrPending),
 		rule(409, "upload_mismatch", "The uploaded file does not match its declared size, type or checksum. Resume with the original file.", storage.ErrMismatch),
 	},

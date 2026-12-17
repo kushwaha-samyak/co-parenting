@@ -5,7 +5,7 @@ import { ModalFrame } from "@/ui/ModalFrame";
 import { SafetyActions } from "@/ui/SafetyActions";
 import { SafetyContext } from "@/ui/SafetyContext";
 
-export function EventPickerFrame({
+export function PickerFrame({
   title,
   onClose,
   children,

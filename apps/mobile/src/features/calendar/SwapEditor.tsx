@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import type { components } from "@/api/openapi.gen";
 import { Button } from "@/ui/Button";
 import { Checkbox } from "@/ui/Checkbox";
+import { DateField } from "@/ui/DateField";
 import { FormField } from "@/ui/FormField";
 import { FormScroll } from "@/ui/FormScroll";
 import { useDiscardDraft } from "@/ui/useDiscardDraft";
@@ -51,7 +52,7 @@ export function SwapEditor({
     try {
       reviewedTime(selectedDate + " 17:00", timezone);
     } catch {
-      setError("Choose a valid care date (YYYY-MM-DD).");
+      setError("Choose a valid care date.");
       return;
     }
     controller.current?.abort();
@@ -155,11 +156,10 @@ export function SwapEditor({
             interval runs from 17:00 that day until 17:00 the next day, in{" "}
             {timezone}.
           </Text>
-          <FormField
+          <DateField
             label="Care request date"
-            hint="YYYY-MM-DD"
             value={selectedDate}
-            onChangeText={(value) => {
+            onChange={(value) => {
               setDate(value);
               setError("");
             }}

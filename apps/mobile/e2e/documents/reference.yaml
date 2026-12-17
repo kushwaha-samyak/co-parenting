@@ -12,15 +12,16 @@ name: Save a reviewed reference without changing care
       - tapOn: Cancel
 - extendedWaitUntil:
     visible:
-      id: tab-family
-    timeout: 30000
+      id: tab-calendar
+    timeout: 60000
 - tapOn:
-    id: tab-family
+    id: tab-calendar
     retryTapIfNoChange: true
-- extendedWaitUntil:
-    visible: Open documents
-    timeout: 15000
-- tapOn: Open documents
+- scrollUntilVisible:
+    element: Review parenting documents
+    direction: DOWN
+    centerElement: true
+- tapOn: Review parenting documents
 - tapOn: Add reviewed document
 - scrollUntilVisible:
     element:
@@ -32,14 +33,27 @@ name: Save a reviewed reference without changing care
 - inputText: ${DOCUMENT_TITLE}
 - tapOn: Done editing
 - scrollUntilVisible:
-    element:
-      id: input-Signed date
+    element: Signed date, not chosen
     direction: DOWN
     centerElement: true
-- tapOn:
-    id: input-Signed date
-- inputText: '2026-12-01'
-- tapOn: Done editing
+- tapOn: Signed date, not chosen
+- tapOn: Choose month and year, .*
+- tapOn: Choose year, .*
+- runFlow:
+    when:
+      notVisible: '2026'
+    commands:
+      - tapOn: Later years
+- tapOn: '2026'
+- scrollUntilVisible:
+    element: December
+    direction: DOWN
+- tapOn: December
+- tapOn: 1 December 2026
+- scrollUntilVisible:
+    element: Use date
+    direction: DOWN
+- tapOn: Use date
 - scrollUntilVisible:
     element:
       id: input-Source text
@@ -53,10 +67,24 @@ name: Save a reviewed reference without changing care
     element: Continue to care pattern
     direction: DOWN
 - tapOn: Continue to care pattern
-- tapOn:
-    id: input-Care start date
-- inputText: '2026-12-07'
-- tapOn: Done editing
+- tapOn: Care start date, not chosen
+- tapOn: Choose month and year, .*
+- tapOn: Choose year, .*
+- runFlow:
+    when:
+      notVisible: '2026'
+    commands:
+      - tapOn: Later years
+- tapOn: '2026'
+- scrollUntilVisible:
+    element: December
+    direction: DOWN
+- tapOn: December
+- tapOn: 7 December 2026
+- scrollUntilVisible:
+    element: Use date
+    direction: DOWN
+- tapOn: Use date
 - scrollUntilVisible:
     element:
       id: input-Handover time
@@ -122,7 +150,7 @@ name: Save a reviewed reference without changing care
     retryTapIfNoChange: true
 - assertVisible: REFERENCE ONLY
 - assertVisible: ${DOCUMENT_TITLE}
-- tapOn: Back to Family
+- tapOn: Go back
 - tapOn:
     id: tab-calendar
     retryTapIfNoChange: true

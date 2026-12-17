@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Linking } from "react-native";
+import { Alert, Linking, Platform } from "react-native";
+import { officeExtension } from "./format";
+import { canReadInApp } from "@/features/reader/officeContent";
+import { clearOpenedCopy, openOfficeFile } from "./openOfficeFile";
 import {
   CameraPermissionError,
   FileSelectionError,
@@ -32,6 +35,7 @@ type Pending = {
   command: string;
   group: string;
   recordId?: string;
+  onReady?: (record: FileRecord) => void;
 };
 
 class FileTransferError extends Error {}
@@ -55,9 +59,10 @@ export function useFileTransfer() {
     message: "",
     canRetry: false,
     cameraDenied: false,
+    reading: undefined as FileRecord | undefined,
   };
   const [state, setState] = useState(initialState);
-  const { busy, message, canRetry, cameraDenied } =
+  const { busy, message, canRetry, cameraDenied, reading } =
     state.scopeKey === scopeKey ? state : initialState;
   function update(patch: Partial<typeof initialState>) {
     setState((previous) => ({
@@ -78,6 +83,7 @@ export function useFileTransfer() {
     return () => {
       lifecycle.current.active = false;
       controller.current?.abort();
+      clearOpenedCopy();
       if (pending.current) removePickerCopy(pending.current.file.uri);
       pending.current = null;
     };
@@ -112,12 +118,19 @@ export function useFileTransfer() {
     }
   }
 
+  // The caller decides what happens next, so the general "saved" message would mislead.
+  function deliver(current: Pending, saved: FileRecord) {
+    if (!current.onReady) return;
+    setMessage("");
+    current.onReady(saved);
+  }
+
   async function transfer() {
     const current = pending.current;
     if (!current || !active()) return;
     if (current.recordId) {
       try {
-        await completeUpload(current.group, current.recordId);
+        const saved = await completeUpload(current.group, current.recordId);
         if (!active()) return;
         removePickerCopy(current.file.uri);
         pending.current = null;
@@ -125,6 +138,7 @@ export function useFileTransfer() {
           setCanRetry(false);
           setMessage("Saved upload verified.");
           await refresh(current.group);
+          if (active()) deliver(current, saved);
         }
         return;
       } catch (error) {
@@ -140,6 +154,7 @@ export function useFileTransfer() {
       : await prepareUpload(current.group, current.input, current.command);
     if (!active()) return;
     current.recordId = ticket.file.id;
+    let saved = ticket.file;
     if (ticket.file.status !== "ready") {
       const uploadController = new AbortController();
       controller.current = uploadController;
@@ -166,7 +181,26 @@ export function useFileTransfer() {
         clearTimeout(timer);
       }
       if (!active()) return;
-      await completeUpload(current.group, ticket.file.id);
+      try {
+        saved = await completeUpload(current.group, ticket.file.id);
+      } catch (error) {
+        if (
+          error instanceof APIError &&
+          error.code === "upload_mismatch" &&
+          officeExtension(current.input.contentType)
+        ) {
+          // The same bytes would be refused again, so offer no retry.
+          if (active()) {
+            removePickerCopy(current.file.uri);
+            pending.current = null;
+            setCanRetry(false);
+          }
+          throw new FileTransferError(
+            "This file was not accepted. Word and Excel files can't have macros or a password. Choose another file, or save it as a PDF.",
+          );
+        }
+        throw error;
+      }
     }
     if (!active()) return;
     removePickerCopy(current.file.uri);
@@ -179,6 +213,7 @@ export function useFileTransfer() {
         ? "Saved to the family docket."
         : "Saved privately. Open the file to share it.",
     );
+    deliver(current, saved);
   }
 
   async function choose(
@@ -186,6 +221,7 @@ export function useFileTransfer() {
     existing?: FileRecord,
     familyId?: string,
     namePrefix = "",
+    onReady?: Pending["onReady"],
   ) {
     const asset = await pickGalleryFile(source);
     if (!asset) return;
@@ -200,9 +236,9 @@ export function useFileTransfer() {
           "Choose a non-empty file no larger than 10 MiB.",
         );
       const contentType = asset.mimeType ?? file.type;
-      if (!supported.includes(contentType as (typeof supported)[number]))
+      if (!supported.includes(contentType))
         throw new FileTransferError(
-          "Choose a PDF, PNG, JPEG or plain text file.",
+          "Choose a PDF, Word, Excel, PNG, JPEG or plain text file.",
         );
       const bytes = await file.arrayBuffer();
       if (bytes.byteLength > maxBytes)
@@ -240,6 +276,7 @@ export function useFileTransfer() {
         command: Crypto.randomUUID(),
         group: account.group.id,
         recordId: existing?.id,
+        onReady,
       };
       setCanRetry(true);
     } catch (error) {
@@ -248,6 +285,44 @@ export function useFileTransfer() {
     }
     await transfer();
   }
+
+  const openOutside = (
+    record: FileRecord,
+    disposition: "inline" | "attachment",
+  ) =>
+    run(async () => {
+      const link = await fileDownload(
+        account.group.id,
+        record.id,
+        disposition,
+      );
+      if (!link.url.startsWith("https://"))
+        throw new FileTransferError("File access is unavailable.");
+      if (!active()) return;
+      if (
+        Platform.OS !== "android" ||
+        disposition !== "inline" ||
+        !officeExtension(record.contentType)
+      ) {
+        await WebBrowser.openBrowserAsync(link.url);
+        return;
+      }
+      const show = await openOfficeFile(link.url, record.contentType);
+      if (!active()) {
+        clearOpenedCopy();
+        return;
+      }
+      try {
+        await show();
+      } catch {
+        clearOpenedCopy();
+        if (active())
+          Alert.alert(
+            "No app could open this file",
+            "Install Word, Excel, Google Docs or Google Sheets on this phone, then try again.",
+          );
+      }
+    });
 
   return {
     busy,
@@ -268,7 +343,8 @@ export function useFileTransfer() {
       source: UploadSource = "files",
       familyId?: string,
       namePrefix?: string,
-    ) => run(() => choose(source, undefined, familyId, namePrefix)),
+      onReady?: Pending["onReady"],
+    ) => run(() => choose(source, undefined, familyId, namePrefix, onReady)),
     resume: (record: FileRecord) => run(() => choose("files", record)),
     retry: () => run(transfer),
     checkSaved: (record: FileRecord) =>
@@ -279,16 +355,14 @@ export function useFileTransfer() {
         if (!active()) return;
         setMessage("Saved upload verified.");
       }),
-    open: (record: FileRecord, disposition: "inline" | "attachment") =>
-      run(async () => {
-        const link = await fileDownload(
-          account.group.id,
-          record.id,
-          disposition,
-        );
-        if (!link.url.startsWith("https://"))
-          throw new FileTransferError("File access is unavailable.");
-        if (active()) await WebBrowser.openBrowserAsync(link.url);
-      }),
+    /** The Word or Excel file now open in FileReader. */
+    reading,
+    closeReader: () => update({ reading: undefined }),
+    openElsewhere: (record: FileRecord) => openOutside(record, "inline"),
+    open: async (record: FileRecord, disposition: "inline" | "attachment") => {
+      if (disposition === "inline" && canReadInApp(record.contentType))
+        update({ reading: record, message: "" });
+      else await openOutside(record, disposition);
+    },
   };
 }

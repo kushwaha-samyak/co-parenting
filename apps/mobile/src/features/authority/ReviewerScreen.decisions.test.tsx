@@ -16,6 +16,10 @@ import {
 } from "@/api/client";
 import { ReviewerScreen } from "./ReviewerScreen";
 
+jest.mock(
+  "react-native-safe-area-context",
+  () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
+);
 jest.mock("expo-crypto", () => ({ randomUUID: () => "staff-command" }));
 jest.mock("expo-router", () => ({ router: { back: jest.fn() } }));
 jest.mock("@/features/auth/HostedGate", () => ({
@@ -115,9 +119,32 @@ beforeEach(() => {
     ],
   });
 });
-afterEach(() => client.clear());
+afterEach(() => {
+  client.clear();
+  jest.useRealTimers();
+});
 
 test("approving access needs every external check and an explicit UTC expiry", async () => {
+  // Only the clock is fixed; real timers still drive the requests.
+  jest.useFakeTimers({
+    now: new Date("2026-12-17T03:00:00Z"),
+    doNotFake: [
+      "hrtime",
+      "nextTick",
+      "performance",
+      "queueMicrotask",
+      "requestAnimationFrame",
+      "cancelAnimationFrame",
+      "requestIdleCallback",
+      "cancelIdleCallback",
+      "setImmediate",
+      "clearImmediate",
+      "setInterval",
+      "clearInterval",
+      "setTimeout",
+      "clearTimeout",
+    ],
+  });
   jest.mocked(proposeAccessReview).mockResolvedValue(receipt);
   await open(detail);
   choose("approve access");
@@ -128,21 +155,16 @@ test("approving access needs every external check and an explicit UTC expiry", a
   );
   tick(confirmProposal);
   checks.slice(1).forEach(tick);
-  fireEvent.changeText(
-    screen.getByLabelText("Access expiry in UTC"),
-    "2027-01-01T00:00:00Z",
-  );
+  fireEvent.press(button("Access expiry date, not chosen"));
+  expect(screen.getByRole("radio", { name: "16 December 2026" })).toBeDisabled();
+  fireEvent.press(screen.getByRole("radio", { name: "31 December 2026" }));
+  fireEvent.press(button("Use date"));
   expect(button("Submit review proposal")).toBeDisabled();
   tick(checks[0]);
-  fireEvent.changeText(
-    screen.getByLabelText("Access expiry in UTC"),
-    "next month",
-  );
   expect(button("Submit review proposal")).toBeDisabled();
-  fireEvent.changeText(
-    screen.getByLabelText("Access expiry in UTC"),
-    "2027-01-01T00:00:00Z",
-  );
+  fireEvent.press(button("Access expiry time, not chosen"));
+  fireEvent.press(screen.getByRole("radio", { name: "Hour 10" }));
+  fireEvent.press(button("Use time"));
   fireEvent.press(button("Submit review proposal"));
   await waitFor(() =>
     expect(proposeAccessReview).toHaveBeenCalledWith(
@@ -158,7 +180,7 @@ test("approving access needs every external check and an explicit UTC expiry", a
         decision: "approve_access",
         reason: "scope_confirmed",
         verificationReference: "REF-1",
-        expiresAt: "2027-01-01T00:00:00Z",
+        expiresAt: "2026-12-31T10:00:00Z",
       },
       "staff-command",
     ),
@@ -214,7 +236,7 @@ const proposed: Detail = {
     reason: "scope_confirmed",
     verificationReference: "REF-1",
     checksPassed: true,
-    expiresAt: "2027-01-01T00:00:00Z",
+    expiresAt: "2026-12-31T10:00:00Z",
   },
 };
 const independent =

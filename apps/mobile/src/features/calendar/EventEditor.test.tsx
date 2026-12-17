@@ -4,8 +4,13 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { EventEditor } from "./EventEditor";
 
+jest.mock("@/api/client", () => ({
+  listTravelRegions: async () => ({ regions: [] }),
+  listTravelCities: async () => ({ cities: [] }),
+}));
 jest.mock(
   "react-native-safe-area-context",
   () => jest.requireActual("react-native-safe-area-context/jest/mock").default,
@@ -50,7 +55,7 @@ test("chooses a real event date without typing a format", async () => {
   );
 });
 
-test("chooses time, exact duration and timezone while retaining the wire formats", async () => {
+test("chooses time and exact duration while retaining the wire formats", async () => {
   const check = jest
     .fn()
     .mockResolvedValue({
@@ -80,12 +85,6 @@ test("chooses time, exact duration and timezone while retaining the wire formats
   );
   fireEvent.press(screen.getByRole("radio", { name: "Minute 45" }));
   fireEvent.press(screen.getByRole("button", { name: "Use duration" }));
-  fireEvent.press(
-    screen.getByRole("button", { name: "Event timezone, Australia/Melbourne" }),
-  );
-  fireEvent.changeText(screen.getByLabelText("Search timezones"), "Brisbane");
-  fireEvent.press(screen.getByRole("radio", { name: "Australia/Brisbane" }));
-  fireEvent.press(screen.getByRole("button", { name: "Use timezone" }));
   fireEvent.press(screen.getByRole("button", { name: "Review event" }));
   await waitFor(() =>
     expect(check).toHaveBeenCalledWith(
@@ -93,7 +92,7 @@ test("chooses time, exact duration and timezone while retaining the wire formats
         date: "2026-12-18",
         time: "15:30",
         durationMinutes: 45,
-        timezone: "Australia/Brisbane",
+        timezone: "Australia/Melbourne",
       }),
       expect.anything(),
     ),
@@ -102,7 +101,7 @@ test("chooses time, exact duration and timezone while retaining the wire formats
 
 test("moving a leaving date past the return explains the adjustment and blocks earlier returns", async () => {
   render(
-    <EventEditor
+    withQueries(<EventEditor
       date="2026-12-18"
       timezone="Australia/Melbourne"
       check={jest.fn()}
@@ -110,8 +109,9 @@ test("moving a leaving date past the return explains the adjustment and blocks e
       makeCommandId={() => "trip-picker"}
       onSaved={jest.fn()}
       onCancel={jest.fn()}
-    />,
+    />),
   );
+  fireEvent.press(screen.getByRole("button", { name: "Event type" }));
   fireEvent.press(screen.getByRole("radio", { name: "Travel" }));
   fireEvent.press(
     screen.getByRole("button", { name: "Leaving date, 18 December 2026" }),
@@ -235,18 +235,6 @@ test("zero duration is disabled and cancelled picker changes are discarded", asy
   expect(
     screen.getByRole("button", { name: "Event duration, 30 minutes" }),
   ).toBeVisible();
-  fireEvent.press(
-    screen.getByRole("button", { name: "Event timezone, Australia/Melbourne" }),
-  );
-  fireEvent.changeText(
-    screen.getByLabelText("Search timezones"),
-    "no-such-city",
-  );
-  expect(screen.getByText(/No matching timezones/)).toBeVisible();
-  fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
-  expect(
-    screen.getByRole("button", { name: "Event timezone, Australia/Melbourne" }),
-  ).toBeVisible();
 });
 
 test("keeps an uncertain shared event frozen and retries the same command", async () => {
@@ -270,6 +258,7 @@ test("keeps an uncertain shared event frozen and retries the same command", asyn
       onCancel={jest.fn()}
     />,
   );
+  expect(screen.queryByText(/^Event timezone/)).toBeNull();
   fireEvent.changeText(screen.getByLabelText("Event title"), "School concert");
   fireEvent.press(screen.getByRole("button", { name: "Review event" }));
   await screen.findByRole("button", { name: "Save shared event" });
@@ -305,28 +294,34 @@ test("keeps an uncertain shared event frozen and retries the same command", asyn
 
 test("requires review of travel concerns and binds the save to the checked plan", async () => {
   const save = jest.fn().mockResolvedValue(undefined);
+  const client = new QueryClient({
+    defaultOptions: { queries: { gcTime: Infinity } },
+  });
   render(
-    <EventEditor
-      date="2026-12-18"
-      timezone="Australia/Melbourne"
-      check={async () => ({
-        documentId: "reviewed-plan",
-        concerns: ["Your applied document requires 21 days of notice."],
-        confirmationRequired: true,
-      })}
-      save={save}
-      makeCommandId={() => "trip-one"}
-      onSaved={jest.fn()}
-      onCancel={jest.fn()}
-    />,
+    <QueryClientProvider client={client}>
+      <EventEditor
+        date="2026-12-18"
+        timezone="Australia/Melbourne"
+        check={async () => ({
+          documentId: "reviewed-plan",
+          concerns: ["Your applied document requires 21 days of notice."],
+          confirmationRequired: true,
+        })}
+        save={save}
+        makeCommandId={() => "trip-one"}
+        onSaved={jest.fn()}
+        onCancel={jest.fn()}
+      />
+    </QueryClientProvider>,
   );
+  fireEvent.press(screen.getByRole("button", { name: "Event type" }));
   fireEvent.press(screen.getByRole("radio", { name: "Travel" }));
   fireEvent.changeText(
     screen.getByLabelText("Event title"),
     "Trip to Adelaide",
   );
-  fireEvent.changeText(screen.getByLabelText("Destination"), "Adelaide");
-  fireEvent.press(screen.getByRole("radio", { name: "Interstate" }));
+  fireEvent.press(screen.getByRole("button", { name: "State or territory" }));
+  fireEvent.press(screen.getByRole("radio", { name: "South Australia" }));
   fireEvent.press(screen.getByRole("button", { name: "Review event" }));
   await screen.findByText("Your applied document requires 21 days of notice.");
   expect(
@@ -341,7 +336,7 @@ test("requires review of travel concerns and binds the save to the checked plan"
       expect.objectContaining({
         kind: "Travel",
         travelScope: "interstate",
-        destination: "Adelaide",
+        destination: "South Australia",
         checkedDocumentId: "reviewed-plan",
         confirmed: true,
       }),
@@ -401,6 +396,12 @@ test("reviews a named in-app invitation without requiring a Google connection", 
   );
 });
 
+function withQueries(children: React.ReactElement) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { gcTime: Infinity } },
+  });
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
 function editor(overrides: Partial<React.ComponentProps<typeof EventEditor>>) {
   const props = {
     date: "2026-12-18",
@@ -416,7 +417,7 @@ function editor(overrides: Partial<React.ComponentProps<typeof EventEditor>>) {
     onCancel: jest.fn(),
     ...overrides,
   };
-  render(<EventEditor {...props} />);
+  render(withQueries(<EventEditor {...props} />));
   return props;
 }
 const fill = (label: string, value: string) =>
@@ -428,6 +429,7 @@ test.each<[string, () => void, string]>([
   [
     "travel without a destination",
     () => {
+      fireEvent.press(screen.getByRole("button", { name: "Event type" }));
       fireEvent.press(screen.getByRole("radio", { name: "Travel" }));
       fill("Event title", "Trip");
     },
@@ -454,25 +456,13 @@ test("an impossible date cannot be chosen before review", async () => {
   ));
 });
 
-test("an unknown timezone search cannot replace the selected timezone", async () => {
-  const { check } = editor({});
-  fill("Event title", "Concert");
-  press("Event timezone, Australia/Melbourne");
-  fill("Search timezones", "Nowhere/City");
-  expect(screen.getByText("No matching timezones. Try a city or region.")).toBeTruthy();
-  expect(screen.queryByRole("radio", { name: "Nowhere/City" })).toBeNull();
-  press("Use timezone");
-  press("Review event");
-  await waitFor(() => expect(check).toHaveBeenCalledWith(
-    expect.objectContaining({ timezone: "Australia/Melbourne" }), expect.anything(),
-  ));
-});
-
 test("a return before leaving cannot be selected or submitted", async () => {
   const { check } = editor({});
+  fireEvent.press(screen.getByRole("button", { name: "Event type" }));
   fireEvent.press(screen.getByRole("radio", { name: "Travel" }));
   fill("Event title", "Trip");
-  fill("Destination", "Adelaide");
+  press("State or territory");
+  fireEvent.press(screen.getByRole("radio", { name: "South Australia" }));
   press("Return date, 18 December 2026");
   const earlier = screen.getByRole("radio", { name: "17 December 2026" });
   expect(earlier).toBeDisabled();

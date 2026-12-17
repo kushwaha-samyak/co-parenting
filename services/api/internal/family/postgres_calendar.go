@@ -48,14 +48,14 @@ func readEventRows(ctx context.Context, tx pgx.Tx, family, query string, args []
 		e := &item.Event
 		d := &e.Details
 		var created time.Time
-		err := row.Scan(&e.ID, &d.Kind, &d.Title, &d.Date, &d.EndDate, &d.Time, &d.Timezone, &d.Participant, &d.Notes, &d.Destination, &d.TravelScope, &d.ItineraryShared, &d.Confirmed, &d.CheckedDocumentID, &e.CreatedBy, &e.Review, &created, &d.DurationMinutes, &d.InviteParents, &d.InvitedParentId, &d.InvitedParentEmail, &d.InvitationMode, &e.Invitation)
+		err := row.Scan(&e.ID, &d.Kind, &d.Title, &d.Date, &d.EndDate, &d.Time, &d.Timezone, &d.Participant, &d.Notes, &d.Destination, &d.TravelScope, &d.ItineraryShared, &d.Confirmed, &d.CheckedDocumentID, &e.CreatedBy, &e.Review, &created, &d.DurationMinutes, &d.InviteParents, &d.InvitedParentId, &d.InvitedParentEmail, &d.InvitationMode, &d.TravelChecklist, &d.Itinerary, &e.Invitation)
 		e.CreatedAt = created.UTC().Format(time.RFC3339Nano)
 		return item, err
 	})
 	return err
 }
 
-const eventsQuery = `SELECT id,kind,title,starts_on::text,ends_on::text,COALESCE(to_char(local_time,'HH24:MI'),''),timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,created_at,duration_minutes,invite_parents,invited_parent_id,invited_parent_email,NULLIF(invitation_mode,'calendar'),
+const eventsQuery = `SELECT id,kind,title,starts_on::text,ends_on::text,COALESCE(to_char(local_time,'HH24:MI'),''),timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,created_at,duration_minutes,invite_parents,invited_parent_id,invited_parent_email,NULLIF(invitation_mode,'calendar'),travel_checklist,itinerary,
  (SELECT jsonb_strip_nulls(jsonb_build_object('state',i.state,'version',i.version,'expiresAt',i.expires_at,'decidedAt',i.decided_at)) FROM calendar.event_invitations i
  JOIN identity.memberships a ON a.group_id::text=i.family_id AND a.user_id=i.creator_id AND a.instance_id=i.creator_membership_id
  JOIN identity.memberships b ON b.group_id=a.group_id AND b.user_id=i.recipient_id AND b.instance_id=i.recipient_membership_id
@@ -132,7 +132,7 @@ func persistCalendar(ctx context.Context, tx pgx.Tx, family string, before, afte
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO calendar.events(family_id,id,kind,title,starts_on,ends_on,local_time,timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,position,created_at,duration_minutes,invite_parents,invited_parent_id,invited_parent_email,invitation_mode) VALUES($1,$2,$3,$4,$5::date,$6::date,NULLIF($7,'')::time,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,COALESCE($24,'calendar'))`, family, e.ID, d.Kind, d.Title, d.Date, d.EndDate, d.Time, d.Timezone, d.Participant, d.Notes, d.Destination, d.TravelScope, d.ItineraryShared, d.Confirmed, d.CheckedDocumentID, e.CreatedBy, e.Review, len(before.Events)+i, at, d.DurationMinutes, d.InviteParents, d.InvitedParentId, d.InvitedParentEmail, d.InvitationMode)
+		_, err = tx.Exec(ctx, `INSERT INTO calendar.events(family_id,id,kind,title,starts_on,ends_on,local_time,timezone,participant,notes,destination,travel_scope,itinerary_shared,confirmed,checked_document_id,actor,review,position,created_at,duration_minutes,invite_parents,invited_parent_id,invited_parent_email,invitation_mode,travel_checklist,itinerary) VALUES($1,$2,$3,$4,$5::date,$6::date,NULLIF($7,'')::time,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,COALESCE($24,'calendar'),$25,$26)`, family, e.ID, d.Kind, d.Title, d.Date, d.EndDate, d.Time, d.Timezone, d.Participant, d.Notes, d.Destination, d.TravelScope, d.ItineraryShared, d.Confirmed, d.CheckedDocumentID, e.CreatedBy, e.Review, len(before.Events)+i, at, d.DurationMinutes, d.InviteParents, d.InvitedParentId, d.InvitedParentEmail, d.InvitationMode, d.TravelChecklist, d.Itinerary)
 		if err != nil {
 			var pgErr *pgconn.PgError
 			if errors.As(err, &pgErr) && pgErr.ConstraintName == "calendar_invitation_review" {

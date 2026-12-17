@@ -121,6 +121,51 @@ waive qualified review, real-data retention or residency gates. Implementation a
 deployment evidence: [restricted setup](specs/restricted-family-setup-v1.md).
 
 
+## Event details and travel preparation — source increment, 16 December 2026
+
+Selecting a shared event in the calendar opens its details. The screen reads the
+same authorised month as the calendar; a missing, foreign or unconfirmable event
+shows no details. The invited parent can answer an invitation there.
+
+A trip is Domestic (an Australian state or territory) or International (a
+country, with an optional region). A domestic trip is treated as interstate
+unless the parent says it stays in the home state, so the applied document's
+interstate notice and itinerary checks are not skipped by default. The home state
+is not inferred from residence.
+
+A trip has 1 to 12 ordered stops, so it can cover several cities or countries.
+Each stop records its country, region and city, with optional arrival and leaving
+dates, transport and accommodation. Known dates must run in order within the
+trip. An international trip needs a stop outside Australia; a domestic trip needs
+a state or territory for every stop. The destination is a one-line summary of the
+stops. Stops are visible to both parents, are not sent to connected calendars and
+never clear a review concern. Booking codes are discouraged in the form.
+
+Country, region and city are chosen from lists, and each choice narrows the next.
+Region and city names come from a free public list (countriesnow.space) read by the
+Common Ground API, never by the phone. The provider receives no family or parent
+details and no typed text; a city lookup sends only a listed country and region
+name from the server. Lists are cached in memory for a day. They are suggestions,
+not a verified catalogue, so a missing name or failed lookup can always be typed.
+The provider is free, has no service guarantee and sometimes refuses requests
+because its limit is shared by all its users.
+Events use the family timezone automatically; the form does not ask for it.
+
+The travel checklist is saved with the event and visible to both parents. Steps
+are fixed, and overseas steps are rejected on other trips. A ticked step is a
+coordination aid only: it never clears a review concern or records consent.
+Migration `0016_event_details.sql` is additive and has not been applied to the
+hosted database. Apply it before deploying an API that reads it.
+
+Either parent can attach up to ten of their own files to a shared event, while
+adding it or later from its details. A file uploads privately; attaching it is the
+explicit act that shares it, read-only, with the event's current members, and the
+app says so first. One tap opens an attachment, and access is checked again each
+time. Repeating an attach request never renews a share its owner has stopped. The
+owner stops access from My records; leases and downloaded copies cannot be
+recalled. Attachments need a signed-in account and are not sent to connected
+calendars.
+
 ## External event delivery — source increment, 13 December 2026
 
 A parent can opt into new-event export for their current authorised group, with

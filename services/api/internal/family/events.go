@@ -101,6 +101,9 @@ func validateEvent(input contract.EventInput) error {
 	if input.DurationMinutes != nil && (input.Time == "" || *input.DurationMinutes < 1 || *input.DurationMinutes > 1440) {
 		return ErrCalendarInput
 	}
+	if !validTravelChecklist(input) || !validItinerary(input) {
+		return ErrCalendarInput
+	}
 	if !eventKinds[input.Kind] || strings.TrimSpace(input.Title) == "" || utf8.RuneCountInString(input.Title) > 200 || utf8.RuneCountInString(input.Notes) > 4000 || utf8.RuneCountInString(input.Destination) > 200 || len(input.Timezone) > 80 {
 		return ErrCalendarInput
 	}
