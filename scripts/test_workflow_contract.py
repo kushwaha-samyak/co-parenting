@@ -8,14 +8,25 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DevelopmentWorkflowTests(unittest.TestCase):
-    def workflow(self):
+    def workflow(self, name='development.yml'):
         result = subprocess.run([
             'node', '-e',
             "const fs=require('fs'); const yaml=require(process.argv[1]); process.stdout.write(JSON.stringify(yaml.parse(fs.readFileSync(process.argv[2],'utf8'))));",
             str(ROOT / 'apps/mobile/node_modules/yaml'),
-            str(ROOT / '.github/workflows/development.yml'),
+            str(ROOT / '.github/workflows' / name),
         ], capture_output=True, text=True, check=True)
         return json.loads(result.stdout)
+
+    def test_only_integration_step_receives_test_password(self):
+        for name, job_name in [('ci.yml', 'verify'), ('development.yml', 'deploy')]:
+            with self.subTest(workflow=name):
+                job = self.workflow(name)['jobs'][job_name]
+                step = next(step for step in job['steps']
+                            if step.get('run') == './scripts/test-integration.sh')
+                self.assertTrue(step['env']['POSTGRES_PASSWORD'] ==
+                                "${{ github.event_name != 'pull_request' && github.actor != 'dependabot[bot]' && secrets.TEST_POSTGRES_PASSWORD || '' }}")
+                self.assertEqual(json.dumps(job).count('POSTGRES_PASSWORD'), 2)
+                self.assertNotIn('TEST_DATABASE_URL', job.get('env', {}))
 
     def test_every_main_push_automatically_builds_then_deploys_to_dev(self):
         workflow = self.workflow()
@@ -29,7 +40,7 @@ class DevelopmentWorkflowTests(unittest.TestCase):
         self.assertFalse(workflow['concurrency']['cancel-in-progress'])
         runs = [step.get('run') for step in job['steps']]
         self.assertLess(runs.index('./scripts/check.sh'), runs.index('./scripts/build-lambda.sh'))
-        self.assertLess(runs.index('go test -race -tags=integration ./...'), runs.index('./scripts/build-lambda.sh'))
+        self.assertLess(runs.index('./scripts/test-integration.sh'), runs.index('./scripts/build-lambda.sh'))
         self.assertLess(runs.index('./scripts/build-lambda.sh'), runs.index('python3 scripts/deploy-development.py'))
 
     def test_automatic_delivery_uses_only_the_scoped_development_identity(self):

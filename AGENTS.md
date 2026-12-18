@@ -52,6 +52,31 @@ defaults. Do not load the whole catalog or run a full principles audit for a
 small edit. Optional local Graft/RTK/Headroom tooling can help discovery; absence
 must not block work. Never commit machine-specific indexes/settings.
 
+## Secrets and tenant isolation
+
+- Never put real credentials in code, workflow YAML, tests, fixtures, examples,
+  snapshots, logs or artifacts. This includes encoded values and connection
+  strings. Use synthetic fixtures or generate disposable credentials at runtime.
+  Before pushing, scan the staged changes and outgoing history with redaction.
+  Stop on suspected exposure, report only the location and credential type,
+  and obtain named approval for rotation or history repair.
+- Store required CI and test credentials in GitHub Actions Secrets at the
+  narrowest scope. Pass them through the consuming step's environment only.
+  Fail closed on missing required secrets. Never expose them to untrusted code.
+  For disposable PostgreSQL, trusted CI uses `TEST_POSTGRES_PASSWORD` (32 random
+  bytes encoded as hex). PRs, Dependabot and local runs generate a fresh password.
+- Keep platform runtime secrets and encryption keys in AWS Secrets Manager.
+  Use scoped workload identity to fetch them. Keep plaintext out of GitHub,
+  mobile bundles, database rows and diagnostic output.
+- Store customer-supplied API keys only as authenticated ciphertext in the
+  owning tenant's database. Never create per-tenant AWS or GitHub secrets.
+  Derive tenant and database scope from verified membership on the server,
+  authorize each operation and enforce tenant isolation at the database layer.
+  Bind encryption to tenant, provider and credential identity with a fresh nonce
+  per write. Keep key version metadata for rotation. Replace credentials
+  atomically and return only status. Test cross-tenant read, use and update
+  denial, ciphertext substitution, and preservation of the old key on failure.
+
 ## Implement complete journeys
 
 - Follow screen → authorised API → domain owner → persistence/integration →
